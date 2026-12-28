@@ -1,7 +1,7 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 149,
+ "total": 150,
  "confirmadas": 66,
  "adversas": 51,
  "por_veredicto": {
@@ -11,10 +11,18 @@
   "NO_CONCLUYENTE": 8,
   "NO_EVALUABLE": 8,
   "EN_CONTRA": 7,
-  "EXPLORATORIA": 5,
+  "EXPLORATORIA": 6,
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "DVT-PRECIOS-2018-528",
+   "titulo": "El índice del DANE por insumo con nivel corregido actualiza los precios de 2018 con menos error que dejarlos quietos o usar 1,82",
+   "veredicto": "EXPLORATORIA",
+   "dominio": "precios",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/528"
+  },
   {
    "id": "DVT-REAJUSTE-H2-1568",
    "titulo": "El intervalo de M1 reajustado cubre 85 a 97 % en validación ciega por zonas y al menos 80 % por región, tercio de área y tercio de lluvia (T = 10)",
@@ -51,14 +59,6 @@
    "id": "DVT-CUENCAS-H5-1568",
    "titulo": "Área y lluvia (M1) estiman mejor la creciente que el caudal específico constante (B0)",
    "veredicto": "CONFIRMADA",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-CUENCAS-H4-1568",
-   "titulo": "Con cuencas corregidas el intervalo nacional cubre al menos 85 % en el Caribe (T = 10)",
-   "veredicto": "NO_EVALUABLE",
    "dominio": "hidrologia",
    "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"

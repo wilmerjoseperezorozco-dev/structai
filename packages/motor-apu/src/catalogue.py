@@ -11,7 +11,8 @@ Fuentes:
     Factor ICCV 2018→2026 aplicado: ×1.82
   • Contrato CANGREJERA TRIPLE-A Barranquilla 2025-2026
     (precios directos, ya en COP 2026)
-  • Salarios mínimos sector construcción 2026 (Min. Trabajo)
+  • Fuente y fecha de cada precio: data/precios_fuentes.json
+  • Salario mínimo 2027 (Decreto 1985 de 2026) por múltiplos de INVIAS 2026-1
 ══════════════════════════════════════════════════════════════
 """
 from .models import MaterialItem, ManoObraItem, EquipoItem, UnidadMedida, CategoriaObrero, AIU
@@ -42,8 +43,8 @@ P = {
     "CTO_3000":      504_700,   # 3000 PSI (m³)  ref. 2018 $277,317×1.82
     "CTO_4000":      560_000,   # 4000 PSI (m³)
     # Morteros y aditivos
-    "MOR_1_4":        35_000,   # Mortero premezclado 1:4 (m³)
-    "MOR_1_5":        32_000,   # Mortero premezclado 1:5 (m³)
+    "MOR_1_4":        394_000,   # Mortero 1:4 (m³): 364 kg de cemento + 1,16 m³ de arena
+    "MOR_1_5":        350_000,   # Mortero 1:5 (m³): 302 kg de cemento + 1,20 m³ de arena
     "AGUA_M3":         5_200,   # Agua potable (m³)
     "SIKAMENT_LT":    11_300,   # Aditivo plastificante (lt)
     "SIKA2_KG":        7_600,   # Sika-2 impermeabilizante (kg)
@@ -55,19 +56,19 @@ P = {
     # Formaleta y apuntalamiento
     "FORM_M2":        14_200,   # Formaleta m² con accesorios (día) ref. 2018×1.82
     "PARAL_3M":        4_400,   # Paral metálico hasta 3.30 m (ms)
-    "DESENC_LT":      16_000,   # Desencofrante emulsionado 16 kg (un)
+    "DESENC_LT":      161_600,   # Desencofrante, caneca de 16 kg (un), tiendas 2026
     # Distanciadores
     "DIST_58":           260,   # Distanciador CM-20 6.5mm-5/8" (un)
     "DIST_14":           340,   # Distanciador CP-30 clip pinza 1/4" (un)
     # Madera y tablas
     "TABLA_CHAPA":    41_650,   # Tabla chapa ordinaria 30×2cm×2.9m (un) ref. 2018×1.82
-    "REPISA_4CM":      6_250,   # Repisa 8×4cm×2.9m ordinario (un)
-    "DURMIENTE_4CM":  10_430,   # Durmiente 4×4cm×2.9m ordinario (un)
-    "PUNTILLA_2":      2_100,   # Puntilla con cabeza 2" (lb)
+    "REPISA_4CM":      21_400,   # Repisa 8×4cm×3m ordinario (un), tienda 2026 con IVA
+    "DURMIENTE_4CM":  15_500,   # Durmiente 4×4cm×3m ordinario (un), tienda 2026 con IVA
+    "PUNTILLA_2":      5_600,   # Puntilla con cabeza 2" (lb), tiendas 2026
     # Curado
     "MEM_CURA_KG":     9_240,   # Membrana curadora blanco 20 kg (kg)
     # Malla electrosoldada
-    "MALLA_XX159":    23_500,   # Malla electrosoldada XX-159 6×2.35m (un)
+    "MALLA_XX159":    184_000,   # Malla XX-159 6×2.35m, 35,44 kg (un), INVIAS y tiendas 2026
     # Equipo
     "VIB_DIA":        51_500,   # Vibrador de concreto a gasolina (día)
     "MEZ_HR":         34_000,   # Mezcladora 1 saco 5HP (hr)
@@ -88,13 +89,12 @@ P = {
     "DEMOL_CTO_M3":  160_551,   # Demolición concreto reforzado m³
 }
 
-# ─── SALARIOS 2026 ─────────────────────────────────────────────
-S = {
-    "AYUDANTE": 48_000,   # Ayudante albañilería (jornal/día)
-    "OFICIAL":  72_000,   # Oficial albañilería (jornal/día)
-    "MAESTRO":  95_000,   # Maestro de obra (jornal/día)
-}
-FACTOR_PREST = 1.6084   # Factor prestaciones sociales Colombia 2026
+# ─── SALARIOS 2027 ─────────────────────────────────────────────
+# Mínimo de 2027: Decreto 1985 de 2026. Múltiplos por oficio: INVIAS 2026-1 (ayudante 1,05; oficial 1,70; maestro 2,50 mínimos).
+SMMLV_2027 = 1_927_746
+MINIMOS_POR_OFICIO = {"AYUDANTE": 1.05, "OFICIAL": 1.70, "MAESTRO": 2.50}
+S = {oficio: round(SMMLV_2027 * minimos / 30) for oficio, minimos in MINIMOS_POR_OFICIO.items()}   # jornal básico, COP/día
+FACTOR_PREST = 1.6084   # Factor prestaciones sociales Colombia
 
 # ══════════════════════════════════════════════════════════════
 # CAPÍTULO C — CONCRETO ESTRUCTURAL (NSR-10 Título C)
@@ -113,8 +113,7 @@ def apu_columna_40x30():
         MaterialItem("TABL",  "Tabla chapa 30×2cm×2.9m",                  UnidadMedida.UN, 1.0,  P["TABLA_CHAPA"], desperdicio=0.10),
         MaterialItem("REPR",  "Repisa 8×4cm×2.9m ordinario",              UnidadMedida.UN, 1.0,  P["REPISA_4CM"], desperdicio=0.10),
         MaterialItem("DURN",  "Durmiente 4×4cm×2.9m ordinario",           UnidadMedida.UN, 1.0,  P["DURMIENTE_4CM"], desperdicio=0.10),
-        MaterialItem("PUNT",  "Puntilla con cabeza 2\"",                   UnidadMedida.KG, 0.40, P["PUNTILLA_2"], desperdicio=0.05),
-        MaterialItem("MELL",  "Malla electrosoldada XX-159",               UnidadMedida.UN, 0.10, P["MALLA_XX159"]),
+        MaterialItem("PUNT",  "Puntilla con cabeza 2\"",                   UnidadMedida.LB, 0.40, P["PUNTILLA_2"], desperdicio=0.05),
     ]
     mano_obra = [
         ManoObraItem(CategoriaObrero.OFICIAL,   1.0, 4.0, S["OFICIAL"]),
@@ -137,7 +136,7 @@ def apu_concreto_columna_m3():
     materiales = [
         MaterialItem("CTO",  "Concreto CTE. Grava Común 3000 PSI", UnidadMedida.M3, 1.03, P["CTO_3000"], desperdicio=0.02),
         MaterialItem("DESENC","Desencofrante emulsionado 16 kg",    UnidadMedida.UN, 0.25, P["DESENC_LT"]),
-        MaterialItem("PUNT", "Puntilla con cabeza 2\"",             UnidadMedida.KG, 3.33, P["PUNTILLA_2"], desperdicio=0.05),
+        MaterialItem("PUNT", "Puntilla con cabeza 2\"",             UnidadMedida.LB, 3.33, P["PUNTILLA_2"], desperdicio=0.05),
         MaterialItem("MEM",  "Membrana curadora blanco",            UnidadMedida.KG, 0.50, P["MEM_CURA_KG"]),
         MaterialItem("TABL", "Tabla chapa ordinaria 0.30m",         UnidadMedida.UN, 8.33, P["TABLA_CHAPA"], desperdicio=0.15),
     ]
@@ -170,7 +169,7 @@ def apu_viga_30x40():
         MaterialItem("D58",   "Distanciador CM-20 6.5mm-5/8\"",      UnidadMedida.UN, 4.0,  P["DIST_58"]),
         MaterialItem("REPR",  "Repisa 8×4cm×2.9m",                   UnidadMedida.UN, 0.60, P["REPISA_4CM"], desperdicio=0.10),
         MaterialItem("TABL",  "Tabla chapa 30×2cm×2.9m",             UnidadMedida.UN, 1.0,  P["TABLA_CHAPA"], desperdicio=0.10),
-        MaterialItem("PUNT",  "Puntilla con cabeza 2\"",              UnidadMedida.KG, 0.40, P["PUNTILLA_2"], desperdicio=0.05),
+        MaterialItem("PUNT",  "Puntilla con cabeza 2\"",              UnidadMedida.LB, 0.40, P["PUNTILLA_2"], desperdicio=0.05),
         MaterialItem("MEM",   "Membrana curadora blanco",             UnidadMedida.KG, 0.10, P["MEM_CURA_KG"]),
     ]
     mano_obra = [
@@ -225,9 +224,8 @@ def apu_zapata_120x120x45():
         MaterialItem("D14",   "Distanciador CP-30 clip pinza 1/4\"",  UnidadMedida.UN, 4.0,  P["DIST_14"]),
         MaterialItem("REPR",  "Repisa 8×4cm×2.9m",                    UnidadMedida.UN, 2.0,  P["REPISA_4CM"], desperdicio=0.10),
         MaterialItem("TABL",  "Tabla chapa 30×2cm×2.9m",              UnidadMedida.UN, 1.65, P["TABLA_CHAPA"], desperdicio=0.10),
-        MaterialItem("PUNT",  "Puntilla con cabeza 2\"",               UnidadMedida.KG, 0.40, P["PUNTILLA_2"], desperdicio=0.05),
+        MaterialItem("PUNT",  "Puntilla con cabeza 2\"",               UnidadMedida.LB, 0.40, P["PUNTILLA_2"], desperdicio=0.05),
         MaterialItem("MEM",   "Membrana curadora blanco",              UnidadMedida.KG, 0.10, P["MEM_CURA_KG"]),
-        MaterialItem("MELL",  "Malla electrosoldada XX-159",           UnidadMedida.UN, 0.10, P["MALLA_XX159"]),
     ]
     mano_obra = [
         ManoObraItem(CategoriaObrero.OFICIAL,   1.0, 2.5, S["OFICIAL"]),
@@ -245,6 +243,7 @@ def apu_zapata_120x120x45():
         norma_ref="NSR-10 C.15 — Cimentaciones superficiales | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
+KG_BARRA_38_6M = 0.560 * 6.0   # barra de 3/8" × 6 m: 3,36 kg
 ESPESOR_PLACA_ALIG_M, VOLUMEN_CASETON_ALIG_M3_M2 = 0.60, 0.40   # 0,20 m³ de concreto + 0,40 m³ de casetón por m²
 
 
@@ -271,7 +270,7 @@ def apu_placa_aligerada(espesor_m: float = ESPESOR_PLACA_ALIG_M, volumen_caseton
         MaterialItem("REPR",  "Repisa 8×4cm×2.9m",                   UnidadMedida.UN, 0.20, P["REPISA_4CM"], desperdicio=0.10),
         MaterialItem("MELL",  "Malla electrosoldada XX-159",          UnidadMedida.UN, 0.10, P["MALLA_XX159"]),
         MaterialItem("MEM",   "Membrana curadora blanco",             UnidadMedida.KG, 0.10, P["MEM_CURA_KG"]),
-        MaterialItem("PUNT",  "Puntilla con cabeza 2\"",              UnidadMedida.KG, 0.20, P["PUNTILLA_2"], desperdicio=0.05),
+        MaterialItem("PUNT",  "Puntilla con cabeza 2\"",              UnidadMedida.LB, 0.20, P["PUNTILLA_2"], desperdicio=0.05),
     ]
     mano_obra = [
         ManoObraItem(CategoriaObrero.OFICIAL,  1.0, 15.0, S["OFICIAL"]),
@@ -555,7 +554,7 @@ def apu_acero_barra_38_instalada():
         descripcion='Barra corrugada G-60 3/8" (9.5 mm) figurada e instalada',
         unidad=UnidadMedida.KG,
         materiales=[
-            MaterialItem("BARR", 'Barra corrugada G-60 3/8"x6m', UnidadMedida.UN, 0.015, P["BARR_38_6M"], desperdicio=0.03),
+            MaterialItem("BARR", 'Barra corrugada G-60 3/8"x6m', UnidadMedida.UN, round(1 / KG_BARRA_38_6M, 4), P["BARR_38_6M"], desperdicio=0.03),
             MaterialItem("ALM",  "Alambre negro #18",             UnidadMedida.KG, 0.006, P["ALM_18_KG"],  desperdicio=0.05),
         ],
         mano_obra=[
@@ -576,7 +575,7 @@ def apu_malla_6x6_4x4():
         descripcion="Malla electrosoldada 6x6 4x4 colocada",
         unidad=UnidadMedida.M2,
         materiales=[
-            MaterialItem("MALL", "Malla electrosoldada 6x6 4x4 panel 2.35 m", UnidadMedida.UN, 0.44, P["MALLA_XX159"], desperdicio=0.05),
+            MaterialItem("MALL", "Malla electrosoldada 6x6 4x4 panel 2.35 m", UnidadMedida.UN, round(1 / 14.1, 4), P["MALLA_XX159"], desperdicio=0.10),
             MaterialItem("ALM",  "Alambre recocido #18 (fijacion)",            UnidadMedida.KG, 0.02, P["ALM_18_KG"]),
         ],
         mano_obra=[
@@ -644,7 +643,7 @@ def apu_columna_confinamiento():
         descripcion="Columna confinamiento 20x12 cm concreto f'c=17.5 MPa + acero",
         unidad=UnidadMedida.ML,
         materiales=[
-            MaterialItem("CTO",  "Concreto 2500 PSI premezclado",        UnidadMedida.M3, 0.0024, P["CTO_2500"], desperdicio=0.04),
+            MaterialItem("CTO",  "Concreto 2500 PSI premezclado",        UnidadMedida.M3, 0.20 * 0.12, P["CTO_2500"], desperdicio=0.04),
             MaterialItem("ACE",  "Acero corrugado G-60 3/8",             UnidadMedida.KG, 1.8,   P["ACE_G60_KG"], desperdicio=0.03),
             MaterialItem("FORM", "Formaleta columna confinamiento",       UnidadMedida.M2, 0.08,  P["FORM_M2"] * 5),
         ],

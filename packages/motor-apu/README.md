@@ -10,9 +10,9 @@ Análisis de precios unitarios (APU) con el catálogo de precios StructAI 2026, 
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Catálogo de precios StructAI 2026 (Barranquilla) |
-| Endpoints | 6 (4 con salida declarada) |
+| Endpoints | 7 (5 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 99 funciones en 13 archivos |
+| Pruebas del paquete | 113 funciones en 15 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -25,6 +25,7 @@ Análisis de precios unitarios (APU) con el catálogo de precios StructAI 2026, 
 | POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose | Apu Calculate Dinamico |
 | GET | `/apu/list` | — | APUItem[] | Apu List |
 | POST | `/apu/losa-aligerada` | APULosaAligeradaRequest | APULosaAligerada | Apu Losa Aligerada |
+| POST | `/apu/parejas-criticas` | SolicitudParejasCriticas | ResultadoParejasCriticas | Geometría frente a cobro: formaleta, excavación, acero, concreto, mano de obra y materiales compuestos |
 | GET | `/apu/plantilla` | — | sin esquema | Apu Plantilla |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).

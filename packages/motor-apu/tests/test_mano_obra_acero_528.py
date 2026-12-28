@@ -60,21 +60,21 @@ def test_escenario_todo_a_800():
 
 
 def test_jornal_columna_figurada_en_obra():
-    # 29,81 kg / 150 kg/día = 0,19873 días × (72.000 + 48.000) × 1,6084 = 38.357,1 COP
+    # 29,81 kg / 150 kg/día = 0,19873 días × (109.239 + 67.471) × 1,6084 = 56.484,1 COP
     geo = _columna()
-    assert _directo(geo, ManoObraAcero(modo="jornal")) - _directo(geo) == pytest.approx(38357.1, rel=1e-4)
+    assert _directo(geo, ManoObraAcero(modo="jornal")) - _directo(geo) == pytest.approx(56484.1, rel=1e-4)
 
 
 def test_jornal_figurado_en_planta_rinde_mas_y_cuesta_menos():
-    # 29,81 / 260 × 193.008 = 22.129,1 COP
+    # 29,81 / 260 × 284.220,4 = 32.587,0 COP
     geo = _columna()
-    assert _directo(geo, ManoObraAcero(modo="jornal", origen="planta")) - _directo(geo) == pytest.approx(22129.1, rel=1e-4)
+    assert _directo(geo, ManoObraAcero(modo="jornal", origen="planta")) - _directo(geo) == pytest.approx(32587.0, rel=1e-4)
 
 
 def test_viga_jornal_usa_su_propio_rendimiento():
-    # Mismos kg en viga figurada en obra: 140 kg/día → 29,82 / 140 × 193.008 = 41.110,7 COP
+    # Mismos kg en viga figurada en obra: 140 kg/día → 29,82 / 140 × 284.220,4 = 60.538,9 COP
     assert costo_mano_obra_acero(TipoElementoConcreto.VIGA, KG_LONG, KG_EST, "5", ManoObraAcero(modo="jornal")) \
-        == pytest.approx(41110.7, rel=1e-4)
+        == pytest.approx(60538.9, rel=1e-4)
 
 
 @pytest.mark.parametrize("kw", [dict(modo="por_hora"), dict(origen="bodega"), dict(tarifa_longitudinal_cop_kg=0),

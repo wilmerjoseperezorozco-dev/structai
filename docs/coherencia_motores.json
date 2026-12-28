@@ -211,7 +211,7 @@
     },
     {
       "id": "motor-apu", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
-      "endpoints": [],
+      "endpoints": ["POST /apu/parejas-criticas"],
       "entradas": [
         {"magnitud": "seccion_columna_mm", "acceso": "paquete", "evidencia": "packages/motor-apu/src/cantidades.py::class GeometriaElementoConcreto"},
         {"magnitud": "seccion_viga_mm", "acceso": "paquete", "evidencia": "packages/motor-apu/src/cantidades.py::class GeometriaElementoConcreto"}

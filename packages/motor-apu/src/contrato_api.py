@@ -5,6 +5,7 @@ siempre.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from typing import Optional
@@ -17,6 +18,7 @@ if _RUTA not in sys.path:
 
 from contrato_motor import ResultadoMotor  # noqa: E402
 
+from .catalogue import P  # noqa: E402
 from .engine import MotorAPU  # noqa: E402
 from .models import APUResult  # noqa: E402
 
@@ -59,7 +61,9 @@ NOTA_BANDA_P05_P95 = (
     "incertidumbre de esas distribuciones. Error de Monte Carlo de la media ≈ σ/√N = {emc:,.0f} COP."
 )
 
-_ADV_CATALOGO = ["Los precios son del catálogo de Barranquilla; otras ciudades requieren ajuste (docs/motores.json).",
+_SIN_FUENTE = len(json.loads((Path(__file__).resolve().parents[1] / "data" / "precios_fuentes.json").read_text(encoding="utf8"))["pendientes"])
+_ADV_CATALOGO = [f"Jornales con el salario mínimo de 2027; {_SIN_FUENTE} de los {len(P)} precios de insumos siguen sin fuente de 2026.",
+                 "Los precios son del catálogo de Barranquilla; otras ciudades requieren ajuste (docs/motores.json).",
                  "El ítem «Cemento Gris» del catálogo mezcla unidades (#105)."]
 
 

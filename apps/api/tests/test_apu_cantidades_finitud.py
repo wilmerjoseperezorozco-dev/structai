@@ -68,12 +68,13 @@ def test_el_caseton_se_cobra_segun_como_se_consigue_y_descuenta_el_mismo_concret
             mp.setattr(main, "registrar_apu_calculo", lambda *a: None)
             return TestClient(main.app).post("/apu/losa-aligerada", json={"espesor_total_m": 0.6, "volumen_caseton_m3_m2": 0.4, "aligerante": aligerante})
     casos = {"compra_un_uso": (dict(material="icopor"), 46_746), "alquiler": (dict(material="plastico", alquiler_cop_m2=9_000), 9_000),
-             "compra_amortizada": (dict(material="guadua"), 13_356)}
+             "compra_amortizada": (dict(material="guadua"), 14_125)}
     for modalidad, (cuerpo, esperado) in casos.items():
         r = pedir(**cuerpo)
         assert r.status_code == 200, r.text
         a = r.json()["aligerante"]
         assert (a["modalidad"], a["volumen_concreto_m3_m2"]) == (modalidad, 0.2) and a["costo_aligerante_cop_m2"] == pytest.approx(esperado)
-        assert any("icopor" in x for x in a["advertencias"]) == (modalidad == "compra_amortizada")
+        assert any("costa Caribe" in x for x in a["advertencias"]) == (modalidad == "compra_amortizada")
+    assert any("revise la tarifa" in x for x in pedir(material="plastico", alquiler_cop_m2=95_000).json()["aligerante"]["advertencias"])
     assert pedir(material="plastico").status_code == 422                  # sin tarifa no se inventa una
     assert pedir(material="icopor", usos=4).status_code == 422

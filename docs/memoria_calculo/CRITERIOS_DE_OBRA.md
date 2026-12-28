@@ -51,10 +51,42 @@ cotizar una losa de 20 o 25 cm; para esa se declara su propia geometría.
 
 | Material | Cobro por m² con 0,40 m³ | Precio unitario de la placa |
 |---|---|---|
-| Icopor, un uso | 0,40 × 1,05 × 111.300 = 46.746 | 389.807 (el mismo de antes) |
-| Guadua, 3,5 usos | 13.356 | 348.737 |
-| Tríplex, 6 usos | 7.791 | 341.892 |
+| Icopor, un uso | 0,40 × 1,05 × 111.300 = 46.746 | 455.237 |
+| Guadua, 4 usos | 56.500 / 4 = 14.125 | 415.113 |
+| Tríplex, 6 usos | 112.500 / 6 × 1,10 = 20.625 | 423.108 |
 | Plástico | Alquiler declarado, en equipo | Sin tarifa en el catálogo |
 
-Por confirmar: el catálogo rotula los 111.300 COP/m³ como casetón de icopor; aquí también se usa para madera, por indicación de Wilmer. Y el
-mismo día dijo que el icopor dura 4 usos y que se cobra entero en una losa: se aplica lo segundo.
+Precios de compra de la madera, costa Caribe (Wilmer, 2026-12-27): tríplex 95.000–130.000 y guadua 48.000–65.000 COP por m² de losa. El precio
+del icopor (111.300 COP/m³) es de un bloque de un solo uso y no sirve para la madera. El alquiler del plástico suele ir de 9.500 a 15.000 COP por
+m² y vaciado: fuera de ese rango se avisa, y sin tarifa no se calcula.
+
+## Precios del catálogo: fuente, fecha y sesgo de 2018
+
+Muchos precios venían de 2018 multiplicados por 1,82. En promedio acierta (19 insumos, sesgo de 3 %; ver
+`scripts/precios/actualizacion_2018/RESULTADOS_ACTUALIZACION_2018.md`), pero no sirve igual para cada insumo: con la malla daba 235.000 COP y en 2026 vale unos
+184.000; con el desencofrante daba 498.000 y vale unos 162.000. Desde el 2026-12-27 cada precio se compara con fuentes de 2026
+(`packages/motor-apu/data/precios_fuentes.json`) y solo cambia si queda fuera de su rango. Los que no tienen fuente están en la lista `pendientes`,
+y una prueba impide que crezca. Los jornales salen del salario mínimo de 2027 (Decreto 1985 de 2026) por los múltiplos de INVIAS 2026-1:
+1,05 el ayudante, 1,70 el oficial y 2,50 el maestro. El concreto no se cambió: 504.700 COP/m³ cae dentro del precio de obra de la costa.
+
+## Parejas críticas: lo que da el plano y lo que se paga
+
+`POST /apu/parejas-criticas` recibe por separado la cantidad del plano y la forma de cobro, y devuelve cuánto se dejaría de presupuestar.
+Es costo directo, sin AIU ni IVA. Las tarifas las declara quien consulta.
+
+| Pareja | Regla |
+|---|---|
+| Formaleta | Tablero por m² de contacto y uso; soporte por m² de planta y mes, según los días hasta descimbrar (losas: 14 a 21) |
+| Excavación | Transporte = volumen en banco × (1 + expansión); usual 20 a 35 % |
+| Acero | Peso real = cuantía / (1 − 15 %); más merma por corte (3 % en planta, 10 % en obra) y alambre aparte |
+| Concreto | Volumen pedido con merma; la bomba cobra el mayor entre su mínimo por despacho y tarifa × m³ |
+| Mano de obra | Jornal básico × factor prestacional; sin pluma ni malacate se pierde 5 % por piso, hasta 20 % desde el piso 5 |
+| Compuestos | Suma de ingredientes más merma; avisa si el precio del compuesto no paga sus ingredientes |
+
+**Comprobación del 12–18 % de acero.** Se tomaron 26 cartillas de pórticos del motor (Pereira, Medellín y Barranquilla; 2, 3 y 5 pisos; luces de
+5, 6 y 7 m; un caso no tuvo diseño). El peso teórico usa las mismas barras con longitudes entre ejes, sin ganchos, traslapos ni arranques de
+cimentación. Lo omitido va de 10,8 a 20,6 % del peso real, con mediana de 15,0 %. Sin contar los arranques, la mediana es 10,4 %. No es una
+muestra de obras: mide solo pórticos diseñados por StructAI. La merma por corte optimizado fue de 3,0 a 8,5 %, con mediana de 4,6 %.
+
+**Cantidades corregidas en el catálogo.** ACER-001 cobraba 0,015 barras por kg de acero (son 0,298) y MAMP-003 llevaba 0,0024 m³ de concreto por
+metro de columneta de 20 × 12 cm (son 0,024). Una prueba compara ahora el concreto de cada actividad con las medidas de su nombre.

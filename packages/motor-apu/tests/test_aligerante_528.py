@@ -9,18 +9,21 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from src.aligerante import Icopor, Madera, PlasticoAlquilado, cobro, volumen_concreto_m3_m2  # noqa: E402
 from src.catalogue import P, apu_placa_aligerada, get_apu  # noqa: E402
 
-SIN_CASETON = 292_582.25 - 0.40 * 1.05 * 111_300                    # materiales de la placa del catálogo sin el casetón: 245.836,25
+SIN_CASETON = 290862.65          # costo_materiales del catálogo sin el renglón del casetón
 
 
-def test_el_icopor_se_cobra_entero_y_el_precio_del_catalogo_no_cambia():
-    """0,40 × 1,05 × 111.300 = 46.746 COP/m². El precio unitario es el que tenía el catálogo antes de separar el cobro."""
+def test_el_icopor_se_cobra_entero_en_una_losa():
+    """0,40 × 1,05 × 111.300 = 46.746 COP/m². El precio unitario es el del catálogo con los precios de 2026 y el salario de 2027."""
     mat, eq = cobro(Icopor(), 0.40)
     assert eq == [] and mat[0].subtotal == pytest.approx(46_746)
-    assert get_apu("C.PLA.ALIG").precio_unitario == pytest.approx(389_807.09, abs=0.01)
+    assert get_apu("C.PLA.ALIG").precio_unitario == pytest.approx(455236.98, abs=0.01)
 
 
-@pytest.mark.parametrize("madera, esperado", [(Madera("guadua"), 13_356), (Madera("triplex"), 7_791), (Madera("triplex", usos=5), 9_349.2)])
+@pytest.mark.parametrize("madera, esperado", [
+    (Madera("guadua"), 14_125), (Madera("triplex"), 20_625), (Madera("triplex", usos=5), 24_750),
+    (Madera("triplex", precio_compra_cop_m3=95_000 / 0.40), 17_416.67), (Madera("triplex", precio_compra_cop_m3=130_000 / 0.40), 23_833.33)])
 def test_la_madera_reparte_la_compra_en_sus_usos(madera, esperado):
+    """Cuentas de Wilmer: tríplex 95.000–130.000 COP/m² ÷ 6 usos + 10 % = 17.500–24.000; guadua, unos 14.000."""
     r = apu_placa_aligerada(aligerante=madera)
     assert r.costo_materiales == pytest.approx(SIN_CASETON + esperado, abs=0.02)
 

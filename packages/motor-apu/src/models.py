@@ -11,6 +11,7 @@ from enum import Enum
 
 
 class UnidadMedida(str, Enum):
+    LB   = "lb"
     M3   = "m³"
     M2   = "m²"
     ML   = "ml"
