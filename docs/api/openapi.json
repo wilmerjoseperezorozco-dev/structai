@@ -43448,6 +43448,7 @@
        "maximum": 20000.0,
        "type": "number"
       },
+      "maxItems": 12,
       "title": "Acero Inferior Mm2",
       "type": "array"
      },
@@ -43458,6 +43459,7 @@
        "maximum": 20000.0,
        "type": "number"
       },
+      "maxItems": 12,
       "title": "Acero Superior Mm2",
       "type": "array"
      },
