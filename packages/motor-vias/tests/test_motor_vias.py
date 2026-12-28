@@ -591,11 +591,12 @@ def test_ntc5147_abrasion_promedio_excede_limite():
 def test_ntc6008_busqueda_termino_encontrado_y_no_encontrado():
     motor = MotorVerificacionNTC6008()
     r_ok = motor.buscar_termino("adoquín biselado")
-    assert r_ok.cumple is True
-    assert "perfil inclinado" in r_ok.definicion
+    assert r_ok.encontrado is True
+    assert "perfil inclinado" in r_ok.explicacion
 
     r_no = motor.buscar_termino("palabra que no existe en la norma")
-    assert r_no.cumple is False
+    assert r_no.encontrado is False
+    assert "Puede estar definido" in r_no.mensaje
 
 
 # ─── src/__init__.py — capa pública que consume apps/api/routers/vias.py ────
@@ -664,7 +665,7 @@ def test_wrapper_ntc_materiales_2_patron_dataclasses_asdict():
     assert r3502["cumple"] is True
 
     r6008 = buscar_termino_ntc6008(NTC6008Request(termino_busqueda="drenante"))
-    assert r6008["cumple"] is True
+    assert r6008["encontrado"] is True and "cumple" not in r6008
 
 
 def test_wrapper_ntc4924_mamposteria_con_agregado_anidado():
@@ -906,6 +907,14 @@ def test_3459_concentraciones_no_fisicas_se_rechazan_912(campo, valor):
     with pytest.raises(ValueError):
         _MA(nombre="W", fuente=_FA.POTABLE if hasattr(_FA, "POTABLE") else list(_FA)[0],
             analisis=_AA(**{**base, campo: valor})).verificar_ntc3459()
+
+
+def test_6008_no_confunde_drenaje_por_juntas_ni_vende_el_producto_906():
+    motor = MotorVerificacionNTC6008()
+    assert "juntas" in motor.buscar_termino("drenante").explicacion
+    assert "no satisface" in motor.buscar_termino("especial").explicacion
+    textos = " ".join(t.definicion.lower() for t in motor.obtener_todos_terminos())
+    assert not any(p in textos for p in ("ideal", "excepcional", "maestra", "versátil"))
 
 
 def test_6008_definicion_marcada_como_referencial_906():

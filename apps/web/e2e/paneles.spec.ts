@@ -116,3 +116,38 @@ test("cortes y rellenos: pide las densidades que faltan y envía lo que espera e
   const envio = backend.peticiones.find((p) => p.ruta === "/geopot/tierras/estados-volumetricos");
   expect(envio?.cuerpo).toEqual(caso.entrada);
 });
+
+test("PTAP: el Qmd no trae un número de muestra, se trae del módulo de caudales y avisa si aquel cambió (#1223)", async ({ page, backend }) => {
+  backend.ruta("POST /aquai/caudales", () => ({ json: { Qp_ls: 25.52, Qmd_ls: 33.18, Qmh_ls: 53.09 } }));
+  backend.ruta("POST /aquai/saneamiento/ptap", () => ({ json: { caudal_diseno_ls: 33.18 } }));
+  await page.goto("/aquai");
+  const modulo = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
+  await page.getByRole("button", { name: "Ver todos" }).click();
+  const campo = page.getByLabel("Caudal de diseño Qmd (L/s)");
+  const envios = () => backend.peticiones.filter((p) => p.ruta === "/aquai/saneamiento/ptap");
+
+  await modulo("8. PTAP").click();
+  await expect(campo).toHaveValue("");
+  await page.getByRole("button", { name: "Calcular" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toContainText("Caudal de diseño Qmd");
+  expect(envios()).toHaveLength(0);
+
+  await modulo("2. Caudales").click();
+  await page.getByRole("button", { name: "Calcular" }).click();
+  await expect(page.getByText("Resultado — 2. Caudales")).toBeVisible();
+  await modulo("8. PTAP").click();
+  await page.getByRole("button", { name: "Traer 33,18 de «2. Caudales»" }).click();
+  await expect(campo).toHaveValue("33.18");
+  await expect(page.getByText("Traído de «2. Caudales».")).toBeVisible();
+  await page.getByRole("button", { name: "Calcular" }).click();
+  await expect(page.getByText("Resultado — 8. PTAP")).toBeVisible();
+  expect(envios()[0].cuerpo).toMatchObject({ caudal_diseno_ls: 33.18 });
+
+  await modulo("2. Caudales").click();
+  await page.getByLabel("Población de diseño").fill("20000");
+  await modulo("8. PTAP").click();
+  await expect(page.getByText(/«2. Caudales» cambió después de traer este valor/)).toBeVisible();
+
+  await campo.fill("30");
+  await expect(page.getByText(/cambió después de traer/)).toHaveCount(0);
+});

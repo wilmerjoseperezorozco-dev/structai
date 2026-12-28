@@ -103,7 +103,7 @@ def pre_disenar_exploracion(s: SolicitudExploracion) -> dict[str, ResultadoMotor
     nf = alertas.nivel_freatico(t.ubicacion, t.relieve_local_1km_m, t.fraccion_pendiente_suave_5km, t.relieve_5km_m,
                                 t.nivel_freatico_medido_m)
     r_nf = ResultadoMotor(
-        valor=nf, unidad_si="m", ecuacion="alarma = llanura_Hammond(5 km) ∧ (cota − mín 1 km ≤ 6,5 m)",
+        valor=nf, unidad_si="m" if nf["estado"] == "medido" else "adimensional", ecuacion="alarma = llanura_Hammond(5 km) ∧ (cota − mín 1 km ≤ 6,5 m)",
         referencia_normativa=alertas.REF_ALERTAS,
         supuestos=["Métricas del DEM Copernicus GLO-90 calculadas en el lote (no en la cabecera).",
                    "Validado solo con niveles medidos en la Orinoquía; otras llanuras quedan sin validar."],

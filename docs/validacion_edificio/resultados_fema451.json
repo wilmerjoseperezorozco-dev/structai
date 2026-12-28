@@ -1,0 +1,685 @@
+{
+ "filas": [
+  {
+   "etapa": "E1",
+   "que": "Ta (s)",
+   "publicado": 1.5,
+   "motor": 1.5145,
+   "error": 0.0097,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "k",
+   "publicado": 1.89,
+   "motor": 1.89,
+   "error": 0.0,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 1 (kip)",
+   "publicado": 2.8,
+   "motor": 2.81616,
+   "error": 0.0058,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 2 (kip)",
+   "publicado": 7.3,
+   "motor": 7.34581,
+   "error": 0.0063,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 3 (kip)",
+   "publicado": 14.1,
+   "motor": 14.05945,
+   "error": -0.0029,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 4 (kip)",
+   "publicado": 22.8,
+   "motor": 22.77334,
+   "error": -0.0012,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 5 (kip)",
+   "publicado": 33.4,
+   "motor": 33.43142,
+   "error": 0.0009,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 6 (kip)",
+   "publicado": 46.0,
+   "motor": 45.9904,
+   "error": -0.0002,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 7 (kip)",
+   "publicado": 60.4,
+   "motor": 60.41514,
+   "error": 0.0003,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 8 (kip)",
+   "publicado": 76.7,
+   "motor": 76.67613,
+   "error": -0.0003,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 9 (kip)",
+   "publicado": 94.8,
+   "motor": 94.74799,
+   "error": -0.0005,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 10 (kip)",
+   "publicado": 114.6,
+   "motor": 114.60851,
+   "error": 0.0001,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 11 (kip)",
+   "publicado": 136.2,
+   "motor": 136.23796,
+   "error": 0.0003,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E1",
+   "que": "Fx piso 12 (kip)",
+   "publicado": 145.6,
+   "motor": 145.59768,
+   "error": -0.0,
+   "tol": 0.01,
+   "pasa": true
+  },
+  {
+   "etapa": "E2",
+   "que": "T N-S inercia bruta (s)",
+   "publicado": 1.78,
+   "motor": 1.72163,
+   "error": -0.0328,
+   "tol": 0.05,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 1 (in)",
+   "publicado": 0.297,
+   "motor": 0.27393,
+   "error": -0.0777,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 2 (in)",
+   "publicado": 0.184,
+   "motor": 0.17024,
+   "error": -0.0748,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 3 (in)",
+   "publicado": 0.176,
+   "motor": 0.16125,
+   "error": -0.0838,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 4 (in)",
+   "publicado": 0.171,
+   "motor": 0.15761,
+   "error": -0.0783,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 5 (in)",
+   "publicado": 0.168,
+   "motor": 0.15279,
+   "error": -0.0906,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 6 (in)",
+   "publicado": 0.16,
+   "motor": 0.14581,
+   "error": -0.0887,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 7 (in)",
+   "publicado": 0.149,
+   "motor": 0.13611,
+   "error": -0.0865,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 8 (in)",
+   "publicado": 0.136,
+   "motor": 0.1233,
+   "error": -0.0934,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 9 (in)",
+   "publicado": 0.118,
+   "motor": 0.10699,
+   "error": -0.0933,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 10 (in)",
+   "publicado": 0.097,
+   "motor": 0.08685,
+   "error": -0.1046,
+   "tol": 0.1,
+   "pasa": false
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 11 (in)",
+   "publicado": 0.069,
+   "motor": 0.0628,
+   "error": -0.0899,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E3",
+   "que": "deriva N-S piso 12 (in)",
+   "publicado": 0.04,
+   "motor": 0.03692,
+   "error": -0.0769,
+   "tol": 0.1,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 1",
+   "publicado": 0.0937,
+   "motor": 0.09358,
+   "error": -0.0013,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 2",
+   "publicado": 0.0766,
+   "motor": 0.07654,
+   "error": -0.0008,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 3",
+   "publicado": 0.0672,
+   "motor": 0.06717,
+   "error": -0.0004,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 4",
+   "publicado": 0.0599,
+   "motor": 0.05981,
+   "error": -0.0015,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 5",
+   "publicado": 0.0539,
+   "motor": 0.05386,
+   "error": -0.0008,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 6",
+   "publicado": 0.047,
+   "motor": 0.04704,
+   "error": 0.0008,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 7",
+   "publicado": 0.0401,
+   "motor": 0.04022,
+   "error": 0.0031,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 8",
+   "publicado": 0.0337,
+   "motor": 0.03376,
+   "error": 0.0018,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 9",
+   "publicado": 0.027,
+   "motor": 0.02699,
+   "error": -0.0005,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 10",
+   "publicado": 0.0205,
+   "motor": 0.02048,
+   "error": -0.0012,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 11",
+   "publicado": 0.0136,
+   "motor": 0.01348,
+   "error": -0.0086,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E4",
+   "que": "Qi piso 12",
+   "publicado": 0.0073,
+   "motor": 0.00726,
+   "error": -0.0059,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E5",
+   "que": "wD Marco 1, sin declarar (kip/ft)",
+   "publicado": 2.14,
+   "motor": 0.71333,
+   "error": -0.6667,
+   "tol": 0.05,
+   "pasa": false
+  },
+  {
+   "etapa": "E5",
+   "que": "wL Marco 1, sin declarar (kip/ft)",
+   "publicado": 0.66,
+   "motor": 0.22,
+   "error": -0.6667,
+   "tol": 0.05,
+   "pasa": false
+  },
+  {
+   "etapa": "E5",
+   "que": "wD Marco 1, una_x (kip/ft)",
+   "publicado": 2.14,
+   "motor": 2.14,
+   "error": 0.0,
+   "tol": 0.05,
+   "pasa": true
+  },
+  {
+   "etapa": "E5",
+   "que": "wL Marco 1, una_x (kip/ft)",
+   "publicado": 0.66,
+   "motor": 0.66,
+   "error": 0.0,
+   "tol": 0.05,
+   "pasa": true
+  },
+  {
+   "etapa": "E5",
+   "que": "wD interior 40 ft, sin declarar (kip/ft)",
+   "publicado": 3.38,
+   "motor": 2.1125,
+   "error": -0.375,
+   "tol": 0.05,
+   "pasa": false
+  },
+  {
+   "etapa": "E5",
+   "que": "wL interior 40 ft, sin declarar (kip/ft)",
+   "publicado": 0.9,
+   "motor": 0.5625,
+   "error": -0.375,
+   "tol": 0.05,
+   "pasa": false
+  },
+  {
+   "etapa": "E5",
+   "que": "wD interior 40 ft, una_x (kip/ft)",
+   "publicado": 3.38,
+   "motor": 3.38,
+   "error": 0.0,
+   "tol": 0.05,
+   "pasa": true
+  },
+  {
+   "etapa": "E5",
+   "que": "wL interior 40 ft, una_x (kip/ft)",
+   "publicado": 0.9,
+   "motor": 0.9,
+   "error": 0.0,
+   "tol": 0.05,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mn 3#7+2#8, b 20 (kip·in)",
+   "publicado": 5295,
+   "motor": 5294.86941,
+   "error": -0.0,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mn 3#8, b 40 (kip·in)",
+   "publicado": 3850,
+   "motor": 3850.37868,
+   "error": 0.0001,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mn 4#8+1#7, b 20 (kip·in)",
+   "publicado": 5852,
+   "motor": 5852.32941,
+   "error": 0.0001,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mpr 6#8, b 22,5 (kip·in)",
+   "publicado": 9697,
+   "motor": 9696.78529,
+   "error": -0.0,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mpr 6#8, b 42,5 (kip·in)",
+   "publicado": 10085,
+   "motor": 10085.4981,
+   "error": 0.0,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mpr 5#8, b 22,5 (kip·in)",
+   "publicado": 8195,
+   "motor": 8195.37868,
+   "error": 0.0,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mpr 3#8+2#9, b 22,5 (kip·in)",
+   "publicado": 8999,
+   "motor": 8999.30809,
+   "error": 0.0,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mpr 3#8+2#7, b 42,5 (kip·in)",
+   "publicado": 7677,
+   "motor": 7677.3375,
+   "error": 0.0,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mn 6#10, b 20 (kip·in)",
+   "publicado": 11031,
+   "motor": 11031.42918,
+   "error": 0.0,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mn 8#10, b 20 (kip·in)",
+   "publicado": 13996,
+   "motor": 14025.46165,
+   "error": 0.0021,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Mn 4#9, b 84 (kip·in)",
+   "publicado": 4113,
+   "motor": 4113.55966,
+   "error": 0.0001,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Ve DMO (kip)",
+   "publicado": 73.3,
+   "motor": 73.25348,
+   "error": -0.0006,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E6",
+   "que": "Ve DES (kip)",
+   "publicado": 112.2,
+   "motor": 112.20557,
+   "error": 0.0,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E7",
+   "que": "Mn con Pu = 275 kip ≥ 8095 kip·in",
+   "publicado": 8095,
+   "motor": 10515.2,
+   "error": 0.299,
+   "tol": null,
+   "pasa": true
+  },
+  {
+   "etapa": "E7",
+   "que": "Mn con Pu = 861 kip ≥ 8095 kip·in",
+   "publicado": 8095,
+   "motor": 14882.3,
+   "error": 0.8385,
+   "tol": null,
+   "pasa": true
+  },
+  {
+   "etapa": "E7",
+   "que": "s por Ash (in)",
+   "publicado": 5.03,
+   "motor": 4.84814,
+   "error": -0.0362,
+   "tol": 0.03,
+   "pasa": false
+  },
+  {
+   "etapa": "E7",
+   "que": "so por hx (in)",
+   "publicado": 5.72,
+   "motor": 5.75241,
+   "error": 0.0057,
+   "tol": 0.03,
+   "pasa": true
+  },
+  {
+   "etapa": "E8",
+   "que": "Vu del nudo (kip)",
+   "publicado": 560.5,
+   "motor": 560.5,
+   "error": -0.0,
+   "tol": 0.02,
+   "pasa": true
+  },
+  {
+   "etapa": "E9",
+   "que": "k con Ψ = 0,39",
+   "publicado": 1.15,
+   "motor": 1.15599,
+   "error": 0.0052,
+   "tol": 0.05,
+   "pasa": true
+  }
+ ],
+ "extra": {
+  "Ec con wc = 110": {
+   "T_s": 1.7799985822892073,
+   "derivas_in": [
+    0.14716981784525615,
+    0.09191830553940189,
+    0.08732195168199505,
+    0.0855489562949075,
+    0.0831263330812137,
+    0.07951740085718073,
+    0.07442740863120645,
+    0.06764812439382872,
+    0.05897447992775817,
+    0.048239296424675615,
+    0.03540138357683609,
+    0.021626292185729534
+   ]
+  },
+  "Ec con wc = 120": {
+   "T_s": 1.6675467203171903,
+   "derivas_in": [
+    0.12916217899952273,
+    0.0806712202872718,
+    0.076637278290525,
+    0.07508122981424697,
+    0.07295504702331235,
+    0.0697877165857298,
+    0.06532054628987682,
+    0.059370775901700146,
+    0.051758429710278,
+    0.042336785536878585,
+    0.031069699421291785,
+    0.018980115156336352
+   ]
+  },
+  "ejes, vigas rectangulares, base al nivel del terreno": {
+   "T_s": 2.0542349762917183,
+   "derivas_in": [
+    0.15471400011251848,
+    0.12720712426841022,
+    0.1251368309803096,
+    0.12300637147457344,
+    0.11939718905230912,
+    0.1140031881861373,
+    0.10645673299202851,
+    0.09646112317180378,
+    0.08372299091916724,
+    0.06803479022789771,
+    0.04946615482772421,
+    0.030005750472533954
+   ]
+  },
+  "exploratorio: con deformación por cortante, Ig": {
+   "T_s": 1.774898707437972,
+   "derivas_in": [
+    0.14528707322537676,
+    0.09163540720555377,
+    0.08701976943337167,
+    0.08527874576035188,
+    0.08285786065675066,
+    0.07924882431964136,
+    0.07416186929512347,
+    0.0673907057092944,
+    0.05872930359778583,
+    0.048006914863377714,
+    0.03515691764392426,
+    0.021291157218322643
+   ]
+  },
+  "exploratorio: con deformación por cortante, 0,5 Ig": {
+   "T_s": 2.4926766018373185,
+   "derivas_in": [
+    0.2891335396930749,
+    0.18151507691836533,
+    0.17188174165392783,
+    0.16806864819967404,
+    0.1629309291056461,
+    0.15548123950624226,
+    0.14512946529368986,
+    0.13145900302780622,
+    0.11405081208509782,
+    0.09255892222448758,
+    0.06682437884453574,
+    0.038986350038132
+   ]
+  }
+ }
+}

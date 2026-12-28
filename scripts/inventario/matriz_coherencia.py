@@ -228,13 +228,15 @@ def _declarado(n: dict) -> bool:
 
 
 def aristas(nodos: List[dict]) -> List[dict]:
-    """Una arista A->B por cada par con al menos una magnitud que A produce y B consume."""
+    """Una arista A->B por cada par con al menos una magnitud que A produce y B consume.
+
+    Una salida con «condicion» no siempre existe (p. ej. el nivel freático solo si se midió): no forma arista (#1099)."""
     resultado = []
     for a in nodos:
         for b in nodos:
             if a["id"] == b["id"] or not (_declarado(a) and _declarado(b)):
                 continue
-            prod = {s["magnitud"]: s["acceso"] for s in a.get("salidas", [])}
+            prod = {s["magnitud"]: s["acceso"] for s in a.get("salidas", []) if not s.get("condicion")}
             comunes = [(e["magnitud"], max(ACCESOS[prod[e["magnitud"]]], ACCESOS[e["acceso"]]))
                        for e in b.get("entradas", []) if e["magnitud"] in prod]
             if not comunes:
@@ -276,7 +278,7 @@ def resumen(datos: dict) -> dict:
         reales = [c for c in todos if not (set(c) & futuros)]
         conteos[k] = {"implementados": len(reales), "con_futuros": len(todos) - len(reales)}
     consumidas = {e["magnitud"] for n in nodos if _declarado(n) for e in n["entradas"]}
-    producidas = {s["magnitud"] for n in nodos if _declarado(n) for s in n["salidas"]}
+    producidas = {s["magnitud"] for n in nodos if _declarado(n) for s in n["salidas"] if not s.get("condicion")}
     return {"aristas": es, "conteos": conteos, "sin_productor": sorted(consumidas - producidas),
             "sin_consumidor": sorted(producidas - consumidas)}
 

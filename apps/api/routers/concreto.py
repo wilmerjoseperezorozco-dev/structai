@@ -42,6 +42,15 @@ from motor_concreto.contrato_contencion import (  # noqa: E402
     ResultadoPantallaMultinivel, ResultadoTablestaca, ResultadoVecinos, SolicitudPantallaMultinivel, SolicitudTablestaca,
     SolicitudVecinos, pantalla_multinivel_contrato, tablestaca_contrato, vecinos_contrato,
 )
+from motor_concreto.losa_nervada import ResultadoLosaNervada, SolicitudLosaNervada, losa_nervada  # noqa: E402
+from motor_concreto.losa_sobre_vigas import ResultadoLosaSobreVigas, SolicitudLosaSobreVigas, losa_sobre_vigas  # noqa: E402
+from motor_concreto.clasificacion_losa import ResultadoClasificacionLosa, SolicitudClasificacionLosa, clasificar_losa  # noqa: E402
+from motor_concreto.flecha_losa import ResultadoFlechaLosa, SolicitudFlechaLosa, flecha_losa  # noqa: E402
+from motor_concreto.losa_placa import (  # noqa: E402
+    ResultadoAberturaRapida, ResultadoLosaPlaca, SolicitudAberturaRapida, SolicitudLosaPlaca, abertura_rapida, losa_placa,
+)
+from motor_concreto.losa_colaborante import ResultadoLosaColaborante, SolicitudLosaColaborante, losa_colaborante  # noqa: E402
+from motor_concreto.embebidos import ResultadoEmbebidos, SolicitudEmbebidos, revisar_embebidos  # noqa: E402
 from motor_concreto.contrato_muro import ResultadoMuro, SolicitudMuro, muro_contrato  # noqa: E402
 
 router = APIRouter(prefix="/concreto", tags=["Concreto y excavación"])
@@ -211,5 +220,85 @@ def endpoint_transporte_acero(request: Request, req: SolicitudTransporte, user: 
     """El vehículo (largo de carga, capacidad, rendimiento) lo declara quien llama: no hay valores por defecto."""
     try:
         return transporte_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-nervada", response_model=ResultadoLosaNervada,
+             summary="Losa aligerada en una dirección: geometría C.8.13, nervio, loseta, cortante y riostras")
+@limiter.limit("20/minute")
+def endpoint_losa_nervada(request: Request, req: SolicitudLosaNervada, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return losa_nervada(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-sobre-vigas", response_model=ResultadoLosaSobreVigas,
+             summary="Losa maciza o reticular (waffle) en dos direcciones sobre vigas rígidas o muros (NSR-10 C.13.9)")
+@limiter.limit("20/minute")
+def endpoint_losa_sobre_vigas(request: Request, req: SolicitudLosaSobreVigas, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return losa_sobre_vigas(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-colaborante", response_model=ResultadoLosaColaborante,
+             summary="Losa con lámina colaborante (metaldeck): vaciado, sección compuesta, pernos y flecha (NSR-10 F.4.7)")
+@limiter.limit("20/minute")
+def endpoint_losa_colaborante(request: Request, req: SolicitudLosaColaborante, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return losa_colaborante(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-clasificacion", response_model=ResultadoClasificacionLosa,
+             summary="¿La losa trabaja en una o en dos direcciones? Regla que manda, áreas aferentes y con qué cálculo seguir (NSR-10 C.13.1.6)")
+@limiter.limit("20/minute")
+def endpoint_losa_clasificacion(request: Request, req: SolicitudClasificacionLosa, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return clasificar_losa(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-flecha", response_model=ResultadoFlechaLosa,
+             summary="Flecha inmediata y a largo plazo de una losa en una dirección, maciza o nervada (NSR-10 C.9.5.2)")
+@limiter.limit("20/minute")
+def endpoint_losa_flecha(request: Request, req: SolicitudFlechaLosa, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return flecha_losa(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-abertura", response_model=ResultadoAberturaRapida,
+             summary="¿Se puede abrir este hueco en la losa sin un análisis especial? Regla rápida (NSR-10 C.13.4.2)")
+@limiter.limit("20/minute")
+def endpoint_losa_abertura(request: Request, req: SolicitudAberturaRapida, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return abertura_rapida(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-placa", response_model=ResultadoLosaPlaca,
+             summary="Losa maciza con aberturas, sobre vigas, muros o columnas, por elementos finitos (NSR-10 C.13.4.1 y C.11.11.6)")
+@limiter.limit("10/minute")
+def endpoint_losa_placa(request: Request, req: SolicitudLosaPlaca, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return losa_placa(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/embebidos", response_model=ResultadoEmbebidos,
+             summary="¿Cabe la tubería en la losa, viga, muro o columna? Hidráulica, sanitaria y eléctrica (NSR-10 C.6.3 y C.8.13.7)")
+@limiter.limit("20/minute")
+def endpoint_embebidos(request: Request, req: SolicitudEmbebidos, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return revisar_embebidos(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))

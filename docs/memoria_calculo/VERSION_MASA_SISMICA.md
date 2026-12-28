@@ -42,3 +42,10 @@ También usó el peso anterior `packages/motor-columnas/validacion/h1_esbeltez_p
 - **Subrogados (RVI-F2-275):** entrenados con diseños de la versión anterior. No se deben usar para el motor actual sin reentrenar.
 - **Advertencias de viento de la API:** los porcentajes que citan (#242, #323) son de la versión anterior.
 - Quien repita uno de estos experimentos anota aquí la fecha, el commit y si el veredicto se mantuvo.
+
+## Repeticiones
+
+- **2026-12-27, F3b (RVI-F3B-275), rama de #307 sobre el commit 06e9dd18.** De 1.348 edificios, 294 ya no cumplen con la geometría del corpus. En los demás la mediana de β sube de 6,13 a 6,25. **Veredicto no
+  reevaluado:** su puerta de calidad depende del Monte Carlo de la F3, que no se ha repetido. Detalle en [RESULTADOS_307_APRENDIZAJE_ACTIVO.md](RESULTADOS_307_APRENDIZAJE_ACTIVO.md).
+- **2026-12-27, F3 y F3b (RVI-F3-275 y RVI-F3B-275), con los 2.048 edificios optimizados otra vez.** H-F3a, H-F3b-1 y H-F3b-2 se mantienen. **H-F3b-3 ya no se sostiene:** en zona baja, los edificios altos tenían más
+  β porque salían sobredimensionados. Detalle en [RESULTADOS_307B_CORPUS_Y_FORM.md](RESULTADOS_307B_CORPUS_Y_FORM.md).

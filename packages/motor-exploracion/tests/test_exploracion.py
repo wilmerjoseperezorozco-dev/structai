@@ -204,3 +204,14 @@ def test_categoria_desconocida_falla():
 
 def test_constantes_preregistradas_no_cambian():
     assert (alertas.UMBRAL_RELIEVE_M, alertas.HAMMOND_FRAC_SUAVE, alertas.HAMMOND_RELIEVE_MAX_M) == (6.5, 0.80, 90.0)
+
+
+@pytest.mark.parametrize("terreno, estado", [
+    (_terreno(relieve_local_1km_m=6.5), "alarma"), (_terreno(relieve_local_1km_m=12.0), "sin_alarma"),
+    (_terreno(fraccion_pendiente_suave_5km=0.5, relieve_5km_m=300.0), "no_aplica_terreno"),
+    (_terreno(relieve_5km_m=None), "sin_dato_dem"), (TerrenoLote(ubicacion="municipio"), "sin_dato_lote")])
+def test_solo_un_nivel_medido_entrega_una_profundidad_1099(terreno, estado):
+    r = pre_disenar_exploracion(_sol(terreno=terreno))["nivel_freatico"]
+    assert r.valor["estado"] == estado and "nivel_m" not in r.valor and r.unidad_si == "adimensional"
+    medido = pre_disenar_exploracion(_sol(terreno=_terreno(nivel_freatico_medido_m=4.0)))["nivel_freatico"]
+    assert medido.valor["nivel_m"] == 4.0 and medido.unidad_si == "m"

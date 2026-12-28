@@ -72,3 +72,15 @@ def test_rechazos():
     with pytest.raises(ValidationError, match="descripcion_lineal"):
         SolicitudTributarias(**PORTICO, cargas=CARGAS, tributarias=[dict(
             elemento=1, reparto="una_direccion", ancho_aferente_m=4, lineal_muerta_kn_m=3)])
+
+
+def test_advierte_la_direccion_de_la_losa():
+    """C.13.1.6: 2,5 × 6 m trabaja en una dirección; 4 × 6 m, en dos; el reparto en una dirección pide su justificación."""
+    def avisos(**kw):
+        return " ".join(tributarias_contrato(SolicitudTributarias(**{**PORTICO, "cargas": CARGAS, **kw})).advertencias)
+
+    def panel(a):
+        return dict(tributarias=[dict(elemento=1, reparto="dos_direcciones", paneles=[dict(lado_corto_m=a, lado_largo_m=6, viga_en="lado_largo")])],
+                    equivalente_dos_direcciones="carga_total")
+    assert "C.13.1.6.2" in avisos(**panel(2.5)) and "C.13.1.6" not in avisos(**panel(4))
+    assert "C.13.1.6" in avisos(tributarias=[dict(elemento=1, reparto="una_direccion", ancho_aferente_m=4)])

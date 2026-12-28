@@ -137,6 +137,42 @@ class RefuerzoRetraccion(_Valor):
     as_provista_mm2_m: float
 
 
+class Comprobacion(_Valor):
+    nombre: str
+    valor: float
+    limite: float
+    unidad: str
+    sentido: str = Field(description="«min»: el valor debe ser al menos el límite; «max»: a lo sumo el límite")
+    cumple: bool
+    norma: str
+
+
+class FlechaVano(_Valor):
+    vano: int
+    luz_m: float
+    ma_centro_kn_m: float = Field(description="Momento de servicio D + L en el centro, por franja")
+    mcr_kn_m: float
+    inercia_bruta_mm4: float
+    inercia_fisurada_mm4: float
+    inercia_efectiva_mm4: float = Field(description="Con D + L; promedio de centro y apoyos interiores (C.9.5.2.4)")
+    inmediata_muerta_mm: float
+    inmediata_viva_mm: float
+    diferida_mm: float = Field(description="Flujo plástico y retracción, a 5 años o más")
+    total_mm: float = Field(description="Muerta + viva + diferida")
+    comprobaciones: List[Comprobacion]
+
+
+class ValorFlechaLosa(_Valor):
+    cumple: bool
+    franja: Literal["un_metro", "un_nervio"]
+    vanos: List[FlechaVano]
+    vano_critico: int
+
+
+class ResultadoFlechaLosa(ResultadoMotor):
+    valor: ValorFlechaLosa
+
+
 class ValorLosaUnaDireccion(_Valor):
     espesor_mm: float
     espesor_minimo_tabla_mm: float
@@ -148,9 +184,10 @@ class ValorLosaUnaDireccion(_Valor):
                                        "basta, deflexiones. False si la deflexión queda pendiente (#713)")
     factible_resistencia: Optional[bool] = Field(None, description="Flexión, cortante y punzonamiento implementados; "
                                                                    "None si no se calculó")
-    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "no_evaluado"] = Field(
+    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "no_evaluado", "cumple_calculada", "no_cumple_calculada"] = Field(
         "no_evaluado", description="cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; "
-                                   "pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)")
+                                   "pendiente = falta la fracción de viva permanente; *_calculada = con C.9.5.2")
+    flecha: Optional[ValorFlechaLosa] = Field(None, description="Solo si hizo falta calcularla")
     motivo_no_factible: Optional[str] = None
     secciones: List[SeccionLosa]
     cortantes: List[CortanteLosa]

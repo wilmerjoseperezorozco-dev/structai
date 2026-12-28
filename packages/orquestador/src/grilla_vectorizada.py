@@ -95,9 +95,11 @@ def analizar_lote(tpl: Plantilla, *, b_mm: np.ndarray, h_mm: np.ndarray, Ec: flo
                   carga_muerta: float, carga_viva: float, peso_unit: float, c1_m: float,
                   fuerzas_e: Optional[np.ndarray], alturas_piso_m: tuple[float, ...], combinaciones: dict,
                   r_deriva: float = 1.0, nx: int = 1, pesos: Optional[np.ndarray] = None,
-                  chunk: int = CHUNK, con_columnas: bool = False) -> ResultadoLote:
+                  chunk: int = CHUNK, con_columnas: bool = False,
+                  pesos_columna: Optional[tuple[float, ...]] = None) -> ResultadoLote:
     """Analiza N secciones. fuerzas_e: (N, n_niveles) fuerzas laterales de diseño (ya divididas por R) o None.
 
+    pesos_columna: peso propio (kN) de una columna de cada nivel; entra en D como carga vertical en su cabeza.
     r_deriva: factor que convierte el desplazamiento por E en el de las fuerzas elásticas con I=1 (R·Sa_deriva/Sa).
     """
     b_mm, h_mm = np.asarray(b_mm, dtype=float), np.asarray(h_mm, dtype=float)
@@ -126,6 +128,10 @@ def analizar_lote(tpl: Plantilla, *, b_mm: np.ndarray, h_mm: np.ndarray, Ec: flo
         F = np.zeros((n, tpl.ndof, ncasos))
         F[:, :, 0] = wD[:, None] * tpl.F_unit[None]
         F[:, :, 1] = wL[:, None] * tpl.F_unit[None]
+        if pesos_columna is not None:
+            for w, nodos in zip(pesos_columna, tpl.niveles, strict=True):
+                for nd in nodos:
+                    F[:, 3 * nd + 1, 0] -= w
         if con_sismo:
             fe = fuerzas_e[sl]
             for j, nodos in enumerate(tpl.niveles):

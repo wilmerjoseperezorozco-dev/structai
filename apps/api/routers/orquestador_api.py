@@ -48,7 +48,8 @@ from dag_proyecto.flujo import AlmacenAcotado, Flujo, Paso, huella_de_archivos  
 # caché deja de responder con resultados viejos (#193). Caché del proceso, acotada; compartida entre instancias es otra decisión.
 _P = ROOT / "packages"
 VERSION_MOTORES = huella_de_archivos(_P / "orquestador" / "src", _P / "motor-concreto" / "src", _P / "motor-apu" / "src",
-                                     _P / "motor-geopot" / "src", _P / "contrato-motor" / "contrato_motor")
+                                     _P / "motor-geopot" / "src", _P / "motor-analisis" / "src",
+                                     _P / "contrato-motor" / "contrato_motor")
 VERSION_NORMA = huella_de_archivos(_P / "motor-geopot" / "data", _P / "motor-apu" / "data", patron="*.json")
 CACHE_PORTICO = AlmacenAcotado(max_artefactos=128)
 
