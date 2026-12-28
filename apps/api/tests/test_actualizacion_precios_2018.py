@@ -70,3 +70,9 @@ def test_el_chat_muestra_el_ano_y_el_estimado_sin_cambiar_el_precio():
     p = rag.PrecioResult(tipo="insumo", nombre="CONCRETO CORRIENTE 3000 PSI", unidad="m³", precio=274_571, precio_solo_mano_obra=None, region="Barranquilla",
                          tipo_fuente="catalogo_structai", fecha_captura="2026-08-08", item_codigo=None, categoria_fuente=None, score=1.0)
     assert "precio de 2018" in p.fecha_y_estimado and "$520.000" in p.fecha_y_estimado and p.precio == 274_571
+
+
+@pytest.mark.parametrize("nombre", ["A.C.P.M. BARRANQUILLA", "ACPM", "GASOLINA CORRIENTE", "COMBUSTIBLE DIESEL"])
+def test_un_combustible_no_se_estima(nombre):
+    """El chat advierte «NO usarlo»: dar además una cifra estimada, la mitad de la real, lo contradice."""
+    assert ap.estimar(nombre, "gl", 3732, "catalogo_structai") is None
