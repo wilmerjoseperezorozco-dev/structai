@@ -17,7 +17,7 @@ TOLERANCIA = {"elementos_finitos": 1.5, "volumenes_finitos": 2.0, "diferencias_f
 
 def _mag(nombre, unidad, calc, ref, base=None) -> Magnitud:
     return Magnitud(nombre=nombre, unidad=unidad, calculado=float(calc), referencia=float(ref),
-                    error_porcentaje=float(100 * (calc - ref) / abs(ref if base is None else base)))
+                    error_porcentaje=float(100 * (calc - ref) / abs(ref if base is None else base)), fiable=False)   # se decide al final
 
 
 def _perfil(eje, magnitud, x, c, r) -> Perfil:
@@ -192,12 +192,18 @@ def modelo_numerico(s: SolicitudModeloNumerico) -> ResultadoModeloNumerico:
     problema, res, conv, perf, ref, lect, sup, ec, estable = r
     tol = TOLERANCIA[fam]
     ult = conv[-1].error_porcentaje
-    fiable = estable and ult is not None and ult <= tol
+    malla_ok = estable and ult is not None and ult <= tol
+    res = [m.model_copy(update={"fiable": estable and abs(m.error_porcentaje) <= tol}) for m in res]
+    malos = [m for m in res if not m.fiable]
+    fiable = malla_ok and not malos                                  # #1632, #1633: cuenta cada resultado, no solo la malla
     adv = []
     if not estable:
         adv.append("Cálculo inestable con los datos pedidos: no use ese paso.")
-    elif not fiable:
+    elif not malla_ok:
         adv.append(f"Con la división más fina el error es {ult:.1f} %, más de {tol:g} %: tome el resultado como cualitativo.")
+    if estable and malos:
+        adv.append("No tome como fiable: " + "; ".join(f"{m.nombre} (error {m.error_porcentaje:+.1f} %)" for m in malos)
+                   + f". La tolerancia es {tol:g} %.")
     if fam in ("volumenes_finitos", "sin_malla") and abs(res[1].error_porcentaje) > 5:
         adv.append(f"El frente queda a {res[1].error_porcentaje:+.0f} % de la solución exacta: no lo use para tiempos de evacuación.")
     return ResultadoModeloNumerico(

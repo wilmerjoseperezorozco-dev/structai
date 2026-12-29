@@ -31,7 +31,10 @@ class SolicitudMedidorPresion(Entrada):
     tipo: Literal["venturi", "boquilla", "placa_orificio"]
     diametro_tuberia_m: float = Field(gt=0, le=20)
     diametro_garganta_m: float = Field(gt=0, le=20)
-    diferencia_presion_pa: float = Field(gt=0, le=1e8, description="p₁ − p₂ corregida por elevación")
+    diferencia_presion_pa: float = Field(gt=0, le=1e8, description="Diferencia piezométrica: (p₁ + ρ·g·z₁) − (p₂ + ρ·g·z₂). "
+                                         "En un equipo horizontal es p₁ − p₂")
+    desnivel_garganta_m: Optional[float] = Field(None, ge=-1000, le=1000, description="z₂ − z₁: positivo si la garganta queda más "
+                                                 "alta que la toma de entrada. Sin dato se supone horizontal")
     presion_entrada_pa_abs: float = Field(gt=0, le=PRESION_MAX)
     presion_vapor_pa_abs: float = Field(ge=0, le=PRESION_MAX, description="Del líquido a su temperatura")
     coeficiente_descarga: float = Field(gt=0, le=1.0, description="C sin incluir 1/√(1 − β⁴)")
@@ -41,9 +44,14 @@ class SolicitudMedidorPresion(Entrada):
     def _geom(self):
         if self.diametro_garganta_m >= self.diametro_tuberia_m:
             raise ValueError("La garganta debe ser menor que la tubería")
-        if self.presion_entrada_pa_abs <= self.diferencia_presion_pa:
-            raise ValueError("p₁ absoluta debe ser mayor que la diferencia de presión: p₂ no puede ser negativa")
+        if self.presion_garganta() <= 0:
+            raise ValueError("p₁ absoluta debe ser mayor que la caída hasta la garganta: p₂ no puede ser negativa")
         return self
+
+    def presion_garganta(self) -> float:
+        """Presión física en la garganta: la que decide si el líquido cavita (#1242)."""
+        peso = self.propiedades.densidad_kg_m3 * self.propiedades.gravedad_m_s2
+        return self.presion_entrada_pa_abs - self.diferencia_presion_pa - peso * (self.desnivel_garganta_m or 0.0)
 
 
 class ResultadoMedidorPresion(Entrada):
@@ -62,13 +70,13 @@ def resolver_medidor_presion(s: SolicitudMedidorPresion) -> ResultadoMedidorPres
     rho, mu = s.propiedades.densidad_kg_m3, s.propiedades.viscosidad_dinamica_pa_s
     D, d, dp = s.diametro_tuberia_m, s.diametro_garganta_m, s.diferencia_presion_pa
     beta, a1, a2 = d / D, math.pi * D * D / 4, math.pi * d * d / 4
-    p2 = s.presion_entrada_pa_abs - dp
+    p2 = s.presion_garganta()
     if p2 <= s.presion_vapor_pa_abs:
         raise ValueError(f"Abstención: la garganta queda a {p2:.4g} Pa abs, en o bajo la presión de vapor: cavita")
     qi = a2 * math.sqrt(2 * dp / (rho * (1 - beta ** 4)))
     q = s.coeficiente_descarga * qi
     e = energia_entre_secciones(s.propiedades, Continuidad(caudal_m3_s=qi, area_1_m2=a1, area_2_m2=a2),
-                                s.presion_entrada_pa_abs, 0.0, 0.0, 0.0)
+                                s.presion_entrada_pa_abs, 0.0, s.desnivel_garganta_m or 0.0, 0.0)
     res = abs(e.presion_2_pa_abs - p2) / dp
     if res > 1e-6:
         raise ValueError(f"Abstención: la ecuación de energía no devuelve la presión medida ({res:.2e})")

@@ -101,7 +101,7 @@ def filtracion_contrato(s: SolicitudFiltracion) -> ResultadoFiltracionMotor:
 def red_flujo_contrato(s: SolicitudRedFlujo) -> ResultadoRedFlujoMotor:
     v = resolver_red_flujo(s)
     adv = list(v.advertencias)
-    if v.factor_seguridad_sifonamiento < 2 or v.factor_seguridad_levantamiento < 1.5:
+    if v.factor_seguridad_sifonamiento < 2 or (v.factor_seguridad_levantamiento is not None and v.factor_seguridad_levantamiento < 1.5):
         adv.append("Factores de seguridad bajos frente a los valores habituales (sifonamiento ≥ 2–3, levantamiento ≥ 1,5).")
     return ResultadoRedFlujoMotor(
         valor=v, unidad_si="q en m³/s por metro de ancho, cargas en m",
@@ -109,7 +109,7 @@ def red_flujo_contrato(s: SolicitudRedFlujo) -> ResultadoRedFlujoMotor:
         referencia_normativa=_REF_FLUJO,
         supuestos=["Estrato homogéneo (anisotropía kx, kz) sobre base impermeable; tablestaca delgada e impermeable.",
                    "Bordes laterales impermeables a la distancia declarada; flujo estacionario."],
-        en_borde_dominio=False, advertencias=adv)
+        en_borde_dominio=v.factor_seguridad_levantamiento is None, advertencias=adv)
 
 
 # ───────── F2: empujes ─────────

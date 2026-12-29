@@ -124,8 +124,11 @@ def exponente_k(T: float) -> float:
     return 2.0
 
 
-def r_reducido(capacidad: str, *, phi_a: float = 1.0, phi_p: float = 1.0, phi_r: float = 1.0) -> float:
-    """R = φa·φp·φr·R0 (A.3.3-1) para pórticos de concreto."""
+def r_reducido(capacidad: str, *, sistema: str = "porticos_concreto", phi_a: float = 1.0, phi_p: float = 1.0, phi_r: float = 1.0) -> float:
+    """R = φa·φp·φr·R0 (A.3.3-1). Solo está cargado el R0 de pórticos de concreto: con otro sistema se rechaza (#1628)."""
+    if sistema != "porticos_concreto":
+        raise ValueError(f"No hay R0 cargado para '{sistema}': los de este módulo son de pórticos de concreto (Tabla A.3-3). "
+                         "Use el R0 de la tabla del Capítulo A.3 que corresponda a su sistema, material y capacidad")
     if capacidad not in R0_PORTICO_CONCRETO:
         raise ValueError(f"capacidad '{capacidad}' no válida: {tuple(R0_PORTICO_CONCRETO)}")
     for nombre, f in (("φa", phi_a), ("φp", phi_p), ("φr", phi_r)):
@@ -201,7 +204,7 @@ def cortante_basal(*, aa: float, av: float, perfil: str, capacidad: str, pesos_n
     T = periodo_aproximado(alturas_nivel_m[-1], sistema)
     tc, tl = periodos_espectro(aa, av, fa, fv)
     sa = sa_espectro(T, aa, av, fa, fv, I)
-    r = r_reducido(capacidad, phi_a=phi_a, phi_p=phi_p, phi_r=phi_r)
+    r = r_reducido(capacidad, sistema=sistema, phi_a=phi_a, phi_p=phi_p, phi_r=phi_r)
     exigir_magnitud(peso_base_kn, "peso_base_kn", minimo=0.0, minimo_incluido=True)
     w = float(sum(pesos_nivel_kn)) + peso_base_kn
     vs = sa * w                                   # Vs = Sa·g·M = Sa·W

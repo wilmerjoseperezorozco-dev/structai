@@ -92,6 +92,33 @@ def test_venturi():
         medidor_presion_contrato(venturi(diferencia_presion_pa=199_000))
 
 
+def test_venturi_vertical_usa_la_presion_fisica_1242():
+    """Garganta 10 m más alta, Δp piezométrica 50 kPa: p₂ = 200 000 − 50 000 − 1000·g·10; el caudal no cambia."""
+    g = AGUA.gravedad_m_s2
+    kw = dict(presion_entrada_pa_abs=200_000, diferencia_presion_pa=50_000)
+    v, h = (medidor_presion_contrato(venturi(**kw, **e)).valor for e in (dict(desnivel_garganta_m=10), {}))
+    assert v.presion_garganta_pa_abs == pytest.approx(150_000 - 1e4 * g) and h.presion_garganta_pa_abs == pytest.approx(150_000)
+    assert v.caudal_m3_s == h.caudal_m3_s and v.residuo_relativo < 1e-9
+    with pytest.raises(ValueError, match="cavita"):
+        medidor_presion_contrato(venturi(**kw, desnivel_garganta_m=10, presion_vapor_pa_abs=60_000))
+    with pytest.raises(ValidationError):
+        venturi(**kw, desnivel_garganta_m=20)
+
+
+def test_diametro_con_tuberia_muy_rugosa_ida_y_vuelta_1242():
+    """ε = 3,7 mm: el diámetro mínimo del motor queda fuera de Moody y antes dividía por cero."""
+    from motor_fluidos.tuberias import SolicitudTuberia, resolver_tuberia
+    agua = PropiedadesFluido(densidad_kg_m3=1000, viscosidad_dinamica_pa_s=0.001, gravedad_m_s2=AGUA.gravedad_m_s2, fuente_propiedades="caso")
+    base = dict(fluido_newtoniano=True, propiedades=agua, longitud_m=100, rugosidad_m=0.0037, fuente_rugosidad="caso", caudal_m3_s=0.1)
+    for d in (0.08, 0.5, 2.0):
+        ida = resolver_tuberia(SolicitudTuberia(**base, incognita="perdida", diametro_m=d))
+        h = ida.perdida_total_m
+        vuelta = resolver_tuberia(SolicitudTuberia(**base, incognita="diametro", perdida_disponible_m=h))
+        assert vuelta.diametro_m == pytest.approx(d, rel=1e-6)
+    with pytest.raises(ValueError, match="Abstención"):
+        resolver_tuberia(SolicitudTuberia(**base, incognita="diametro", perdida_disponible_m=1e4))
+
+
 def orificio(**kw):
     base = dict(forma="circular", alto_m=0.1, carga_centro_m=2, sumergido=False, gravedad_m_s2=G,
                 coeficiente_descarga=0.61, fuente_coeficiente="caso")

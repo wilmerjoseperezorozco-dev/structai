@@ -59,3 +59,11 @@ def test_ifc_sin_unidad_de_longitud_se_rechaza(tmp_path):
     ruta, _, _ = _ifc(tmp_path, None, con_unidad=False)
     with pytest.raises(ValueError, match="unidad de longitud"):
         InfracortexEngine(ruta)
+
+
+def test_el_guid_debe_ser_de_una_viga_y_de_una_columna_681(tmp_path):
+    ruta, gc, gv = _ifc(tmp_path, None)
+    motor = InfracortexEngine(ruta)
+    for viga, columna in ((gc, gc), (gv, gv), (gc, gv)):
+        with pytest.raises(ValueError, match="se esperaba un Ifc"):
+            motor.extraer_topologia_nudo(viga, columna)

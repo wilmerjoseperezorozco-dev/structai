@@ -32,6 +32,8 @@ _ADV_DEMANDA = ("Esta demanda de plantilla (cargas tributarias de una columna) n
                 "verifica con 1.25·fy·As de las vigas (C.21.7.2.1).")
 _ADV_CONFINAMIENTO = ("γ se clasifica con los anchos de las vigas que usted da: una cara confina solo si la viga cubre al "
                       "menos 3/4 de ella (C.21.7.4.1). Sin vigas ortogonales esas caras cuentan como no confinadas.")
+_ADV_CENTRADA = ("Se supuso la viga centrada en la columna. Si su eje queda a un lado, dé x_mm: el ancho efectivo baja a 2·x "
+                 "(C.21.7.4.1) y el nudo resiste menos.")
 _ADV_FIRMA = "La verificación orienta y no autoriza: el diseño del nudo lo hace y lo firma el ingeniero."
 _ADV_ZONA = ("Amenaza sísmica fija del Atlántico (Aa = 0.15, Av = 0.20) y un solo perfil de suelo: no use este "
              "resultado en otro municipio ni sin el estudio de suelos.")
@@ -62,7 +64,7 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int, altura_piso
                     f"{n} {'—' if v is None else f'{v:g}'}" for n, v in (("otro lado", e.bw_otro_lado),
                                                                        ("ortogonal 1", e.bw_ortogonal_1),
                                                                        ("ortogonal 2", e.bw_ortogonal_2))),
-                "viga centrada en la columna" if e.x_mm is None else f"eje de la viga a {e.x_mm:g} mm del lado de la columna",
+                "viga centrada en la columna (no se dio x_mm)" if e.x_mm is None else f"eje de la viga a {e.x_mm:g} mm del lado de la columna",
                 f"Vcol = {e.vcol_kn:g} kN dado por el usuario" + (" (se adoptó Vcol = 0 kN: no se descuenta cortante de columna)" if e.vcol_kn == 0 else "")]
 
     out: dict[str, ResultadoMotor] = {}
@@ -91,7 +93,7 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int, altura_piso
             ecuacion="Vu = 1.25·fy·máx(As⁻izq + As⁺der; As⁻der + As⁺izq) − Vcol; φVn = 0.85·γ·√f'c·hc·bj",
             referencia_normativa=_REF_NUDO, supuestos=sup_nudo,
             en_borde_dominio=bool(0.9 <= u <= 1.1),
-            advertencias=[_ADV_CONFINAMIENTO, _ADV_FIRMA])
+            advertencias=[_ADV_CONFINAMIENTO] + ([_ADV_CENTRADA] if e.x_mm is None else []) + [_ADV_FIRMA])
         out["refuerzo_transversal_nudo"] = ResultadoMotor(
             valor={"s_mm": chequeo["s_nudo_mm"], "juegos_en_nudo": chequeo["juegos_en_nudo"],
                    "Ash_req_mm2": chequeo["Ash_req_mm2"], "Ash_prov_mm2": chequeo["Ash_prov_mm2"],

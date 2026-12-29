@@ -56,6 +56,9 @@ class InfracortexVisionSensor:
     ) -> list[DeteccionEstribo]:
         """Registra posiciones Y marcadas por el usuario (px). No detecta nada: confianza None, procedencia manual."""
         w = imagen.shape[1]
+        orden = sorted(float(y) for y in posiciones_y_px)
+        if any(b - a < 1.0 for a, b in zip(orden, orden[1:])):
+            raise ValueError("Hay dos marcas en el mismo sitio (a menos de 1 px): cada estribo se marca una sola vez")
         return [
             DeteccionEstribo(
                 id=i,

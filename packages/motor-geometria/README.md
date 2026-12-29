@@ -12,7 +12,7 @@ Base geométrica de los demás motores (#1282, fases G0 y G1): conversión exact
 | Normas y métodos | Geometría y trigonometría plana: ley de senos, ley de cosenos, ley de tangentes, Mollweide, Herón; 360° = 400 gon = 2π rad |
 | Endpoints | 4 (4 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 26 funciones en 1 archivos |
+| Pruebas del paquete | 29 funciones en 1 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

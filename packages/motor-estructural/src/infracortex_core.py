@@ -70,6 +70,11 @@ class InfracortexEngine:
         """
         viga    = self.model.by_guid(guid_viga)
         columna = self.model.by_guid(guid_columna)
+        for nombre, e, clase in (("guid_viga", viga, "IfcBeam"), ("guid_columna", columna, "IfcColumn")):
+            if not e.is_a(clase):                         # #681: antes un muro o la misma columna pasaban como viga
+                raise ValueError(f"{nombre} es un {e.is_a()} y se esperaba un {clase}")
+            if e.ObjectPlacement is None:
+                raise ValueError(f"{nombre} no tiene ubicación (ObjectPlacement) en el IFC")
 
         m_viga    = ifcopenshell.util.placement.get_local_placement(viga.ObjectPlacement)
         m_columna = ifcopenshell.util.placement.get_local_placement(columna.ObjectPlacement)

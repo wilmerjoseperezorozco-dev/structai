@@ -17,6 +17,8 @@ _SUPUESTOS = [
     "signos difieren): cada combinación de B.2 que importe debe entrar como su propia fila.",
     "Las fuerzas Fs vienen del método de la fuerza horizontal equivalente (A.4) o del análisis dinámico (A.5) que hizo el "
     "ingeniero (A.10.4.2.5); con seguridad limitada, el Ae lo toma del Apéndice A-4 (no está cargado en el motor).",
+    "Resultado condicionado: el motor no sabe con qué espectro, municipio ni método se calcularon Fs y las derivas, ni si son "
+    "los del nivel de seguridad declarado (A.10.4.2.1 y A.10.4.2.2). Cambiar el nivel aquí no recalcula las demandas.",
     "El índice de la estructura es el máximo entre los elementos marcados como críticos para la estabilidad general "
     "(A.10.4.3.2); la importancia relativa de cada elemento (A.10.4.3.1 b) la juzga el ingeniero al marcarlos.",
     "No se modelan las metodologías alternas de A.10.4.4 (ASCE 31, ATC-40, FEMA 178), la ampliación (A.10.7, A.10.8) ni "
