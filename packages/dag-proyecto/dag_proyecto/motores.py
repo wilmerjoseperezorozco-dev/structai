@@ -76,7 +76,8 @@ def version_nodo(nombre: str) -> str:
     comunes = (_PAQUETES / "contrato-motor" / "contrato_motor", Path(__file__))
     h = huella_de_archivos(*(_PAQUETES / r for r in _FUENTES[nombre]), *comunes)
     datos = [_PAQUETES / r for r in _DATOS.get(nombre, ())]
-    return h[:24] + (huella_de_archivos(*datos, patron="*.json")[:8] if datos else "")
+    # la huella de los datos va completa: con 8 caracteres dos contenidos distintos podían dar la misma versión (#150)
+    return h[:24] + (huella_de_archivos(*datos, patron="*.json") if datos else "")
 
 
 def _cargar(carpeta: str, alias: str) -> ModuleType:

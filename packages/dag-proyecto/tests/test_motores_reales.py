@@ -113,3 +113,15 @@ def test_la_version_del_nodo_es_la_huella_de_su_codigo(monkeypatch, tmp_path):
     v2 = m.version_nodo("zapata")
     m.version_nodo.cache_clear()
     assert v1 != v2
+
+
+def test_la_huella_de_los_datos_no_se_trunca(monkeypatch):
+    """#150: dos contenidos cuyas huellas solo coinciden en los 8 primeros caracteres son versiones distintas."""
+    from dag_proyecto import motores as m
+    versiones = []
+    for cola in ("a", "b"):
+        monkeypatch.setattr(m, "huella_de_archivos", lambda *_r, **_k: "0" * 8 + cola * 56)
+        m.version_nodo.cache_clear()
+        versiones.append(m.version_nodo("orquestador"))
+    m.version_nodo.cache_clear()
+    assert versiones[0][:32] != versiones[1][:32] and versiones[0][32:] != versiones[1][32:]

@@ -66,6 +66,7 @@ def test_fuentes_con_fecha_real_conservan_su_fecha(tipo: str) -> None:
 def test_precio_cero_no_es_precio() -> None:
     assert not pv.precio_utilizable(0.0, None)
     assert not pv.precio_utilizable(None, None)
+    assert not pv.precio_utilizable(float("nan"), None) and not pv.precio_utilizable(float("inf"), float("nan"))
     assert pv.precio_utilizable(3731.82, None)
     assert pv.precio_utilizable(None, 120000.0)   # solo mano de obra si es un dato
 

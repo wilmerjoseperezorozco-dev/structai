@@ -90,7 +90,8 @@ def detectar_anomalias(req: ProjectSeriesRequest) -> dict:
     faltan = [s for s, v in zip(proj.snapshots, series) if v is None]
     if faltan:                                                  # #705: no se buscan anomalías en una serie con huecos
         return {"error": f"{req.kpi.upper()} no definido en {len(faltan)} períodos: "
-                         + "; ".join(f"{s.period}: {s.ppi_motivo}" for s in faltan)}
+                         + "; ".join(f"{s.period}: " + (s.ppi_motivo if req.kpi == "ppi" else
+                                                         "costo real AC = 0" if req.kpi == "cpi" else "valor planeado PV = 0") for s in faltan)}
     idx = detect_anomalies(series, threshold=req.anomaly_threshold)
     zmax = z_maximo_posible(len(series))
     evaluable = zmax > req.anomaly_threshold

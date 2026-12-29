@@ -8,6 +8,7 @@ El cemento, la soldadura y el desencofrante quedaron fuera del rango: no se esti
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -47,7 +48,7 @@ class Estimacion:
 
 def estimar(nombre: str, unidad: Optional[str], precio: Optional[float], tipo_fuente: Optional[str], tipo: str = "insumo") -> Optional[Estimacion]:
     """None si el precio no es de 2018, es un porcentaje, la fila está mal leída o el índice ya falló en ese insumo."""
-    if tipo_fuente not in FUENTES_2018 or not precio or precio <= 0 or (unidad or "").strip() == "%" or len(nombre) > _LARGO_NOMBRE:
+    if tipo_fuente not in FUENTES_2018 or not precio or not math.isfinite(precio) or precio <= 0 or (unidad or "").strip() == "%" or len(nombre) > _LARGO_NOMBRE:
         return None
     indices, texto = _F["indices"], nombre.strip()
     if tipo != "actividad":
