@@ -44,7 +44,9 @@ def test_lo_no_comprobado_no_lleva_rango_y_lo_dice(nombre):
 
 
 @pytest.mark.parametrize("args", [("ARENA", "m³", 10_000, "invias_regional"), ("ARENA", "m³", 10_000, None), ("HERRAMIENTA MENOR", "%", 548.7, "catalogo_structai"),
-                                  ("ARENA", "m³", 0, "catalogo_structai"), ("ARENA", "m³", None, "catalogo_structai"), ("X" * 61, "un", 10, "catalogo_structai")])
+                                  ("ARENA", "m³", 0, "catalogo_structai"), ("ARENA", "m³", None, "catalogo_structai"), ("X" * 61, "un", 10, "catalogo_structai"),
+                                  ("CONCRETO CORRIENTE 3000 PSI", "m³", float("nan"), "catalogo_structai"),
+                                  ("CONCRETO CORRIENTE 3000 PSI", "m³", float("inf"), "catalogo_structai")])
 def test_no_estima_lo_que_no_es_un_precio_de_2018(args):
     assert ap.estimar(*args) is None
 

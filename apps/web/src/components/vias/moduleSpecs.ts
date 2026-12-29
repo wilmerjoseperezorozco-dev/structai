@@ -251,6 +251,7 @@ function parseEdadResistencia(text: string): Record<string, number> {
     if (!l) return;
     const partes = l.split(",").map((v) => v.trim());
     const [edad, valor] = partes.map(Number);
+    if (String(edad) in result) throw new Error(`La edad de ${edad} días está dos veces: deja un solo valor por edad.`);
     if (partes.length !== 2 || partes.some((p) => p === "") || !Number.isFinite(edad) || !Number.isFinite(valor)) errores.push(i + 1);
     else result[String(edad)] = valor;
   });

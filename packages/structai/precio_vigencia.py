@@ -16,6 +16,7 @@ Este modulo es puro (sin red ni base de datos) para poder probarse solo.
 """
 from __future__ import annotations
 
+import math
 import re
 from typing import Optional
 
@@ -93,6 +94,4 @@ def advertencia_plausibilidad(nombre: str, unidad: Optional[str], precio: Option
 def precio_utilizable(precio: Optional[float], precio_solo_mano_obra: Optional[float]) -> bool:
     """Un precio 0 (o ausente sin mano de obra) no es un precio: son filas
     placeholder, p. ej. 'A.C.P.M. BOGOTA' = 0 guardado con region Barranquilla."""
-    if precio is not None and precio > 0:
-        return True
-    return precio_solo_mano_obra is not None and precio_solo_mano_obra > 0
+    return any(p is not None and math.isfinite(p) and p > 0 for p in (precio, precio_solo_mano_obra))

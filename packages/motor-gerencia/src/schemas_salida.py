@@ -46,8 +46,8 @@ class SnapshotKPIResponse(BaseModel):
     pv: float
     ev: float
     ac: float
-    cpi: float
-    spi: float
+    cpi: Optional[float]
+    spi: Optional[float]
     qpi: float
     ppi: Optional[float]
     sv: float
@@ -67,8 +67,8 @@ class FilaPortafolio(BaseModel):
     name: str
     type: str
     icon: str
-    cpi: float
-    spi: float
+    cpi: Optional[float]
+    spi: Optional[float]
     qpi: float
     ppi: Optional[float]
     ppi_motivo: Optional[str] = None
@@ -123,19 +123,20 @@ class PortafolioResponse(BaseModel):
 # ── ML sobre la serie de una obra ──────────────────────────────────────────
 
 class RiesgoResponse(BaseModel):
-    score: float
+    score: Optional[float] = Field(description="None si no hay base para calcularlo")
     level: str
     factors: List[str]
 
 
 class ForecastResponse(BaseModel):
-    """KPIs proyectados (acotados a [0.5, 1.5]) y el R² de cada regresión lineal."""
-    cpi: List[float]
-    cpi_r2: float
-    spi: List[float]
-    spi_r2: float
+    """KPIs proyectados por regresión lineal (nunca menores que 0; el QPI, no mayor que 1) y su R². None: el índice no está
+    definido en algún período, o la serie es constante y el R² no existe."""
+    cpi: Optional[List[float]] = None
+    cpi_r2: Optional[float] = None
+    spi: Optional[List[float]] = None
+    spi_r2: Optional[float] = None
     qpi: List[float]
-    qpi_r2: float
+    qpi_r2: Optional[float] = None
     ppi: Optional[List[float]] = None
     ppi_r2: Optional[float] = None
 

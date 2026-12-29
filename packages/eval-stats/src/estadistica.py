@@ -28,6 +28,24 @@ ALFA_NORMALIDAD = 0.05
 MIN_CLUSTERS = 30
 
 
+def _exigir_nivel(nivel: float) -> None:
+    if not 0.0 < nivel < 1.0:                                                                                 # #872
+        raise ValueError(f"el nivel de confianza debe estar entre 0 y 1, sin incluirlos; se recibió {nivel!r}")
+
+
+def _exigir_remuestreos(n) -> None:
+    if isinstance(n, bool) or n != int(n) or n < 1:
+        raise ValueError(f"n_remuestreos debe ser un entero positivo; se recibió {n!r}")
+
+
+def _a_vector(valores) -> np.ndarray:
+    """Un valor por pregunta. Una matriz mezclaba filas con valores y daba −1 faltantes (#95)."""
+    arr = _a_float(valores)
+    if arr.ndim != 1:
+        raise ValueError("se espera un vector: un valor por pregunta. Si hay réplicas, promédielas antes por pregunta")
+    return arr
+
+
 def _a_float(valores) -> np.ndarray:
     """NaN es «faltante»; ±inf no es una observación y se rechaza (#872)."""
     arr = np.asarray(valores, dtype=float)
@@ -37,7 +55,7 @@ def _a_float(valores) -> np.ndarray:
 
 
 def _validos(valores) -> np.ndarray:
-    arr = _a_float(valores)
+    arr = _a_vector(valores)
     return arr[~np.isnan(arr)]
 
 
@@ -47,6 +65,8 @@ def _bootstrap_ic(v: np.ndarray, *, nivel: float, n_remuestreos: int, semilla: i
 
     Con un solo valor, o con todos iguales, no hay variabilidad que remuestrear: el IC es NaN con método "no_estimable".
     Antes salía (media, media), un ancho cero que se leía como precisión perfecta (#960)."""
+    _exigir_nivel(nivel)
+    _exigir_remuestreos(n_remuestreos)
     n = len(v)
     if n == 0:
         return (math.nan, math.nan, "no_estimable")
@@ -75,7 +95,7 @@ def resumen(valores, *, nivel: float = NIVEL, n_remuestreos: int = N_REMUESTREOS
             semilla: int = SEMILLA) -> dict:
     """media ± DE, mediana, IC bootstrap y -- lo más importante -- cuántos
     valores eran válidos de verdad."""
-    arr = _a_float(valores)
+    arr = _a_vector(valores)
     v = arr[~np.isnan(arr)]
     n_total, n = len(arr), len(v)
     out = {
@@ -102,7 +122,7 @@ def banda_sensibilidad_faltantes(valores, *, minimo: float = 0.0, maximo: float 
     """Cuánto podría moverse la media si los faltantes valieran lo peor o lo
     mejor posible. Si la banda es ancha, el promedio publicado depende de
     cuáles filas casualmente se pudieron calcular."""
-    arr = _a_float(valores)
+    arr = _a_vector(valores)
     obs_fin = arr[~np.isnan(arr)]
     if not (math.isfinite(minimo) and math.isfinite(maximo) and minimo <= maximo):
         raise ValueError("la banda exige minimo <= maximo, ambos finitos")
@@ -119,6 +139,7 @@ def banda_sensibilidad_faltantes(valores, *, minimo: float = 0.0, maximo: float 
 
 def ic_wilson(k: int, n: int, *, nivel: float = NIVEL) -> tuple[float, float]:
     """IC de Wilson para una proporción k/n (mejor que el normal con n chico)."""
+    _exigir_nivel(nivel)
     if k != int(k) or n != int(n) or n < 0 or not 0 <= k <= n:
         raise ValueError(f"conteo imposible: {k} de {n}")
     if n == 0:
@@ -136,6 +157,8 @@ def bootstrap_por_cluster(valores, clusters, *, nivel: float = NIVEL, n_remuestr
     El estimando es la media PONDERADA POR OBSERVACIONES (no la media de medias). Con pocos clústeres el intervalo
     percentil queda corto: `scripts/evaluacion/cobertura_clusters_994.py` mide cuánto. Por debajo de MIN_CLUSTERS el resultado sale con
     `fiable = False` y una advertencia (#994)."""
+    _exigir_nivel(nivel)
+    _exigir_remuestreos(n_remuestreos)
     v = _a_float(valores)
     lista = list(clusters)
     if v.ndim != 1 or len(lista) != len(v):
@@ -244,7 +267,9 @@ def comparar_pareado(a, b, *, nivel: float = NIVEL, alfa_normalidad: float = ALF
 def mcnemar_exacto(a, b, *, nivel: float = NIVEL) -> dict:
     """McNemar exacto (binomial) para dos clasificadores binarios sobre las mismas
     preguntas. a, b: 1/True = acierta. n10 = solo a acierta, n01 = solo b acierta.
-    Razón de momios = n01/n10 (>1: b gana más veces de las que pierde)."""
+    Razón de momios = n01/n10 (>1: b gana más veces de las que pierde).
+    Sin ningún par completo no hay contraste: p y las razones son NaN, no 1 (#95). Con pares y sin discordancias, p = 1."""
+    _exigir_nivel(nivel)
     a, b = _a_float(a), _a_float(b)
     if a.shape != b.shape or a.ndim != 1:
         raise ValueError("a y b deben tener la misma longitud (un valor por pregunta)")
@@ -260,11 +285,11 @@ def mcnemar_exacto(a, b, *, nivel: float = NIVEL) -> dict:
         "n_pares": n, "n11": n11, "n10_solo_a": n10, "n01_solo_b": n01, "n00": n00,
         "prop_a": (n11 + n10) / n if n else math.nan, "prop_b": (n11 + n01) / n if n else math.nan,
         "razon_momios": (n01 / n10) if n10 > 0 else (math.inf if n01 > 0 else math.nan),
-        "razon_momios_haldane": (n01 + 0.5) / (n10 + 0.5),
+        "razon_momios_haldane": (n01 + 0.5) / (n10 + 0.5) if n else math.nan,
     }
     res["diff_prop"] = res["prop_b"] - res["prop_a"] if n else math.nan
     if disc == 0:
-        res.update(p=1.0, rm_ic_inf=math.nan, rm_ic_sup=math.nan)
+        res.update(p=1.0 if n else math.nan, rm_ic_inf=math.nan, rm_ic_sup=math.nan)
         return res
     t = stats.binomtest(n01, disc, 0.5, alternative="two-sided")
     ci = t.proportion_ci(confidence_level=nivel, method="exact")
@@ -323,14 +348,14 @@ def rango_biserial(x, y) -> float:
 def holm(pvalores, *, m: int | None = None) -> list:
     """Corrección de Holm-Bonferroni. Una hipótesis sin p (None o NaN) se devuelve como None, pero sigue contando en la
     familia (#988): quitarla volvería más fácil declarar significativas a las demás. `m` fija otro tamaño de familia
-    (el preregistrado); por defecto es el número de hipótesis recibidas."""
+    (el preregistrado), nunca menor que las hipótesis recibidas: para dejar una fuera de la familia, no se pasa (#805)."""
     p = list(pvalores)
     idx = [i for i, x in enumerate(p) if x is not None and not (isinstance(x, float) and math.isnan(x))]
     if any(not 0.0 <= p[i] <= 1.0 for i in idx):                                                             # #872
         raise ValueError("los p-valores deben estar entre 0 y 1")
     m = len(p) if m is None else m
-    if m < len(idx):
-        raise ValueError(f"la familia (m = {m}) no puede ser menor que los p-valores disponibles ({len(idx)})")
+    if isinstance(m, bool) or m != int(m) or m < len(p):
+        raise ValueError(f"la familia (m = {m}) debe ser un entero no menor que las hipótesis recibidas ({len(p)})")
     ajustados = [None] * len(p)
     orden = sorted(idx, key=lambda i: p[i])
     maximo = 0.0

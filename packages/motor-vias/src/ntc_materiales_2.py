@@ -1699,17 +1699,20 @@ class MotorVerificacionNTC6008:
         Busca un término en la NTC 6008 y devuelve su definición
         """
         termino_busqueda = termino_busqueda.strip().lower()
-        for termino in self.conocimiento.terminos:
-            if termino_busqueda in termino.termino.lower():
-                return ResultadoVerificacionNTC6008(
-                    termino=termino.termino,
-                    encontrado=True,
-                    explicacion=termino.definicion,
-                    mensaje=(f"Término '{termino.termino}' encontrado en el glosario interno de StructAI sobre NTC 6008. "
-                             "La descripción es REFERENCIAL, no el texto literal de la norma: cotejar con la edición "
-                             "vigente antes de citarla (#906)"),
-                    timestamp=datetime.now().isoformat()
-                )
+        hallados = [t for t in self.conocimiento.terminos if termino_busqueda in t.termino.lower()]
+        hallados.sort(key=lambda t: t.termino.lower() != termino_busqueda)      # la coincidencia exacta va primero
+        otros = f". También coinciden: {'; '.join(t.termino for t in hallados[1:])}" if len(hallados) > 1 else ""
+        if hallados:
+            termino = hallados[0]
+            return ResultadoVerificacionNTC6008(
+                termino=termino.termino,
+                encontrado=True,
+                explicacion=termino.definicion,
+                mensaje=(f"Término '{termino.termino}' encontrado en el glosario interno de StructAI sobre NTC 6008. "
+                         "La descripción es REFERENCIAL, no el texto literal de la norma: cotejar con la edición "
+                         "vigente antes de citarla (#906)" + otros),
+                timestamp=datetime.now().isoformat()
+            )
         return ResultadoVerificacionNTC6008(
             termino=termino_busqueda,
             encontrado=False,

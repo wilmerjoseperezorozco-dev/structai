@@ -89,7 +89,9 @@ def test_portafolio(cliente, obras):
                                           ("ml/correlacion", mg.calcular_correlacion)])
 @pytest.mark.parametrize("obra", SERIES, ids=["sana", "alerta", "degenerada"])
 def test_ml(cliente, ruta, funcion, obra):
-    cuerpo = dict(project=obra, n_ahead=4, kpi="spi", anomaly_threshold=1.0)
+    # la obra degenerada empieza con PV = 0: su SPI no está definido y las anomalías se rechazan (#773); se mira su QPI
+    kpi = "qpi" if obra["id"] == "C" and ruta == "ml/anomalias" else "spi"
+    cuerpo = dict(project=obra, n_ahead=4, kpi=kpi, anomaly_threshold=1.0)
     _igual(cliente, ruta, cuerpo, funcion(mg.ProjectSeriesRequest(**cuerpo)))
 
 
@@ -108,6 +110,6 @@ def test_anomalias_detecta_algo_en_algun_caso(cliente):
             for o in SERIES for k in ("cpi", "spi", "qpi", "ppi")]
     hallados = [r.json()["indices_anomalos"] for r in resp if r.status_code == 200]
     assert any(hallados)
-    # #705: una serie con PPI no definido se rechaza con el motivo, no se analiza con huecos rellenados
+    # #705 y #773: una serie con un índice no definido se rechaza con el motivo, no se analiza con huecos rellenados
     for r in resp:
-        assert r.status_code == 200 or (r.status_code == 422 and "PPI no definido" in r.json()["detail"])
+        assert r.status_code == 200 or (r.status_code == 422 and "no definido en" in r.json()["detail"])
