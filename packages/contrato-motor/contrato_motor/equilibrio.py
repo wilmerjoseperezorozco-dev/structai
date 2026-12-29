@@ -4,7 +4,7 @@ Es el chequeo con que se cierra cualquier ejercicio de estática: las reacciones
 Aquí se calcula desde las cargas y las reacciones tal como las entrega el motor, sin reusar su sistema de ecuaciones,
 así que también detecta un error de ensamblaje, de signos o de cargas equivalentes.
 
-Convención: fuerzas en kN y momentos en kN·m; los momentos se toman respecto al origen global, en sentido antihorario
+Convención: fuerzas en kN y momentos en kN·m; `suma_m_knm` se toma respecto al origen global, en sentido antihorario
 positivo (eje z saliente). Cada fuerza se aplica en su punto: M_z = x·Fy − y·Fx + Mz.
 """
 from __future__ import annotations
@@ -15,6 +15,7 @@ from typing import Iterable, Tuple
 from pydantic import BaseModel, ConfigDict
 
 TOLERANCIA_RELATIVA = 1e-6     # ≈ 6 cifras: el solver resuelve con doble precisión y número de condición acotado
+TOLERANCIA_MAXIMA = 0.01
 
 Fuerza2D = Tuple[float, float, float, float, float]   # (x, y, Fx, Fy, Mz)
 
@@ -36,22 +37,26 @@ def equilibrio_2d(cargas: Iterable[Fuerza2D], reacciones: Iterable[Fuerza2D],
                   tolerancia: float = TOLERANCIA_RELATIVA) -> EquilibrioGlobal2D:
     """Residuo ΣF y ΣM de cargas + reacciones. El residuo relativo se normaliza por la suma de magnitudes (escala del
     problema), para que un pórtico de 10 kN y uno de 10 000 kN se juzguen igual."""
-    fx = fy = m = sf = sm = 0.0
+    if not 0 < tolerancia <= TOLERANCIA_MAXIMA:
+        raise ValueError(f"la tolerancia debe estar entre 0 y {TOLERANCIA_MAXIMA:g}: con más, un desequilibrio real pasaría por cierre")
+    fx = fy = m = ml = sf = sm = 0.0
     brazo = 0.0
     todas = [*cargas, *reacciones]
-    for x, y, _, _, _ in todas:
-        brazo = max(brazo, math.hypot(x, y))
+    xs, ys = [t[0] for t in todas] or [0.0], [t[1] for t in todas] or [0.0]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     for x, y, px, py, mz in todas:
         fx += px
         fy += py
-        mo = x * py - y * px + mz
-        m += mo
+        m += x * py - y * px + mz
+        dx, dy = x - cx, y - cy                              # el residuo se juzga desde el centro: no depende del origen (#1245)
+        brazo = max(brazo, math.hypot(dx, dy))
+        ml += dx * py - dy * px + mz
         sf += abs(px) + abs(py)
-        sm += abs(x * py) + abs(y * px) + abs(mz)
+        sm += abs(dx * py) + abs(dy * px) + abs(mz)
     sm = max(sm, sf * max(brazo, 1.0))
     if sf == 0.0 and sm == 0.0:
         rel = 0.0
     else:
-        rel = max(abs(fx) / sf if sf else 0.0, abs(fy) / sf if sf else 0.0, abs(m) / sm if sm else 0.0)
+        rel = max(abs(fx) / sf if sf else 0.0, abs(fy) / sf if sf else 0.0, abs(ml) / sm if sm else 0.0)
     return EquilibrioGlobal2D(suma_fx_kn=fx, suma_fy_kn=fy, suma_m_knm=m, escala_fuerza_kn=sf, escala_momento_knm=sm,
                               residuo_relativo=rel, tolerancia_relativa=tolerancia, cierra=bool(rel <= tolerancia))

@@ -79,7 +79,9 @@ class Verificacion(BaseModel):
 
     @property
     def razon(self) -> float:
-        return self.demanda / self.capacidad if self.capacidad else float("inf")
+        if self.capacidad:
+            return self.demanda / self.capacidad
+        return 0.0 if self.demanda <= 0 else float("inf")      # sin demanda ni capacidad no hay nada excedido (#826)
 
 
 class ElementoDisenado(BaseModel):

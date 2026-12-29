@@ -73,11 +73,17 @@ def compuerta_contrato(s: FuerzaHidrostatica) -> ResultadoCompuertaMotor:
     return _envolver(ResultadoCompuertaMotor, fuerza_sobre_plano_vertical(s), "fuerzas en N, longitudes en m")
 
 
+PV_AVISO_PA = 7_400.0      # presión de vapor del agua a 40 °C (IAPWS SR1-86, `agua.py`)
+
+
 @con_procedencia
 def energia_contrato(s: SolicitudEnergia) -> ResultadoEnergiaMotor:
     v = energia_entre_secciones(s.propiedades, s.continuidad, s.presion_1_pa_abs, s.elevacion_1_m, s.elevacion_2_m,
                                 s.perdida_carga_m)
     adv = [] if s.perdida_carga_m > 0 else ["h_L = 0: Bernoulli ideal; en tuberías reales declare la pérdida."]
+    if v.presion_2_pa_abs < PV_AVISO_PA:
+        adv.append(f"p₂ = {v.presion_2_pa_abs:.4g} Pa absolutos: muy baja. El balance supone líquido y no comprueba la presión de vapor "
+                   "(agua a 20 °C: 2.339 Pa; a 40 °C: 7.385 Pa). Si p₂ no la supera hay cavitación y el resultado no vale.")
     return _envolver(ResultadoEnergiaMotor, v, "presiones en Pa, cargas en m, velocidades en m/s", adv)
 
 
