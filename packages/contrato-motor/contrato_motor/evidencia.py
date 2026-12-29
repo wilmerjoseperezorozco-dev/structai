@@ -9,15 +9,19 @@ el revisor (enlace al comentario o PR donde aprobó).
 """
 from __future__ import annotations
 
-from typing import Literal, Optional
+from datetime import date
+from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 Estado = Literal["BORRADOR", "CANDIDATA", "VIGENTE", "SUSPENDIDA", "RETIRADA"]
 
 
 class _Base(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+_Texto = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]      # #613: un campo en blanco no es evidencia
 
 
 class ArchivoHash(_Base):
@@ -38,17 +42,23 @@ class NormaCitada(_Base):
 
 class Evaluacion(_Base):
     informe: ArchivoHash
-    metrica: str
-    valor: str = Field(description="Valor con su intervalo, tal como lo reporta el informe")
-    linea_base: str = Field(description="Qué línea base se comparó (regla 3 de PROTOCOLO_GRADUACION.md)")
-    comparacion: str = Field(description="Diferencia frente a la línea base con su intervalo, o por qué no aplica")
+    metrica: _Texto
+    valor: _Texto = Field(description="Valor con su intervalo, tal como lo reporta el informe")
+    linea_base: _Texto = Field(description="Qué línea base se comparó (regla 3 de PROTOCOLO_GRADUACION.md)")
+    comparacion: _Texto = Field(description="Diferencia frente a la línea base con su intervalo, o por qué no aplica")
 
 
 class RevisionHumana(_Base):
-    revisor: str
+    revisor: _Texto
     fecha: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     enlace: str = Field(pattern=r"^https://github\.com/.+")
-    alcance: str = Field(description="Qué revisó (ecuaciones, casos a mano, informe, ámbito)")
+    alcance: _Texto = Field(description="Qué revisó (ecuaciones, casos a mano, informe, ámbito)")
+
+    @field_validator("fecha")
+    @classmethod
+    def _fecha_real(cls, v: str) -> str:
+        date.fromisoformat(v)                                # rechaza 2026-12-99
+        return v
 
 
 class PaqueteEvidencia(_Base):
@@ -62,7 +72,7 @@ class PaqueteEvidencia(_Base):
     norma: list[NormaCitada] = Field(default_factory=list)
     norma_nota: str = Field(default="", description="Obligatoria si `norma` está vacía: por qué no hay numeral normativo")
     evaluacion: Evaluacion
-    ambito: dict[str, str] = Field(min_length=1, description="Región, escala, rango de entradas, periodo")
+    ambito: dict[_Texto, _Texto] = Field(min_length=1, description="Región, escala, rango de entradas, periodo")
     revision_humana: Optional[RevisionHumana] = None
     git_ref: Optional[str] = Field(default=None, pattern=r"^[0-9a-f]{7,40}$",
                                    description="Commit donde la evidencia es válida; obligatorio en RETIRADA (evidencia congelada)")

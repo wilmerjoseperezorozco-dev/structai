@@ -138,3 +138,10 @@ def test_la_matriz_separa_desplegado_de_verificado_1180():
     assert mm._operacion({"valor": False, "estado": "pendiente", "desplegado": {"commit": "a"}}) == "desplegado, sin verificar con llamada real"
     assert mm._operacion({"valor": False, "estado": "pendiente"}) == "despliegue sin comprobar"
     assert mm._operacion({"valor": False}) == "no desplegado"
+
+
+def test_el_valor_atestado_es_un_booleano_estricto_613():
+    m = [{"id": "x"}]
+    for v in (1, 0, "true", None):
+        assert rm.validar_atestaciones(m, {"x": {"condicion_4": {"valor": v, "evidencia": "e"}}}), v
+    assert not rm.validar_atestaciones(m, {"x": {"condicion_4": {"valor": False}}})
