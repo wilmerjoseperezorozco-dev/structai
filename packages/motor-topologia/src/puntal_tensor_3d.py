@@ -230,6 +230,9 @@ def verificar_3d(m: Modelo3D) -> Resultado3D:
             pend.append(f"Nodo {n}: recibe carga y no se declaró su área; la cara de carga (C-A.5) NO se verifica.")
     pend.append("C-A.5.3: la forma de cada cara de las zonas nodales debe ser similar a la proyección del extremo de "
                 "los puntales; NO se verifica (solo el área).")
+    for b, fb in zip(m.barras, fuerzas):               # #1203: sin área declarada el tensor no se comparaba y no se decía
+        if b.tipo == "tensor" and id(b) not in nula and b.area_acero_mm2 is None:
+            pend.append(f"Tensor {b.i}-{b.j}: sin área declarada, NO VERIFICADO; requiere {fb.area_acero_requerida_mm2:.0f} mm² (Fu/(φ·fy)).")
     pend.append("Anclaje de los tensores (C-A.4.3): NO VERIFICADO en el modelo 3D.")
     for b in m.barras:
         if id(b) in nula:

@@ -5,6 +5,7 @@ Normas: NTC 174 (requisitos), NTC 77 (granulometría), NTC 237 (densidad/absorci
 """
 
 from __future__ import annotations
+import math
 from dataclasses import dataclass
 from typing import Optional
 
@@ -23,6 +24,11 @@ GRADACIONES_AGREGADO_GRUESO = {
     "Nº8": {9.5: 100, 4.75: 85, 2.36: 10, 1.18: 0, "nombre": "#4 a #16"},
 }
 
+def _mas_que(valor: float, limite: float) -> float:
+    """El valor con los decimales que hacen falta para que no se confunda con el límite que incumple."""
+    return next((round(valor, d) for d in range(2, 9) if round(valor, d) != limite), valor)
+
+
 # ─── Dataclasses ──────────────────────────────────────────────────────────────
 
 @dataclass
@@ -36,6 +42,14 @@ class AgregadoGrueso:
     perdida_LA_pct:      Optional[float]  # Desgaste Los Ángeles (%)
     particulas_planas_pct: Optional[float] = None
     particulas_alargadas_pct: Optional[float] = None
+
+    def __post_init__(self) -> None:
+        # #559: con la seca mayor que la SSS la absorción sale negativa y «cumple»
+        if self.masa_seca_g > self.masa_sss_g:
+            raise ValueError(f"{self.id_muestra}: la masa seca ({self.masa_seca_g} g) no puede superar la saturada superficialmente seca "
+                             f"({self.masa_sss_g} g): es la misma muestra con agua en los poros.")
+        if self.masa_sumergida_g >= self.masa_seca_g:
+            raise ValueError(f"{self.id_muestra}: la masa sumergida ({self.masa_sumergida_g} g) debe ser menor que la seca ({self.masa_seca_g} g).")
 
     @property
     def densidad_sss(self) -> float:
@@ -73,13 +87,18 @@ class AgregadoGrueso:
             )
         limites = tabla_limites[uso]
 
-        fallas = []
-        if self.absorcion_pct > limites["abs_max"]:
-            fallas.append(f"Absorción {self.absorcion_pct}% > máx {limites['abs_max']}%")
-        if self.perdida_LA_pct and self.perdida_LA_pct > limites["la_max"]:
+        # se decide sin redondear: 3,004 % no cumple un máximo de 3 % (#559)
+        absorcion = (self.masa_sss_g - self.masa_seca_g) / self.masa_seca_g * 100
+        densidad = self.masa_seca_g / (self.masa_sss_g - self.masa_sumergida_g)
+        fallas, pendientes = [], []
+        if absorcion > limites["abs_max"] + 1e-9:
+            fallas.append(f"Absorción {_mas_que(absorcion, limites['abs_max'])}% > máx {limites['abs_max']}%")
+        if self.perdida_LA_pct is None:
+            pendientes.append(f"Desgaste Los Ángeles sin ensayo: falta compararlo con el máximo de {limites['la_max']}%")
+        elif self.perdida_LA_pct > limites["la_max"]:
             fallas.append(f"Desgaste LA {self.perdida_LA_pct}% > máx {limites['la_max']}%")
-        if self.densidad_aparente < limites["dens_min"]:
-            fallas.append(f"Densidad {self.densidad_aparente} g/cm³ < mín {limites['dens_min']}")
+        if densidad < limites["dens_min"] - 1e-9:
+            fallas.append(f"Densidad {_mas_que(densidad, limites['dens_min'])} g/cm³ < mín {limites['dens_min']}")
         if self.particulas_planas_pct and self.particulas_planas_pct > 15:
             fallas.append(f"Partículas planas {self.particulas_planas_pct}% > 15%")
 
@@ -91,7 +110,9 @@ class AgregadoGrueso:
             "absorcion_pct": self.absorcion_pct,
             "perdida_LA_pct": self.perdida_LA_pct,
             "fallas": fallas,
-            "veredicto": "CUMPLE NTC 174" if not fallas else f"NO CUMPLE — {len(fallas)} falla(s)",
+            "pendientes": pendientes,
+            "veredicto": (f"NO CUMPLE — {len(fallas)} falla(s)" if fallas else
+                          "SIN FALLAS EN LO ENSAYADO — falta el desgaste Los Ángeles" if pendientes else "CUMPLE NTC 174"),
         }
 
 
@@ -106,6 +127,15 @@ class AgregadoFino:
     modulo_finura:    float
     impurezas_organicas: str = "CLARO"   # "CLARO", "MÁS CLARO", "OSCURO"
 
+    def __post_init__(self) -> None:
+        if self.masa_seca_g > self.masa_sss_g:                                                  # #559
+            raise ValueError(f"{self.id_muestra}: la masa seca ({self.masa_seca_g} g) no puede superar la saturada superficialmente seca "
+                             f"({self.masa_sss_g} g): es la misma muestra con agua en los poros.")
+        desplazada = self.masa_sss_g - (self.masa_frasco_agua_muestra - self.masa_frasco_agua)
+        if not 0 < desplazada < self.masa_sss_g:
+            raise ValueError(f"{self.id_muestra}: las masas del picnómetro no son coherentes: el agua desplazada da {desplazada:g} g y debe "
+                             f"estar entre 0 y la masa SSS ({self.masa_sss_g} g).")
+
     @property
     def densidad_sss(self) -> float:
         """Picnómetro — ASTM C128 / NTC 237."""
@@ -119,13 +149,15 @@ class AgregadoFino:
         return round((self.masa_sss_g - self.masa_seca_g) / self.masa_seca_g * 100, 2)
 
     def verificar_ntc174(self) -> dict:
+        absorcion = (self.masa_sss_g - self.masa_seca_g) / self.masa_seca_g * 100               # sin redondear (#559)
+        densidad = self.masa_sss_g / (self.masa_sss_g - (self.masa_frasco_agua_muestra - self.masa_frasco_agua))
         fallas = []
         if not (2.3 <= self.modulo_finura <= 3.1):
             fallas.append(f"MF = {self.modulo_finura} fuera rango 2.3–3.1 NTC 174")
-        if self.absorcion_pct > 5.0:
-            fallas.append(f"Absorción {self.absorcion_pct}% > 5% máx")
-        if self.densidad_sss < 2.3:
-            fallas.append(f"Densidad SSS {self.densidad_sss} < 2.3 g/cm³")
+        if absorcion > 5.0 + 1e-9:
+            fallas.append(f"Absorción {_mas_que(absorcion, 5.0)}% > 5% máx")
+        if densidad < 2.3 - 1e-9:
+            fallas.append(f"Densidad SSS {_mas_que(densidad, 2.3)} < 2.3 g/cm³")
         if self.impurezas_organicas == "OSCURO":
             fallas.append("Impurezas orgánicas: Color OSCURO — posible rechazo")
 
@@ -166,11 +198,15 @@ class DisenoMezclaACI:
     Para diseño definitivo se requiere ajuste en laboratorio.
     """
 
-    # Relación a/c vs fc (tabla ACI 211.1 - concreto sin aire incluido)
-    TABLA_AC = [
-        (17.5, 0.82), (21.0, 0.74), (24.5, 0.68),
-        (28.0, 0.62), (31.5, 0.57), (35.0, 0.53), (42.0, 0.44),
-    ]
+    # Tablas del ACI 211.1 para concreto sin aire incluido. Cotejadas el 2026-12-29 con dos copias publicadas: el manual
+    # de la UFPS (tablas 2.2, 2.3 y 2.5, adaptadas de ACI 2002) y el del NCDOT (tabla A1.5.3.6). Antes la a/c iba por
+    # encima de la tabla (0,62 a 28 MPa en vez de 0,57): la mezcla salía con menos cemento del debido (#524).
+    TABLA_AC = [(14.0, 0.82), (21.0, 0.68), (28.0, 0.57), (35.0, 0.48), (42.0, 0.41)]
+    # TMA (mm): volumen de grueso seco y varillado por m³ de concreto con módulo de finura 2,8; baja 0,01 por cada 0,1 de MF
+    VOLUMEN_GRUESO = {9.5: 0.46, 12.5: 0.55, 19.0: 0.62, 25.0: 0.67, 37.5: 0.71, 50.0: 0.74, 75.0: 0.78}
+    AIRE_ATRAPADO = {9.5: 0.03, 12.5: 0.025, 19.0: 0.02, 25.0: 0.015, 37.5: 0.01, 50.0: 0.005, 75.0: 0.003}
+    MODULO_FINURA_SUPUESTO = 2.8
+    MASA_VARILLADA_SUPUESTA = 1600.0      # kg/m³; se declara en la respuesta y debe medirse (NTC 92)
 
     def __init__(
         self,
@@ -202,11 +238,28 @@ class DisenoMezclaACI:
                 return round(ac0 + t * (ac1 - ac0), 3)
         return 0.55
 
-    def calcular(self, densidad_fino: float = 2.65, densidad_grueso: float = 2.70) -> dict:
-        """
-        Retorna proporciones de mezcla por m³.
-        Método simplificado ACI 211.1.
-        """
+    @staticmethod
+    def volumen_arena(agua_kg: float, cemento_kg: float, grueso_kg: float, densidad_grueso: float, aire: float) -> float:
+        """m³ de arena que completan 1 m³ de concreto (método del volumen absoluto; cemento de 3,15)."""
+        return 1.0 - agua_kg / 1000 - cemento_kg / 3150 - grueso_kg / (densidad_grueso * 1000) - aire
+
+    def calcular(self, densidad_fino: float = 2.65, densidad_grueso: float = 2.70, modulo_finura: Optional[float] = None,
+                 masa_varillada_grueso_kgm3: Optional[float] = None) -> dict:
+        """Proporciones por m³ (ACI 211.1, volumen absoluto). Lo que no se declare se supone y se dice en `supuestos`."""
+        supuestos = []
+        if modulo_finura is None:
+            modulo_finura = self.MODULO_FINURA_SUPUESTO
+            supuestos.append(f"Módulo de finura de la arena {modulo_finura:g}: no se declaró; tómelo de la granulometría.")
+        if masa_varillada_grueso_kgm3 is None:
+            masa_varillada_grueso_kgm3 = self.MASA_VARILLADA_SUPUESTA
+            supuestos.append(f"Masa unitaria seca y varillada de la grava {masa_varillada_grueso_kgm3:g} kg/m³: no se declaró; mídala (NTC 92).")
+        for nombre, x in (("densidad_fino", densidad_fino), ("densidad_grueso", densidad_grueso),
+                          ("masa_varillada_grueso_kgm3", masa_varillada_grueso_kgm3), ("modulo_finura", modulo_finura)):
+            if not math.isfinite(x) or x <= 0:
+                raise ValueError(f"{nombre} debe ser un número finito y > 0; se recibió {x!r}")
+        if masa_varillada_grueso_kgm3 >= densidad_grueso * 1000:
+            raise ValueError(f"La masa varillada de la grava ({masa_varillada_grueso_kgm3:g} kg/m³) debe ser menor que la densidad de sus "
+                             f"partículas ({densidad_grueso * 1000:g} kg/m³): entre las piedras quedan vacíos.")
         crit = self.fc_minimo
         fc_min = crit["fc_min_MPa"]
         fc_real = max(self.fc, fc_min)
@@ -233,16 +286,26 @@ class DisenoMezclaACI:
             19.0: {"S1": 190, "S2": 205, "S3": 216},
             25.0: {"S1": 179, "S2": 193, "S3": 202},
             37.5: {"S1": 166, "S2": 181, "S3": 190},
+            50.0: {"S1": 154, "S2": 169, "S3": 178},
+            75.0: {"S1": 130, "S2": 145, "S3": 160},
         }
-        slump_key = "S1" if self.slump < 50 else "S2" if self.slump < 100 else "S3"
+        slump_key = "S1" if self.slump <= 50 else "S2" if self.slump <= 100 else "S3"
         tma_key = min(agua_base.keys(), key=lambda x: abs(x - self.tma))
         agua_kg = agua_base[tma_key][slump_key]
 
         cemento_kg = round(agua_kg / ac, 1)
-        agregado_grueso_kg = round(0.67 * 2700, 1)   # Vol seco varillado × densidad (estimado)
-        vol_pasta = (agua_kg / 1000 + cemento_kg / 3150)
-        vol_grueso = agregado_grueso_kg / (densidad_grueso * 1000)
-        vol_fino = 1.0 - vol_pasta - vol_grueso - 0.01  # 1% aire
+        # #524: antes 0,67 × 2 700 (la densidad de la piedra, no la masa varillada) para cualquier tamaño: 1 809 kg de grava,
+        # y arena casi nula o negativa
+        b_b0 = self.VOLUMEN_GRUESO[tma_key] - 0.1 * (modulo_finura - 2.8)
+        agregado_grueso_kg = round(b_b0 * masa_varillada_grueso_kgm3, 1)
+        vol_fino = self.volumen_arena(agua_kg, cemento_kg, agregado_grueso_kg, densidad_grueso, self.AIRE_ATRAPADO[tma_key])
+        if vol_fino <= 0:
+            raise ValueError("Con estos datos el agua, el cemento y la grava ya llenan el metro cúbico y no queda espacio para la arena: "
+                             "revise la densidad y la masa varillada de la grava, el tamaño máximo y el asentamiento.")
+        if not 9.0 <= self.tma <= 80.0:
+            nota_fc += f" | Tamaño máximo {self.tma:g} mm fuera de las tablas usadas (9,5 a 75 mm): se tomó {tma_key:g} mm"
+        if self.slump > 175 or self.slump < 25:
+            nota_fc += f" | Asentamiento {self.slump:g} mm fuera de la tabla de agua (25 a 175 mm): requiere mezcla de prueba"
         agregado_fino_kg = round(vol_fino * densidad_fino * 1000, 1)
 
         return {
@@ -267,6 +330,9 @@ class DisenoMezclaACI:
                 "grueso":  round(agregado_grueso_kg / cemento_kg, 2),
                 "agua":    round(agua_kg / cemento_kg, 2),
             },
+            "volumen_grueso_varillado_m3": round(b_b0, 3),
+            "aire_atrapado_pct": round(self.AIRE_ATRAPADO[tma_key] * 100, 2),
+            "supuestos": supuestos,
             "nota_diseno": "Diseño ACI 211.1 simplificado — ajustar con ensayos de laboratorio reales",
         }
 
