@@ -187,7 +187,7 @@ def test_secundaria_medida_descartada_o_pendiente():
     estado = lambda r: r.valor["estratos"][0]["estado_secundaria"]  # noqa: E731
     assert [estado(r) for r in (medida, descartada, pendiente)] == ["medida", "no_aplicable_declarada", "pendiente"]
     assert medida.valor["cumple_asentamiento_total"] is True and medida.valor["secundario_20_anios_mm"] > 0
-    assert descartada.valor["cumple_asentamiento_total"] is True and descartada.advertencias == []
+    assert descartada.valor["cumple_asentamiento_total"] is True and not any("PENDIENTE" in a for a in descartada.advertencias)
     assert any("ensayo 12" in x for x in descartada.supuestos)
     assert pendiente.valor["cumple_asentamiento_total"] is None and pendiente.valor["secundaria_pendiente"] is True
     assert any("PENDIENTE" in x and "sin evaluar" in x for x in pendiente.advertencias)

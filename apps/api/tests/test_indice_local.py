@@ -339,7 +339,7 @@ def falso(monkeypatch, tmp_path):
     datos["normas_registro"] = [{"id": "nsr10", "nombre_completo": "NSR-10", "estado_vigencia": "vigente",
                                  "derogada_por": None, "alcance_derogacion": None}]
     monkeypatch.setattr(cil, "_cliente", lambda env: (None, "http://x"))
-    monkeypatch.setattr(cil, "huella", lambda cli, url: {t: {"filas": len(datos[t]), "ultimo": "2026-12-15"} for t, *_ in cil.TABLAS.values()})
+    monkeypatch.setattr(cil, "huella", lambda cli, url: {t: {"filas": len(datos[t]), "ultimo": "2026-12-15"} for t in datos})
     # Huella de mentira que cambia con el contenido, como la de la base
     monkeypatch.setattr(cil, "huella_bd", lambda cli, url: {t: {"md5": json.dumps(f)} for t, f in datos.items()})
     monkeypatch.setattr(cil, "_leer", lambda cli, url, tabla, cols: [
@@ -393,6 +393,47 @@ def test_manifiesto_de_otra_version_no_se_da_por_al_dia(falso):
 
 
 # ── Huella de la base: sin cambios no se descarga nada (cupo de transferencia de Supabase, 2026-12-23) ─────────────────
+def test_si_la_base_cambia_mientras_se_lee_queda_el_indice_anterior(falso, monkeypatch):
+    cil, datos, destino = falso
+    cil.construir(Path("x"), destino, si_cambio=True)
+    antes = destino.read_bytes()
+    datos["nsr10_chunks"][0]["texto"] = "otro texto"
+    huellas = iter([{"t": {"md5": "1"}}, {"t": {"md5": "2"}}])
+    monkeypatch.setattr(cil, "huella_bd", lambda cli, url: next(huellas))
+    with pytest.raises(SystemExit, match="cambió mientras se leía"):
+        cil.construir(Path("x"), destino, si_cambio=True)
+    assert destino.read_bytes() == antes
+
+
+def test_registro_de_normas_incompleto_no_construye(falso, monkeypatch):
+    cil, datos, destino = falso
+    leer = cil._leer
+    monkeypatch.setattr(cil, "_leer", lambda c, u, t, cols: [] if t == "normas_registro" else leer(c, u, t, cols))
+    with pytest.raises(SystemExit, match="normas_registro: se leyeron 0"):
+        cil.construir(Path("x"), destino, si_cambio=False)
+
+
+def test_lee_todo_aunque_el_servidor_de_paginas_mas_cortas(monkeypatch):
+    cil = _cil()
+
+    class Cli:
+        def get(self, url, params):
+            i = int(params["offset"])
+            return type("R", (), {"raise_for_status": lambda s: None, "json": lambda s: [{"id": k} for k in range(i, min(i + 200, 600))]})()
+    assert [f["id"] for f in cil._leer(Cli(), "http://x", "normas_registro", "id")] == list(range(600))
+
+
+def test_si_falla_el_manifiesto_sigue_sirviendo_el_indice_anterior(tmp_path, monkeypatch):
+    ruta = tmp_path / "i.npz"
+    il.construir_archivo([_fila("nsr10", "A-1", "viga", [1.0, 0.0, 0.0])], {}, ruta, {})
+    escribir = Path.write_bytes
+    monkeypatch.setattr(Path, "write_bytes", lambda s, b: (_ for _ in ()).throw(OSError("disco lleno")) if "manifiesto" in s.name else escribir(s, b))
+    with pytest.raises(OSError):
+        il.construir_archivo([_fila("nsr10", "A-2", "columna", [1.0, 0.0, 0.0])], {}, ruta, {})
+    monkeypatch.undo()
+    assert il.IndiceLocal.cargar(ruta).ids == ["A-1"] and not list(tmp_path.glob("*.tmp"))
+
+
 def _prohibir_lectura(monkeypatch, cil):
     def leer(*a):
         raise AssertionError("descargó una tabla")
@@ -444,9 +485,10 @@ def test_sin_la_funcion_se_leen_las_tablas(falso, monkeypatch):
     assert cil.construir(Path("x"), destino, si_cambio=True) is not None
 
 
-def test_cambio_durante_la_lectura_no_guarda_huella(falso, monkeypatch):
+def test_sin_segunda_huella_se_guarda_sin_ella(falso, monkeypatch):
+    """La base dejó de dar la huella: no consta que haya cambiado, pero tampoco que no."""
     cil, _, destino = falso
-    huellas = iter([{"a": 1}, {"a": 2}])
+    huellas = iter([{"a": 1}, None])
     monkeypatch.setattr(cil, "huella_bd", lambda cli, url: next(huellas))
     assert "huella_bd" not in cil.construir(Path("x"), destino, si_cambio=True)
 

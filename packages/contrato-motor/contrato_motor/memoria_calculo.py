@@ -110,6 +110,8 @@ class MemoriaCalculo(BaseModel):
     modelacion: list[Linea]
     resultados_analisis: dict[str, Any]
     diseno: list[ElementoDisenado]
+    # Lo que el motor no pudo diseñar o no cumple, aunque no tenga una fila en `diseno`: una memoria parcial no aprueba (#815)
+    fallas_diseno: list[str] = Field(default_factory=list)
     cantidades: Optional[Cantidades] = None
     no_verifica: list[str]
     advertencias: list[str] = Field(default_factory=list)
@@ -156,7 +158,7 @@ class MemoriaCalculo(BaseModel):
     @property
     def estado(self) -> EstadoCumplimiento:
         falla = any(not v.cumple for e in self.diseno for v in e.verificaciones)
-        if falla or self.resultados_analisis.get("cumple_deriva") is False:
+        if falla or self.fallas_diseno or self.resultados_analisis.get("cumple_deriva") is False:
             return "NO CUMPLE"
         return "NO EVALUABLE" if self.pendientes else "CUMPLE"
 

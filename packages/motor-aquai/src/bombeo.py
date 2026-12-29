@@ -88,7 +88,7 @@ def _hf_menores(Q_m3s: float, D_mm: float,
 def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
     advertencias: list[str] = []
 
-    # Bombas en operación + 1 de reserva (RAS B.8.4: siempre reserva)
+    # Bombas en operación + 1 de reserva (N+1). Con varias en operación no es «100 % de reserva» (#722)
     n_op  = req.n_bombas_paralelo
     n_res = 1
     Q_total_m3s = req.caudal_diseno_ls / 1000.0
@@ -142,7 +142,9 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
     P_instalada_final = P_instalada * 1.15
 
     horas_dia = 20.0   # bombeo típico 20 h/día en Colombia
-    kwh_mes   = (P_instalada_final / 1000.0) * horas_dia * 30 * n_op
+    # #724: el margen del 15 % es para elegir el motor; no se consume
+    kwh_mes   = (P_instalada / 1000.0) * horas_dia * 30 * n_op
+    advertencias.append(f"El consumo supone {horas_dia:g} h/día de bombeo, 30 días al mes; ajústelo a la operación real.")
 
     # ── NPSH (#722): sin NPSHr del fabricante, cota del eje ni temperatura no hay veredicto ──────────────
     P_atm = presion_atmosferica_pa(req.altitud_msnm)
@@ -185,7 +187,7 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
     # ── Configuración recomendada ─────────────────────────────────────────────
     config = (
         f"{n_op} bomba(s) en operación + {n_res} bomba(s) de reserva "
-        f"(RAS B.8.4: mínimo 100% de reserva instalada)"
+        f"(N+1: cubre una unidad fuera de servicio, {100 / n_op:.0f} % del caudal de diseño; la redundancia exigida la fija el proyecto)"
     )
 
     return BombeoResponse(

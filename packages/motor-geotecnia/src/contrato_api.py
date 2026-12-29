@@ -91,14 +91,36 @@ def _validar_estratos(estratos: list[EstratoArcilla]) -> None:
             raise ValueError("Los estratos se solapan: revise z_medio y espesor de cada uno (NSR-10 Título H).")
 
 
+_SUBCAPAS, _DIF_SUBCAPAS = 16, 0.05
+
+
+def _delta_sigma(s: "SolicitudAsentamiento | SolicitudAsentamientoTotal", z_m: float) -> float:
+    return (esfuerzo_boussinesq_centro_rect(s.q_kpa, s.B_m, s.L_m, z_m) if s.metodo == "boussinesq"
+            else esfuerzo_2a1(s.q_kpa, s.B_m, s.L_m, z_m))
+
+
+def _avisos_espesor(s: "SolicitudAsentamiento | SolicitudAsentamientoTotal", primarios_m: list[float]) -> list[str]:
+    """#136: Δσ en el punto medio no representa un estrato grueso cerca de la zapata. Se compara contra repartir Δσ en subcapas con
+    σ'0 y σ'p del punto medio; el resultado no se cambia, porque la variación de σ'0 dentro del estrato no se conoce."""
+    gruesos = []
+    for i, (e, unico) in enumerate(zip(s.estratos, primarios_m)):
+        h = e.espesor_m / _SUBCAPAS
+        techo = max(e.z_medio_m - e.espesor_m / 2.0, 0.0)
+        fino = sum(asentamiento_primario(cc=e.cc, cr=e.cr, e0=e.e0, espesor_m=h, sigma0_kpa=e.sigma0_kpa, sigma_p_kpa=e.sigma_p_kpa,
+                                         delta_kpa=_delta_sigma(s, techo + (j + 0.5) * h)) for j in range(_SUBCAPAS))
+        if abs(fino - unico) > _DIF_SUBCAPAS * max(fino, unico):
+            gruesos.append(f"estrato {i}: de {unico * 1e3:.1f} a {fino * 1e3:.1f} mm")
+    return [f"Estrato grueso para un solo punto medio ({'; '.join(gruesos)} al repartir Δσ en {_SUBCAPAS} subcapas con el mismo σ'0). "
+            "Divídalo en capas, cada una con su σ'0 y su σ'p, y vuelva a calcular."] if gruesos else []
+
+
 def asentamiento_contrato(s: SolicitudAsentamiento) -> ResultadoMotor:
     if s.L_m is None and s.metodo == "boussinesq":
         raise ValueError("Zapata corrida: use el método 2a1; Boussinesq está implementado para áreas rectangulares (NSR-10 Título H, H.4.9).")
     _validar_estratos(s.estratos)
     capas, total_m = [], 0.0
     for e in s.estratos:
-        delta = (esfuerzo_boussinesq_centro_rect(s.q_kpa, s.B_m, s.L_m, e.z_medio_m) if s.metodo == "boussinesq"
-                 else esfuerzo_2a1(s.q_kpa, s.B_m, s.L_m, e.z_medio_m))
+        delta = _delta_sigma(s, e.z_medio_m)
         asent = asentamiento_primario(cc=e.cc, cr=e.cr, e0=e.e0, espesor_m=e.espesor_m, sigma0_kpa=e.sigma0_kpa,
                                       delta_kpa=delta, sigma_p_kpa=e.sigma_p_kpa)
         total_m += asent
@@ -123,7 +145,7 @@ def asentamiento_contrato(s: SolicitudAsentamiento) -> ResultadoMotor:
                    "σ'0 y σ'p provienen del estudio geotécnico; el motor no calcula el perfil geostático ni la historia de esfuerzos."],
         advertencias=([f"La consolidación primaria sola ({total_mm:.1f} mm) no supera el límite de {limite:.0f} mm, pero H.4.9.2 "
                        "limita el total: faltan el inmediato y la secundaria (H.4.8.4). Use /geotecnia/asentamiento-total."]
-                      if total_mm <= limite else []),
+                      if total_mm <= limite else []) + _avisos_espesor(s, [c["asentamiento_mm"] / 1000.0 for c in capas]),
         en_borde_dominio=bool(utilizacion >= _UTILIZACION_BORDE),
     )
 
@@ -229,8 +251,7 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
     capas, prim_ult, prim_20, sec_20 = [], 0.0, 0.0, 0.0
     pendientes, descartados = [], []
     for i, e in enumerate(s.estratos):
-        delta = (esfuerzo_boussinesq_centro_rect(s.q_kpa, s.B_m, s.L_m, e.z_medio_m) if s.metodo == "boussinesq"
-                 else esfuerzo_2a1(s.q_kpa, s.B_m, s.L_m, e.z_medio_m))
+        delta = _delta_sigma(s, e.z_medio_m)
         ult = asentamiento_primario(cc=e.cc, cr=e.cr, e0=e.e0, espesor_m=e.espesor_m, sigma0_kpa=e.sigma0_kpa,
                                     delta_kpa=delta, sigma_p_kpa=e.sigma_p_kpa)
         u20 = grado_consolidacion(factor_tiempo(e.cv_m2_dia, HORIZONTE_DIAS, e.hdr_m))
@@ -257,7 +278,7 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
     total_ult_mm = (si_m + prim_ult + sec_20) * 1e3
     limite = LIMITES_ASENT_TOTAL_MM[s.tipo_cimentacion]
     utilizacion = total_20_mm / limite
-    advertencias = []
+    advertencias = _avisos_espesor(s, [c["primario_ultimo_mm"] / 1000.0 for c in capas])
     if total_ult_mm > limite >= total_20_mm:
         advertencias.append(f"Cumple a 20 años ({total_20_mm:.1f} mm), pero con el primario último llega a {total_ult_mm:.1f} mm y "
                             f"supera el límite de {limite:.0f} mm: la consolidación sigue después del horizonte de H.4.9.2.")

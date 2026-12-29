@@ -73,8 +73,19 @@ def _existentes(sb, tabla: str, columna: str, valor) -> List[dict]:
         r = (sb.table(tabla).select(f"id,norma_id,{ETIQUETA[tabla]}").eq(columna, valor).order("id")
              .range(len(filas), len(filas) + PAGINA - 1).execute().data)
         filas += r
-        if len(r) < PAGINA:
+        if not r:
             return filas
+
+
+def _ids_ajenos(sb, tabla: str, columna: str, filas: List[dict], esperados: List[object]) -> List[str]:
+    """Ids entrantes repetidos o que hoy son de otra norma: el upsert los sobrescribiría (#1380)."""
+    ids = [f["id"] for f in filas]
+    p = [f"{len(ids) - len(set(ids))} ids repetidos en las filas nuevas"] if len(set(ids)) != len(ids) else []
+    ajenos = []
+    for i in range(0, len(ids), LOTE_BORRADO):
+        r = sb.table(tabla).select(f"id,{columna}").in_("id", ids[i:i + LOTE_BORRADO]).execute().data
+        ajenos += [f["id"] for f in r if f.get(columna) not in esperados]
+    return p + ([f"sobrescribiría {len(ajenos)} filas de otra norma: {sorted(map(str, ajenos))[:5]}"] if ajenos else [])
 
 
 def _problemas(etiqueta: str, viejas: List[dict], nuevas: List[dict], permitir_reduccion: bool) -> List[str]:
@@ -108,6 +119,9 @@ def reemplazar(sb, tabla: str, columna: str, filas: List[dict], args: argparse.N
         viejas[v] = _existentes(sb, tabla, columna, v)
         print(f"  {tabla} · {columna}={v}: hoy {len(viejas[v])} filas, nuevas {len(grupos[v])}")
         problemas += [f"{v}: {p}" for p in _problemas(ETIQUETA[tabla], viejas[v], grupos[v], args.permitir_reduccion)]
+    propio = tabla in TABLAS_CON_ID_PROPIO
+    if propio:
+        problemas += _ids_ajenos(sb, tabla, columna, filas, esperados)
     if problemas:
         raise CargaRechazada("No se escribió nada:\n  " + "\n  ".join(problemas))
     if not args.escribir:
@@ -116,7 +130,6 @@ def reemplazar(sb, tabla: str, columna: str, filas: List[dict], args: argparse.N
 
     for f, vector in zip(filas, vectorizar([texto(f) for f in filas]), strict=True):
         f["embedding"] = vector
-    propio = tabla in TABLAS_CON_ID_PROPIO
     ids_nuevos: List[object] = []
     try:
         for i in range(0, len(filas), LOTE):
@@ -128,7 +141,8 @@ def reemplazar(sb, tabla: str, columna: str, filas: List[dict], args: argparse.N
     except Exception:
         if not propio:                          # con id propio pudo sobrescribir filas viejas: no se borra nada, se repite la carga
             _borrar(sb, tabla, ids_nuevos)
-        print("La inserción falló: las filas anteriores no se borraron.")
+        print("La inserción falló: las filas anteriores no se borraron. Si se perdió la respuesta de un lote, la base pudo guardarlo: "
+              "vuelva a simular y compare «hoy N filas» con lo que había antes de cargar.")
         raise
     nuevos = set(ids_nuevos)
     sobrantes = [f["id"] for v in viejas.values() for f in v if f["id"] not in nuevos]

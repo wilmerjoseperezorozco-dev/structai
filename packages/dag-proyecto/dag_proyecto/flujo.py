@@ -93,7 +93,7 @@ class AlmacenAcotado(Almacen):
                 return None
             self._datos.move_to_end(id_)
             self.aciertos += 1
-        return _verificar(a)
+        return _verificar(a, id_)
 
     def guardar(self, a: Artefacto) -> None:
         with self._lock:

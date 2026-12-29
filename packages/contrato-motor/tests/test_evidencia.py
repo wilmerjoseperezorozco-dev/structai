@@ -75,3 +75,19 @@ def test_dos_archivos_con_la_misma_clave_se_detectan_613(monkeypatch):
     p = next(iter(m.paquetes().values()))
     monkeypatch.setattr(m, "paquetes", lambda: {m.DIR / "a.json": p, m.DIR / "b.json": p})
     assert any("está en dos archivos" in e for e in m.verificar())
+
+
+@pytest.mark.parametrize("estado", ["CANDIDATA", "VIGENTE"])
+def test_git_ref_es_solo_para_retirada_613(estado):
+    """Con git_ref se comparaba el commit viejo y el código publicado podía ser otro."""
+    rev = {"revisor": "Wilmer", "fecha": "2026-12-07", "enlace": "https://github.com/o/r/issues/1#c", "alcance": "informe"}
+    with pytest.raises(ValidationError, match="solo para RETIRADA"):
+        PaqueteEvidencia(**_base(estado=estado, revision_humana=rev, git_ref="abcdef1"))
+
+
+def test_la_hipotesis_tiene_que_ser_del_mismo_motor_613():
+    m = _script()
+    assert m.motor_coincide("motor-licuacion/spt", "packages/motor-licuacion/src/contrato_api.py")
+    assert m.motor_coincide("motor-pilotes/x", "packages/motor-pilotes")
+    for otro in ("packages/motor-otro/src/otro.py", "packages/motor-licuacion-2", None):
+        assert not m.motor_coincide("motor-licuacion/spt", otro)

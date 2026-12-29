@@ -30,7 +30,7 @@ class AlmacenSupabase(Almacen):
         f = filas[0]
         return _verificar(Artefacto(
             f["id"], f["nodo"], f["version_motor"], f["norma_version"], f["hash_entrada"], f["hash_contenido"],
-            tuple(f["entradas"]), json.loads(f["resultado_texto"]), f["estado"]))
+            tuple(f["entradas"]), json.loads(f["resultado_texto"]), f["estado"]), id_)
 
     def guardar(self, a: Artefacto) -> None:
         texto = texto_canonico(a.resultado)
@@ -85,7 +85,8 @@ class RegistroEfectosSupabase(RegistroEfectos):
             return None
         d = dict(f["artefacto"])
         d["resultado"] = json.loads(d.pop("resultado_texto"))
-        return _verificar(Artefacto.desde_dict(d))
+        a = Artefacto.desde_dict(d)
+        return _verificar(a, a.id)      # la llave de idempotencia no es el id del artefacto
 
     def registrar(self, llave: str, a: Artefacto, flujo: str = "") -> Artefacto:
         previa = self._leer(llave)

@@ -76,6 +76,7 @@ def consolidacion_multicapa(capas: Sequence[dict], *, tiempos_dias: Sequence[flo
     final = float(np.sum(cap * u0))
     pc = peso * coef
     asent_arr = np.clip(np.asarray([final - float(np.dot(np.exp(-lam * ti), pc)) for ti in t]), 0.0, final)
+    asent_arr[t == 0.0] = 0.0                                        # condición inicial: la resta dejaba ruido de redondeo (#136)
     grado = (asent_arr / final).tolist() if final > 0 else [0.0] * t.size
     return {"tiempos_dias": t.tolist(), "asentamiento_m": asent_arr.tolist(), "grado": grado, "asentamiento_final_m": final,
             "celdas_totales": int(n)}

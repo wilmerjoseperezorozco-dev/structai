@@ -29,6 +29,7 @@ CONFIG = AQUI / "vigilancia_normas.json"
 ESTADO = AQUI / "vigilancia_normas_estado.json"
 AGENTE = "Mozilla/5.0 (compatible; structai-vigencia/1.0; +https://github.com/wilmerjoseperezorozco-dev/structai)"
 PLAZO_S = 30
+MAX_BYTES = 8_000_000
 
 _NUM = r"(?:n\S{0,3}\s*)?"                       # «N°», «Nº», «N.», o el carácter dañado por una mala codificación
 _RM = re.compile(rf"(?:resoluci[oó]n\s+ministerial|r\.?\s?m\.?)\s*{_NUM}(\d{{1,4}})-(\d{{4}})-vivienda", re.I)
@@ -80,7 +81,10 @@ def comparar(anterior: Optional[List[str]], actual: Set[str]) -> Tuple[List[str]
 def descargar(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": AGENTE})
     with urllib.request.urlopen(req, timeout=PLAZO_S) as r:          # noqa: S310 (URLs fijas de la configuración)
-        return r.read(8_000_000)
+        crudo = r.read(MAX_BYTES + 1)
+    if len(crudo) > MAX_BYTES:                   # #928: un texto cortado no puede afirmar «sin cambios»
+        raise ValueError(f"la página pasa de {MAX_BYTES} bytes y se leería incompleta")
+    return crudo
 
 
 def fuentes_ilegibles(informe: List[str]) -> int:
@@ -103,6 +107,8 @@ def vigilar(config: dict, estado: dict) -> Tuple[List[str], dict, bool, bool]:
         clave = f["id"]
         try:
             texto = a_texto(descargar(f["url"]))
+            if not identificadores(texto):       # #928: página de bloqueo o vacía; no reemplaza la foto anterior
+                raise ValueError("la respuesta no cita ninguna norma: no parece el documento")
             ids = identificadores_en_modificacion(texto) if f.get("solo_en_contexto_de_modificacion") else identificadores(texto)
         except Exception as e:                                       # noqa: BLE001 -- se reporta, nunca se oculta
             informe.append(f"- [ERROR] {clave}: no se pudo leer ({type(e).__name__}: {e}). Sin información sobre esta fuente.")

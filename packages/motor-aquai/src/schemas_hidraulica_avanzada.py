@@ -170,7 +170,7 @@ class ArieteResponse(BaseModel):
                     "No verifica colapso de la tubería por vacío: eso exige material, geometría y apoyo")
     riesgo_cavitacion: Optional[bool] = Field(
         description="True si p_abs,min ≤ p_vapor(T); null si no es evaluable (sin altitud)")
-    clase_presion_recomendada: str  = Field(description="Clase de presión mínima de la tubería según norma NTC")
+    clase_presion_recomendada: str  = Field(description="PVC y HDPE: la menor PN del catálogo que cubre la presión máxima. En los demás materiales, o por encima de PN-25, no se asigna clase: se da la presión que debe garantizar el fabricante (#755)")
     medidas_mitigacion: list[str]
     advertencias: list[str] = Field(description="Límites del cálculo que afectan este resultado")
     normas_aplicadas: list[str]
@@ -247,8 +247,8 @@ class BombeoResponse(BaseModel):
     # Potencia
     potencia_hidraulica_kw: float
     potencia_al_freno_kw: float = Field(description="Potencia en el eje de la bomba (kW)")
-    potencia_instalada_kw: float= Field(description="Potencia del motor: P_freno / η_motor (kW)")
-    consumo_kwh_mes: float      = Field(description="Estimado de consumo eléctrico (kWh/mes)")
+    potencia_instalada_kw: float= Field(description="Potencia mínima del motor a instalar: 1,15·P_freno / η_motor (kW)")
+    consumo_kwh_mes: float      = Field(description="Consumo eléctrico en el punto de operación, P_freno / η_motor, sin el margen del motor; supone 20 h/día y 30 días (#724)")
     caudal_succion_ls: float    = Field(description="Caudal con el que se calcularon las pérdidas de succión (L/s)")
     caudal_descarga_ls: float   = Field(description="Caudal con el que se calcularon las pérdidas de impulsión y accesorios (L/s)")
     # NPSH
