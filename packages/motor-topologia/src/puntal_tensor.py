@@ -401,6 +401,9 @@ def verificar(m: ModeloPuntalTensor) -> ResultadoPuntalTensor:
             if a.tipo == "gancho":
                 pend.append(f"Gancho del tensor {b.i}-{b.j} en {n}: la geometría del gancho estándar (C.7.1) y el "
                             "confinamiento de C.12.5.4 no se verifican.")
+    for n, f in m.cargas.items():                                     # #1203: la omisión no se nombraba
+        if n not in m.anchos_carga_mm and any(f):
+            pend.append(f"Nodo {n}: recibe carga y no se declaró el ancho de la placa; la cara de carga (C-A.5) NO se verifica.")
     for n in sin_cara:
         rx, rz = reac[n]
         pend.append(f"Nodo {n}: unión con la columna o corte hacia la región-B (C-A.2.1); la región que recibe "

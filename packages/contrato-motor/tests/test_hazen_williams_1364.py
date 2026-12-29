@@ -1,4 +1,5 @@
 """#1364: una sola Hazen-Williams, cotejada con la forma publicada por EPANET y sin copias en los motores."""
+import math
 import re
 from pathlib import Path
 
@@ -34,3 +35,15 @@ def test_ningun_motor_conserva_una_copia_de_la_formula():
     propio = PAQUETES / "contrato-motor" / "contrato_motor" / "hazen_williams.py"
     copias = [str(f.relative_to(PAQUETES)) for f in PAQUETES.glob("*/src/**/*.py") if f != propio and patron.search(f.read_text(encoding="utf-8"))]
     assert copias == []
+
+
+@pytest.mark.parametrize("args", [(math.inf, 100, 150, .1), (1, math.inf, 150, .1), (1, 100, math.inf, .1), (1, 100, 150, math.inf), (math.nan, 100, 150, .1)])
+def test_perdida_rechaza_no_finitos(args):
+    with pytest.raises(ValueError, match="finitos"):
+        hw.perdida_m(*args)
+
+
+@pytest.mark.parametrize("args", [(-1, .01, 100, .1), (0, .01, 100, .1), (math.inf, .01, 100, .1), (1, 0, 100, .1), (1, .01, 0, .1)])
+def test_no_hay_coeficiente_sin_perdida_ni_flujo(args):
+    with pytest.raises(ValueError, match="despejar C"):
+        hw.coeficiente_equivalente(*args)

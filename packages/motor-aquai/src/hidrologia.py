@@ -105,7 +105,7 @@ def _intensidad_idf(region: str, TR: int, Tc_min: float) -> tuple[float, dict]:
 
     # Fórmula: I = a / (Tc^n + b)
     I = a / ((Tc_min ** n) + b)
-    return round(I, 2), {"TR_usado": TR_usar, "a": a, "b": b, "n": n, "formula": f"I = {a} / (Tc^{n} + {b})"}
+    return I, {"TR_usado": TR_usar, "a": a, "b": b, "n": n, "formula": f"I = {a} / (Tc^{n} + {b})"}
 
 
 def _intensidad_estacion(c, Tc_min: float) -> tuple[float, dict]:
@@ -114,8 +114,13 @@ def _intensidad_estacion(c, Tc_min: float) -> tuple[float, dict]:
         raise ValueError(f"Tc = {Tc_min:.1f} min está fuera de las duraciones de la curva ({c.duracion_min_min:g} a "
                          f"{c.duracion_max_min:g} min): no se extrapola")
     i = c.c1 / (Tc_min + c.x0) ** c.c2
-    return round(i, 2), {"TR_usado": c.periodo_retorno_anos, "c1": c.c1, "x0": c.x0, "c2": c.c2,
+    return i, {"TR_usado": c.periodo_retorno_anos, "c1": c.c1, "x0": c.x0, "c2": c.c2,
                          "formula": f"I = {c.c1:g} / (D + {c.x0:g})^{c.c2:g}"}
+
+
+def _legible(i: float) -> float:
+    """Intensidad para mostrar. El cálculo usa el valor completo: redondear antes a 2 decimales dejaba en cero una lluvia débil (#1198)."""
+    return round(i, 2) if i >= 1 else float(f"{i:.4g}")
 
 
 # ── Motor principal ───────────────────────────────────────────────────────────
@@ -210,23 +215,24 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
     Q_ls  = Q_m3s * 1000.0
 
     formula_racional = (
-        f"Q = C·I·A/360 = {C}·{I}·{A_ha}/360 = {Q_m3s:.4f} m³/s = {Q_ls:.2f} L/s"
+        f"Q = C·I·A/360 = {C}·{_legible(I)}·{A_ha}/360 = {Q_m3s:.4f} m³/s = {Q_ls:.2f} L/s"
     )
 
     # Art. 135 Res. 0330/2017: simular con Tc mínimos de 3 y 10 min y evaluar la incidencia (el caudal principal no cambia)
-    sensibilidad = {}
+    sensibilidad, sin_sensibilidad = {}, []
     for clave, tc_min in (("tc_3_min", 3.0), ("tc_10_min", 10.0)):
         tc_s = max(Tc_calculado, tc_min)
         if curva is not None and not curva.duracion_min_min <= tc_s <= curva.duracion_max_min:
+            sin_sensibilidad.append(f"{tc_min:g} min")
             adv_tc.append(f"Sensibilidad del Art. 135 con Tc = {tc_s:g} min no evaluada: queda fuera de las duraciones de la curva.")
             continue
         i_s, _ = _intensidad_idf(region, TR, tc_s) if curva is None else _intensidad_estacion(curva, tc_s)
         q_s = (C * i_s * A_ha) / 360.0
-        sensibilidad[clave] = {"tc_min": round(tc_s, 2), "intensidad_mm_h": i_s, "caudal_m3s": round(q_s, 5),
+        sensibilidad[clave] = {"tc_min": round(tc_s, 2), "intensidad_mm_h": _legible(i_s), "caudal_m3s": round(q_s, 5),
                                "variacion_caudal_pct": round((q_s / Q_m3s - 1.0) * 100.0, 2)}
 
     verificaciones = [verificar_metodo_racional(A_ha)]
-    v_tr = verificar_periodo_retorno(TR_aplicado, req.tipo_tramo)          # #742: siempre presente, «no_evaluado» sin tramo
+    v_tr = verificar_periodo_retorno(TR_aplicado, req.tipo_tramo, A_ha)          # #742: siempre presente, «no_evaluado» sin tramo
     verificaciones.append(v_tr)
     conformidad_tr = {"cumple": "cumple", "no_cumple": "no_cumple"}.get(v_tr.estado, "no_evaluada")
 
@@ -248,6 +254,8 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         estado_diseno, razones = "INCOMPLETO", [v_tr.detalle]
     else:
         estado_diseno, razones = "APTO_CONDICIONADO", ["Falta comprobar la curva declarada contra su fuente."]
+        if sin_sensibilidad:
+            razones.append(f"Falta la sensibilidad del Art. 135 con Tc mínimo de {' y '.join(sin_sensibilidad)}: la curva no cubre esa duración.")
     adv_norma = [f"NO USAR PARA DISEÑAR: {v.detalle}" for v in verificaciones if v.estado == "no_cumple"]
     advertencias = adv_norma + adv_idf + ([advertencia_cuenca] if advertencia_cuenca else []) + adv_tc
     advertencias += [x for x in (criterio_tc, criterio_tr) if x]
@@ -262,7 +270,7 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         tiempo_concentracion_adoptado_min=round(Tc, 2),
         criterio_tc_adoptado=criterio_tc,
         advertencias_tc=adv_tc,
-        intensidad_mm_h=I,
+        intensidad_mm_h=_legible(I),
         periodo_retorno_solicitado_anos=TR,
         conformidad_periodo_retorno=conformidad_tr,
         periodo_retorno_aplicado_anos=TR_aplicado,

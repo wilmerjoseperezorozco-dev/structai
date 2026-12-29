@@ -32,6 +32,7 @@ from .validacion_entradas import exigir_magnitudes_finitas, exigir_positivos
 from .cargador import cargar_motor, modulo_a4, modulo_cortante_basal, motor_apu_cantidades, motor_concreto_viga
 from .diseno_inverso import FC_MPA_POR_CALIDAD, ORDEN_CAPACIDAD
 from . import grilla_vectorizada as _gv
+from . import segundo_orden as _so
 from . import sismo_portico as _sp
 
 _cant = motor_apu_cantidades()
@@ -132,7 +133,7 @@ SUPUESTOS = (
     "Columnas dadas, no diseñadas; sin columna fuerte-viga débil (C.21.6.2) ni nudos (C.21.7).",
     "Inercias agrietadas viga 0,35·Ig y columna 0,70·Ig (C.10.10.4.1 verificado en el corpus). Ec = 4700√f'c (C.8.5.1).",
     "Con perfil_suelo, E se deriva del espectro NSR-10 (Fa/Fv, Sa, Ta, Vs=Sa·W, Cvx, R=R0 de la Tabla A.3-3 con φ=1): estructura regular y redundante, sin torsión, sin P-Delta, peso sísmico = muerta + peso propio (+ 0,25·L solo en depósitos o bodegas, #709), T = Ta. Sin perfil_suelo, E llega como dato (ya reducida por R).",
-    "Deriva (A.6.4, 1,0 % hp) con las mismas inercias agrietadas, Fs sin dividir por R (I=1 permitido por A.6.2.1.2), en el centro de masa; sin torsión ni P-Delta. Solo se verifica si E se deriva del espectro.",
+    "Deriva (A.6.4, 1,0 % hp) con las mismas inercias agrietadas, Fs sin dividir por R (I=1 permitido por A.6.2.1.2), en el centro de masa; sin torsión y sin P-Delta en la deriva. Solo se verifica si E se deriva del espectro.",
     "Refuerzo longitudinal continuo en toda la luz, una capa por cara, mismo diámetro arriba y abajo; sin empalmes ni anclajes.",
     "Cortante por capacidad: φ = 0,75 verificado (C.9.3.2.3); DES con Mpr = 1,25·fy (notación C.2) y DMO con Mn (C.21.3.3 (a)/(b)) verificados en el corpus.",
     "Costo directo APU de las vigas (Barranquilla 2026); estribos modelados con separación equivalente por conteo.",
@@ -211,7 +212,24 @@ def _analizar(p: ProyectoPortico, b: float, h: float, fuerzas=None):
     return modelo, vigas, res, w_pp
 
 
-def _demanda(p: ProyectoPortico, modelo, vigas, res, w_pp, h: float):
+def _combinaciones_con_delta(delta_s: float) -> dict:
+    """Las de B.2.4 con el sismo multiplicado por δs."""
+    if delta_s == 1.0:
+        return _cb.COMBINACIONES_NSR10
+    return {n: {c: f * delta_s if c == "E" else f for c, f in fs.items()} for n, fs in _cb.COMBINACIONES_NSR10.items()}
+
+
+def _q_escalar(p: ProyectoPortico, res, fuerzas, nid, nx: int, ny: int) -> list[float]:
+    """Q de cada entrepiso con las fuerzas de columna del análisis escalar (independiente de la ruta vectorizada)."""
+    if "E" not in res:
+        return [0.0] * (ny - 1)
+    grav = [sum(1.2 * res["D"].f_extremos[j * nx + i][0] + res["L"].f_extremos[j * nx + i][0] for i in range(nx)) for j in range(ny - 1)]
+    return list(_so.q_entrepisos(grav, fuerzas, _ux_niveles(res, nid, nx, ny), p.alturas_piso_m))
+
+
+def _demanda(p: ProyectoPortico, modelo, vigas, res, w_pp, h: float, delta_s: float = 1.0):
+    """delta_s: magnificador de segundo orden de las fuerzas laterales (C.10.10.7.1, A.6.2.3.2)."""
+    combos = _combinaciones_con_delta(delta_s)
     c1 = p.columna_mm[0] / 1000
     m_neg = m_pos_ap = m_pos_vano = v_max = v_grav = v_centro = 0.0
     ln_min, w_grav, gob = math.inf, 0.0, None
@@ -219,7 +237,7 @@ def _demanda(p: ProyectoPortico, modelo, vigas, res, w_pp, h: float):
         L = modelo.longitud(modelo.elementos[k])
         xi, xf = c1 / 2, L - c1 / 2
         x2h = (c1 / 2 + 2 * h / 1000, L - c1 / 2 - 2 * h / 1000)
-        env = _cb.envolvente(modelo, res, k, posiciones_extra=(xi, xf, *x2h))
+        env = _cb.envolvente(modelo, res, k, combos, posiciones_extra=(xi, xf, *x2h))
         ln_min = min(ln_min, L - c1)
         for x in (xi, xf):
             e = env.en(x)
@@ -393,6 +411,7 @@ def diseno_portico(p: ProyectoPortico, top: int = 5, *, grilla: Optional[tuple] 
     ok = np.ones(N, dtype=bool)
     if ctx is not None:
         ok &= lote.deriva_max * p.factor_deriva_fisurada <= DERIVA_MAX
+    ok &= lote.q_max <= _so.Q_MAX                      # C.10.10.7.3: con Q > 1/3 haría falta un análisis de segundo orden
     n_deriva = int(ok.sum())
     idx = np.flatnonzero(ok)
 
@@ -433,7 +452,8 @@ def diseno_portico(p: ProyectoPortico, top: int = 5, *, grilla: Optional[tuple] 
             cbz, pesos_o = _basal_escalar(p, ctx, o.b, o.h)
             fuerzas_o = cbz.fuerzas_diseno_kn
         modelo, vigas, res, w_pp = _analizar(p, o.b, o.h, fuerzas_o)
-        dem_s, gob = _demanda(p, modelo, vigas, res, w_pp, o.h)
+        ds = _so.delta_s(max(_q_escalar(p, res, fuerzas_o, nid, nx, ny)))
+        dem_s, gob = _demanda(p, modelo, vigas, res, w_pp, o.h, ds)
         e = gob["env"]
         gobernante = {"x": e.x.tolist(), "M_max": e.M_max.tolist(), "M_min": e.M_min.tolist(), "V_max": e.V_max.tolist(),
                       "V_min": e.V_min.tolist(), "combo_M_max": e.combo_M_max, "combo_M_min": e.combo_M_min, "combo_V": e.combo_V}

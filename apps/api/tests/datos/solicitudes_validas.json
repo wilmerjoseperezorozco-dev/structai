@@ -77,7 +77,8 @@
   {"altura_msnm": 500.0, "poblacion_diseno": 5000}
 ],
 "/aquai/hidraulica": [
-  {"caudal_ls": 10.0, "cota_inicio_m": 100.0, "cota_nodo_salida_m": 70.0, "diametro_mm": 160.0, "longitud_m": 500.0, "material": "PVC", "poblacion_diseno_hab": 5000}
+  {"caudal_ls": 10.0, "cota_inicio_m": 100.0, "cota_nodo_salida_m": 70.0, "diametro_mm": 160.0, "longitud_m": 500.0, "material": "PVC", "poblacion_diseno_hab": 5000},
+  {"caudal_ls": 10.0, "cota_nodo_salida_m": 70.0, "diametro_mm": 160.0, "longitud_m": 500.0, "material": "PVC", "poblacion_diseno_hab": 5000}
 ],
 "/aquai/hidraulica/ariete": [
   {"altitud_msnm": 100.0, "caudal_ls": 30.0, "diametro_interno_mm": 200.0, "espesor_pared_mm": 10.0, "longitud_m": 1000.0, "material": "PVC", "presion_estatica_m": 40.0, "velocidad_cierre_s": 5.0}

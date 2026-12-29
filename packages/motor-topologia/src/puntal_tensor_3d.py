@@ -63,6 +63,13 @@ class Modelo3D:
                 raise ValueError("f'c, fy y λ finitos y positivos")
         if not 0.75 <= self.lambda_concreto <= 1.0:
             raise ValueError("λ entre 0,75 y 1,0 (C.8.6.1)")
+        # #1203: un área infinita daba VERIFICADO con capacidad infinita
+        numeros = [x for p in (*self.nodos.values(), *self.cargas.values()) for x in p] + [x for b in self.barras for x in (b.area_i_mm2, b.area_j_mm2)]
+        numeros += [b.area_acero_mm2 for b in self.barras if b.area_acero_mm2 is not None] + [a.area_mm2 for a in self.apoyos.values()]
+        if not all(math.isfinite(x) for x in numeros):
+            raise ValueError("coordenadas, cargas y áreas deben ser números finitos")
+        if not all(math.isfinite(x) and x > 0 for x in self.areas_carga_mm2.values()):
+            raise ValueError("las áreas de carga deben ser finitas y positivas")
         for b in self.barras:
             if b.i not in self.nodos or b.j not in self.nodos or b.i == b.j:
                 raise ValueError(f"barra {b.i}-{b.j}: nodos inexistentes o repetidos")
@@ -218,6 +225,9 @@ def verificar_3d(m: Modelo3D) -> Resultado3D:
         cap = PHI * 0.85 * beta_n[n] * fc * area / 1e3
         verifs.append(Verificacion(f"Zona nodal de la carga {n} (cara de la columna)", P, cap, "kN", P <= cap,
                                    "C-A.5.1, C-A.5.3, C-A-7, C-A-8", f"βn = {beta_n[n]:.2f} ({tipo[n]})"))
+    for n, f in m.cargas.items():
+        if n not in m.areas_carga_mm2 and any(f):
+            pend.append(f"Nodo {n}: recibe carga y no se declaró su área; la cara de carga (C-A.5) NO se verifica.")
     pend.append("C-A.5.3: la forma de cada cara de las zonas nodales debe ser similar a la proyección del extremo de "
                 "los puntales; NO se verifica (solo el área).")
     pend.append("Anclaje de los tensores (C-A.4.3): NO VERIFICADO en el modelo 3D.")

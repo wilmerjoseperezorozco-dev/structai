@@ -112,7 +112,7 @@ def _sin_espacios(t: str) -> str:
 
 def notas(norma: str | None, seccion: str | None, texto: str, cupo: int) -> str:
     """Lo que hay que agregar a un fragmento: fórmulas oficiales de los artículos que contiene y avisos de vigencia."""
-    if (seccion or "") in CORRECCIONES:
+    if (seccion or "") in CORRECCIONES and re.search(r"zona BAJA 17\.5|Aa<0\.15g", texto):      # el texto ya corregido en la base no la necesita
         return f"\n{CORRECCIONES[seccion]}"
     if not es_nsr10(norma):
         return ""

@@ -654,7 +654,7 @@ def _articulos_completos(chunks: list["ChunkResult"], top_k: int) -> list["Chunk
         clave = (c.norma, c.seccion)
         if clave in fijos:
             continue
-        art = None if c.contenido.startswith("[Aplica a: ") else idx.articulo_de(c.chunk_id)
+        art = None if c.contenido.startswith("[Aplica a: ") else idx.articulo_de(c.chunk_id, c.seccion)
         if clave in grupos and art:
             grupos[clave][2].add(art[0])
             continue
@@ -2076,6 +2076,9 @@ def _chunk_de_fila(r) -> "ChunkResult":
                        estado_vigencia=meta.get("estado_vigencia"), derogada_por=meta.get("derogada_por"),
                        alcance_derogacion=meta.get("alcance_derogacion"))
 
+MAX_FILAS_RPC = 200
+
+
 def search(query: str, norma_filter: Optional[str] = None, top_k: int = TOP_K_DEFAULT_RAG, motor_filter: Optional[str] = None) -> list[ChunkResult]:
     """Búsqueda híbrida RRF en Supabase. motor_filter restringe a motor_chunks.motor
     (ej. 'aquai') — deja fuera nsr10_chunks/ntc_chunks cuando se usa."""
@@ -2088,15 +2091,22 @@ def search(query: str, norma_filter: Optional[str] = None, top_k: int = TOP_K_DE
                                                                     excluir_normas=fuera)]
         except Exception as e:
             log.warning(f"Índice RAG local falló en search(); se usa la RPC: {e}")
-    result = sb.rpc("search_knowledge", {
-        "query_embedding": embedding,
-        "query_text": query,
-        "p_norma": norma_filter,
-        "match_count": top_k * 3 if fuera else top_k,      # la RPC no excluye normas: se piden más y se filtra aquí
-        "p_motor": motor_filter,
-    }).execute()
+    # La RPC no excluye normas: se piden más y se filtra aquí. Si la norma excluida llenó la lista, se amplía (#32).
+    pedir = top_k * 3 if fuera else top_k
+    while True:
+        filas = sb.rpc("search_knowledge", {
+            "query_embedding": embedding,
+            "query_text": query,
+            "p_norma": norma_filter,
+            "match_count": pedir,
+            "p_motor": motor_filter,
+        }).execute().data
+        validas = [x for x in filas if x["norma"] not in fuera]
+        if len(validas) >= top_k or len(filas) < pedir or pedir >= MAX_FILAS_RPC:
+            break
+        pedir = min(pedir * 4, MAX_FILAS_RPC)
     chunks = []
-    for r in [x for x in result.data if x["norma"] not in fuera][:top_k]:
+    for r in validas[:top_k]:
         meta = r.get("metadata") or {}
         chunks.append(ChunkResult(
             chunk_id=r["chunk_id"],

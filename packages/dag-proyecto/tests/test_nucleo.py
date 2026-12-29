@@ -150,3 +150,14 @@ def test_volver_a_los_datos_anteriores_devuelve_resultados_vigentes(tmp_path):
     assert {v.estado for v in a2.values()} == {"vigente"} and cnt == dict(a=2, b=2, c=2)
     assert all(o.almacen.obtener(v.id).estado == "vigente" for v in a2.values())
     assert all(o.almacen.obtener(v.id).estado == "obsoleto" for v in b.values())
+
+
+def test_un_artefacto_valido_en_el_lugar_de_otro_se_rechaza(tmp_path):
+    from dag_proyecto import AlmacenJSON, Artefacto, hash_canonico
+    a, b = (Artefacto(i * 64, "n", "1", "v", "h", hash_canonico({"y": y}), (), {"y": y}, "vigente") for i, y in (("a", 2), ("b", 4)))
+    al = AlmacenJSON(tmp_path)
+    al.guardar(a), al.guardar(b)
+    assert al.obtener(a.id).resultado == {"y": 2} and not list(tmp_path.glob("*.tmp"))
+    (tmp_path / f"{a.id}.json").write_bytes((tmp_path / f"{b.id}.json").read_bytes())
+    with pytest.raises(ValueError, match="Se pidió el artefacto"):
+        al.obtener(a.id)

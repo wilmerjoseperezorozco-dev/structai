@@ -145,6 +145,8 @@ def bootstrap_por_cluster(valores, clusters, *, nivel: float = NIVEL, n_remuestr
         raise ValueError("hay etiquetas de clúster faltantes: asígnelas o descarte esas filas antes de remuestrear")
     if len({isinstance(e, str) for e in lista}) > 1:       # 1 y '1' quedaban en el mismo clúster (#872)
         raise ValueError("las etiquetas de clúster mezclan texto y números: use un solo tipo")
+    if len(set(lista)) != len({str(e) for e in lista}):    # (1, '1') y ('1', 1), o 1 y 1.0 (#95)
+        raise ValueError("hay etiquetas de clúster distintas que se escriben igual, o iguales que se escriben distinto: unifique su tipo")
     c = np.unique(np.array([str(e) for e in lista]), return_inverse=True)[1]
     ok = ~np.isnan(v)
     v, c = v[ok], c[ok]
@@ -183,6 +185,8 @@ def comparar_pareado(a, b, *, nivel: float = NIVEL, alfa_normalidad: float = ALF
     a, b = _a_float(a), _a_float(b)
     if a.shape != b.shape:
         raise ValueError("a y b deben tener la misma longitud (un valor por pregunta)")
+    if a.ndim != 1:                             # una matriz 3×10 pasaba por 30 preguntas independientes (#95)
+        raise ValueError("a y b deben ser vectores: un valor por pregunta. Si hay réplicas, promédielas antes por pregunta")
     ok = ~(np.isnan(a) | np.isnan(b))
     a, b = a[ok], b[ok]
     n = len(a)

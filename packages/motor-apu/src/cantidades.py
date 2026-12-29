@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 
-from .catalogue import P, S, engine
+from .catalogue import DESENC_KG, DESENC_KG_M2, P, S, engine
 from .engine import MotorAPU
 from .models import (
     AIU,
@@ -174,7 +174,8 @@ def calcular_cantidades(geo: GeometriaElementoConcreto) -> CantidadesConcreto:
         razon_estribos = geo.longitud_m / est.espaciamiento_m
         if not math.isfinite(razon_estribos):
             raise ValueError("La razón longitud/espaciamiento de estribos debe ser finita")
-        numero_estribos = math.floor(razon_estribos) + 1
+        # 0,3/0,1 = 2,9999999999999996 en coma flotante: sin la holgura se perdía el último estribo (#528)
+        numero_estribos = math.floor(razon_estribos * (1 + 1e-9)) + 1
         perimetro_estribo = 2 * (
             (geo.base_m - 2 * geo.recubrimiento_m) + (geo.altura_m - 2 * geo.recubrimiento_m)
         )
@@ -388,8 +389,8 @@ def calcular_apu_dinamico(
         )
         materiales.append(
             MaterialItem(
-                "DESENC", "Desencofrante emulsionado", UnidadMedida.UN,
-                cant.area_formaleta_m2 * 0.04, P["DESENC_LT"],
+                "DESENC", "Desencofrante emulsionado", UnidadMedida.KG,
+                cant.area_formaleta_m2 * DESENC_KG_M2, DESENC_KG,
             )
         )
         rendimiento_ml_dia = _RENDIMIENTO_ML_DIA[geo.tipo]
