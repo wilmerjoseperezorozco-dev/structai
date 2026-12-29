@@ -63,7 +63,34 @@ def test_todo_el_dominio_dentro_de_la_tolerancia(fam, n):
     for _ in range(n):
         c = _al_azar(rnd, fam)
         r = _r(fam, **c)
-        assert r.valor.fiable, (c, r.valor.convergencia)
+        v = r.valor
+        assert v.convergencia[-1].error_porcentaje <= v.tolerancia_porcentaje, (c, v.convergencia)
+        assert [m.fiable for m in v.resultados] == [abs(m.error_porcentaje) <= v.tolerancia_porcentaje for m in v.resultados]
+        assert v.fiable == all(m.fiable for m in v.resultados), c
+        assert v.fiable or all(m.nombre in " ".join(r.advertencias) for m in v.resultados if not m.fiable)
+        if fam in ("diferencias_finitas", "elementos_discretos", "elementos_contorno"):
+            assert v.fiable, c
+
+
+@pytest.mark.parametrize("fam,datos", [
+    ("elementos_finitos", dict(luz_x_m=4, luz_y_m=4, espesor_mm=100, modulo_elasticidad_mpa=5000, poisson=0.3, carga_kn_m2=10, balasto_kn_m3=200000)),
+    ("volumenes_finitos", dict(nivel_aguas_arriba_m=10, nivel_aguas_abajo_m=0, longitud_canal_m=1000, tiempo_s=1)),
+    ("volumenes_finitos", dict(nivel_aguas_arriba_m=10, nivel_aguas_abajo_m=0, longitud_canal_m=1000, tiempo_s=0.01))])
+def test_no_es_fiable_si_un_resultado_se_aparta_1632_1633(fam, datos):
+    """La malla converge en la flecha o en el volumen, pero los momentos, la lámina o el frente quedan lejos."""
+    r = _r(fam, **datos)
+    malos = [m for m in r.valor.resultados if abs(m.error_porcentaje) > r.valor.tolerancia_porcentaje]
+    assert malos and not r.valor.fiable and r.en_borde_dominio and not any(m.fiable for m in malos)
+    assert any(malos[0].nombre in a for a in r.advertencias)
+
+
+@pytest.mark.parametrize("dif", [1e-15, 1e-12, 1e-6, 1e-2])
+def test_presa_casi_uniforme_1631(dif):
+    """Con láminas casi iguales el frente viaja a √(g·h) y nada divide por cero."""
+    hl, hr = 4.0, 4.0 - dif
+    assert ag.velocidad_frente(hl, hr) == pytest.approx(math.sqrt(ag.G * 4), rel=1e-2 if dif == 1e-2 else 1e-5)
+    h, u = ag.exacta(np.linspace(-50, 50, 21), 2.0, hl, hr)
+    assert np.isfinite(h).all() and np.isfinite(u).all() and h.min() >= hr - 1e-12 and h.max() <= hl + 1e-12
 
 
 def test_navier_contra_valores_de_timoshenko():

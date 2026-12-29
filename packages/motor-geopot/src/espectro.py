@@ -31,19 +31,6 @@ from . import a4
 from .cortante_basal import COEF_IMPORTANCIA, coef_fa, coef_fv, periodos_espectro, sa_espectro
 from .sismica import _ALIAS_CODIGO
 
-_PENDIENTE = "Reportada por fuente secundaria (#76); falta verificar el decreto"
-# Código DANE → (ciudad, estado, referencia). Fuente: verificación del issue #76 (2026-09-30).
-MICROZONIFICACION = {
-    "11001": ("Bogotá D. C.", "verificada", "Decreto Distrital 523 de 2010 (16 zonas de respuesta sísmica)"),
-    "05001": ("Medellín", "verificada", "Decreto municipal que reglamenta A.2.4 y A.2.6 (sustituye el Decreto 33 de 1998)"),
-    "76001": ("Cali", "reportada_sin_verificar", _PENDIENTE),
-    "17001": ("Manizales", "reportada_sin_verificar", _PENDIENTE),
-    "66001": ("Pereira", "reportada_sin_verificar", _PENDIENTE),
-    "63001": ("Armenia", "reportada_sin_verificar", _PENDIENTE),
-    "19001": ("Popayán", "reportada_sin_verificar", _PENDIENTE),
-    "68001": ("Bucaramanga", "reportada_sin_verificar", _PENDIENTE),
-}
-
 NORMA_REF = ("NSR-10 A.2.4 (Tablas A.2.4-3 y A.2.4-4), A.2.5 (Tabla A.2.5-1), A.2.6.1 (ecuaciones A.2.6-1 a A.2.6-6), "
              "Apéndice A-4")
 
@@ -148,15 +135,8 @@ def espectro_diseno(req: EspectroRequest) -> EspectroResponse:
     consultados = [_punto(T, aa, av, fa, fv, I, tl) for T in req.periodos_s]
 
     advertencias = []
-    mz = MICROZONIFICACION.get(codigo or "")
-    if mz and mz[1] == "verificada":
-        advertencias.append(
-            f"{mz[0]} tiene microzonificación sísmica adoptada ({mz[2]}). Por A.2.9 REEMPLAZA a A.2.4 y A.2.6: este "
-            "espectro nacional NO es el exigido allí; use el de la zona de respuesta del predio.")
-    elif mz:
-        advertencias.append(
-            f"Para {mz[0]} se reporta una microzonificación sísmica que aún no está verificada en StructAI. Si está "
-            "adoptada por decreto, por A.2.9 reemplaza a este espectro: confírmela con la alcaldía antes de diseñar.")
+    mz = a4.MICROZONIFICACION.get(codigo or "")
+    advertencias += a4.aviso_microzonificacion(codigo)
     if origen == "dato_del_usuario":
         advertencias.append("Aa y Av los ingresó el usuario: no se verificaron contra el Apéndice A-4.")
     if any(p.sa_minimo_permitido_g is not None for p in curva + consultados):

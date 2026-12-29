@@ -514,6 +514,13 @@
     "tipo": "supone",
     "texto": "en pavimento rígido, el espesor mínimo de subbase"
    }
+  },
+  "/fluidos/medidor-presion": {
+   "desnivel_garganta_m": {
+    "nombre": "Desnivel de la garganta sobre la entrada",
+    "tipo": "supone",
+    "texto": "equipo horizontal: la presión en la garganta es la de entrada menos la diferencia medida. Si la garganta queda más alta, su presión es menor y puede cavitar"
+   }
   }
  }
 }

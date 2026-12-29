@@ -106,6 +106,14 @@ def _resolver(base, objetivo):
     return [m[i][n] for i in range(n)]
 
 
+def _producto(factores: list[tuple[float, float]], nombre: str) -> float:
+    """Π valor^exponente sumando logaritmos: un factor intermedio puede salirse de rango aunque el producto no (#1242)."""
+    suma = math.fsum(e * math.log(v) for v, e in factores)
+    if not -708 < suma < 709:
+        raise ValueError(f"Abstención: {nombre} vale 10^{suma / math.log(10):.0f} y no cabe en doble precisión")
+    return math.exp(suma)
+
+
 def resolver_buckingham(s: SolicitudBuckingham) -> ResultadoBuckingham:
     por = {v.nombre: v for v in s.variables}
     r = _rango([v.dims for v in s.variables])
@@ -134,11 +142,11 @@ def resolver_buckingham(s: SolicitudBuckingham) -> ResultadoBuckingham:
         x = _resolver(base, [-d for d in v.dims])
         ex = [(v.nombre, Fraction(1))] + [(n, e) for n, e in zip(rep, x) if e != 0]
         usadas |= {n for n, _ in ex}
-        residuo = max(residuo, abs(math.prod(escala[n] ** float(e) for n, e in ex) - 1))
+        residuo = max(residuo, abs(math.expm1(min(700.0, math.fsum(math.log(escala[n]) * float(e) for n, e in ex)))))
         grupos.append(GrupoPi(
             nombre=f"π{i}", expresion=" · ".join(n if e == 1 else f"{n}^({e})" for n, e in ex),
             exponentes=tuple(ExponenteGrupo(variable=n, exponente=float(e), exponente_exacto=str(e)) for n, e in ex),
-            valor=math.prod(por[n].valor ** float(e) for n, e in ex) if con_valor else None))
+            valor=_producto([(por[n].valor, float(e)) for n, e in ex], f"π{i}") if con_valor else None))
     if residuo > TOL:
         raise ValueError(f"Abstención: un grupo cambia al cambiar de unidades ({residuo:.2e})")
     pasos = (f"n = {len(s.variables)} variables, rango de la matriz dimensional r = {r}: {len(grupos)} grupos",

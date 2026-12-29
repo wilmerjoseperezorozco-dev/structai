@@ -265,7 +265,7 @@ def avisos_ubicacion(p) -> list[str]:
         return []
     f = _a4.buscar(codigo=p.divipola)
     if abs(f["aa"] - p.aa) < 5e-4 and abs(f["av"] - p.av) < 5e-4:
-        return []
+        return _a4.aviso_microzonificacion(p.divipola)             # A.2.9: con los valores nacionales puede faltar la local (#76)
     return [f"Se calculó con Aa = {p.aa:g} y Av = {p.av:g}, pero el Apéndice A-4 da Aa = {f['aa']:g} y Av = {f['av']:g} para "
             f"{f['municipio']} ({f['departamento']}). Si los suyos salen de una microzonificación o de un estudio del sitio, deje la "
             "fuente en la memoria; si no, corríjalos y repita el diseño."]

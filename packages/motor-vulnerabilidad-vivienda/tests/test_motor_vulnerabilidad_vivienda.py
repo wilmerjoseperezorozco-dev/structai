@@ -201,3 +201,19 @@ def test_evaluar_agrega_resultados_con_contrato_sin_quitar_campos():
             assert campo in r
     assert res["calificacion_global"]["valor"] == {"calificacion": out["calificacion_global"], "clasificacion": "MEDIA"}
     assert len(res["aspectos"]["valor"]) == 6
+
+
+def test_aviso_de_borde_a_una_decima_exacta_51():
+    """1,4 está a 0,1 de 1,5, pero en coma flotante la resta da 0,10000000000000009 y el aviso se perdía."""
+    from itertools import product
+
+    from src.contrato_api import resultados_con_contrato
+    vistos = {}
+    for niveles in product((1, 2, 3), repeat=len(ASPECTOS_ORDEN)):
+        de = dict(zip(ASPECTOS_ORDEN, niveles))
+        r = evaluar_vulnerabilidad({c.id: de[c.aspecto] for c in CRITERIOS})
+        vistos.setdefault(r.calificacion_global, resultados_con_contrato(r)["calificacion_global"].en_borde_dominio)
+    assert {1.4, 1.6, 2.4, 2.6} <= set(vistos)
+    for q, borde in vistos.items():
+        cerca = min(abs(round(100 * q) - 150), abs(round(100 * q) - 250)) <= 10
+        assert borde == cerca, q

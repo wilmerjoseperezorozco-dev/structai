@@ -194,6 +194,7 @@ def carga_viva_cubierta(tipo: str, usos_resto: list[str], cargas_usadas: tuple[f
 
 def avaluo(req: SolicitudAvaluo) -> ResultadoAvaluo:
     avisos: list[str] = avisos_geometria(req.losa)
+    incompleto = bool(avisos) or req.no_estructurales is None         # #1634: geometría fuera de norma o sin muros (B.3.4.2)
     w_losa, partidas = peso_propio_losa(req.losa)
     horizontales = [_horizontal(e) for e in req.elementos]
     hay_piso = any(isinstance(e, ElementoTabla) and e.componente.startswith(("piso.", "relleno."))
@@ -247,7 +248,7 @@ def avaluo(req: SolicitudAvaluo) -> ResultadoAvaluo:
         valor=ValorAvaluo(**valor), unidad_si="kN/m²",
         ecuacion="D = Σ partidas (B.3); L₀ = max(L_tabla B.4.2.1-1, L_esperada); L = L₀(0,25 + 4,6/√Aᵢ) (B.4.5-1)",
         referencia_normativa="NSR-10 Título B, capítulos B.2.4, B.3 y B.4",
-        supuestos=supuestos, en_borde_dominio=bool(declaradas), advertencias=avisos)
+        supuestos=supuestos, en_borde_dominio=bool(declaradas) or incompleto, advertencias=avisos)
 
 
 def catalogo() -> CatalogoCargas:

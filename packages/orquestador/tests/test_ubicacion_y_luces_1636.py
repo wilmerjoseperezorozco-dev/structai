@@ -40,3 +40,9 @@ def test_aa_av_contra_el_apendice_a4():
 def test_vano_sin_luz_libre(luz):
     with pytest.raises(ValueError, match="luz libre"):
         _p(luces_x_m=(luz,))
+
+
+def test_con_valores_nacionales_avisa_la_microzonificacion_76():
+    f = de._a4.buscar(codigo="11001")
+    aviso, = de.avisos_ubicacion(_p(divipola="11001", aa=f["aa"], av=f["av"], capacidad="DMO"))
+    assert "Bogotá" in aviso and "REEMPLAZA" in aviso
