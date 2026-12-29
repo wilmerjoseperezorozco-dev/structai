@@ -1,5 +1,6 @@
 """Cuarto de bombas (#336 F7), casos a mano. Bombas, criterios, holguras y geometría son ILUSTRATIVOS, no normativos ni de
 fabricante. Succión: tubo de 4" (d = 102,3 mm, C = 120, 8 m equivalentes), agua a 20 °C."""
+import dataclasses
 import os
 import sys
 
@@ -131,3 +132,23 @@ def test_curvas_no_finitas_se_rechazan(curva):
 def test_eficiencia_en_porcentaje_se_rechaza():
     with pytest.raises(ValueError, match="fracción"):
         b.Bomba("X", 1000, 500, ((0, 600), (1000, 500)), NP, ((200, 40), (1000, 70)), 1, 1, 1)
+
+
+def test_criterios_vacios_no_dan_cumple():
+    for curva, npsh in (((), (1.0,)), (C.curva, ())):
+        with pytest.raises(ValueError, match="NPSH"):
+            dataclasses.replace(C, curva=curva, q_npsh_frac_nominal=npsh)
+
+
+def test_eficiencia_cero_con_presion_se_rechaza():
+    with pytest.raises(ValueError, match="no se puede acotar"):
+        b.Bomba("X", 1000, 500, B1.curva_kpa, NP, ((200, 0.40), (1000, 0.70), (1500, 0.0)), 1, 1, 1)
+
+
+def test_se_elige_la_principal_que_la_jockey_puede_sostener():
+    """#336: la más barata que cumple cierra a 690 kPa y con 70 de margen exige 760; la jockey da 720 a 40 L/min. B1 exige 670."""
+    barata = b.Bomba("B0", 1000, 500, ((0, 690), (1000, 500), (1500, 340)), NP, EF, 1.8, 0.8, 1e6)
+    assert b.disenar(1100, 450, [barata], _succ(), C, dataclasses.replace(JK, curva_kpa=((0, 900), (40, 800), (80, 600))), HOLG).principal.bomba == "B0"
+    assert b.disenar(1100, 450, [barata, B1], _succ(), C, JK, HOLG).principal.bomba == "B1"
+    with pytest.raises(ValueError, match="760 kPa"):
+        b.disenar(1100, 450, [barata], _succ(), C, JK, HOLG)

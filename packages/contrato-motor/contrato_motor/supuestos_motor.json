@@ -348,6 +348,18 @@
     "texto": "las partículas planas"
    }
   },
+  "/geopot/laboratorio/mezcla": {
+   "modulo_finura": {
+    "nombre": "Módulo de finura de la arena",
+    "tipo": "supone",
+    "texto": "un módulo de finura de 2,8"
+   },
+   "masa_varillada_kgm3": {
+    "nombre": "Masa unitaria seca y varillada de la grava",
+    "tipo": "supone",
+    "texto": "1 600 kg/m³ de grava seca y varillada"
+   }
+  },
   "/geotecnia/portante": {
    "condicion_carga": {
     "nombre": "Condición de carga",

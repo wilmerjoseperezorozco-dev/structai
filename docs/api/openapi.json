@@ -1162,6 +1162,7 @@
         "type": "null"
        }
       ],
+      "description": "Desgaste en la máquina de Los Ángeles (%); sin él no se declara el cumplimiento",
       "title": "Perdida La Pct"
      },
      "uso": {
@@ -1211,6 +1212,14 @@
       "title": "Id",
       "type": "string"
      },
+     "pendientes": {
+      "description": "Requisitos sin ensayo: mientras haya alguno no se declara el cumplimiento",
+      "items": {
+       "type": "string"
+      },
+      "title": "Pendientes",
+      "type": "array"
+     },
      "perdida_LA_pct": {
       "anyOf": [
        {
@@ -1240,6 +1249,7 @@
      "absorcion_pct",
      "perdida_LA_pct",
      "fallas",
+     "pendientes",
      "veredicto"
     ],
     "title": "AgregadoGruesoResponse",
@@ -13210,12 +13220,27 @@
       "type": "string"
      },
      "cv_pct": {
-      "title": "Cv Pct",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cv Pct"
      },
      "desv_std_MPa": {
-      "title": "Desv Std Mpa",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None con un solo cilindro: no hay dispersión que medir",
+      "title": "Desv Std Mpa"
      },
      "edad_dias": {
       "title": "Edad Dias",
@@ -20050,11 +20075,17 @@
      },
      "densidad_fino": {
       "default": 2.65,
+      "description": "Densidad de las partículas de la arena (g/cm³)",
+      "maximum": 5.0,
+      "minimum": 1.0,
       "title": "Densidad Fino",
       "type": "number"
      },
      "densidad_grueso": {
       "default": 2.7,
+      "description": "Densidad de las partículas de la grava (g/cm³)",
+      "maximum": 5.0,
+      "minimum": 1.0,
       "title": "Densidad Grueso",
       "type": "number"
      },
@@ -20063,6 +20094,34 @@
       "exclusiveMinimum": 0.0,
       "title": "Fc Mpa",
       "type": "number"
+     },
+     "masa_varillada_kgm3": {
+      "anyOf": [
+       {
+        "maximum": 3000.0,
+        "minimum": 500.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Masa unitaria seca y varillada de la grava (kg/m³); sin ella se supone 1 600 y se avisa",
+      "title": "Masa Varillada Kgm3"
+     },
+     "modulo_finura": {
+      "anyOf": [
+       {
+        "maximum": 3.1,
+        "minimum": 2.3,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Módulo de finura de la arena; sin él se supone 2,8 y se avisa",
+      "title": "Modulo Finura"
      },
      "muros_carga_hasta_3_pisos": {
       "default": false,
@@ -20092,6 +20151,10 @@
    },
    "MezclaACIResponse": {
     "properties": {
+     "aire_atrapado_pct": {
+      "title": "Aire Atrapado Pct",
+      "type": "number"
+     },
      "criterio_fc_min": {
       "$ref": "#/components/schemas/CriterioFcMin"
      },
@@ -20136,8 +20199,21 @@
       "title": "Slump Mm",
       "type": "number"
      },
+     "supuestos": {
+      "description": "Datos de los agregados que no se declararon y se supusieron",
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
      "tma_mm": {
       "title": "Tma Mm",
+      "type": "number"
+     },
+     "volumen_grueso_varillado_m3": {
+      "description": "m³ de grava seca y varillada por m³ de concreto (tabla del ACI 211.1)",
+      "title": "Volumen Grueso Varillado M3",
       "type": "number"
      },
      "zona_sismica": {
@@ -20157,6 +20233,9 @@
      "tma_mm",
      "proporciones_por_m3",
      "relacion_masa",
+     "volumen_grueso_varillado_m3",
+     "aire_atrapado_pct",
+     "supuestos",
      "nota_diseno"
     ],
     "title": "MezclaACIResponse",
@@ -24965,6 +25044,8 @@
      "densidad_campo_gcm3": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
+        "maximum": 5.0,
         "type": "number"
        },
        {
@@ -24981,8 +25062,8 @@
      "porcentaje_minimo": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "maximum": 100.0,
-        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -25019,6 +25100,10 @@
      "tipo": {
       "default": "MODIFICADO",
       "description": "ESTANDAR | MODIFICADO",
+      "enum": [
+       "ESTANDAR",
+       "MODIFICADO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -40475,6 +40560,8 @@
     "additionalProperties": false,
     "properties": {
      "hora_toma": {
+      "description": "Hora de la toma, HH:MM; N/A si no se anotó",
+      "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$|^N/A$",
       "title": "Hora Toma",
       "type": "string"
      },
@@ -40488,10 +40575,16 @@
       "type": "string"
      },
      "slump_mm": {
+      "description": "Asentamiento medido con el cono de 300 mm (mm)",
+      "maximum": 300.0,
+      "minimum": 0.0,
       "title": "Slump Mm",
       "type": "number"
      },
      "temperatura_C": {
+      "description": "Temperatura del concreto fresco (°C)",
+      "maximum": 60.0,
+      "minimum": -5.0,
       "title": "Temperatura C",
       "type": "number"
      }
