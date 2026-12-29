@@ -1,0 +1,168 @@
+{
+ "V": {
+  "t_r4": 0.23333333333333334,
+  "n_aciertos": 126,
+  "densa_r4": 0.175,
+  "densa_r20": 0.375,
+  "t_r4_ic95": [
+   0.16665575133182914,
+   0.3165544707581461
+  ],
+  "latencia_vector_consulta_s": {
+   "p50": 0.018861899967305362,
+   "p95": 0.030071045033400873
+  }
+ },
+ "comparaciones": [
+  {
+   "opcion": "A",
+   "t_r4": 0.31666666666666665,
+   "t_r4_ic95": [
+    0.24022834604198925,
+    0.40447868164486867
+   ],
+   "delta_r4": 0.08333333333333331,
+   "mcnemar": {
+    "n_pares": 120,
+    "n11": 27,
+    "n10_solo_a": 1,
+    "n01_solo_b": 11,
+    "n00": 81,
+    "prop_a": 0.23333333333333334,
+    "prop_b": 0.31666666666666665,
+    "razon_momios": 11.0,
+    "razon_momios_haldane": 7.666666666666667,
+    "diff_prop": 0.08333333333333331,
+    "p": 0.00634765625,
+    "rm_ic_inf": 1.5987784977215935,
+    "rm_ic_sup": 473.4748582802743
+   },
+   "densa_r4": 0.55,
+   "densa_r20": 0.775,
+   "n_aciertos": 127,
+   "n_perdidas": [],
+   "n_ganadas": [
+    "Cual es el porcentaje de incremento de carga viva por impacto para los"
+   ],
+   "rutas_distintas_a_V": [],
+   "espacio": {
+    "filas_extra": 9168,
+    "mb_extra": 26.242221459265892
+   },
+   "base_estimada_mb": 289.2422214592659,
+   "latencia_vector_consulta_s": {
+    "p50": 0.02243280003312975,
+    "p95": 0.029724385071313007
+   },
+   "segundos_preparacion": 481.7,
+   "p_holm": 0.0126953125,
+   "cumple_r1": true,
+   "cumple_espacio": true
+  },
+  {
+   "opcion": "B",
+   "t_r4": 0.31666666666666665,
+   "t_r4_ic95": [
+    0.24022834604198925,
+    0.40447868164486867
+   ],
+   "delta_r4": 0.08333333333333331,
+   "mcnemar": {
+    "n_pares": 120,
+    "n11": 27,
+    "n10_solo_a": 1,
+    "n01_solo_b": 11,
+    "n00": 81,
+    "prop_a": 0.23333333333333334,
+    "prop_b": 0.31666666666666665,
+    "razon_momios": 11.0,
+    "razon_momios_haldane": 7.666666666666667,
+    "diff_prop": 0.08333333333333331,
+    "p": 0.00634765625,
+    "rm_ic_inf": 1.5987784977215935,
+    "rm_ic_sup": 473.4748582802743
+   },
+   "densa_r4": 0.5416666666666666,
+   "densa_r20": 0.7666666666666667,
+   "n_aciertos": 125,
+   "n_perdidas": [
+    "Cual es la diferencia entre vidrio templado y vidrio termoendurecido s"
+   ],
+   "n_ganadas": [],
+   "rutas_distintas_a_V": [],
+   "espacio": {
+    "vectores_extra": 16256,
+    "mb_extra": 45.13269075499851
+   },
+   "base_estimada_mb": 308.1326907549985,
+   "latencia_vector_consulta_s": {
+    "p50": 0.013882799947168678,
+    "p95": 0.01625478491769172
+   },
+   "segundos_preparacion": 415.1,
+   "p_holm": 0.0126953125,
+   "cumple_r1": true,
+   "cumple_espacio": true
+  },
+  {
+   "opcion": "C",
+   "t_r4": 0.375,
+   "t_r4_ic95": [
+    0.293524297864468,
+    0.46423049374020786
+   ],
+   "delta_r4": 0.14166666666666666,
+   "mcnemar": {
+    "n_pares": 120,
+    "n11": 26,
+    "n10_solo_a": 2,
+    "n01_solo_b": 19,
+    "n00": 73,
+    "prop_a": 0.23333333333333334,
+    "prop_b": 0.375,
+    "razon_momios": 9.5,
+    "razon_momios_haldane": 7.8,
+    "diff_prop": 0.14166666666666666,
+    "p": 0.00022125244140625,
+    "rm_ic_inf": 2.291916557945571,
+    "rm_ic_sup": 84.11132389425374
+   },
+   "densa_r4": 0.7916666666666666,
+   "densa_r20": 0.9166666666666666,
+   "n_aciertos": 129,
+   "n_perdidas": [
+    "Cual es la maxima relacion ancho plano-espesor w/t para un elemento a "
+   ],
+   "n_ganadas": [
+    "Con que ecuacion calcula el motor de vias el espesor de la losa de con",
+    "En el capitulo F.5 de estructuras de aluminio del Titulo F, en que sis",
+    "Cual es el porcentaje de incremento de carga viva por impacto para los",
+    "Cuales son los factores de reduccion de resistencia phi para secciones"
+   ],
+   "rutas_distintas_a_V": [],
+   "espacio": {
+    "mb_extra": 0.0
+   },
+   "base_estimada_mb": 263.0,
+   "latencia_vector_consulta_s": {
+    "p50": 0.024799150007311255,
+    "p95": 0.033490054990397755
+   },
+   "segundos_preparacion": 2.9,
+   "p_holm": 0.00066375732421875,
+   "cumple_r1": true,
+   "cumple_espacio": true
+  }
+ ],
+ "eleccion": "C",
+ "opciones_medidas": [
+  "A",
+  "B",
+  "C"
+ ],
+ "rutas_por_metodo_V": {
+  "contrastivo": 93,
+  "ninguno": 11,
+  "keyword": 16
+ }
+}

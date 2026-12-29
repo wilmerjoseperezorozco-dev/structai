@@ -37,7 +37,7 @@ from dotenv import load_dotenv
 
 RAIZ = Path(__file__).resolve().parents[4]
 load_dotenv(RAIZ / "apps" / "api" / ".env")
-sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+sys.path.insert(0, str(RAIZ / "packages" / "structai"))
 sys.path.insert(0, str(RAIZ / "packages" / "eval-stats"))
 
 import motor_router_contrastivo as mrc  # noqa: E402

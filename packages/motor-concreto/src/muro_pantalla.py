@@ -19,7 +19,7 @@ from .numerico import trapezoid
 from .muro_contencion import (GAMMA_CONCRETO_KN_M3, GeometriaMuro, Relleno, SueloApoyo, coeficiente_activo_mononobe_okabe,
                               coeficiente_activo_rankine)
 from .muro_refuerzo import Franja, franja, phi_mn_knm, phi_vc_kn, recubrimiento, suelo, as_min_flexion
-from .viga import Materiales
+from .viga import Materiales, cuantia_minima_retraccion
 
 FACTOR_H = 1.6
 FACTOR_D_FAVORABLE = 0.9
@@ -162,7 +162,7 @@ def disenar_bandeja(g: GeometriaMuro, r: Relleno, m: Materiales, gamma_c: float 
     d_est = h_mm - 50.0 - 8.0
     mu = wu * g.bandeja_vuelo**2 / 2.0
     vu = wu * max(g.bandeja_vuelo - d_est / 1000.0, 0.0)
-    return franja("bandeja", mu, vu, h_mm, recubrimiento, m, 0.0018 * h_mm * 1000.0)
+    return franja("bandeja", mu, vu, h_mm, recubrimiento, m, cuantia_minima_retraccion(m.fy) * h_mm * 1000.0)
 
 
 def disenar_dentellon(g: GeometriaMuro, ph_servicio: float, v_servicio: float, ph_sismico: float | None, v_sismico: float | None,
@@ -176,4 +176,4 @@ def disenar_dentellon(g: GeometriaMuro, ph_servicio: float, v_servicio: float, p
     if ph_sismico is not None and v_sismico is not None:
         fk = max(fk, 1.05 * ph_sismico - (v_sismico * mu_simple + s.c_kpa * b))
     mu_k = fk * g.dentellon_prof / 2.0
-    return franja("dentellon", mu_k, fk, g.dentellon_ancho * 1000.0, suelo, m, 0.0018 * g.dentellon_ancho * 1e6)
+    return franja("dentellon", mu_k, fk, g.dentellon_ancho * 1000.0, suelo, m, cuantia_minima_retraccion(m.fy) * g.dentellon_ancho * 1e6)

@@ -37,3 +37,10 @@ def test_traslapo_mayor_que_el_largo_de_carga_lanza_error():
     corto = Vehiculo("carga muy corta", 0.5, 40.0, 100.0, 8.887)
     with pytest.raises(ValueError):
         planificar([5.6], "4", corto, 10, aceptar_empalmes=True)
+
+
+def test_barra_14_sin_traslapo_corta_en_tienda_o_es_inviable():
+    """#460 F2: #14 y #18 no se empalman por traslapo (C.12.14.2.1); el plan ya no calcula un traslapo que no aplica."""
+    assert planificar([5.6] * 2, "14", CAMION, 10).estrategia == "corte en tienda"
+    p = planificar([5.6] * 2, "18", MOTO, 10, aceptar_empalmes=True)
+    assert p.estrategia == "inviable" and p.empalmes == 0 and any("C.12.14.2.1" in a for a in p.advertencias)

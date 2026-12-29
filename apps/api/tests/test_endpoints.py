@@ -1,5 +1,5 @@
 """
-Tests de integración end-to-end para la API de Construdata.
+Tests de integración end-to-end para la API de StructAI.
 
 Cubre lo que existe de verdad en este backend (no ChromaDB/FAISS ni un
 endpoint de carga de PDF en runtime — el corpus normativo se ingesta con
@@ -28,6 +28,7 @@ from unittest.mock import patch
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
+from fastapi import Request as RequestFastAPI
 from httpx import ASGITransport, AsyncClient
 
 # Secreto fijo solo para firmar tokens HS256 de prueba (el camino "legacy" que
@@ -62,6 +63,12 @@ def _mock_jwks(monkeypatch):
     """Todos los tests usan la clave pública ES256 de prueba en vez de golpear el JWKS real."""
     fake_key = SimpleNamespace(key=_TEST_PRIVATE_KEY.public_key())
     monkeypatch.setattr(auth_module._jwks_client, "get_signing_key_from_jwt", lambda token: fake_key)
+
+
+@pytest.fixture(autouse=True)
+def _con_cupo_de_chat(monkeypatch):
+    """El usuario de prueba no existe en la base: el cupo se simula disponible (su lógica se prueba en test_freemium_limite)."""
+    monkeypatch.setattr(main_module, "_reservar_cupo_estricto", lambda user_id, recurso, cantidad: None)
 
 
 def _bearer_token(user_id: str = TEST_USER_ID, email: str = "ingeniero@test.com", expired: bool = False) -> str:
@@ -192,7 +199,8 @@ async def test_ask_timeout_llm_externo(client: AsyncClient):
         res = await client.post("/ask", json={"pregunta": "¿Qué dice la NSR-10 sobre columnas?"})
 
     assert res.status_code == 500
-    assert "Error en RAG" in res.json()["detail"]
+    assert "Error interno" in res.json()["detail"]
+    assert "Groq" not in res.json()["detail"]  # el detalle de la excepción queda en el log, no en la respuesta
 
 
 @pytest.mark.asyncio
@@ -408,6 +416,43 @@ async def test_rate_limit_ask_bloquea_tras_10_por_minuto(client: AsyncClient):
 
 
 @pytest.mark.asyncio
+async def test_rate_limit_cuenta_la_ip_real_detras_de_cloud_run(monkeypatch):
+    """#403: sin JWT, detrás del proxy de producción el cupo es por la IP que agrega el proxy (la última de X-Forwarded-For).
+    Otra IP real tiene su propio cupo, y una IP inventada a la izquierda no da cupo nuevo.
+    App mínima con la misma key_func de producción (auth.rate_limit_key), para no depender de RAG."""
+    from fastapi import FastAPI
+    from slowapi import Limiter, _rate_limit_exceeded_handler
+    from slowapi.errors import RateLimitExceeded
+
+    monkeypatch.setenv("K_SERVICE", "structai-api")
+    monkeypatch.delenv("XFF_SALTOS_CONFIABLES", raising=False)
+    lim = Limiter(key_func=auth_module.rate_limit_key)
+    mini = FastAPI()
+    mini.state.limiter = lim
+    mini.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+    @mini.get("/x")
+    @lim.limit("2/minute")
+    async def _x(request: RequestFastAPI):
+        return {"ok": True}
+
+    async with AsyncClient(transport=ASGITransport(app=mini), base_url="http://test") as c:
+        async def pedir(xff: str, token: str | None = None) -> int:
+            h = {"X-Forwarded-For": xff} | ({"Authorization": f"Bearer {token}"} if token else {})
+            return (await c.get("/x", headers=h)).status_code
+
+        primeras = [await pedir("203.0.113.7") for _ in range(2)]
+        falsa = await pedir("1.2.3.4, 203.0.113.7")  # el bot inventa una IP: sigue contando como 203.0.113.7
+        otra = await pedir("198.51.100.9")
+        con_token = await pedir("203.0.113.7", _bearer_token())  # con JWT válido cuenta por usuario, no por IP
+
+    assert primeras == [200, 200]
+    assert falsa == 429, "una IP inventada a la izquierda no debe dar cupo nuevo"
+    assert otra == 200, "otro cliente real tiene su propio cupo"
+    assert con_token == 200
+
+
+@pytest.mark.asyncio
 async def test_rate_limit_no_afecta_otros_endpoints(client: AsyncClient):
     """Agotar el límite de /ask no debe bloquear /health (endpoints sin límite propio)."""
     main_module.limiter.reset()
@@ -421,3 +466,57 @@ async def test_rate_limit_no_afecta_otros_endpoints(client: AsyncClient):
     assert res.status_code == 200
 
     main_module.limiter.reset()
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# CONTRATO ADITIVO (#357): /deform y /apu/calculate traen `resultados` sin
+# quitar los campos de siempre.
+# ═══════════════════════════════════════════════════════════════════════════
+
+_CAMPOS_CONTRATO = ("valor", "unidad_si", "ecuacion", "referencia_normativa", "supuestos", "en_borde_dominio",
+                    "aviso_responsabilidad_profesional")
+
+
+@pytest.mark.asyncio
+async def test_deform_agrega_resultados_con_contrato(client: AsyncClient):
+    if not main_module.DEFORM_AVAILABLE:
+        pytest.skip("motor-deformacion no disponible")
+    res = await client.post("/deform", json={"clase": "viga", "longitud": 5.0, "run_montecarlo": False,
+                                             "cargas": [{"tipo": "distribuida_uniforme", "magnitud": 10000}]})
+    assert res.status_code == 200, res.text
+    cuerpo = res.json()
+    assert "deflexion_max_mm" in cuerpo
+    assert set(cuerpo["resultados"]) == {"deflexion_maxima", "momento_maximo", "cortante_maximo", "esfuerzo_flexion"}
+    for r in cuerpo["resultados"].values():
+        assert all(c in r for c in _CAMPOS_CONTRATO)
+
+
+@pytest.mark.asyncio
+async def test_apu_calculate_agrega_resultados_con_contrato(client: AsyncClient, monkeypatch):
+    if not main_module.APU_AVAILABLE:
+        pytest.skip("APU_AVAILABLE=False en este entorno")
+    monkeypatch.setattr(main_module, "verificar_limite_apu_mes", lambda *a, **k: None)
+    monkeypatch.setattr(main_module, "verificar_limite_proyectos", lambda *a, **k: None)
+    monkeypatch.setattr(main_module, "registrar_apu_calculo", lambda *a, **k: None)
+    res = await client.post("/apu/calculate", data={"actividad_id": "C.COL.40X30", "cantidad": "2"})
+    assert res.status_code == 200, res.text
+    cuerpo = res.json()
+    assert cuerpo["resultados"]["costo_directo"]["valor"]["total_cop"] == pytest.approx(cuerpo["costo_directo"])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("ruta", ["/ask", "/consultar"])
+async def test_chat_en_pausa_si_no_se_puede_contar_el_cupo(client: AsyncClient, monkeypatch, ruta):
+    """#1378: sin contador se responde 503 y no se llama al modelo, que se paga por uso."""
+    if not main_module.RAG_AVAILABLE:
+        pytest.skip("RAG_AVAILABLE=False en este entorno")
+
+    def _caido(*_):
+        raise main_module.CupoNoVerificable("Supabase caído")
+    monkeypatch.setattr(main_module, "_reservar_cupo_estricto", _caido)
+    with patch("main.rag_ask") as modelo, patch("main.ask_delegado") as delegado:
+        res = await client.post(ruta, json={"pregunta": "¿Qué dice la NSR-10 sobre columnas?"})
+    assert res.status_code == 503
+    assert "en pausa" in res.json()["detail"]
+    modelo.assert_not_called()
+    delegado.assert_not_called()

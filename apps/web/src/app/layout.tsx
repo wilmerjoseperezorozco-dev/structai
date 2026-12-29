@@ -1,19 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
-import { Inter, JetBrains_Mono, Fraunces } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
+import AvisoMantenimiento from "@/components/AvisoMantenimiento";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Fuentes servidas desde el repositorio (src/app/fonts, SIL OFL 1.1; ver fonts/FUENTES.md) en vez de
+// next/font/google: la descarga desde Google en cada compilación fallaba de forma intermitente en Vercel.
+// Son las versiones variables (eje de peso), así que cubren los pesos que antes se pedían uno por uno.
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
+  weight: "100 800",
   variable: "--font-mono",
   display: "swap",
 });
@@ -21,16 +25,16 @@ const jetbrainsMono = JetBrains_Mono({
 // Serif editorial para el titular de la landing (hero) — carácter
 // institucional, en contraste deliberado con Inter (cuerpo) y JetBrains
 // Mono (datos/citas). No se usa en el resto de la app.
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["500", "600"],
+const fraunces = localFont({
+  src: "./fonts/fraunces-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-display",
   display: "swap",
 });
 
-const TITULO = "StructAI — Cálculos con trazabilidad normativa";
+const TITULO = "StructAI: calcula estructuras y consulta normas";
 const DESCRIPCION =
-  "NSR-10, NTC y SGSST citados con norma, título y sección exacta. Precios unitarios, estructuras, acueducto, geotecnia, vías y gerencia de obra para ingeniería civil en Colombia.";
+  "Diseña pórticos de concreto, verifica vigas y pregunta por la NSR-10. Cada cálculo muestra la ecuación, las unidades y la norma, y se abstiene fuera de lo que sabe resolver.";
 
 export const metadata: Metadata = {
   // metadataBase resuelve las URLs relativas de openGraph/twitter (og:image,
@@ -42,7 +46,7 @@ export const metadata: Metadata = {
   keywords: [
     "NSR-10", "norma sismo resistente Colombia", "ingeniería civil Colombia",
     "cálculo estructural", "APU precios unitarios", "diagnóstico vulnerabilidad sísmica",
-    "RAS 2000", "SGSST", "INVIAS", "diseño sismorresistente",
+    "Resolución 0330", "SGSST", "INVIAS", "diseño sismorresistente",
   ],
   authors: [{ name: "Wilmer José Pérez Orozco" }],
   manifest: "/manifest.json",
@@ -65,22 +69,20 @@ export const metadata: Metadata = {
     siteName: "StructAI",
     title: TITULO,
     description: DESCRIPCION,
-    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "StructAI" }],
+    // La imagen 1200×630 sale de opengraph-image.tsx (convención de archivo de Next).
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: TITULO,
     description: DESCRIPCION,
-    images: ["/icon-512.png"],
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: "#0A0E14",
+  // Sin maximumScale ni userScalable: bloquear el zoom impide ampliar el texto (WCAG 1.4.4).
+  themeColor: "#FFFFFF",
 };
 
 // Datos estructurados (schema.org) -- le dicen a Google explícitamente que
@@ -113,7 +115,8 @@ const JSON_LD = {
       url: "https://www.structai.online",
       description: DESCRIPCION,
       author: { "@id": "https://www.structai.online/#persona" },
-      offers: { "@type": "Offer", availability: "https://schema.org/InStock" },
+      // Google exige price y priceCurrency en Offer; el plan gratuito es el precio de entrada.
+      offers: { "@type": "Offer", price: "0", priceCurrency: "COP", availability: "https://schema.org/InStock" },
     },
   ],
 };
@@ -132,6 +135,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="h-full font-sans">
+        <AvisoMantenimiento />
         {children}
         <Analytics />
         {UMAMI_ID && UMAMI_SRC ? (

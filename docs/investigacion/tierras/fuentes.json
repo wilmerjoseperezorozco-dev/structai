@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-23",
+  "nota": "Lectura dice cuánto se leyó de verdad. Nada con lectura 'resumen' o 'título' sostiene un cálculo.",
+  "fuentes": [
+    {
+      "id": "WHRP-G22-05",
+      "cita": "Cetin, B., Bulduk, M., Likos, W. J. y Edil, T. B. (2023). Weight-Volume Relationships and Conversion Factors for Soils and Aggregates of Wisconsin. WHRP G22-05.",
+      "url": "https://wisconsindot.gov/documents2/research/0092-22-05-final-report.pdf",
+      "doi": null,
+      "licencia": "Informe público patrocinado por WisDOT y FHWA; sin licencia abierta explícita: se citan datos",
+      "lectura": "parcial: capítulos 1 y 4 y tablas 4.3, 4.6, 4.9 a 4.12",
+      "datos": "14 suelos naturales y 29 agregados en los tres estados",
+      "ecuaciones": [
+        "MDU = -0,9022·arena - 0,8794·finos - 0,6154·IP - 76,9710·D10 + 209,9725 (lb/ft3, R2 0,97)",
+        "LDU = -0,4651·arena - 0,5691·finos - 0,2477·IP - 26,6985·D30 + 135,0309 (lb/ft3, R2 0,99)",
+        "BDU = -0,8602·arena - 1,3170·limo - 1,6813·IP - 87,9950·D30 + 207,9188 (lb/ft3, R2 0,95)"
+      ],
+      "limites": "Hasta 14 suelos y 4 o 5 términos elegidos por pasos: el R2 es optimista y no hay validación externa. Suelos glaciares. No usar como valores por defecto.",
+      "hipotesis": [
+        "HT1",
+        "HT2"
+      ]
+    },
+    {
+      "id": "SINCELEJO-2020",
+      "cita": "Conjunto de datos de suelos de Sincelejo, Data in Brief (2020).",
+      "url": "https://doi.org/10.1016/j.dib.2020.106095",
+      "doi": "10.1016/j.dib.2020.106095",
+      "licencia": "CC BY",
+      "lectura": "completa",
+      "datos": "46 suelos: USCS, humedad, densidades húmeda y seca, DCP y CBR",
+      "ecuaciones": [
+        "gd = 1,886 - 1,661·w (ajuste propio, g/cm3, w en fracción)"
+      ],
+      "limites": "Sin Proctor ni densidad suelta",
+      "hipotesis": [
+        "HT2"
+      ]
+    },
+    {
+      "id": "ERBIL-2020",
+      "cita": "Swell and Shrinkage Percentages for Various Soil Types and their Prediction from Intrinsic Soil Properties. ZANCO Journal of Pure and Applied Sciences 32(6), 2020.",
+      "url": "https://doi.org/10.21271/zjpas.32.6.14",
+      "doi": "10.21271/zjpas.32.6.14",
+      "licencia": "CC BY-NC-SA: uso no comercial; solo citar cifras",
+      "lectura": "resumen",
+      "datos": "39 proyectos. Expansión: arcillas 36,1-55,7 %, limos 18,4-69,2 %, gravas 11,9-54,5 %. Contracción: arcillas 9,2-16,5 %, limos 4,4-20,2 %, gravas 0,8-23,5 %",
+      "ecuaciones": [],
+      "limites": "MAE 6,79 puntos en expansión y 1,17 en contracción; protocolo de validación sin leer",
+      "hipotesis": [
+        "HT1",
+        "HT5"
+      ]
+    },
+    {
+      "id": "CFLHD-2024",
+      "cita": "FHWA, Central Federal Lands Highway Division (2024). Earthwork Representation: Grading Summaries & Mass Haul Diagrams.",
+      "url": "https://highways.dot.gov/sites/fhwa.dot.gov/files/docs/federal-lands/design/tools-cfl/27716/earthwork-representation-guide_0.pdf",
+      "doi": null,
+      "licencia": "Guía pública de una agencia federal de EE. UU.",
+      "lectura": "parcial",
+      "datos": "Reglas de cantidades; el préstamo se mide en banco y se obtiene dividiendo el volumen compactado por el factor",
+      "ecuaciones": [
+        "préstamo en banco = volumen compactado / factor"
+      ],
+      "limites": "El factor 0,9 que llama común no se adopta; manda el estudio geotécnico",
+      "hipotesis": []
+    },
+    {
+      "id": "AUTOML-2025",
+      "cita": "Prediction of soil compaction parameters using AutoML with multidataset validation (2025).",
+      "url": "https://arxiv.org/abs/2512.08343",
+      "doi": "10.1016/j.cie.2026.112056",
+      "licencia": "por revisar",
+      "lectura": "resumen",
+      "datos": "Densidad máxima y humedad óptima con varios conjuntos",
+      "ecuaciones": [],
+      "limites": "Falta leer cómo separa los conjuntos",
+      "hipotesis": [
+        "HT5"
+      ]
+    },
+    {
+      "id": "QUT-2014",
+      "cita": "An integrated approach for earthwork allocation, sequencing and routing. European Journal of Operational Research (2014).",
+      "url": "https://eprints.qut.edu.au/70486/1/masshaul_paper_4_2014_preprint.pdf",
+      "doi": "10.1016/j.ejor.2014.04.036",
+      "licencia": "por revisar",
+      "lectura": "título",
+      "datos": null,
+      "ecuaciones": [],
+      "limites": "Candidata para T3 (balance óptimo)",
+      "hipotesis": []
+    },
+    {
+      "id": "MAPEO-2022",
+      "cita": "Optimization of earthworks planning: a systematic mapping study. Canadian Journal of Civil Engineering (2022).",
+      "url": "https://doi.org/10.1139/cjce-2022-0185",
+      "doi": "10.1139/cjce-2022-0185",
+      "licencia": "por revisar",
+      "lectura": "título",
+      "datos": null,
+      "ecuaciones": [],
+      "limites": "Candidata para la revisión de antecedentes",
+      "hipotesis": []
+    },
+    {
+      "id": "FM-5-434",
+      "cita": "U.S. Army, Earthmoving Operations, FM 5-434 (sustituido por TM 3-34.62, 2012).",
+      "url": null,
+      "doi": null,
+      "licencia": "Las copias dicen: distribución pública ilimitada; falta comprobarlo en el PDF oficial",
+      "lectura": "ninguna",
+      "datos": "Tabla 1-1 de conversión y producción de equipos, sin verificar",
+      "ecuaciones": [],
+      "limites": "No se ha localizado el PDF oficial",
+      "hipotesis": [
+        "HT1"
+      ]
+    },
+    {
+      "id": "INVIAS-210-220",
+      "cita": "INVÍAS, Especificaciones Generales de Construcción de Carreteras, artículos 210 y 220 vigentes.",
+      "url": null,
+      "doi": null,
+      "licencia": "Norma pública colombiana",
+      "lectura": "ninguna de la edición vigente",
+      "datos": "Medida, pago y aceptación",
+      "ecuaciones": [],
+      "limites": "Texto oficial no localizado",
+      "hipotesis": []
+    }
+  ]
+}

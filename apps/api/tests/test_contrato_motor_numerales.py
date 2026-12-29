@@ -30,7 +30,7 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[3]
 INDICE = RAIZ / "scripts" / "evaluacion" / "golden" / "e5_grafo" / "indice_numerales_nsr10.json"
-RE_NUMERAL = re.compile(r"\b([A-K])\.(\d+(?:\.\d+)*)\b")
+RE_NUMERAL = re.compile(r"(?<![\w-])([A-K])\.(\d+(?:\.\d+)*)\b")
 
 # Motores cuyos numerales son de OTRA norma (las letras se repiten entre normas).
 MOTORES_OTRA_NORMA = {
@@ -39,6 +39,8 @@ MOTORES_OTRA_NORMA = {
 # Referencias puntuales a otras normas dentro de motores NSR-10, con su justificación.
 EXCEPCIONES = {
     ("motor-estructural", "E.031"): "NTE E.031 de Perú (aislamiento sísmico, Tabla N.5), no el Título E de la NSR-10",
+    ("motor-viento", "B.6.3"): "nomenclatura del capítulo de viento: no trae requisitos y no está en el corpus",
+    ("motor-concreto", "C.8.3.3"): "no existe en la NSR-10 (es de ACI 318): el motor lo cita para aclarar que aquí va en C.13.5.5.3",
 }
 
 

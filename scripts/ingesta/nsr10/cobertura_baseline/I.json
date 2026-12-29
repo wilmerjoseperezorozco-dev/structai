@@ -5,7 +5,10 @@
   "columna_seccion": "seccion",
   "generado_utc": "2026-09-16T17:03:15.300853+00:00",
   "fuente_pdf": "NSR-10-1501-1570.pdf",
-  "pct_cobertura_al_generar": 30.2,
+  "pct_cobertura_al_generar": 25.4,
+  "historial": [
+    {"fecha": "2026-12-27", "pct_anterior": 30.2, "motivo": "Un numeral hijo ya no cuenta como si cubriera al padre (#851). El corpus no cambió: I.2, I.4 e I.4.3 nunca estuvieron."}
+  ],
   "total_numerales": 63,
   "numerales": [
     "I.1",

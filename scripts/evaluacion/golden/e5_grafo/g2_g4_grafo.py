@@ -40,7 +40,7 @@ from sklearn.metrics import adjusted_mutual_info_score
 
 RAIZ = Path(__file__).resolve().parents[4]
 load_dotenv(RAIZ / "apps" / "api" / ".env")
-sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+sys.path.insert(0, str(RAIZ / "packages" / "structai"))
 import os  # noqa: E402
 
 from supabase import create_client  # noqa: E402

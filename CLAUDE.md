@@ -1,4 +1,4 @@
-# StructAI (construdata) — contexto para quien trabaje aquí con Claude
+# StructAI — contexto para quien trabaje aquí con Claude
 
 Este archivo es la **memoria portátil** del proyecto: vive en git, viaja con
 el repo, y cualquier sesión de Claude Code que abra este directorio lo carga
@@ -11,7 +11,7 @@ cualquiera necesita saber de inmediato para no repetir errores ya resueltos.
 
 SaaS PWA (`apps/web`, Next.js) + API (`apps/api`, FastAPI) + Supabase, para
 ingenieros civiles y maestros de obra en Colombia. Nombre público: **StructAI**
-(marca) — "Construdata" es el nombre interno del repo/código. Lleva la NSR-10
+(también en el repo y el código). Lleva la NSR-10
 (norma sismo-resistente colombiana) y otras normas técnicas a un RAG
 consultable, más una base de precios (APU) con trazabilidad normativa.
 Repo público: `wilmerjoseperezorozco-dev/structai`.
@@ -69,7 +69,7 @@ oficial.
 
 ## Respaldo de IA (síntesis LLM)
 
-`packages/construdata/rag_multi_norma.py` — Groq (principal, cuota gratis
+`packages/structai/rag_multi_norma.py` — Groq (principal, cuota gratis
 200K tokens/día, se agota con uso real) → **OpenAI** (respaldo, `gpt-4o-mini`,
 financiado con crédito propio del usuario). NVIDIA NIM se probó como segundo
 nivel y se retiró el 2026-08-20 por latencia inconsistente (20s–199s). Los
@@ -97,23 +97,19 @@ del homelab con Ollama: `STRUCTAI_LLM_LOCAL=qwen2.5:7b pytest -m llm`
 (ver `apps/api/tests/conftest.py`). **El modelo local nunca va a
 producción.** Al agregar una prueba que llame al LLM, marcarla con `llm`.
 
-## Infraestructura de producción (actualizado 2026-09-01)
+## Infraestructura de producción (actualizado 2026-12-09)
 
-`apps/api` corre en **Google Cloud Run** (`structai-api`,
-`us-east1`, `structai-api-235651108862.us-east1.run.app`) — cutover real
-desde DigitalOcean el 2026-09-01, ver
-[[project_structai_gcp_cloud_run_fase1]] en la memoria privada del usuario
-para el detalle completo (bugs reales encontrados: CORS, dos umbrales de
-OOM, modelo reranker sin hornear en el Dockerfile). Supabase sigue siendo
-la base de datos y Auth, sin cambios. **DigitalOcean queda apagado por
-decisión propia del usuario** (saldo vencido no pagado a propósito, sin
-tráfico real desde el cutover) — no reactivar ni usar como referencia de
-producción. El deploy a Cloud Run es **manual** (`gcloud builds submit` +
-`gcloud run deploy`), sin trigger de CI/CD automático todavía — antes de
-afirmar en cualquier doc público que el deploy es automático, verificar
-que siga siendo cierto.
+`apps/api` corre en **AWS Lambda** (`structai-api`, `us-east-2`, imagen de contenedor desde ECR, Function URL
+`ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws`) desde el 2026-12-09 (#651). Se mudó porque la
+facturación del proyecto de Google Cloud quedó detenida. Cloud Run (2026-09-01 → 2026-12-09) y DigitalOcean (antes)
+están **retirados**: no reactivarlos ni usarlos como referencia de producción. Supabase sigue siendo la base de datos y
+Auth; Vercel sirve la web (`NEXT_PUBLIC_API_URL` apunta a la Function URL).
 
-Desde 2026-11-09 el deploy manual está scripteado en `infra/gcp/` (`auditoria_costos.sh` de solo lectura, `limpiar_versiones.sh`, `desplegar.sh`: construye, despliega la revisión sin tráfico, verifica 5 rutas y solo entonces mueve el tráfico; imprime el comando de reversión). Estado verificado ese día: un único servicio Cloud Run (`structai-api`, min 1 / max 3 instancias, 2 CPU, 4 GiB), sin VMs, discos, IPs, SQL, GKE, Functions ni Scheduler. Ver `infra/gcp/README.md`.
+El despliegue es **manual y con un comando**: `bash infra/aws/desplegar.sh` desde un worktree limpio en `origin/master`
+(#664). Construye el índice RAG local, prueba la imagen en local como Lambda, la sube, verifica producción y revierte
+sola si falla. No hay CI/CD automático: antes de afirmar en un documento público que el despliegue es automático,
+verificar que siga siendo cierto. Detalle, recursos y límites (arranque en frío ~18 s, 120 s por petición, respuesta
+≤ 6 MB, concurrencia de la cuenta 10) en `infra/aws/README.md`. `infra/gcp/` queda solo como historia.
 
 ## Dónde está cada cosa
 
@@ -140,9 +136,9 @@ Desde 2026-11-09 el deploy manual está scripteado en `infra/gcp/` (`auditoria_c
   y `scripts/ingesta/verificar_cobertura_baseline.py` (este último corre en
   CI, job `test-cobertura-ingesta`, bloqueando regresiones de cobertura en
   títulos con baseline guardado).
-- `packages/construdata/rag_multi_norma.py` — RAG multi-norma + delegador de
+- `packages/structai/rag_multi_norma.py` — RAG multi-norma + delegador de
   motores + respaldo LLM.
-- `packages/construdata/ideam_client.py` — datos abiertos IDEAM (datos.gov.co),
+- `packages/structai/ideam_client.py` — datos abiertos IDEAM (datos.gov.co),
   sin API key. Ojo: el catálogo de estaciones mezcla departamentos con y sin
   tilde en el dato real (Bogotá/Boyacá/Guainía/Nariño/Quindío sí la llevan) —
   `_resolver_departamento()` ya lo resuelve, no reinventar el filtro.

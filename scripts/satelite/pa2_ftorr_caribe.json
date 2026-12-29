@@ -1,0 +1,1957 @@
+{
+ "prerregistro": "scripts/satelite/PRERREGISTRO_PA2_ARROYOS_629.md",
+ "fuente": "Copernicus DSM GLO-30 (lectura por red) + polígonos IGAC (ANH)",
+ "n": 195,
+ "municipios": [
+  {
+   "n_celdas_poligono": 164957,
+   "F_torr": 0.18939481198130423,
+   "frac_en_microcuencas": 0.7710554871875701,
+   "n_microcuencas_recorte": 658,
+   "n_torrenciales_recorte": 22,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2614584,
+   "codigo": "08001"
+  },
+  {
+   "n_celdas_poligono": 129884,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 1802,
+   "n_torrenciales_recorte": 23,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2212848,
+   "codigo": "08078"
+  },
+  {
+   "n_celdas_poligono": 107063,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.7862660302812363,
+   "n_microcuencas_recorte": 1260,
+   "n_torrenciales_recorte": 17,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2368440,
+   "codigo": "08137"
+  },
+  {
+   "n_celdas_poligono": 145279,
+   "F_torr": 0.028627675025296156,
+   "frac_en_microcuencas": 0.9131877284397607,
+   "n_microcuencas_recorte": 1581,
+   "n_torrenciales_recorte": 13,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2148864,
+   "codigo": "08141"
+  },
+  {
+   "n_celdas_poligono": 104425,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.99991381374192,
+   "n_microcuencas_recorte": 529,
+   "n_torrenciales_recorte": 22,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1915970,
+   "codigo": "08296"
+  },
+  {
+   "n_celdas_poligono": 179966,
+   "F_torr": 0.15807985952902215,
+   "frac_en_microcuencas": 0.8953691252792194,
+   "n_microcuencas_recorte": 674,
+   "n_torrenciales_recorte": 31,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2552622,
+   "codigo": "08372"
+  },
+  {
+   "n_celdas_poligono": 239533,
+   "F_torr": 0.16441993378782882,
+   "frac_en_microcuencas": 0.9952407392718331,
+   "n_microcuencas_recorte": 1866,
+   "n_torrenciales_recorte": 47,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2508768,
+   "codigo": "08421"
+  },
+  {
+   "n_celdas_poligono": 105174,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.8072242189134197,
+   "n_microcuencas_recorte": 1221,
+   "n_torrenciales_recorte": 17,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1892030,
+   "codigo": "08433"
+  },
+  {
+   "n_celdas_poligono": 229275,
+   "F_torr": 0.13933485988441827,
+   "frac_en_microcuencas": 0.8279838621742449,
+   "n_microcuencas_recorte": 1971,
+   "n_torrenciales_recorte": 20,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2520024,
+   "codigo": "08436"
+  },
+  {
+   "n_celdas_poligono": 98783,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9535952542441514,
+   "n_microcuencas_recorte": 1939,
+   "n_torrenciales_recorte": 8,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1879606,
+   "codigo": "08520"
+  },
+  {
+   "n_celdas_poligono": 281486,
+   "F_torr": 0.09298508629203583,
+   "frac_en_microcuencas": 0.8841008078554529,
+   "n_microcuencas_recorte": 1282,
+   "n_torrenciales_recorte": 45,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2726076,
+   "codigo": "08549"
+  },
+  {
+   "n_celdas_poligono": 79128,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9989005156202608,
+   "n_microcuencas_recorte": 1369,
+   "n_torrenciales_recorte": 14,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1764406,
+   "codigo": "08558"
+  },
+  {
+   "n_celdas_poligono": 221177,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9834566885345222,
+   "n_microcuencas_recorte": 2561,
+   "n_torrenciales_recorte": 20,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2826540,
+   "codigo": "08560"
+  },
+  {
+   "n_celdas_poligono": 75425,
+   "F_torr": 0.24057010275107724,
+   "frac_en_microcuencas": 0.7293205170699371,
+   "n_microcuencas_recorte": 396,
+   "n_torrenciales_recorte": 22,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2083914,
+   "codigo": "08573"
+  },
+  {
+   "n_celdas_poligono": 386740,
+   "F_torr": 0.05002327144851838,
+   "frac_en_microcuencas": 0.9983761700367172,
+   "n_microcuencas_recorte": 2744,
+   "n_torrenciales_recorte": 36,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3061771,
+   "codigo": "08606"
+  },
+  {
+   "n_celdas_poligono": 46152,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.8711215115271278,
+   "n_microcuencas_recorte": 1004,
+   "n_torrenciales_recorte": 4,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1581481,
+   "codigo": "08634"
+  },
+  {
+   "n_celdas_poligono": 423876,
+   "F_torr": 0.09664618897979597,
+   "frac_en_microcuencas": 0.9974568034047693,
+   "n_microcuencas_recorte": 3877,
+   "n_torrenciales_recorte": 29,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3077214,
+   "codigo": "08638"
+  },
+  {
+   "n_celdas_poligono": 61395,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.802101148301979,
+   "n_microcuencas_recorte": 1877,
+   "n_torrenciales_recorte": 15,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1896694,
+   "codigo": "08675"
+  },
+  {
+   "n_celdas_poligono": 69727,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9720337889196438,
+   "n_microcuencas_recorte": 1517,
+   "n_torrenciales_recorte": 10,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1891330,
+   "codigo": "08685"
+  },
+  {
+   "n_celdas_poligono": 63449,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.6342416744156725,
+   "n_microcuencas_recorte": 793,
+   "n_torrenciales_recorte": 13,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1741752,
+   "codigo": "08758"
+  },
+  {
+   "n_celdas_poligono": 45473,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.7769225694368087,
+   "n_microcuencas_recorte": 1178,
+   "n_torrenciales_recorte": 22,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1664917,
+   "codigo": "08770"
+  },
+  {
+   "n_celdas_poligono": 196351,
+   "F_torr": 0.24844283960866,
+   "frac_en_microcuencas": 0.8600108988495093,
+   "n_microcuencas_recorte": 521,
+   "n_torrenciales_recorte": 28,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2442800,
+   "codigo": "08832"
+  },
+  {
+   "n_celdas_poligono": 108589,
+   "F_torr": 0.019302139259040972,
+   "frac_en_microcuencas": 0.9990422602657728,
+   "n_microcuencas_recorte": 1348,
+   "n_torrenciales_recorte": 28,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1948191,
+   "codigo": "08849"
+  },
+  {
+   "n_celdas_poligono": 607191,
+   "F_torr": 0.08964889137026076,
+   "frac_en_microcuencas": 0.6280939605494812,
+   "n_microcuencas_recorte": 2988,
+   "n_torrenciales_recorte": 55,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7534520,
+   "codigo": "13001"
+  },
+  {
+   "n_celdas_poligono": 1013053,
+   "F_torr": 0.004851671136653265,
+   "frac_en_microcuencas": 0.946362135051177,
+   "n_microcuencas_recorte": 6096,
+   "n_torrenciales_recorte": 35,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5389360,
+   "codigo": "13006"
+  },
+  {
+   "n_celdas_poligono": 323354,
+   "F_torr": 0.2178077277534838,
+   "frac_en_microcuencas": 0.9649424469776159,
+   "n_microcuencas_recorte": 4377,
+   "n_torrenciales_recorte": 38,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3104558,
+   "codigo": "13030"
+  },
+  {
+   "n_celdas_poligono": 491411,
+   "F_torr": 0.3246630620804174,
+   "frac_en_microcuencas": 0.9988685641957546,
+   "n_microcuencas_recorte": 14082,
+   "n_torrenciales_recorte": 157,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5734360,
+   "codigo": "13042"
+  },
+  {
+   "n_celdas_poligono": 627683,
+   "F_torr": 0.0851687874293234,
+   "frac_en_microcuencas": 0.7846683755972362,
+   "n_microcuencas_recorte": 4472,
+   "n_torrenciales_recorte": 40,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4466700,
+   "codigo": "13052"
+  },
+  {
+   "n_celdas_poligono": 175207,
+   "F_torr": 0.03075219597390515,
+   "frac_en_microcuencas": 0.9909535577916407,
+   "n_microcuencas_recorte": 2865,
+   "n_torrenciales_recorte": 16,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2477035,
+   "codigo": "13062"
+  },
+  {
+   "n_celdas_poligono": 458930,
+   "F_torr": 0.09109450242956442,
+   "frac_en_microcuencas": 0.9551173381561459,
+   "n_microcuencas_recorte": 8082,
+   "n_torrenciales_recorte": 37,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4416379,
+   "codigo": "13074"
+  },
+  {
+   "n_celdas_poligono": 273449,
+   "F_torr": 0.0978281142004542,
+   "frac_en_microcuencas": 0.9742950239349933,
+   "n_microcuencas_recorte": 3316,
+   "n_torrenciales_recorte": 37,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3116580,
+   "codigo": "13140"
+  },
+  {
+   "n_celdas_poligono": 933846,
+   "F_torr": 0.3648813615949525,
+   "frac_en_microcuencas": 0.993345797915288,
+   "n_microcuencas_recorte": 15512,
+   "n_torrenciales_recorte": 146,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 6066382,
+   "codigo": "13160"
+  },
+  {
+   "n_celdas_poligono": 140925,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9731914138726273,
+   "n_microcuencas_recorte": 3272,
+   "n_torrenciales_recorte": 0,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2188764,
+   "codigo": "13188"
+  },
+  {
+   "n_celdas_poligono": 637435,
+   "F_torr": 0.12065700816553844,
+   "frac_en_microcuencas": 0.9878968051644481,
+   "n_microcuencas_recorte": 5761,
+   "n_torrenciales_recorte": 58,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3914505,
+   "codigo": "13212"
+  },
+  {
+   "n_celdas_poligono": 91371,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 1266,
+   "n_torrenciales_recorte": 33,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2116765,
+   "codigo": "13222"
+  },
+  {
+   "n_celdas_poligono": 1010061,
+   "F_torr": 0.11724044389398264,
+   "frac_en_microcuencas": 0.9999574283137355,
+   "n_microcuencas_recorte": 10963,
+   "n_torrenciales_recorte": 141,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5687451,
+   "codigo": "13244"
+  },
+  {
+   "n_celdas_poligono": 409430,
+   "F_torr": 0.025813936448232908,
+   "frac_en_microcuencas": 0.9958136922062379,
+   "n_microcuencas_recorte": 3372,
+   "n_torrenciales_recorte": 72,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3225222,
+   "codigo": "13248"
+  },
+  {
+   "n_celdas_poligono": 339822,
+   "F_torr": 0.028253026584506007,
+   "frac_en_microcuencas": 0.9515775906209721,
+   "n_microcuencas_recorte": 5382,
+   "n_torrenciales_recorte": 27,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3115392,
+   "codigo": "13268"
+  },
+  {
+   "n_celdas_poligono": 206945,
+   "F_torr": 0.03548285776414023,
+   "frac_en_microcuencas": 0.9675034429437773,
+   "n_microcuencas_recorte": 5451,
+   "n_torrenciales_recorte": 8,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3534380,
+   "codigo": "13300"
+  },
+  {
+   "n_celdas_poligono": 1205340,
+   "F_torr": 0.0021960608624952294,
+   "frac_en_microcuencas": 0.9658652330462774,
+   "n_microcuencas_recorte": 12314,
+   "n_torrenciales_recorte": 30,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 9046959,
+   "codigo": "13430"
+  },
+  {
+   "n_celdas_poligono": 462132,
+   "F_torr": 0.0726502384600071,
+   "frac_en_microcuencas": 0.9947958591917461,
+   "n_microcuencas_recorte": 4761,
+   "n_torrenciales_recorte": 40,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3442036,
+   "codigo": "13433"
+  },
+  {
+   "n_celdas_poligono": 312336,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.8971620306336765,
+   "n_microcuencas_recorte": 4285,
+   "n_torrenciales_recorte": 5,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3177286,
+   "codigo": "13440"
+  },
+  {
+   "n_celdas_poligono": 599546,
+   "F_torr": 0.053475463100412644,
+   "frac_en_microcuencas": 0.9577280141974094,
+   "n_microcuencas_recorte": 4354,
+   "n_torrenciales_recorte": 52,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3853850,
+   "codigo": "13442"
+  },
+  {
+   "n_celdas_poligono": 2224603,
+   "F_torr": 0.41125090634149103,
+   "frac_en_microcuencas": 0.9982922795662866,
+   "n_microcuencas_recorte": 21182,
+   "n_torrenciales_recorte": 326,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 11507260,
+   "codigo": "13458"
+  },
+  {
+   "n_celdas_poligono": 695308,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9544072554896535,
+   "n_microcuencas_recorte": 7449,
+   "n_torrenciales_recorte": 2,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4457040,
+   "codigo": "13468"
+  },
+  {
+   "n_celdas_poligono": 1433324,
+   "F_torr": 0.2619128682698399,
+   "frac_en_microcuencas": 0.9767679882566677,
+   "n_microcuencas_recorte": 16124,
+   "n_torrenciales_recorte": 150,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7124800,
+   "codigo": "13473"
+  },
+  {
+   "n_celdas_poligono": 443067,
+   "F_torr": 0.5396723294671009,
+   "frac_en_microcuencas": 0.9983546506510302,
+   "n_microcuencas_recorte": 9517,
+   "n_torrenciales_recorte": 97,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3817660,
+   "codigo": "13490"
+  },
+  {
+   "n_celdas_poligono": 826359,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.8451314743350046,
+   "n_microcuencas_recorte": 7294,
+   "n_torrenciales_recorte": 9,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 6033824,
+   "codigo": "13549"
+  },
+  {
+   "n_celdas_poligono": 195429,
+   "F_torr": 0.035271121481458736,
+   "frac_en_microcuencas": 0.9667910084992504,
+   "n_microcuencas_recorte": 5707,
+   "n_torrenciales_recorte": 29,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2789246,
+   "codigo": "13580"
+  },
+  {
+   "n_celdas_poligono": 899516,
+   "F_torr": 0.18868591553679978,
+   "frac_en_microcuencas": 0.9875433010641278,
+   "n_microcuencas_recorte": 18389,
+   "n_torrenciales_recorte": 163,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 8819910,
+   "codigo": "13600"
+  },
+  {
+   "n_celdas_poligono": 45248,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9847949080622348,
+   "n_microcuencas_recorte": 1860,
+   "n_torrenciales_recorte": 15,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1617084,
+   "codigo": "13620"
+  },
+  {
+   "n_celdas_poligono": 226291,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9990940868174165,
+   "n_microcuencas_recorte": 2869,
+   "n_torrenciales_recorte": 38,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2571170,
+   "codigo": "13647"
+  },
+  {
+   "n_celdas_poligono": 339060,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9613460744411019,
+   "n_microcuencas_recorte": 4684,
+   "n_torrenciales_recorte": 0,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3301988,
+   "codigo": "13650"
+  },
+  {
+   "n_celdas_poligono": 473075,
+   "F_torr": 0.15349785974739735,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 6362,
+   "n_torrenciales_recorte": 77,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3780396,
+   "codigo": "13654"
+  },
+  {
+   "n_celdas_poligono": 606069,
+   "F_torr": 0.13827798484990983,
+   "frac_en_microcuencas": 0.9763112780887985,
+   "n_microcuencas_recorte": 8078,
+   "n_torrenciales_recorte": 76,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5213696,
+   "codigo": "13655"
+  },
+  {
+   "n_celdas_poligono": 674341,
+   "F_torr": 0.23960132929778852,
+   "frac_en_microcuencas": 0.9978097134832377,
+   "n_microcuencas_recorte": 7636,
+   "n_torrenciales_recorte": 89,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4631056,
+   "codigo": "13657"
+  },
+  {
+   "n_celdas_poligono": 479405,
+   "F_torr": 0.23130130057049886,
+   "frac_en_microcuencas": 0.9905945912120232,
+   "n_microcuencas_recorte": 9072,
+   "n_torrenciales_recorte": 39,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4301802,
+   "codigo": "13667"
+  },
+  {
+   "n_celdas_poligono": 2145279,
+   "F_torr": 0.24103624749974245,
+   "frac_en_microcuencas": 0.9981843853410209,
+   "n_microcuencas_recorte": 25954,
+   "n_torrenciales_recorte": 242,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 11395140,
+   "codigo": "13670"
+  },
+  {
+   "n_celdas_poligono": 176113,
+   "F_torr": 0.17360444714473094,
+   "frac_en_microcuencas": 0.8602204266578845,
+   "n_microcuencas_recorte": 1259,
+   "n_torrenciales_recorte": 42,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2819070,
+   "codigo": "13673"
+  },
+  {
+   "n_celdas_poligono": 165415,
+   "F_torr": 0.030450684641658857,
+   "frac_en_microcuencas": 0.9999335005894265,
+   "n_microcuencas_recorte": 1154,
+   "n_torrenciales_recorte": 30,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2239170,
+   "codigo": "13683"
+  },
+  {
+   "n_celdas_poligono": 2531529,
+   "F_torr": 0.3143499442431827,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 25714,
+   "n_torrenciales_recorte": 352,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 12360516,
+   "codigo": "13688"
+  },
+  {
+   "n_celdas_poligono": 1439517,
+   "F_torr": 0.18829440708237555,
+   "frac_en_microcuencas": 0.9900313785804544,
+   "n_microcuencas_recorte": 17887,
+   "n_torrenciales_recorte": 178,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 8057107,
+   "codigo": "13744"
+  },
+  {
+   "n_celdas_poligono": 99015,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9916073322223905,
+   "n_microcuencas_recorte": 2202,
+   "n_torrenciales_recorte": 25,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2041578,
+   "codigo": "13760"
+  },
+  {
+   "n_celdas_poligono": 265802,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9845787465858045,
+   "n_microcuencas_recorte": 4495,
+   "n_torrenciales_recorte": 9,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3270516,
+   "codigo": "13780"
+  },
+  {
+   "n_celdas_poligono": 811719,
+   "F_torr": 0.26728831036356177,
+   "frac_en_microcuencas": 0.9896232563239249,
+   "n_microcuencas_recorte": 9310,
+   "n_torrenciales_recorte": 130,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4994112,
+   "codigo": "13810"
+  },
+  {
+   "n_celdas_poligono": 216721,
+   "F_torr": 0.058180794662261615,
+   "frac_en_microcuencas": 0.9992801805085801,
+   "n_microcuencas_recorte": 2295,
+   "n_torrenciales_recorte": 33,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2572347,
+   "codigo": "13836"
+  },
+  {
+   "n_celdas_poligono": 204296,
+   "F_torr": 0.02135137251830677,
+   "frac_en_microcuencas": 0.8075096918197125,
+   "n_microcuencas_recorte": 1928,
+   "n_torrenciales_recorte": 24,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3081986,
+   "codigo": "13838"
+  },
+  {
+   "n_celdas_poligono": 142338,
+   "F_torr": 0.0008992679396928438,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 1688,
+   "n_torrenciales_recorte": 32,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2353698,
+   "codigo": "13873"
+  },
+  {
+   "n_celdas_poligono": 330460,
+   "F_torr": 0.13069357864794529,
+   "frac_en_microcuencas": 0.9414573624644434,
+   "n_microcuencas_recorte": 3810,
+   "n_torrenciales_recorte": 60,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2873420,
+   "codigo": "13894"
+  },
+  {
+   "n_celdas_poligono": 4481165,
+   "F_torr": 0.3991053665732014,
+   "frac_en_microcuencas": 0.9958198370289869,
+   "n_microcuencas_recorte": 44877,
+   "n_torrenciales_recorte": 455,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 17620864,
+   "codigo": "20001"
+  },
+  {
+   "n_celdas_poligono": 933467,
+   "F_torr": 0.08732070871278792,
+   "frac_en_microcuencas": 0.9965322823409933,
+   "n_microcuencas_recorte": 13706,
+   "n_torrenciales_recorte": 64,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 6175450,
+   "codigo": "20011"
+  },
+  {
+   "n_celdas_poligono": 1873998,
+   "F_torr": 0.3317639613276001,
+   "frac_en_microcuencas": 0.9890848336017435,
+   "n_microcuencas_recorte": 27985,
+   "n_torrenciales_recorte": 216,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 10707328,
+   "codigo": "20013"
+  },
+  {
+   "n_celdas_poligono": 680566,
+   "F_torr": 0.00750551746634419,
+   "frac_en_microcuencas": 0.9908370385825915,
+   "n_microcuencas_recorte": 7169,
+   "n_torrenciales_recorte": 14,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4357808,
+   "codigo": "20032"
+  },
+  {
+   "n_celdas_poligono": 1349350,
+   "F_torr": 0.3883877422462667,
+   "frac_en_microcuencas": 0.9920272723904102,
+   "n_microcuencas_recorte": 17812,
+   "n_torrenciales_recorte": 117,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7699594,
+   "codigo": "20045"
+  },
+  {
+   "n_celdas_poligono": 626735,
+   "F_torr": 0.023073547831220533,
+   "frac_en_microcuencas": 0.9887288886052319,
+   "n_microcuencas_recorte": 7272,
+   "n_torrenciales_recorte": 17,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4255440,
+   "codigo": "20060"
+  },
+  {
+   "n_celdas_poligono": 1467669,
+   "F_torr": 0.11985127436772187,
+   "frac_en_microcuencas": 0.7420181253402505,
+   "n_microcuencas_recorte": 12867,
+   "n_torrenciales_recorte": 84,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 8629510,
+   "codigo": "20175"
+  },
+  {
+   "n_celdas_poligono": 1189116,
+   "F_torr": 0.056688329818116986,
+   "frac_en_microcuencas": 0.9577593775544185,
+   "n_microcuencas_recorte": 16685,
+   "n_torrenciales_recorte": 97,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7120145,
+   "codigo": "20178"
+  },
+  {
+   "n_celdas_poligono": 975747,
+   "F_torr": 0.26578816025055674,
+   "frac_en_microcuencas": 0.996794250968745,
+   "n_microcuencas_recorte": 10608,
+   "n_torrenciales_recorte": 93,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5545264,
+   "codigo": "20228"
+  },
+  {
+   "n_celdas_poligono": 1022846,
+   "F_torr": 0.2218056286088033,
+   "frac_en_microcuencas": 0.9979185527440103,
+   "n_microcuencas_recorte": 12932,
+   "n_torrenciales_recorte": 92,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5396980,
+   "codigo": "20238"
+  },
+  {
+   "n_celdas_poligono": 868595,
+   "F_torr": 0.012278449680230718,
+   "frac_en_microcuencas": 0.9649836805415642,
+   "n_microcuencas_recorte": 12595,
+   "n_torrenciales_recorte": 18,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5549796,
+   "codigo": "20250"
+  },
+  {
+   "n_celdas_poligono": 347819,
+   "F_torr": 0.030320367777493466,
+   "frac_en_microcuencas": 0.9896382888801359,
+   "n_microcuencas_recorte": 6664,
+   "n_torrenciales_recorte": 20,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3429140,
+   "codigo": "20295"
+  },
+  {
+   "n_celdas_poligono": 77390,
+   "F_torr": 0.4671016927251583,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 2186,
+   "n_torrenciales_recorte": 74,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1818495,
+   "codigo": "20310"
+  },
+  {
+   "n_celdas_poligono": 854647,
+   "F_torr": 0.2218424682939272,
+   "frac_en_microcuencas": 0.9944784220853756,
+   "n_microcuencas_recorte": 9757,
+   "n_torrenciales_recorte": 112,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5683736,
+   "codigo": "20383"
+  },
+  {
+   "n_celdas_poligono": 767097,
+   "F_torr": 0.3769301665891015,
+   "frac_en_microcuencas": 0.9729512695265397,
+   "n_microcuencas_recorte": 13316,
+   "n_torrenciales_recorte": 75,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5393190,
+   "codigo": "20400"
+  },
+  {
+   "n_celdas_poligono": 146529,
+   "F_torr": 0.9580083123477264,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 3828,
+   "n_torrenciales_recorte": 59,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2364060,
+   "codigo": "20443"
+  },
+  {
+   "n_celdas_poligono": 566415,
+   "F_torr": 0.21655146844628057,
+   "frac_en_microcuencas": 0.999007794638207,
+   "n_microcuencas_recorte": 4681,
+   "n_torrenciales_recorte": 62,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3631202,
+   "codigo": "20517"
+  },
+  {
+   "n_celdas_poligono": 450851,
+   "F_torr": 0.07224337974186594,
+   "frac_en_microcuencas": 0.9899124100867027,
+   "n_microcuencas_recorte": 7971,
+   "n_torrenciales_recorte": 72,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4355540,
+   "codigo": "20550"
+  },
+  {
+   "n_celdas_poligono": 795895,
+   "F_torr": 0.7298500430333147,
+   "frac_en_microcuencas": 0.9999409469842128,
+   "n_microcuencas_recorte": 9885,
+   "n_torrenciales_recorte": 213,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5632607,
+   "codigo": "20570"
+  },
+  {
+   "n_celdas_poligono": 551544,
+   "F_torr": 0.21684761324572474,
+   "frac_en_microcuencas": 0.9992566322904428,
+   "n_microcuencas_recorte": 10326,
+   "n_torrenciales_recorte": 72,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4255680,
+   "codigo": "20614"
+  },
+  {
+   "n_celdas_poligono": 1146697,
+   "F_torr": 0.5401217584069724,
+   "frac_en_microcuencas": 0.9926589151275359,
+   "n_microcuencas_recorte": 31538,
+   "n_torrenciales_recorte": 279,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 12632214,
+   "codigo": "20621"
+  },
+  {
+   "n_celdas_poligono": 585897,
+   "F_torr": 0.13693021128287053,
+   "frac_en_microcuencas": 0.9939289670368683,
+   "n_microcuencas_recorte": 10527,
+   "n_torrenciales_recorte": 63,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5119466,
+   "codigo": "20710"
+  },
+  {
+   "n_celdas_poligono": 690591,
+   "F_torr": 0.2596413796299112,
+   "frac_en_microcuencas": 0.9965420922079784,
+   "n_microcuencas_recorte": 20164,
+   "n_torrenciales_recorte": 107,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7395174,
+   "codigo": "20750"
+  },
+  {
+   "n_celdas_poligono": 1056260,
+   "F_torr": 0.12421468199117641,
+   "frac_en_microcuencas": 0.9884886296934466,
+   "n_microcuencas_recorte": 12194,
+   "n_torrenciales_recorte": 64,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 6053024,
+   "codigo": "20770"
+  },
+  {
+   "n_celdas_poligono": 546930,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9687857678313495,
+   "n_microcuencas_recorte": 4849,
+   "n_torrenciales_recorte": 15,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3629883,
+   "codigo": "20787"
+  },
+  {
+   "n_celdas_poligono": 3336260,
+   "F_torr": 0.029793241533933208,
+   "frac_en_microcuencas": 0.982586189325772,
+   "n_microcuencas_recorte": 19498,
+   "n_torrenciales_recorte": 143,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 11017592,
+   "codigo": "23001"
+  },
+  {
+   "n_celdas_poligono": 2089273,
+   "F_torr": 0.029211117934324522,
+   "frac_en_microcuencas": 0.9732457175294947,
+   "n_microcuencas_recorte": 16172,
+   "n_torrenciales_recorte": 55,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 8102051,
+   "codigo": "23068"
+  },
+  {
+   "n_celdas_poligono": 887351,
+   "F_torr": 0.038957526390346095,
+   "frac_en_microcuencas": 0.9860100456301959,
+   "n_microcuencas_recorte": 10094,
+   "n_torrenciales_recorte": 77,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5153688,
+   "codigo": "23079"
+  },
+  {
+   "n_celdas_poligono": 446675,
+   "F_torr": 0.11929255051211732,
+   "frac_en_microcuencas": 0.9963418592936699,
+   "n_microcuencas_recorte": 3870,
+   "n_torrenciales_recorte": 65,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3294375,
+   "codigo": "23090"
+  },
+  {
+   "n_celdas_poligono": 309250,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9730444624090542,
+   "n_microcuencas_recorte": 4492,
+   "n_torrenciales_recorte": 38,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3704598,
+   "codigo": "23162"
+  },
+  {
+   "n_celdas_poligono": 345264,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9063933685527596,
+   "n_microcuencas_recorte": 2108,
+   "n_torrenciales_recorte": 21,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3133152,
+   "codigo": "23168"
+  },
+  {
+   "n_celdas_poligono": 667308,
+   "F_torr": 0.023040335197539966,
+   "frac_en_microcuencas": 0.9976412690991266,
+   "n_microcuencas_recorte": 9441,
+   "n_torrenciales_recorte": 31,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5036250,
+   "codigo": "23182"
+  },
+  {
+   "n_celdas_poligono": 682522,
+   "F_torr": 0.05558795174368006,
+   "frac_en_microcuencas": 0.9690691289072001,
+   "n_microcuencas_recorte": 5576,
+   "n_torrenciales_recorte": 57,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4936029,
+   "codigo": "23189"
+  },
+  {
+   "n_celdas_poligono": 93760,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.8828284982935154,
+   "n_microcuencas_recorte": 2134,
+   "n_torrenciales_recorte": 7,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1963930,
+   "codigo": "23300"
+  },
+  {
+   "n_celdas_poligono": 305010,
+   "F_torr": 0.04649683616930592,
+   "frac_en_microcuencas": 0.977305662109439,
+   "n_microcuencas_recorte": 5429,
+   "n_torrenciales_recorte": 53,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3007624,
+   "codigo": "23350"
+  },
+  {
+   "n_celdas_poligono": 1012657,
+   "F_torr": 0.082621262678281,
+   "frac_en_microcuencas": 0.9598077137668529,
+   "n_microcuencas_recorte": 3541,
+   "n_torrenciales_recorte": 47,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5655130,
+   "codigo": "23417"
+  },
+  {
+   "n_celdas_poligono": 389308,
+   "F_torr": 0.1971164219589631,
+   "frac_en_microcuencas": 0.9702061093016326,
+   "n_microcuencas_recorte": 3606,
+   "n_torrenciales_recorte": 65,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3729768,
+   "codigo": "23419"
+  },
+  {
+   "n_celdas_poligono": 169006,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9841307409204407,
+   "n_microcuencas_recorte": 2315,
+   "n_torrenciales_recorte": 13,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2370711,
+   "codigo": "23464"
+  },
+  {
+   "n_celdas_poligono": 1646613,
+   "F_torr": 0.26569266731162694,
+   "frac_en_microcuencas": 0.9974450584320663,
+   "n_microcuencas_recorte": 31632,
+   "n_torrenciales_recorte": 418,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 14066112,
+   "codigo": "23466"
+  },
+  {
+   "n_celdas_poligono": 216810,
+   "F_torr": 0.24365573543655736,
+   "frac_en_microcuencas": 0.9042894700428947,
+   "n_microcuencas_recorte": 797,
+   "n_torrenciales_recorte": 33,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2765583,
+   "codigo": "23500"
+  },
+  {
+   "n_celdas_poligono": 1212064,
+   "F_torr": 0.08230835995458986,
+   "frac_en_microcuencas": 0.9960348628455263,
+   "n_microcuencas_recorte": 14990,
+   "n_torrenciales_recorte": 122,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7358190,
+   "codigo": "23555"
+  },
+  {
+   "n_celdas_poligono": 903331,
+   "F_torr": 0.0816710596669438,
+   "frac_en_microcuencas": 0.9927202763992379,
+   "n_microcuencas_recorte": 10630,
+   "n_torrenciales_recorte": 69,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5755659,
+   "codigo": "23570"
+  },
+  {
+   "n_celdas_poligono": 437614,
+   "F_torr": 0.2856649924362566,
+   "frac_en_microcuencas": 0.9497388109155557,
+   "n_microcuencas_recorte": 2152,
+   "n_torrenciales_recorte": 66,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3469980,
+   "codigo": "23574"
+  },
+  {
+   "n_celdas_poligono": 1748499,
+   "F_torr": 0.49646125047826734,
+   "frac_en_microcuencas": 0.9988355726826267,
+   "n_microcuencas_recorte": 18833,
+   "n_torrenciales_recorte": 325,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 9412452,
+   "codigo": "23580"
+  },
+  {
+   "n_celdas_poligono": 125245,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9551279492195297,
+   "n_microcuencas_recorte": 1766,
+   "n_torrenciales_recorte": 15,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2422230,
+   "codigo": "23586"
+  },
+  {
+   "n_celdas_poligono": 1026805,
+   "F_torr": 0.09344325358758479,
+   "frac_en_microcuencas": 0.9994117675702787,
+   "n_microcuencas_recorte": 9684,
+   "n_torrenciales_recorte": 75,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5376120,
+   "codigo": "23660"
+  },
+  {
+   "n_celdas_poligono": 220360,
+   "F_torr": 0.04823924487202759,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 2843,
+   "n_torrenciales_recorte": 19,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2721220,
+   "codigo": "23670"
+  },
+  {
+   "n_celdas_poligono": 221888,
+   "F_torr": 0.30709186616671474,
+   "frac_en_microcuencas": 0.7332032376694548,
+   "n_microcuencas_recorte": 1400,
+   "n_torrenciales_recorte": 13,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2432298,
+   "codigo": "23672"
+  },
+  {
+   "n_celdas_poligono": 336744,
+   "F_torr": 0.0564108046468534,
+   "frac_en_microcuencas": 0.6347611241774167,
+   "n_microcuencas_recorte": 1295,
+   "n_torrenciales_recorte": 31,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3467035,
+   "codigo": "23675"
+  },
+  {
+   "n_celdas_poligono": 475141,
+   "F_torr": 0.018503980923557428,
+   "frac_en_microcuencas": 0.9786042458975336,
+   "n_microcuencas_recorte": 6006,
+   "n_torrenciales_recorte": 46,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3882120,
+   "codigo": "23678"
+  },
+  {
+   "n_celdas_poligono": 558081,
+   "F_torr": 0.16172204393269077,
+   "frac_en_microcuencas": 0.9993280545297188,
+   "n_microcuencas_recorte": 10765,
+   "n_torrenciales_recorte": 133,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4345300,
+   "codigo": "23682"
+  },
+  {
+   "n_celdas_poligono": 474315,
+   "F_torr": 0.05143206518874588,
+   "frac_en_microcuencas": 0.9817125749765451,
+   "n_microcuencas_recorte": 4520,
+   "n_torrenciales_recorte": 33,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3889770,
+   "codigo": "23686"
+  },
+  {
+   "n_celdas_poligono": 5239637,
+   "F_torr": 0.4019843359377758,
+   "frac_en_microcuencas": 0.9977603410312584,
+   "n_microcuencas_recorte": 36557,
+   "n_torrenciales_recorte": 511,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 16635108,
+   "codigo": "23807"
+  },
+  {
+   "n_celdas_poligono": 113595,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9879132004049475,
+   "n_microcuencas_recorte": 2198,
+   "n_torrenciales_recorte": 19,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2070600,
+   "codigo": "23815"
+  },
+  {
+   "n_celdas_poligono": 976185,
+   "F_torr": 0.06304542684019934,
+   "frac_en_microcuencas": 0.9952170951202897,
+   "n_microcuencas_recorte": 11564,
+   "n_torrenciales_recorte": 148,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5638118,
+   "codigo": "23855"
+  },
+  {
+   "n_celdas_poligono": 3312738,
+   "F_torr": 0.16370536999907628,
+   "frac_en_microcuencas": 0.9613911513678414,
+   "n_microcuencas_recorte": 19680,
+   "n_torrenciales_recorte": 181,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 12627650,
+   "codigo": "44001"
+  },
+  {
+   "n_celdas_poligono": 584623,
+   "F_torr": 0.15380339124529827,
+   "frac_en_microcuencas": 0.9678391031485247,
+   "n_microcuencas_recorte": 7405,
+   "n_torrenciales_recorte": 41,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4099806,
+   "codigo": "44035"
+  },
+  {
+   "n_celdas_poligono": 858943,
+   "F_torr": 0.6153295387470414,
+   "frac_en_microcuencas": 0.9903718873080053,
+   "n_microcuencas_recorte": 8797,
+   "n_torrenciales_recorte": 133,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5387272,
+   "codigo": "44078"
+  },
+  {
+   "n_celdas_poligono": 1876293,
+   "F_torr": 0.6421982067832689,
+   "frac_en_microcuencas": 0.9810594613954218,
+   "n_microcuencas_recorte": 11588,
+   "n_torrenciales_recorte": 197,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7851036,
+   "codigo": "44090"
+  },
+  {
+   "n_celdas_poligono": 248144,
+   "F_torr": 0.24056596169965827,
+   "frac_en_microcuencas": 0.9999597008188794,
+   "n_microcuencas_recorte": 4819,
+   "n_torrenciales_recorte": 62,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2798640,
+   "codigo": "44098"
+  },
+  {
+   "n_celdas_poligono": 258660,
+   "F_torr": 0.31138173664269697,
+   "frac_en_microcuencas": 0.9997023119152555,
+   "n_microcuencas_recorte": 4688,
+   "n_torrenciales_recorte": 56,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2920743,
+   "codigo": "44110"
+  },
+  {
+   "n_celdas_poligono": 507095,
+   "F_torr": 0.17698458868653802,
+   "frac_en_microcuencas": 0.9981088356225165,
+   "n_microcuencas_recorte": 7313,
+   "n_torrenciales_recorte": 109,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4422210,
+   "codigo": "44279"
+  },
+  {
+   "n_celdas_poligono": 231197,
+   "F_torr": 0.5016890357573844,
+   "frac_en_microcuencas": 0.933489621405122,
+   "n_microcuencas_recorte": 5447,
+   "n_torrenciales_recorte": 65,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3442858,
+   "codigo": "44378"
+  },
+  {
+   "n_celdas_poligono": 192002,
+   "F_torr": 0.6182956427537213,
+   "frac_en_microcuencas": 0.9956667118050854,
+   "n_microcuencas_recorte": 6222,
+   "n_torrenciales_recorte": 59,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3012919,
+   "codigo": "44420"
+  },
+  {
+   "n_celdas_poligono": 1899836,
+   "F_torr": 0.016298775262706885,
+   "frac_en_microcuencas": 0.9959949174560331,
+   "n_microcuencas_recorte": 17711,
+   "n_torrenciales_recorte": 43,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 10420605,
+   "codigo": "44430"
+  },
+  {
+   "n_celdas_poligono": 1738839,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.8633605526446094,
+   "n_microcuencas_recorte": 8627,
+   "n_torrenciales_recorte": 0,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7895800,
+   "codigo": "44560"
+  },
+  {
+   "n_celdas_poligono": 1403752,
+   "F_torr": 0.4128400173249976,
+   "frac_en_microcuencas": 0.9981919883284227,
+   "n_microcuencas_recorte": 17997,
+   "n_torrenciales_recorte": 268,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 8587150,
+   "codigo": "44650"
+  },
+  {
+   "n_celdas_poligono": 8469755,
+   "F_torr": 0.05417358589475138,
+   "frac_en_microcuencas": 0.9164005334274722,
+   "n_microcuencas_recorte": 12145,
+   "n_torrenciales_recorte": 59,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 24104360,
+   "codigo": "44847"
+  },
+  {
+   "n_celdas_poligono": 263112,
+   "F_torr": 0.2531469488278756,
+   "frac_en_microcuencas": 0.9992816747240719,
+   "n_microcuencas_recorte": 6722,
+   "n_torrenciales_recorte": 70,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3272060,
+   "codigo": "44855"
+  },
+  {
+   "n_celdas_poligono": 278401,
+   "F_torr": 0.3190577620051652,
+   "frac_en_microcuencas": 0.9976652382714143,
+   "n_microcuencas_recorte": 5928,
+   "n_torrenciales_recorte": 54,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3052080,
+   "codigo": "44874"
+  },
+  {
+   "n_celdas_poligono": 2517817,
+   "F_torr": 0.6989280793639887,
+   "frac_en_microcuencas": 0.9620425154012384,
+   "n_microcuencas_recorte": 12531,
+   "n_torrenciales_recorte": 233,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 9792640,
+   "codigo": "47001"
+  },
+  {
+   "n_celdas_poligono": 434576,
+   "F_torr": 0.017090221273149,
+   "frac_en_microcuencas": 0.9895622399764368,
+   "n_microcuencas_recorte": 8227,
+   "n_torrenciales_recorte": 45,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4028568,
+   "codigo": "47030"
+  },
+  {
+   "n_celdas_poligono": 1864019,
+   "F_torr": 0.6239635969375849,
+   "frac_en_microcuencas": 0.9992521535456452,
+   "n_microcuencas_recorte": 20307,
+   "n_torrenciales_recorte": 303,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 9284220,
+   "codigo": "47053"
+  },
+  {
+   "n_celdas_poligono": 1208929,
+   "F_torr": 0.002081180946110152,
+   "frac_en_microcuencas": 0.9926951872277032,
+   "n_microcuencas_recorte": 10533,
+   "n_torrenciales_recorte": 24,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 6089952,
+   "codigo": "47058"
+  },
+  {
+   "n_celdas_poligono": 189285,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9701349816414402,
+   "n_microcuencas_recorte": 2713,
+   "n_torrenciales_recorte": 20,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2668066,
+   "codigo": "47161"
+  },
+  {
+   "n_celdas_poligono": 573625,
+   "F_torr": 0.012973632599694923,
+   "frac_en_microcuencas": 0.9964088036609283,
+   "n_microcuencas_recorte": 4342,
+   "n_torrenciales_recorte": 44,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4023892,
+   "codigo": "47170"
+  },
+  {
+   "n_celdas_poligono": 1445247,
+   "F_torr": 0.5639174480209957,
+   "frac_en_microcuencas": 0.9694225277755291,
+   "n_microcuencas_recorte": 17770,
+   "n_torrenciales_recorte": 231,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7899417,
+   "codigo": "47189"
+  },
+  {
+   "n_celdas_poligono": 117059,
+   "F_torr": 0.06423256648356812,
+   "frac_en_microcuencas": 0.9701859745940081,
+   "n_microcuencas_recorte": 2716,
+   "n_torrenciales_recorte": 17,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2195451,
+   "codigo": "47205"
+  },
+  {
+   "n_celdas_poligono": 868721,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.946552460456234,
+   "n_microcuencas_recorte": 8417,
+   "n_torrenciales_recorte": 13,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5805291,
+   "codigo": "47245"
+  },
+  {
+   "n_celdas_poligono": 595983,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9717206698848793,
+   "n_microcuencas_recorte": 4694,
+   "n_torrenciales_recorte": 28,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4471376,
+   "codigo": "47258"
+  },
+  {
+   "n_celdas_poligono": 280834,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.8338342223519944,
+   "n_microcuencas_recorte": 5218,
+   "n_torrenciales_recorte": 4,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3494610,
+   "codigo": "47268"
+  },
+  {
+   "n_celdas_poligono": 1040215,
+   "F_torr": 0.5140821849329226,
+   "frac_en_microcuencas": 0.9987089207519599,
+   "n_microcuencas_recorte": 20113,
+   "n_torrenciales_recorte": 241,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7968378,
+   "codigo": "47288"
+  },
+  {
+   "n_celdas_poligono": 601969,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9616408818394303,
+   "n_microcuencas_recorte": 4796,
+   "n_torrenciales_recorte": 6,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4481568,
+   "codigo": "47318"
+  },
+  {
+   "n_celdas_poligono": 899167,
+   "F_torr": 0.019250039202951177,
+   "frac_en_microcuencas": 0.9984619097453532,
+   "n_microcuencas_recorte": 8136,
+   "n_torrenciales_recorte": 47,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4984812,
+   "codigo": "47460"
+  },
+  {
+   "n_celdas_poligono": 326675,
+   "F_torr": 0.1144654473100176,
+   "frac_en_microcuencas": 0.9907920716308257,
+   "n_microcuencas_recorte": 3448,
+   "n_torrenciales_recorte": 30,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3129220,
+   "codigo": "47541"
+  },
+  {
+   "n_celdas_poligono": 705983,
+   "F_torr": 0.01895513064762183,
+   "frac_en_microcuencas": 0.9927873617353392,
+   "n_microcuencas_recorte": 14298,
+   "n_torrenciales_recorte": 43,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 8598785,
+   "codigo": "47545"
+  },
+  {
+   "n_celdas_poligono": 1755293,
+   "F_torr": 0.006719106154926841,
+   "frac_en_microcuencas": 0.924293550991202,
+   "n_microcuencas_recorte": 11483,
+   "n_torrenciales_recorte": 26,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7533610,
+   "codigo": "47551"
+  },
+  {
+   "n_celdas_poligono": 1555946,
+   "F_torr": 0.07752454134012363,
+   "frac_en_microcuencas": 0.9620366002419107,
+   "n_microcuencas_recorte": 9076,
+   "n_torrenciales_recorte": 63,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7343595,
+   "codigo": "47555"
+  },
+  {
+   "n_celdas_poligono": 728617,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.2539331363391192,
+   "n_microcuencas_recorte": 2542,
+   "n_torrenciales_recorte": 17,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4330947,
+   "codigo": "47570"
+  },
+  {
+   "n_celdas_poligono": 636985,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.28982315125159935,
+   "n_microcuencas_recorte": 2771,
+   "n_torrenciales_recorte": 1,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3835915,
+   "codigo": "47605"
+  },
+  {
+   "n_celdas_poligono": 1324503,
+   "F_torr": 0.013976563284492372,
+   "frac_en_microcuencas": 0.9976708244526438,
+   "n_microcuencas_recorte": 10772,
+   "n_torrenciales_recorte": 38,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 7063008,
+   "codigo": "47660"
+  },
+  {
+   "n_celdas_poligono": 182347,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9055701492209908,
+   "n_microcuencas_recorte": 1661,
+   "n_torrenciales_recorte": 5,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2349864,
+   "codigo": "47675"
+  },
+  {
+   "n_celdas_poligono": 466891,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9894900522820101,
+   "n_microcuencas_recorte": 5136,
+   "n_torrenciales_recorte": 14,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5167924,
+   "codigo": "47692"
+  },
+  {
+   "n_celdas_poligono": 286709,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9855288812001018,
+   "n_microcuencas_recorte": 6212,
+   "n_torrenciales_recorte": 13,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4236336,
+   "codigo": "47703"
+  },
+  {
+   "n_celdas_poligono": 1195787,
+   "F_torr": 0.025703574298767254,
+   "frac_en_microcuencas": 0.9924911376357161,
+   "n_microcuencas_recorte": 18607,
+   "n_torrenciales_recorte": 50,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 11108160,
+   "codigo": "47707"
+  },
+  {
+   "n_celdas_poligono": 527813,
+   "F_torr": 0.004194667429563122,
+   "frac_en_microcuencas": 0.9910365981891314,
+   "n_microcuencas_recorte": 5586,
+   "n_torrenciales_recorte": 17,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4023892,
+   "codigo": "47720"
+  },
+  {
+   "n_celdas_poligono": 1040564,
+   "F_torr": 0.003489453796210517,
+   "frac_en_microcuencas": 0.09115729546668921,
+   "n_microcuencas_recorte": 2906,
+   "n_torrenciales_recorte": 16,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5940430,
+   "codigo": "47745"
+  },
+  {
+   "n_celdas_poligono": 525794,
+   "F_torr": 0.015184654066041072,
+   "frac_en_microcuencas": 0.9976587789134148,
+   "n_microcuencas_recorte": 3817,
+   "n_torrenciales_recorte": 48,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3729778,
+   "codigo": "47798"
+  },
+  {
+   "n_celdas_poligono": 398728,
+   "F_torr": 0.060848498224353446,
+   "frac_en_microcuencas": 0.9968524909211292,
+   "n_microcuencas_recorte": 5045,
+   "n_torrenciales_recorte": 30,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3641577,
+   "codigo": "47960"
+  },
+  {
+   "n_celdas_poligono": 448270,
+   "F_torr": 0.04862471278470565,
+   "frac_en_microcuencas": 0.9335869007517791,
+   "n_microcuencas_recorte": 5858,
+   "n_torrenciales_recorte": 41,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3549778,
+   "codigo": "47980"
+  },
+  {
+   "n_celdas_poligono": 298426,
+   "F_torr": 0.0002848277294873771,
+   "frac_en_microcuencas": 0.9993532735083405,
+   "n_microcuencas_recorte": 3959,
+   "n_torrenciales_recorte": 36,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3045210,
+   "codigo": "70001"
+  },
+  {
+   "n_celdas_poligono": 156285,
+   "F_torr": 0.02467287327638609,
+   "frac_en_microcuencas": 0.9964168026362095,
+   "n_microcuencas_recorte": 4995,
+   "n_torrenciales_recorte": 26,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2643885,
+   "codigo": "70110"
+  },
+  {
+   "n_celdas_poligono": 438968,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9760369776384611,
+   "n_microcuencas_recorte": 6530,
+   "n_torrenciales_recorte": 7,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3641722,
+   "codigo": "70124"
+  },
+  {
+   "n_celdas_poligono": 139937,
+   "F_torr": 0.056725526486919114,
+   "frac_en_microcuencas": 0.9974845823477708,
+   "n_microcuencas_recorte": 3512,
+   "n_torrenciales_recorte": 50,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2415597,
+   "codigo": "70204"
+  },
+  {
+   "n_celdas_poligono": 304572,
+   "F_torr": 0.08887882011478403,
+   "frac_en_microcuencas": 0.998919795647663,
+   "n_microcuencas_recorte": 7657,
+   "n_torrenciales_recorte": 56,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3699872,
+   "codigo": "70215"
+  },
+  {
+   "n_celdas_poligono": 59562,
+   "F_torr": 0.014371579194788623,
+   "frac_en_microcuencas": 0.6667506128068231,
+   "n_microcuencas_recorte": 510,
+   "n_torrenciales_recorte": 12,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 1903974,
+   "codigo": "70221"
+  },
+  {
+   "n_celdas_poligono": 90952,
+   "F_torr": 0.11437901310581405,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 2755,
+   "n_torrenciales_recorte": 53,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2000186,
+   "codigo": "70230"
+  },
+  {
+   "n_celdas_poligono": 211486,
+   "F_torr": 0.004274514625081566,
+   "frac_en_microcuencas": 0.9981653631918898,
+   "n_microcuencas_recorte": 6238,
+   "n_torrenciales_recorte": 12,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2927775,
+   "codigo": "70233"
+  },
+  {
+   "n_celdas_poligono": 343060,
+   "F_torr": 0.010205211916282866,
+   "frac_en_microcuencas": 0.9947385297032589,
+   "n_microcuencas_recorte": 5662,
+   "n_torrenciales_recorte": 3,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3185798,
+   "codigo": "70235"
+  },
+  {
+   "n_celdas_poligono": 384801,
+   "F_torr": 0.009215152767274514,
+   "frac_en_microcuencas": 0.961509975285927,
+   "n_microcuencas_recorte": 3985,
+   "n_torrenciales_recorte": 32,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3781764,
+   "codigo": "70265"
+  },
+  {
+   "n_celdas_poligono": 247433,
+   "F_torr": 0.018279695917682765,
+   "frac_en_microcuencas": 0.9995675597030307,
+   "n_microcuencas_recorte": 4478,
+   "n_torrenciales_recorte": 17,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2771238,
+   "codigo": "70400"
+  },
+  {
+   "n_celdas_poligono": 212051,
+   "F_torr": 0.009606179645462648,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 4327,
+   "n_torrenciales_recorte": 78,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2644143,
+   "codigo": "70418"
+  },
+  {
+   "n_celdas_poligono": 899599,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9351777847685468,
+   "n_microcuencas_recorte": 5459,
+   "n_torrenciales_recorte": 14,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5135704,
+   "codigo": "70429"
+  },
+  {
+   "n_celdas_poligono": 181545,
+   "F_torr": 0.02334958274807899,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 3330,
+   "n_torrenciales_recorte": 44,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2368575,
+   "codigo": "70473"
+  },
+  {
+   "n_celdas_poligono": 489109,
+   "F_torr": 0.1193006057954362,
+   "frac_en_microcuencas": 0.9999897773297977,
+   "n_microcuencas_recorte": 5498,
+   "n_torrenciales_recorte": 107,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3977490,
+   "codigo": "70508"
+  },
+  {
+   "n_celdas_poligono": 186189,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.9816906476752117,
+   "n_microcuencas_recorte": 2385,
+   "n_torrenciales_recorte": 25,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2351022,
+   "codigo": "70523"
+  },
+  {
+   "n_celdas_poligono": 228092,
+   "F_torr": 0.009741683180471038,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 5214,
+   "n_torrenciales_recorte": 23,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2995096,
+   "codigo": "70670"
+  },
+  {
+   "n_celdas_poligono": 1591446,
+   "F_torr": 0.002658588478654004,
+   "frac_en_microcuencas": 0.7603047794270117,
+   "n_microcuencas_recorte": 11291,
+   "n_torrenciales_recorte": 10,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 8535930,
+   "codigo": "70678"
+  },
+  {
+   "n_celdas_poligono": 179244,
+   "F_torr": 0.04265693691281159,
+   "frac_en_microcuencas": 0.999877262279351,
+   "n_microcuencas_recorte": 5156,
+   "n_torrenciales_recorte": 44,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2590860,
+   "codigo": "70702"
+  },
+  {
+   "n_celdas_poligono": 1032486,
+   "F_torr": 0.02887787340457885,
+   "frac_en_microcuencas": 0.9765004077537128,
+   "n_microcuencas_recorte": 9939,
+   "n_torrenciales_recorte": 29,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 5177760,
+   "codigo": "70708"
+  },
+  {
+   "n_celdas_poligono": 1104845,
+   "F_torr": 0.10123410976200281,
+   "frac_en_microcuencas": 0.9103322185464929,
+   "n_microcuencas_recorte": 5461,
+   "n_torrenciales_recorte": 56,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 6588661,
+   "codigo": "70713"
+  },
+  {
+   "n_celdas_poligono": 227131,
+   "F_torr": 0.05339649805618784,
+   "frac_en_microcuencas": 1.0,
+   "n_microcuencas_recorte": 4664,
+   "n_torrenciales_recorte": 53,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 2430400,
+   "codigo": "70717"
+  },
+  {
+   "n_celdas_poligono": 446501,
+   "F_torr": 0.1089717604215892,
+   "frac_en_microcuencas": 0.9973325927601506,
+   "n_microcuencas_recorte": 9105,
+   "n_torrenciales_recorte": 43,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 4020787,
+   "codigo": "70742"
+  },
+  {
+   "n_celdas_poligono": 1204777,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.8316003708570133,
+   "n_microcuencas_recorte": 4114,
+   "n_torrenciales_recorte": 7,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 6688752,
+   "codigo": "70771"
+  },
+  {
+   "n_celdas_poligono": 322988,
+   "F_torr": 0.0,
+   "frac_en_microcuencas": 0.8784072473280741,
+   "n_microcuencas_recorte": 4198,
+   "n_torrenciales_recorte": 39,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3190547,
+   "codigo": "70820"
+  },
+  {
+   "n_celdas_poligono": 303655,
+   "F_torr": 0.26841645946880505,
+   "frac_en_microcuencas": 0.9974576410729281,
+   "n_microcuencas_recorte": 5015,
+   "n_torrenciales_recorte": 51,
+   "resolucion_m": 30.9,
+   "celdas_recorte": 3108814,
+   "codigo": "70823"
+  }
+ ]
+}

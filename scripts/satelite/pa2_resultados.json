@@ -1,0 +1,66 @@
+{
+ "prerregistro": "scripts/satelite/PRERREGISTRO_PA2_ARROYOS_629.md",
+ "n_municipios": 195,
+ "excluidos": [],
+ "dias_evento_calibracion": 54,
+ "dias_evento_heldout": 26,
+ "municipios_con_evento_heldout": 20,
+ "spearman_Ftorr_pendmun": 0.8614190007805925,
+ "M0": {
+  "beta": [
+   -8.87315206735986,
+   0.4090217916475142,
+   0.4710380063153558
+  ],
+  "alfa": 0.32152720824678993,
+  "convergio": true,
+  "LL_heldout": -78.1985933518376
+ },
+ "M_mun": {
+  "beta": [
+   -8.091959344031144,
+   0.28697018479261216,
+   0.4268081785887458,
+   0.28327360402100193
+  ],
+  "alfa": 0.07326615122293749,
+  "convergio": true,
+  "LL_heldout": -70.9860474337242
+ },
+ "M_micro": {
+  "beta": [
+   -8.173475677120916,
+   0.3170780355809473,
+   0.42722404257533736,
+   0.2366396929424732
+  ],
+  "alfa": 0.14703334142797028,
+  "convergio": true,
+  "LL_heldout": -72.67112637132553
+ },
+ "pruebas": {
+  "M_mun": {
+   "dLL": 7.212545918113386,
+   "ic95": [
+    2.2968278455235422,
+    12.977742192844191
+   ],
+   "p_unilateral": 0.0009,
+   "umbral_holm": 0.05,
+   "pasa_holm": true,
+   "clase": "MEJORA"
+  },
+  "M_micro": {
+   "dLL": 5.527466980512085,
+   "ic95": [
+    1.496874312787249,
+    10.400708076126492
+   ],
+   "p_unilateral": 0.0008,
+   "umbral_holm": 0.025,
+   "pasa_holm": true,
+   "clase": "MEJORA"
+  }
+ },
+ "P_A2": "FALLA (micro MEJORA, municipal MEJORA)"
+}

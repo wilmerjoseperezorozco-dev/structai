@@ -1,6 +1,6 @@
 """
 MCP Server BIM — punto de entrada principal.
-Expone todas las herramientas de Construdata a Claude Code.
+Expone todas las herramientas de StructAI a Claude Code.
 
 Herramientas disponibles:
   BIM/IFC:       buscar_elementos_bim
@@ -10,7 +10,7 @@ Herramientas disponibles:
   Proyectos:     listar_proyectos, listar_archivos, leer_archivo, sincronizar
   Diagnóstico:   ver_errores, estado_sistema
 
-Configurado en ~/.claude/settings.json como "construdata-bim"
+Configurado en ~/.claude/settings.json como "structai-bim"
 """
 from __future__ import annotations
 
@@ -37,11 +37,12 @@ from .tools.diagnostics import (
 )
 
 mcp = FastMCP(
-    name="construdata-bim",
+    name="structai-bim",
     instructions=(
-        "Servidor BIM + AI para Construdata. Acceso completo a:\n"
+        "Servidor BIM + AI para StructAI. Acceso completo a:\n"
         "• Modelos BIM/IFC (IfcOpenShell + Qdrant)\n"
-        "• Normas técnicas colombianas (NSR-10, NTC, APU, RAS 2000)\n"
+        "• Normas técnicas colombianas (NSR-10, NTC, APU, RAS (Res. 0330 de 2017 y sus modificaciones))\n"
+        "  Cada resultado trae «vigencia»: no presente como vigente un texto que no lo diga\n"
         "• Historial de conversaciones y código fuente indexados\n"
         "• Google Gemini (Pro/Flash) y Claude vía API directa\n"
         "• Sistema de archivos de todos los proyectos del workspace\n"
@@ -82,7 +83,8 @@ def buscar_norma(
     top_k: int = 8,
 ) -> list[dict]:
     """
-    Busca en la base normativa: NSR-10, NTC, APU, RAS 2000.
+    Busca en la base normativa: NSR-10, NTC, APU y RAS (Res. 0330 de 2017 y sus modificaciones).
+    El filtro no indica versión: cada resultado trae acto, año y «vigencia» según sus metadatos.
 
     Args:
         consulta:   Pregunta técnica (p.e. "resistencia mínima concreto vigas sismo")
@@ -171,7 +173,7 @@ def analizar_archivo(
     Ideal para normas, planos, presupuestos, memorias.
 
     Args:
-        ruta_archivo: Ruta absoluta al archivo (p.e. C:/Users/HP/Desktop/.../NSR10.pdf)
+        ruta_archivo: Ruta absoluta al archivo (p.e. C:/proyectos/NSR10.pdf)
         pregunta:     Qué quieres saber del archivo
     """
     return analizar_archivo_con_gemini(ruta_archivo=ruta_archivo, pregunta=pregunta)
@@ -183,7 +185,7 @@ def analizar_archivo(
 def listar_todos_proyectos() -> list[dict]:
     """
     Lista todos los proyectos detectados en el workspace con tipo y metadata.
-    Escanea: tubara/, carpeta maestra, ~/.claude/projects/
+    Escanea las carpetas de BIM_PROJECT_ROOTS (por defecto ~/.claude/projects) y avisa si falta alguna.
     """
     return listar_proyectos()
 

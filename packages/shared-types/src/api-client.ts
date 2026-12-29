@@ -17,13 +17,9 @@ export interface ApiClient {
 export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions): ApiClient {
   async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
     const token = await getAccessToken();
-    return fetch(`${baseUrl}${path}`, {
-      ...init,
-      headers: {
-        ...init.headers,
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    });
+    const headers = new Headers(init.headers); // acepta objeto, pares o Headers; con «...» se perdían los dos últimos (#195)
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    return fetch(`${baseUrl}${path}`, { ...init, headers });
   }
 
   async function health(): Promise<HealthResponse> {

@@ -24,6 +24,7 @@ from .checklist import (
     evaluar_vulnerabilidad,
     listar_criterios,
 )
+from .contrato_api import resultados_con_contrato
 from .schemas import EvaluacionVulnerabilidadRequest
 
 __all__ = [
@@ -58,6 +59,7 @@ def evaluar(req: EvaluacionVulnerabilidadRequest) -> dict:
         "aspectos": [asdict(a) for a in resultado.aspectos],
         "criterios_evaluados": resultado.criterios_evaluados,
         "municipio": req.municipio,
+        "resultados": {k: v.model_dump() for k, v in resultados_con_contrato(resultado).items()},
         "metodologia": (
             "Manual de Construcción, Evaluación y Rehabilitación Sismo "
             "Resistente de Viviendas de Mampostería (AIS/FOREC, 2004), "

@@ -54,7 +54,7 @@ def _espectro(p: dict) -> dict:
     Aa, Av, Fa, Fv, I = p["Aa"], p["Av"], p["Fa"], p["Fv"], p["I"]
     SDS = 2.5 * Aa * Fa * I
     SD1 = 1.2 * Av * Fv * I
-    T0  = 0.1 * Aa * Fa / (Av * Fv)   # A.2.6-6 -- informativo, no usado en _sa()
+    T0  = 0.1 * Av * Fv / (Aa * Fa)   # A.2.6-6 (pág. 70) -- informativo, no usado en _sa(); L2c-07 (#559) corrigió el cociente invertido
     Ts  = 0.48 * Av * Fv / (Aa * Fa)  # TC real, A.2.6-2
     TL  = 2.4 * Fv                    # A.2.6-4
     return {"SDS": SDS, "SD1": SD1, "T0": T0, "Ts": Ts, "TL": TL}
@@ -146,8 +146,56 @@ def _sa(T: float, esp: dict, xi_pct: float = 5.0, metodo_amortiguamiento: str = 
     return factor * esp["SD1"] * esp["TL"] / T**2
 
 
+METODOS_AMORTIGUAMIENTO = ("eurocodigo", "asce_fema")
+
+
+def _validar_amortiguamiento(xi_pct: float, metodo: str) -> None:
+    """#794: ξ = −5 dividía por cero y un método mal escrito aplicaba el del Eurocódigo sin decirlo."""
+    if isinstance(xi_pct, bool) or not isinstance(xi_pct, (int, float)) or not 0 < xi_pct <= 100:
+        raise ValueError(f"xi_pct = {xi_pct!r}: el amortiguamiento debe estar en (0, 100] % del crítico")
+    if metodo not in METODOS_AMORTIGUAMIENTO:
+        raise ValueError(f"metodo_amortiguamiento {metodo!r} no reconocido: use {' o '.join(METODOS_AMORTIGUAMIENTO)}")
+
+
 def _periodo(p: dict, h_mm: float) -> float:
     return p["Ct"] * ((h_mm / 1000.0) ** p["alpha"])
+
+
+_CAMPOS_CARGA = ("peso_propio_losa", "carga_muerta_adicional", "carga_viva_piso", "tributaria_viga", "numero_pisos")
+
+
+def _validar_cargas(cargas: dict) -> None:
+    """L2c-06 (#559): rechaza con el nombre del campo lo que no es un número finito y físico, nunca devuelve un número."""
+    for k in _CAMPOS_CARGA:
+        if k not in cargas:
+            raise ValueError(f"Falta la carga '{k}'.")
+        v = cargas[k]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            raise ValueError(f"'{k}' debe ser un número finito; se recibió {v!r}.")
+    for k in ("peso_propio_losa", "carga_muerta_adicional", "carga_viva_piso"):
+        if cargas[k] < 0:
+            raise ValueError(f"'{k}' no puede ser negativa ({cargas[k]!r} kN/m²).")
+    if cargas["tributaria_viga"] <= 0:
+        raise ValueError(f"'tributaria_viga' debe ser mayor que 0 m² ({cargas['tributaria_viga']!r}).")
+    if cargas["numero_pisos"] < 1 or int(cargas["numero_pisos"]) != cargas["numero_pisos"]:
+        raise ValueError(f"'numero_pisos' debe ser un entero ≥ 1 ({cargas['numero_pisos']!r}).")
+
+
+def _validar_zona(zona: dict) -> None:
+    """#681: R ≤ 0 daba un cortante negativo o infinito que después se veía como un nudo sin demanda."""
+    for k in ("R", "Ct", "alpha"):
+        v = zona[k]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
+            raise ValueError(f"'{k}' de la zona sísmica debe ser finito y mayor que 0; se recibió {v!r}.")
+
+
+def exponente_k_a432(T: float) -> float:
+    """NSR-10 A.4.3.2: exponente de la distribución vertical de la fuerza sísmica según el período T (s)."""
+    if not math.isfinite(T) or T <= 0:
+        raise ValueError("El período T debe ser finito y positivo")
+    if T <= 0.5:
+        return 1.0
+    return 0.75 + 0.5 * T if T <= 2.5 else 2.0
 
 
 def calcular_demanda_cortante_nudo(
@@ -169,6 +217,9 @@ def calcular_demanda_cortante_nudo(
     NO normativa) o "asce_fema" (issue #77, trazable a NSR-10 A.3.8.1).
     Ver docstring de _sa().
     """
+    _validar_cargas(cargas)
+    _validar_zona(zona)
+    _validar_amortiguamiento(xi_pct, metodo_amortiguamiento)
     At    = cargas["tributaria_viga"]
     CM    = (cargas["peso_propio_losa"] + cargas["carga_muerta_adicional"]) * At * 1000
     CV    = cargas["carga_viva_piso"] * At * 1000
@@ -180,16 +231,23 @@ def calcular_demanda_cortante_nudo(
     Sa    = _sa(T, esp, xi_pct, metodo_amortiguamiento)
     Vs    = (Sa / zona["R"]) * W
 
-    # Distribución vertical k=1 (T<0.5s — típico Atlántico)
+    # Distribución vertical A.4.3.2 (Ec. A.4.3-2/-3) con k según T (#746): k = 1 (T ≤ 0,5 s), 0,75 + 0,5·T (hasta 2,5 s),
+    # 2 (T > 2,5 s). Pisos de igual masa y altura (aproximación). ΣFx = Vs para cualquier k: el cortante del nudo que se
+    # devuelve es el basal, el máximo de los cortantes de piso, así que k no cambia Vu; sí cambia el reparto reportado.
+    k       = exponente_k_a432(T)
     alturas = [(i + 1) * (altura_piso_mm / 1000.0) for i in range(n)]
     pesos   = [W / n] * n
-    den     = sum(w * h for w, h in zip(pesos, alturas))
-    fuerzas = [Vs * w * h / den for w, h in zip(pesos, alturas)]
+    den     = sum(w * h ** k for w, h in zip(pesos, alturas))
+    fuerzas = [Vs * w * h ** k / den for w, h in zip(pesos, alturas)]
     Ve      = sum(fuerzas)
 
+    # B.2.4.2 (pág. 225): B.2.4-1 (1,4D), B.2.4-2 (1,2D + 1,6L) y B.2.4-5 (1,2D + 1,0E + 1,0L). L2c-05 (#559): faltaba 1,4D.
+    Vu_14D   = 1.4 * CM
     Vu_grav  = 1.2 * CM + 1.6 * CV
     Vu_sismo = 1.2 * CM + 1.0 * Ve + 1.0 * CV
-    Vu       = max(Vu_grav, Vu_sismo)
+    combos   = {"1.4D": Vu_14D, "1.2D+1.6L": Vu_grav, "1.2D+1.0E+1.0L": Vu_sismo}
+    gobierna = max(combos, key=combos.get)
+    Vu       = combos[gobierna]
 
     return {
         "CM_N":          CM,
@@ -203,33 +261,13 @@ def calcular_demanda_cortante_nudo(
         "eta_amortiguamiento":   _eta_amortiguamiento(xi_pct),
         "factor_B_amortiguamiento": _factor_B_amortiguamiento(xi_pct),
         "Vs_basal_N":    Vs,
+        "k_distribucion": k,
+        "fuerzas_piso_N": fuerzas,
         "Ve_nudo_N":     Ve,
+        "Vu_14D_N":      Vu_14D,
         "Vu_gravedad_N": Vu_grav,
         "Vu_sismo_N":    Vu_sismo,
         "Vu_diseno_N":   Vu,
-        "combinacion_governa": "1.2D+1.0E+1.0L" if Vu_sismo > Vu_grav else "1.2D+1.6L",
+        "combinacion_governa": gobierna,
     }
 
-
-def chequeo_nsr10_nudo(props: dict, Vu_N: float) -> dict:
-    """
-    Evalúa capacidad por cortante en el nudo — NSR-10 Título C artículos
-    C.11.3.1.1, C.11.4.7.2 y C.21.7.4.1.
-    """
-    phi  = 0.75
-    fc   = props["fc"]
-    Vc   = 0.17 * math.sqrt(fc) * props["b"] * props["d"]
-    Vs   = props["Av"] * props["fy"] * props["d"] / props["s"]
-    Vn   = 1.7 * math.sqrt(fc) * props["b"] * props["h"]
-    phi_Vn = phi * min(Vc + Vs, Vn)
-
-    margen = (phi_Vn - Vu_N) / phi_Vn * 100
-    return {
-        "Vc_kN":    round(Vc / 1000, 2),
-        "Vs_kN":    round(Vs / 1000, 2),
-        "Vn_max_kN": round(Vn / 1000, 2),
-        "phi_Vn_kN": round(phi_Vn / 1000, 2),
-        "Vu_diseno_kN": round(Vu_N / 1000, 2),
-        "margen_pct": round(margen, 1),
-        "cumple": Vu_N <= phi_Vn,
-    }

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import comparativas from "@/data/comparativas.json";
+import { LogoSimbolo } from "@/components/Marca";
 
 // Mismo lenguaje visual que /pricing y Hero.tsx (ink/bronze, blueprint de
 // plano técnico, font-display Fraunces) — ver el comentario de rediseño en
@@ -108,9 +109,7 @@ export default function ComparacionPage() {
       <header className="sticky top-0 z-20 border-b border-ink-800 bg-ink-950/85 backdrop-blur-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <Link href="/" className="-my-2.5 flex items-center gap-2 py-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-bronze-500">
-              <HardHat size={13} className="text-ink-950" />
-            </div>
+            <LogoSimbolo size={24} />
             <span className="font-display text-sm font-semibold text-ink-50">StructAI</span>
           </Link>
           <Link
@@ -168,10 +167,10 @@ export default function ComparacionPage() {
                 </div>
               ))}
             </div>
-            <p className="border-t border-ink-800 px-4 py-3 text-[11px] text-ink-600">
+            <p className="border-t border-ink-800 px-4 py-3 text-[11px] text-ink-500">
               Cada fila es verificable hoy mismo:{" "}
               <a
-                href="https://structai-api-235651108862.us-east1.run.app/data-status"
+                href={`${(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "")}/data-status`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-bronze-400 underline decoration-bronze-700/60 underline-offset-2 hover:text-bronze-300"
@@ -246,7 +245,7 @@ export default function ComparacionPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-wide text-ink-600">
+                    <span className="font-mono text-[10px] uppercase tracking-wide text-ink-500">
                       Repite esta pregunta en
                     </span>
                     {ASISTENTES.map((a) => (
@@ -277,7 +276,7 @@ export default function ComparacionPage() {
             })}
           </div>
 
-          <p className="reveal reveal-5 text-center text-[11px] text-ink-600">
+          <p className="reveal reveal-5 text-center text-[11px] text-ink-500">
             Cada enlace intenta pre-cargar la pregunta en ese asistente — si la plataforma no lo
             hace, ya quedó copiada al portapapeles, pégala con Ctrl+V. Latencia, costo y exactitud
             de esos asistentes no se muestran aquí porque no tenemos forma de verificarlos en

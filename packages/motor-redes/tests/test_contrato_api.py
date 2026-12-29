@@ -78,6 +78,8 @@ def test_presion_negativa_es_incumplimiento_aunque_no_haya_limites():
     s = _s(nodos=[dict(id="R", cota_m=50.0, carga_fija_m=60.0), dict(id="N", cota_m=80.0, demanda_m3s=0.05)])
     r = red_permanente_contrato(s)
     assert r.valor["cumple"] is False and any("negativa" in x for x in r.valor["incumplimientos"])
+    # #992: presión bajo la atmosférica no es cavitación; el texto lo aclara y dice qué revisar
+    assert any("No indica por sí sola cavitación" in x and "Revise cotas" in x for x in r.valor["incumplimientos"])
 
 
 def test_diametro_menor_a_50mm_activa_borde():
@@ -126,3 +128,23 @@ def test_valvula_en_el_contrato_reporta_perdida_y_baja_la_presion_aguas_abajo():
     con = red_permanente_contrato(_s(nodos=nodos, tramos=tramos, valvulas=[dict(id="v", desde="V1", hasta="V2", diametro_m=0.25, k=50.0)]))
     assert con.valor["valvulas"]["v"]["perdida_m"] > 0
     assert con.valor["nodos"]["N"]["presion_m"] < sin.valor["nodos"]["N"]["presion_m"]
+
+
+# ── #1086: claves mal escritas se rechazan ───────────────────────────────────────────────────────────────────────
+def test_demanda_mal_escrita_en_un_nudo_se_rechaza():
+    with pytest.raises(ValidationError, match="demanda_m3"):
+        _s(nodos=[dict(id="R", cota_m=50.0, carga_fija_m=100.0), dict(id="N", cota_m=40.0, demanda_m3=0.1)])
+
+
+def test_limite_mal_escrito_se_rechaza():
+    with pytest.raises(ValidationError, match="presion_minima_m"):
+        _s(presion_minima_m=15.0)
+
+
+def test_un_limite_de_presion_sin_nudos_libres_no_se_da_por_verificado_138():
+    s = dict(nodos=[dict(id="A", cota_m=0.0, carga_fija_m=100.0), dict(id="B", cota_m=0.0, carga_fija_m=90.0)],
+             tramos=[_tramo(desde="A", hasta="B", longitud_m=100.0, diametro_m=0.2)])
+    r = red_permanente_contrato(_s(**s, presion_min_m=200.0))
+    assert r.valor["cumple"] is None and r.valor["limites_verificados"] is False and any("no se verificó" in a for a in r.advertencias)
+    v = red_permanente_contrato(_s(**s, presion_min_m=200.0, velocidad_max_ms=20.0))      # la velocidad sí se midió
+    assert v.valor["cumple"] is True and v.valor["limites_verificados"] is True and v.advertencias

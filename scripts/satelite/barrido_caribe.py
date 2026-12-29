@@ -43,7 +43,7 @@ def construir_panel() -> pd.DataFrame:
     hand = {m["codigo"]: m for m in json.loads((AQUI / "hand_caribe.json").read_text(encoding="utf-8"))["municipios"]}
     vias = {m["codigo"]: m for m in json.loads((AQUI / "vias_hand_caribe.json").read_text(encoding="utf-8"))["municipios"]}
     chirps = json.loads((AQUI / "chirps_mensual_caribe.json").read_text(encoding="utf-8"))["municipios"]
-    sus = json.loads((AQUI.parents[1] / "packages/construdata/data/susceptibilidad_municipal.json").read_text(encoding="utf-8"))["municipios"]
+    sus = json.loads((AQUI.parents[1] / "packages/structai/data/susceptibilidad_municipal.json").read_text(encoding="utf-8"))["municipios"]
     pob = dc.poblacion_dane(codigos)
     igac = dc.igac(codigos)
     sis = dc.sisben(codigos)

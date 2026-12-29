@@ -1,0 +1,804 @@
+[
+  {
+    "numeral": "B.6.1.2",
+    "pagina_pdf": 240,
+    "estado": "pendiente_extraccion_fiel",
+    "longitud_entre_encabezados": 258,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "E.7.4.4",
+    "pagina_pdf": 664,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 28,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 1
+  },
+  {
+    "numeral": "E.8.5.4",
+    "pagina_pdf": 673,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 17,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 3
+  },
+  {
+    "numeral": "H.2.0",
+    "pagina_pdf": 1442,
+    "estado": "nomenclatura_con_cuerpo_requiere_cotejo_visual",
+    "longitud_entre_encabezados": 680,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 2,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "H.2.5.1",
+    "pagina_pdf": 1446,
+    "estado": "pendiente_extraccion_fiel",
+    "longitud_entre_encabezados": 588,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 3,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "H.2.5.2",
+    "pagina_pdf": 1446,
+    "estado": "pendiente_extraccion_fiel",
+    "longitud_entre_encabezados": 142,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "H.2.6.1",
+    "pagina_pdf": 1446,
+    "estado": "pendiente_extraccion_fiel",
+    "longitud_entre_encabezados": 3186,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 11,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "H.3.0",
+    "pagina_pdf": 1449,
+    "estado": "nomenclatura_con_cuerpo_requiere_cotejo_visual",
+    "longitud_entre_encabezados": 475,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "H.3.2.6",
+    "pagina_pdf": 1451,
+    "estado": "pendiente_extraccion_fiel",
+    "longitud_entre_encabezados": 890,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 3,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "I.1.1.1",
+    "pagina_pdf": 1507,
+    "estado": "version_2010_modificada_945_2017",
+    "longitud_entre_encabezados": 6546,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "version_2010_modificada_945_2017",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "I.1.3.1",
+    "pagina_pdf": 1509,
+    "estado": "verificar_vigencia_titulo_I",
+    "longitud_entre_encabezados": 134,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "verificar_vigencia_titulo_I",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "I.1.4.1",
+    "pagina_pdf": 1509,
+    "estado": "version_2010_modificada_945_2017",
+    "longitud_entre_encabezados": 154,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "version_2010_modificada_945_2017",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "I.1.5.1",
+    "pagina_pdf": 1509,
+    "estado": "suprimido_decreto_945_2017",
+    "longitud_entre_encabezados": 870,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "suprimido_no_ingestar",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "I.2.4.5",
+    "pagina_pdf": 1513,
+    "estado": "version_2010_modificada_945_2017",
+    "longitud_entre_encabezados": 5296,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "version_2010_modificada_945_2017",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "I.3.1.1",
+    "pagina_pdf": 1519,
+    "estado": "version_2010_modificada_945_2017",
+    "longitud_entre_encabezados": 210,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "version_2010_modificada_945_2017",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "I.3.1.2",
+    "pagina_pdf": 1519,
+    "estado": "suprimido_decreto_945_2017",
+    "longitud_entre_encabezados": 510,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "suprimido_no_ingestar",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "I.4.3.2",
+    "pagina_pdf": 1522,
+    "estado": "version_2010_modificada_945_2017",
+    "longitud_entre_encabezados": 882,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "version_2010_modificada_945_2017",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "I.4.3.2.1",
+    "pagina_pdf": 1522,
+    "estado": "verificar_vigencia_titulo_I",
+    "longitud_entre_encabezados": 1405,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "verificar_vigencia_titulo_I",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.3.7",
+    "pagina_pdf": 1581,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 38,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 4
+  },
+  {
+    "numeral": "K.3.7.1",
+    "pagina_pdf": 1581,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 236,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.3.7.2",
+    "pagina_pdf": 1581,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 169,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.3.7.2.1",
+    "pagina_pdf": 1581,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 355,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.3.7.2.2",
+    "pagina_pdf": 1582,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 133,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.3.8.1",
+    "pagina_pdf": 1582,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 82,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.3.8.1.1",
+    "pagina_pdf": 1582,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 241,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.3.8.1.2",
+    "pagina_pdf": 1582,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 231,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.3.8.4.1",
+    "pagina_pdf": 1584,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 268,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.1.1",
+    "pagina_pdf": 1607,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 160,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.1.2",
+    "pagina_pdf": 1607,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 362,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.1.3",
+    "pagina_pdf": 1607,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 245,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.1.4",
+    "pagina_pdf": 1607,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 176,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.2.2",
+    "pagina_pdf": 1607,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 488,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.2.3",
+    "pagina_pdf": 1608,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 267,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.3.1",
+    "pagina_pdf": 1608,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 283,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.3.2",
+    "pagina_pdf": 1608,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 329,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.3.3",
+    "pagina_pdf": 1608,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 361,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.3.4",
+    "pagina_pdf": 1608,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 214,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.3.5",
+    "pagina_pdf": 1608,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 494,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.3.6",
+    "pagina_pdf": 1608,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 244,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.3.7",
+    "pagina_pdf": 1608,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 153,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.3.8",
+    "pagina_pdf": 1608,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 178,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.2.8.3.9",
+    "pagina_pdf": 1608,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 60,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.1.1",
+    "pagina_pdf": 1611,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 646,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 3,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.1.3",
+    "pagina_pdf": 1611,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 246,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.1.4",
+    "pagina_pdf": 1611,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 765,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 3,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.1.6",
+    "pagina_pdf": 1611,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 24,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 2
+  },
+  {
+    "numeral": "K.4.3.9.1.6.1",
+    "pagina_pdf": 1611,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 365,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.1.6.2",
+    "pagina_pdf": 1612,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 401,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.1.7",
+    "pagina_pdf": 1612,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 39,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 4
+  },
+  {
+    "numeral": "K.4.3.9.1.7.1",
+    "pagina_pdf": 1612,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 105,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.1.7.3",
+    "pagina_pdf": 1612,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 792,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 3,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.10",
+    "pagina_pdf": 1623,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 537,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 1
+  },
+  {
+    "numeral": "K.4.3.9.12",
+    "pagina_pdf": 1623,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 175,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.13",
+    "pagina_pdf": 1623,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 523,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 2,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.2.1",
+    "pagina_pdf": 1612,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 2288,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 7,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.2.2",
+    "pagina_pdf": 1613,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 118,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.3.1",
+    "pagina_pdf": 1613,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 7,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 2
+  },
+  {
+    "numeral": "K.4.3.9.3.1.1",
+    "pagina_pdf": 1613,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 323,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.3.1.3",
+    "pagina_pdf": 1613,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 382,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.3.2",
+    "pagina_pdf": 1613,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 28,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 2
+  },
+  {
+    "numeral": "K.4.3.9.3.2.1",
+    "pagina_pdf": 1613,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 223,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.3.2.3",
+    "pagina_pdf": 1614,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 76,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.3.3.1",
+    "pagina_pdf": 1614,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 337,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.4",
+    "pagina_pdf": 1614,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 69,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 6
+  },
+  {
+    "numeral": "K.4.3.9.4.1",
+    "pagina_pdf": 1614,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 1808,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 6,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.5",
+    "pagina_pdf": 1615,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 23,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 2
+  },
+  {
+    "numeral": "K.4.3.9.5.2",
+    "pagina_pdf": 1615,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 279,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.5.3",
+    "pagina_pdf": 1615,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 216,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.6.1",
+    "pagina_pdf": 1615,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 315,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.6.2",
+    "pagina_pdf": 1615,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 177,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.6.4",
+    "pagina_pdf": 1615,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 16864,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "pendiente_cotejo_tabla_figura",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.7.1",
+    "pagina_pdf": 1619,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 2268,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "pendiente_cotejo_tabla_figura",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.8",
+    "pagina_pdf": 1620,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 19,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 2
+  },
+  {
+    "numeral": "K.4.3.9.8.1",
+    "pagina_pdf": 1620,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 596,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 2,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.9",
+    "pagina_pdf": 1620,
+    "estado": "rotulo_padre_sin_chunk_independiente",
+    "longitud_entre_encabezados": 20,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "rotulo_padre_resuelto_por_hijos",
+    "verificado_utc": "2026-12-09T11:29:29Z",
+    "chunks_hijos_vivos": 2
+  },
+  {
+    "numeral": "K.4.3.9.9.1",
+    "pagina_pdf": 1620,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 498,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.9.2",
+    "pagina_pdf": 1621,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 445,
+    "cobertura_viva": "seccion_exacta_en_supabase",
+    "chunks_vivos": 1,
+    "estado_operativo": "ingestado_verificado",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.9.3",
+    "pagina_pdf": 1621,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 1749,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "pendiente_cotejo_tabla_figura",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  },
+  {
+    "numeral": "K.4.3.9.9.4",
+    "pagina_pdf": 1621,
+    "estado": "pendiente_extraccion_fiel_K",
+    "longitud_entre_encabezados": 2567,
+    "cobertura_viva": "sin_seccion_exacta_en_supabase",
+    "chunks_vivos": 0,
+    "estado_operativo": "pendiente_cotejo_tabla_figura",
+    "verificado_utc": "2026-12-09T11:29:29Z"
+  }
+]

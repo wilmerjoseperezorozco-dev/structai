@@ -3,7 +3,8 @@ Civil DS Symbiont — EVM Engine
 Cálculos de Earned Value Management + análisis avanzado de trazabilidad.
 """
 from __future__ import annotations
-from typing import List, Dict, Tuple
+from typing import Dict, List, Optional, Tuple
+import math
 import statistics
 
 
@@ -74,22 +75,24 @@ KPI_META = {
 }
 
 
-def classify_kpi(kpi: str, value: float) -> str:
-    """Retorna '🟢', '🟡' o '🔴' según el valor del KPI."""
+def classify_kpi(kpi: str, value: Optional[float]) -> str:
+    """Retorna '🟢', '🟡' o '🔴' según el valor del KPI; '⚪' si no está definido."""
     meta = KPI_META.get(kpi)
-    if not meta:
+    if not meta or value is None or not math.isfinite(value):
         return "⚪"
-    g_lo, g_hi = meta["good"]
-    a_lo, a_hi = meta["alert"]
-    if g_lo <= value <= g_hi:
-        return "🟢"
-    elif a_lo <= value <= a_hi:
-        return "🟡"
-    return "🔴"
+    # Un solo corte entre bandas vecinas: con intervalos cerrados, un CPI de 0,9995 caía en el hueco y salía rojo (#773).
+    if meta["higher_better"]:
+        bien, alerta = value >= meta["good"][0], value >= meta["alert"][0]
+    else:
+        bien, alerta = value <= meta["good"][1], value <= meta["alert"][1]
+    return "🟢" if bien else "🟡" if alerta else "🔴"
 
 
-def composite_score(cpi: float, spi: float, qpi: float, ppi: float) -> float:
-    """Score compuesto 0-100 para semáforo global."""
+def composite_score(cpi: float, spi: float, qpi: float, ppi: Optional[float]) -> Optional[float]:
+    """Score compuesto 0-100 para semáforo global. None si el PPI no está definido (#705): no se rellena con otro valor
+    ni se reparten sus pesos, para no presentar un score comparable que no lo es."""
+    if ppi is None:
+        return None
     weights = {"cpi": 0.30, "spi": 0.25, "qpi": 0.25, "ppi": 0.20}
     values  = {"cpi": cpi, "spi": spi, "qpi": qpi, "ppi": ppi}
     score = sum(weights[k] * min(v, 1.2) / 1.2 * 100 for k, v in values.items())
@@ -108,19 +111,25 @@ def trend_direction(series: List[float]) -> str:
 
 
 def forecast_eac(bac: float, ev: float, ac: float, cpi: float,
-                 method: str = "cpi") -> float:
+                 method: str = "cpi", spi: Optional[float] = None) -> float:
     """
-    Estima el costo final del proyecto (EAC).
-    method: 'cpi' | 'bac' | 'composite'
+    Estima el costo final del proyecto (EAC), PMI Practice Standard for Earned Value Management:
+      'cpi'       EAC = BAC / CPI               (el desempeño de costo sigue igual)
+      'bac'       EAC = AC + (BAC − EV)         (el resto se ejecuta al presupuesto)
+      'composite' EAC = AC + (BAC − EV)/(CPI·SPI) (costo y cronograma pesan en lo que falta)
+    Un método desconocido o un índice nulo lanzan ValueError: no se asume ningún EAC por defecto.
     """
     if method == "cpi":
-        return bac / cpi if cpi else bac
-    elif method == "bac":
+        if not cpi:
+            raise ValueError("EAC por CPI indefinido: CPI = 0 (sin valor ganado o sin costo real).")
+        return bac / cpi
+    if method == "bac":
         return ac + (bac - ev)
-    elif method == "composite":
-        spi_approx = 1.0
-        return ac + (bac - ev) / (cpi * spi_approx)
-    return bac
+    if method == "composite":
+        if not cpi or not spi:
+            raise ValueError("EAC compuesto indefinido: CPI o SPI = 0.")
+        return ac + (bac - ev) / (cpi * spi)
+    raise ValueError(f"Método de EAC '{method}' no reconocido: use cpi, bac o composite.")
 
 
 def cross_project_summary(projects) -> Dict:
@@ -142,10 +151,11 @@ def cross_project_summary(projects) -> Dict:
             "spi": s.spi,
             "qpi": s.qpi,
             "ppi": s.ppi,
+            "ppi_motivo": s.ppi_motivo,
             "sv":  s.sv,
             "cv":  s.cv,
             "tcpi": s.tcpi,
-            "eac":  s.eac,
+            "eac":  s.eac_o_none,
             "percent_complete": s.percent_complete,
             "score": composite_score(s.cpi, s.spi, s.qpi, s.ppi),
             "status": p.overall_status,
@@ -154,14 +164,18 @@ def cross_project_summary(projects) -> Dict:
     if not rows:
         return {}
 
-    # Rankings
+    # Rankings: solo entre las obras con el KPI definido; las demás quedan sin puesto (None), no al final (#705).
     for kpi in ["cpi", "spi", "qpi", "ppi", "score"]:
-        ranked = sorted(rows, key=lambda r: r[kpi], reverse=True)
+        ranked = sorted((r for r in rows if r[kpi] is not None), key=lambda r: r[kpi], reverse=True)
+        for row in rows:
+            row[f"rank_{kpi}"] = None
         for rank, row in enumerate(ranked, 1):
             row[f"rank_{kpi}"] = rank
 
-    # Aggregates
-    def avg(key): return round(statistics.mean(r[key] for r in rows), 3)
+    # Aggregates (sobre los valores definidos; se informa cuántas obras quedaron fuera del PPI y del score)
+    def avg(key):
+        vals = [r[key] for r in rows if r[key] is not None]
+        return round(statistics.mean(vals), 3) if vals else None
     def best(key): return max(rows, key=lambda r: r[key])["id"]
     def worst(key): return min(rows, key=lambda r: r[key])["id"]
 
@@ -172,12 +186,16 @@ def cross_project_summary(projects) -> Dict:
         "avg_qpi": avg("qpi"),
         "avg_ppi": avg("ppi"),
         "avg_score": avg("score"),
+        "n_sin_ppi": sum(1 for r in rows if r["ppi"] is None),
+        "motivos_sin_ppi": {r["id"]: r["ppi_motivo"] for r in rows if r["ppi"] is None},
         "best_cpi": best("cpi"),
         "worst_cpi": worst("cpi"),
         "best_spi": best("spi"),
         "worst_spi": worst("spi"),
         "total_bac": sum(p.latest.bac for p in projects if p.latest),
-        "total_eac": sum(r["eac"] for r in rows),
+        # Con un EAC sin definir, la suma de los demás parecería el costo final de toda la cartera (#773).
+        "total_eac": None if any(r["eac"] is None for r in rows) else sum(r["eac"] for r in rows),
+        "n_sin_eac": sum(1 for r in rows if r["eac"] is None),
         "total_cv":  sum(r["cv"]  for r in rows),
         "total_sv":  sum(r["sv"]  for r in rows),
     }
@@ -189,7 +207,7 @@ def cross_project_summary(projects) -> Dict:
             alerts.append({
                 "level": "🔴 CRÍTICO",
                 "project": r["name"],
-                "message": f"CPI = {r['cpi']:.2f} — Sobrecoste severo. EAC estimado: ${r['eac']:,.0f}",
+                "message": f"CPI = {r['cpi']:.2f} — Sobrecoste severo. EAC estimado: " + (f"${r['eac']:,.0f}" if r['eac'] is not None else "indefinido"),
             })
         if r["spi"] < 0.9:
             alerts.append({
@@ -197,7 +215,7 @@ def cross_project_summary(projects) -> Dict:
                 "project": r["name"],
                 "message": f"SPI = {r['spi']:.2f} — Retraso severo en cronograma.",
             })
-        if r["tcpi"] > 1.1:
+        if r["tcpi"] is not None and r["tcpi"] > 1.1:
             alerts.append({
                 "level": "🟡 ALERTA",
                 "project": r["name"],

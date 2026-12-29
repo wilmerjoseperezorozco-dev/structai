@@ -133,7 +133,15 @@ def test_forecast_eac_tres_metodos():
     bac, ev, ac, cpi = 1000.0, 400.0, 420.0, 400.0 / 420.0
     assert forecast_eac(bac, ev, ac, cpi, method="cpi") == pytest.approx(bac / cpi)
     assert forecast_eac(bac, ev, ac, cpi, method="bac") == pytest.approx(ac + (bac - ev))
-    assert forecast_eac(bac, ev, ac, cpi, method="metodo_desconocido") == bac
+    with pytest.raises(ValueError):
+        forecast_eac(bac, ev, ac, cpi, method="metodo_desconocido")
+
+
+def test_eac_compuesto_usa_el_spi_real():
+    # Antes el método compuesto fijaba SPI = 1 y daba lo mismo que BAC/CPI.
+    bac, ev, ac, cpi, spi = 1000.0, 400.0, 500.0, 0.8, 0.5
+    assert forecast_eac(bac, ev, ac, cpi, method="composite", spi=spi) == pytest.approx(ac + (bac - ev) / (cpi * spi))
+    assert forecast_eac(bac, ev, ac, cpi, method="composite", spi=spi) != pytest.approx(bac / cpi)
 
 
 # ─── evm.py — cross_project_summary ──────────────────────────────────────────
@@ -206,7 +214,8 @@ def test_predict_completion_date_formula():
     resultado = predict_completion_date([s1], total_months=10)
     revised = 10 / 0.8
     assert resultado["revised_duration"] == pytest.approx(round(revised, 1))
-    assert resultado["on_time_probability"] == pytest.approx(80.0)
+    assert resultado["indice_spi_pct"] == pytest.approx(80.0)
+    assert "on_time_probability" not in resultado and "NO una probabilidad" in resultado["nota_indice_spi"]
 
 
 def test_predict_completion_date_sin_snapshots():
@@ -248,8 +257,8 @@ def test_pearson_correlation_perfecta_positiva_y_negativa():
     assert pearson_correlation(x, [8.0, 6.0, 4.0, 2.0]) == pytest.approx(-1.0)
 
 
-def test_pearson_correlation_varianza_cero_retorna_cero():
-    assert pearson_correlation([1.0, 2.0, 3.0], [5.0, 5.0, 5.0]) == 0.0
+def test_pearson_correlation_varianza_cero_no_es_estimable_887():
+    assert pearson_correlation([1.0, 2.0, 3.0], [5.0, 5.0, 5.0]) is None
 
 
 def test_kpi_correlation_matrix_diagonal_autocorrelacion():
@@ -326,3 +335,91 @@ def test_wrapper_calcular_correlacion_menos_de_3_snapshots():
     req = ProjectSeriesRequest(project=_project_input_serie(n=2))
     r = calcular_correlacion(req)
     assert "error" in r
+
+
+# ─── Contrato uniforme (#357) ───────────────────────────────────────────────
+
+def test_snapshot_agrega_resultados_y_marca_indices_indefinidos():
+    from src import calcular_snapshot
+    from src.schemas import SnapshotKPIRequest
+    req = SnapshotKPIRequest.model_validate({"bac": 1000.0, "snapshot": {
+        "period": "2026-01", "pv": 100.0, "ev": 0.0, "ac": 0.0, "quality_pct": 100.0,
+        "resources_planned": 1.0, "resources_actual": 1.0}})
+    out = calcular_snapshot(req)
+    assert "cpi" in out  # campos de siempre
+    res = out["resultados"]
+    assert set(res) == {"indices", "variaciones", "eac", "indices_propios"}
+    assert res["indices"]["valor"]["cpi"] is None and res["eac"]["valor"] is None
+    assert any("AC = 0" in a for a in res["indices"]["advertencias"])
+
+
+# ── #705: PPI no definido ────────────────────────────────────────────────────
+
+def test_ppi_tres_casos_de_denominador_705():
+    assert _snapshot(ev=100, ac=100, resources_planned=10, resources_actual=10).ppi == pytest.approx(1.0)
+    con_trabajo = _snapshot(ev=100, ac=100, resources_planned=10, resources_actual=0)
+    assert con_trabajo.ppi is None and "valor ganado" in con_trabajo.ppi_motivo        # antes: 1,0 (normal)
+    sin_ejecucion = _snapshot(ev=0, ac=0, resources_planned=0, resources_actual=0)
+    assert sin_ejecucion.ppi is None and "AC = 0" in sin_ejecucion.ppi_motivo
+    sin_plan = _snapshot(ev=100, ac=100, resources_planned=0, resources_actual=5)
+    assert sin_plan.ppi is None and "planeados" in sin_plan.ppi_motivo
+    assert _snapshot(resources_actual=0).to_dict()["ppi"] is None
+
+
+def test_ppi_indefinido_no_entra_en_score_ni_ranking_705():
+    assert composite_score(1.0, 1.0, 1.0, None) is None
+    ok = Project(id="A", name="A", bac=1000.0)
+    ok.snapshots = [_snapshot()]
+    malo = Project(id="B", name="B", bac=1000.0)
+    malo.snapshots = [_snapshot(resources_actual=0)]
+    r = cross_project_summary([ok, malo])
+    fila_b = next(x for x in r["rows"] if x["id"] == "B")
+    assert fila_b["ppi"] is None and fila_b["rank_ppi"] is None and fila_b["score"] is None
+    assert fila_b["rank_score"] is None and fila_b["rank_cpi"] is not None
+    assert r["portfolio"]["n_sin_ppi"] == 1 and "B" in r["portfolio"]["motivos_sin_ppi"]
+    assert r["portfolio"]["avg_ppi"] == pytest.approx(round(_snapshot().ppi, 3))
+
+
+def test_ppi_indefinido_en_series_ml_705():
+    serie = [_snapshot(period=f"P{i}", ev=90 + i, resources_actual=(0 if i == 2 else 11)) for i in range(5)]
+    riesgo = risk_score(serie)
+    assert any("PPI no definido en 1 de 5" in f for f in riesgo["factors"])
+    fc = forecast_kpis(serie)
+    assert fc["ppi"] is None and fc["ppi_r2"] is None and fc["cpi"] is not None
+    m = kpi_correlation_matrix(serie)
+    assert m["cpi"]["ppi"] is not None                        # 4 períodos con ambos definidos
+    assert m["cpi"]["spi"] is not None
+
+
+def _snap(**k):
+    from src.models import Snapshot
+    return Snapshot(**{**dict(period="1", pv=100, ev=80, ac=100, quality_pct=100, resources_planned=1, resources_actual=1,
+                              incidents=0, bac=100), **k})
+
+
+def test_semaforo_sin_huecos_entre_bandas_773():
+    assert classify_kpi("cpi", 0.9995) == "🟡" and classify_kpi("tcpi", 1.0505) == "🟡" and classify_kpi("sv", -0.5) == "🟡"
+    assert [classify_kpi("cpi", x) for x in (1.0, 0.9, 0.8999, float("nan"))] == ["🟢", "🟡", "🔴", "⚪"]
+
+
+def test_tcpi_no_existe_sin_presupuesto_restante_773():
+    for ac in (100, 130):
+        assert _snap(ac=ac).tcpi is None and classify_kpi("tcpi", _snap(ac=ac).tcpi) == "⚪"
+    assert _snap(ac=90).tcpi == pytest.approx(2.0)
+
+
+def test_cartera_no_publica_un_costo_final_parcial_773():
+    from src.evm import cross_project_summary
+    from src.models import Project
+    a, b = Project(id="a", name="a", snapshots=[_snap()]), Project(id="b", name="b", snapshots=[_snap(ev=0, ac=0)])
+    c = cross_project_summary([a, b])["portfolio"]
+    assert c["total_eac"] is None and c["n_sin_eac"] == 1
+    assert cross_project_summary([a])["portfolio"]["total_eac"] == pytest.approx(125)
+
+
+def test_el_valor_ganado_no_supera_el_presupuesto_773():
+    from pydantic import ValidationError
+    s = dict(period="1", pv=100, ev=300, ac=10, quality_pct=100, resources_planned=1, resources_actual=1)
+    with pytest.raises(ValidationError, match="supera el BAC"):
+        SnapshotKPIRequest(bac=100, snapshot=s)
+    assert SnapshotKPIRequest(bac=300, snapshot=s).bac == 300

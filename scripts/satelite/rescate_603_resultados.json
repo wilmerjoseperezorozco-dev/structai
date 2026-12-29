@@ -1,0 +1,152 @@
+{
+ "preregistro": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/603#issuecomment-7529936360",
+ "municipios_con_serie": 1120,
+ "excluidos_sin_serie": {},
+ "confirmatoria_caribe": {
+  "n_cal_pos": 228,
+  "n_held_pos": 38,
+  "n_held_neg": 142012,
+  "auc_L1A": 0.7242140953247835,
+  "auc_L5": 0.7538280679023418,
+  "auc_L1": 0.7111011374872694,
+  "coef_log1p_L1": 0.4538266250469005,
+  "coef_log1p_API15": 0.21146330325030344,
+  "fa_L1A": {
+   "umbral": -0.0511924463262424,
+   "falsas_alarmas_heldout": 0.4666999971833366,
+   "sensibilidad_heldout": 0.7894736842105263
+  },
+  "fa_L5": {
+   "umbral": 15.780000000000015,
+   "falsas_alarmas_heldout": 0.4936272991014844,
+   "sensibilidad_heldout": 0.8157894736842105
+  },
+  "L1A_vs_L5": {
+   "delta_auc": -0.029613972577558267,
+   "ic95": [
+    -0.06739827852674332,
+    0.0017896500264231406
+   ],
+   "p_unilateral": 0.9685,
+   "replicas_validas": 10000,
+   "municipios": 195
+  },
+  "umbral_holm_primero": 0.0017857142857142859,
+  "criterios": {
+   "ic95_mayor_0": false,
+   "auc_L1A_ge_075": false,
+   "fa_menor_068": true,
+   "p_holm": false
+  },
+  "exito": false
+ },
+ "secundarias": {
+  "caribe_k0.85": {
+   "n_cal_pos": 228,
+   "n_held_pos": 38,
+   "n_held_neg": 142012,
+   "auc_L1A": 0.7244279393735444,
+   "auc_L5": 0.7538280679023418,
+   "auc_L1": 0.7111011374872694,
+   "coef_log1p_L1": 0.4505936213812233,
+   "coef_log1p_API15": 0.22087665140288126,
+   "fa_L1A": {
+    "umbral": -0.062172837333508424,
+    "falsas_alarmas_heldout": 0.4714038250288708,
+    "sensibilidad_heldout": 0.7631578947368421
+   },
+   "fa_L5": {
+    "umbral": 15.780000000000015,
+    "falsas_alarmas_heldout": 0.4936272991014844,
+    "sensibilidad_heldout": 0.8157894736842105
+   }
+  },
+  "caribe_k0.95": {
+   "n_cal_pos": 228,
+   "n_held_pos": 38,
+   "n_held_neg": 142012,
+   "auc_L1A": 0.7236996836442288,
+   "auc_L5": 0.7538280679023418,
+   "auc_L1": 0.7111011374872694,
+   "coef_log1p_L1": 0.46034842224372186,
+   "coef_log1p_API15": 0.19646011798147442,
+   "fa_L1A": {
+    "umbral": -0.05552056762272362,
+    "falsas_alarmas_heldout": 0.4701433681660705,
+    "sensibilidad_heldout": 0.7894736842105263
+   },
+   "fa_L5": {
+    "umbral": 15.780000000000015,
+    "falsas_alarmas_heldout": 0.4936272991014844,
+    "sensibilidad_heldout": 0.8157894736842105
+   }
+  },
+  "caribe_cal_solo_desinventar": {
+   "n_cal_pos": 165,
+   "n_held_pos": 38,
+   "n_held_neg": 142012,
+   "auc_L1A": 0.724254306900677,
+   "auc_L5": 0.7538280679023418,
+   "auc_L1": 0.7111011374872694,
+   "coef_log1p_L1": 0.39353606133069696,
+   "coef_log1p_API15": 0.18621860327342799,
+   "fa_L1A": {
+    "umbral": -0.11809478847790705,
+    "falsas_alarmas_heldout": 0.5272582598653635,
+    "sensibilidad_heldout": 0.8421052631578947
+   },
+   "fa_L5": {
+    "umbral": 12.280000000000008,
+    "falsas_alarmas_heldout": 0.5533546460862462,
+    "sensibilidad_heldout": 0.868421052631579
+   }
+  },
+  "caribe_cal_solo_ungrd": {
+   "n_cal_pos": 63,
+   "n_held_pos": 38,
+   "n_held_neg": 142012,
+   "auc_L1A": 0.7244725983126704,
+   "auc_L5": 0.7538280679023418,
+   "auc_L1": 0.7111011374872694,
+   "coef_log1p_L1": 0.6233365441561187,
+   "coef_log1p_API15": 0.3242226399742885,
+   "fa_L1A": {
+    "umbral": 0.08536294732884406,
+    "falsas_alarmas_heldout": 0.3515900064783258,
+    "sensibilidad_heldout": 0.7105263157894737
+   },
+   "fa_L5": {
+    "umbral": 28.020000000000003,
+    "falsas_alarmas_heldout": 0.3131284680167873,
+    "sensibilidad_heldout": 0.7894736842105263
+   }
+  },
+  "andina_control": {
+   "n_cal_pos": 2350,
+   "n_held_pos": 1030,
+   "n_held_neg": 446911,
+   "auc_L1A": 0.7642918390844875,
+   "auc_L5": 0.7668455425183699,
+   "auc_L1": 0.7350454130297179,
+   "coef_log1p_L1": 0.6830769614709057,
+   "coef_log1p_API15": 0.6648233697644456,
+   "fa_L1A": {
+    "umbral": -0.14875196807256028,
+    "falsas_alarmas_heldout": 0.3760905415172148,
+    "sensibilidad_heldout": 0.7737864077669903
+   },
+   "fa_L5": {
+    "umbral": 26.1,
+    "falsas_alarmas_heldout": 0.3772473714005697,
+    "sensibilidad_heldout": 0.7815533980582524
+   }
+  },
+  "andina_excluidos": {},
+  "caribe_cv_anual": {
+   "anios": 23,
+   "auc_L1A_oof": 0.7101831002781251,
+   "auc_L5": 0.7213738663359316,
+   "auc_L1": 0.6949868154733324
+  }
+ }
+}

@@ -1,5 +1,7 @@
 # Resultados F2 (#275): subrogados entrenados con memorias sintéticas
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 Evaluación única sobre el reservado, ejecutada el 2026-11-19 a las 21:31 según el [prerregistro](PRERREGISTRO_F2_SUBROGADOS.md) (commit `20c2eac`, fijado antes de ver el corpus).
 
 - **Script:** `scripts/memorias_sinteticas/entrenar_f2.py`.

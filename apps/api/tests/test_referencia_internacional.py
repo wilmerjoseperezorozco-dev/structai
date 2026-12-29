@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "structai"))
 load_dotenv(API_DIR / ".env")
 
 import referencia_internacional as ri  # noqa: E402

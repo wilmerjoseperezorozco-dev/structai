@@ -17,6 +17,8 @@ from typing import Optional
 
 import numpy as np
 
+from . import segundo_orden as _so
+
 COMBINACION_COLUMNAS = ("D", "L", "E")
 N_PUNTOS_ENVOLVENTE = 41
 CHUNK = 4000                      # secciones por bloque: acota memoria (~ CHUNK·gdl²·8 bytes)
@@ -79,6 +81,7 @@ class ResultadoLote:
     periodo_rayleigh: Optional[np.ndarray]
     col_f: Optional[np.ndarray] = None    # (N, columnas, 6, casos[D,L,E]) fuerzas de extremo locales (f0 = compresión en i)
     ux_e: Optional[np.ndarray] = None     # (N, niveles) desplazamiento horizontal medio por E
+    q_max: Optional[np.ndarray] = None    # (N,) mayor índice Q de los entrepisos; las vigas ya llevan δs (C.10.10.7.1)
 
 
 def _combos(combinaciones: dict, con_sismo: bool):
@@ -95,9 +98,11 @@ def analizar_lote(tpl: Plantilla, *, b_mm: np.ndarray, h_mm: np.ndarray, Ec: flo
                   carga_muerta: float, carga_viva: float, peso_unit: float, c1_m: float,
                   fuerzas_e: Optional[np.ndarray], alturas_piso_m: tuple[float, ...], combinaciones: dict,
                   r_deriva: float = 1.0, nx: int = 1, pesos: Optional[np.ndarray] = None,
-                  chunk: int = CHUNK, con_columnas: bool = False) -> ResultadoLote:
+                  chunk: int = CHUNK, con_columnas: bool = False,
+                  pesos_columna: Optional[tuple[float, ...]] = None) -> ResultadoLote:
     """Analiza N secciones. fuerzas_e: (N, n_niveles) fuerzas laterales de diseño (ya divididas por R) o None.
 
+    pesos_columna: peso propio (kN) de una columna de cada nivel; entra en D como carga vertical en su cabeza.
     r_deriva: factor que convierte el desplazamiento por E en el de las fuerzas elásticas con I=1 (R·Sa_deriva/Sa).
     """
     b_mm, h_mm = np.asarray(b_mm, dtype=float), np.asarray(h_mm, dtype=float)
@@ -114,6 +119,10 @@ def analizar_lote(tpl: Plantilla, *, b_mm: np.ndarray, h_mm: np.ndarray, Ec: flo
     col_f = np.zeros((N, len(tpl.columnas), 6, ncasos)) if con_columnas else None
     ux_all = np.zeros((N, len(tpl.niveles))) if (con_columnas and con_sismo) else None
     nlev = len(tpl.niveles)
+    q_max = np.zeros(N)
+    suma_luces = sum(L for _, _, L in tpl.vigas) / nlev                       # las mismas vigas en cada nivel
+    w_columnas = np.array([w * len(nodos) for w, nodos in zip(pesos_columna, tpl.niveles, strict=True)]) if pesos_columna is not None \
+        else np.zeros(nlev)
     for s in range(0, N, chunk):
         sl = slice(s, min(N, s + chunk))
         b, h = b_mm[sl], h_mm[sl]
@@ -126,6 +135,10 @@ def analizar_lote(tpl: Plantilla, *, b_mm: np.ndarray, h_mm: np.ndarray, Ec: flo
         F = np.zeros((n, tpl.ndof, ncasos))
         F[:, :, 0] = wD[:, None] * tpl.F_unit[None]
         F[:, :, 1] = wL[:, None] * tpl.F_unit[None]
+        if pesos_columna is not None:
+            for w, nodos in zip(pesos_columna, tpl.niveles, strict=True):
+                for nd in nodos:
+                    F[:, 3 * nd + 1, 0] -= w
         if con_sismo:
             fe = fuerzas_e[sl]
             for j, nodos in enumerate(tpl.niveles):
@@ -137,6 +150,14 @@ def analizar_lote(tpl: Plantilla, *, b_mm: np.ndarray, h_mm: np.ndarray, Ec: flo
             raise ValueError("Modelo inestable en alguna sección del lote") from exc
         U = np.zeros((n, tpl.ndof, ncasos))
         U[:, lib, :] = uf
+        U_vigas = U
+        if con_sismo:                                                          # C.10.10.7.1: las vigas toman el momento magnificado
+            ux = np.stack([U[:, [3 * nd for nd in nodos], 2].mean(axis=1) for nodos in tpl.niveles], axis=1)       # (n, niveles)
+            g_nivel = ((1.2 * wD + 1.0 * wL) * suma_luces)[:, None] + 1.2 * w_columnas[None]
+            q_max[sl] = _so.q_entrepisos(np.cumsum(g_nivel[:, ::-1], axis=1)[:, ::-1], fe, ux, alturas_piso_m).max(axis=1)
+            ds = np.where(q_max[sl] > _so.Q_MAX, 1.0, _so.delta_s(q_max[sl]))   # con Q > 1/3 se descarta la sección, no la demanda
+            U_vigas = U.copy()
+            U_vigas[:, :, 2] *= ds[:, None]
         # --- fuerzas en los extremos de cada viga y envolventes ------------------
         m_neg = np.zeros(n); m_pos_ap = np.zeros(n); m_pos_vano = np.zeros(n)
         v_max = np.zeros(n); v_centro = np.zeros(n); v_grav = np.zeros(n)
@@ -144,8 +165,8 @@ def analizar_lote(tpl: Plantilla, *, b_mm: np.ndarray, h_mm: np.ndarray, Ec: flo
         w_caso = np.stack([wD, wL] + ([np.zeros(n)] if con_sismo else []), axis=1)       # (n, casos)
         for (i, j, L) in tpl.vigas:
             a, bb, c, d = 12 * EI / L**3, 6 * EI / L**2, 4 * EI / L, 2 * EI / L
-            uyi, uyj = U[:, 3 * i + 1, :], U[:, 3 * j + 1, :]
-            rzi, rzj = U[:, 3 * i + 2, :], U[:, 3 * j + 2, :]
+            uyi, uyj = U_vigas[:, 3 * i + 1, :], U_vigas[:, 3 * j + 1, :]
+            rzi, rzj = U_vigas[:, 3 * i + 2, :], U_vigas[:, 3 * j + 2, :]
             V1 = a[:, None] * (uyi - uyj) + bb[:, None] * (rzi + rzj) + w_caso * L / 2
             M1 = bb[:, None] * (uyi - uyj) + c[:, None] * rzi + d[:, None] * rzj + w_caso * L**2 / 12
             xi, xf = c1_m / 2, L - c1_m / 2
@@ -177,7 +198,6 @@ def analizar_lote(tpl: Plantilla, *, b_mm: np.ndarray, h_mm: np.ndarray, Ec: flo
         salidas["v_max"][sl], salidas["v_centro"][sl], salidas["v_grav"][sl] = v_max, v_centro, v_grav
         salidas["w_grav"][sl] = 1.2 * wD + 1.0 * wL
         if con_sismo:
-            ux = np.stack([U[:, [3 * nd for nd in nodos], 2].mean(axis=1) for nodos in tpl.niveles], axis=1)   # (n, niveles)
             if ux_all is not None:
                 ux_all[sl] = ux
             ux0 = np.concatenate([np.zeros((n, 1)), ux], axis=1)
@@ -193,4 +213,4 @@ def analizar_lote(tpl: Plantilla, *, b_mm: np.ndarray, h_mm: np.ndarray, Ec: flo
     deriva = salidas["deriva"] if con_sismo else np.full(N, np.nan)
     return ResultadoLote(b_mm, h_mm, salidas["m_neg"], salidas["m_pos_ap"], salidas["m_pos_vano"], salidas["v_max"],
                          salidas["v_centro"], salidas["w_grav"], salidas["v_grav"], ln_min, deriva,
-                         fuerzas_e if con_sismo else None, ray, col_f, ux_all)
+                         fuerzas_e if con_sismo else None, ray, col_f, ux_all, q_max)

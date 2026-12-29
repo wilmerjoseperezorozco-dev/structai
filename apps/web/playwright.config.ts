@@ -36,6 +36,7 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_URL: SUPABASE_FALSO,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "e2e-clave-anonima-falsa",
       NEXT_PUBLIC_SENTRY_DSN: "",
+      NEXT_PUBLIC_TECLADO_MAGNITUDES: "1", // oculto en producción: solo se prueba aquí (#1531)
       NEXT_TELEMETRY_DISABLED: "1",
     },
   },

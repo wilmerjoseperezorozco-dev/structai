@@ -13,8 +13,8 @@ semántico de cada chunk generado desde estos PDFs era mayormente correcto,
 pero la LETRA del título venía desplazada desde el origen — un problema
 de la fuente, no de cómo se procesó.
 
-Ver `scripts/ingesta/nsr10/fix_nsr10_titulos_reales.py` (no archivado, sigue
-en `scripts/ingesta/nsr10/`) para el detalle completo de esa corrección real
+Ver `scripts/_archivo/fix_nsr10_titulos_reales.OBSOLETO.py` (archivado el
+2026-12-22, #1380) para el detalle completo de esa corrección real
 que sí se aplicó en producción.
 
 ## Por qué no se usaron nunca en serio

@@ -5,8 +5,10 @@
  */
 
 import { supabase } from "@/lib/supabase";
+import { mensajeDeError } from "@/lib/error-api";
+import { leerConSupuestos } from "@/lib/supuestos";
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   // Los endpoints de cálculo de este router exigen JWT de Supabase (auth.py).
@@ -21,9 +23,9 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail ?? `Error ${res.status}`);
+    throw new Error(mensajeDeError(err, res.status));
   }
-  return res.json() as Promise<T>;
+  return leerConSupuestos<T>(res);
 }
 
 async function post<T>(path: string, body: Record<string, unknown>): Promise<T> {

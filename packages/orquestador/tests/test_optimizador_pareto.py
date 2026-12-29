@@ -54,7 +54,7 @@ def test_cantidades_de_un_portico_sintetico_coinciden_con_el_calculo_a_mano():
                         capacidad="DMI", recubrimiento_mm=40.0)
     col = SimpleNamespace(b=400.0, h=400.0, n_barras=8, dia="6", estribo="3", n_estribos=0)
     viga = SimpleNamespace(b=300.0, h=500.0, dia="5", n_sup=3, n_inf=3, estribo_dia="3", s_conf=100.0, s_centro=200.0,
-                           n_estribos=0, nivel="DMI")
+                           n_estribos=0, nivel="DMI", ganchos_por_estribo=0, n_ganchos=0)
     viga_dc = dataclasses.make_dataclass("V", [(k, object) for k in vars(viga)], frozen=True)(**vars(viga))
     q = op.cantidades_portico(p, SimpleNamespace(c=400.0, viga=viga_dc, columna=col))
     col_kg = 8 * _a(19.1) * 1e-6 * 12.0 * ACERO
@@ -113,6 +113,14 @@ def test_puntos_nombrados_estan_en_la_frontera_y_cumplen(informe):
         assert informe.paridad[nombre] < di.PARIDAD_MAX
     assert informe.puntos["min_co2e"].co2e_kg == min(c.co2e_kg for c in informe.factibles)
     assert informe.puntos["mayor_holgura"].razon_dc_max == min(c.razon_dc_max for c in informe.factibles)
+
+
+def test_declara_los_factores_y_si_el_minimo_de_co2_depende_del_cemento_1381(informe):
+    s = informe.diagnostico["sensibilidad_co2e"]
+    base = s["min_co2e_por_factor_cemento"]["1.010"]
+    assert base["co2e_kg"] == pytest.approx(min(c.co2e_kg for c in informe.factibles))
+    assert s["min_co2e_por_factor_cemento"]["0.892"]["co2e_kg"] < base["co2e_kg"] and isinstance(s["mismo_diseno"], bool)
+    assert informe.diagnostico["factores_co2"]["edicion"] == "2026-11-08"
 
 
 def test_todo_factible_cumple_resistencia_y_deriva(informe):

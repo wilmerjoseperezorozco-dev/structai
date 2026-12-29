@@ -8,6 +8,13 @@ es cuál título" habría requerido releer 90+ archivos de Drive uno por uno.
 Este documento cierra ese hueco de lineage/ownership: vive en el repo,
 versionado en git, no depende de ninguna sesión de IA en particular.
 
+> **Actualización 2026-12-08 (#436):** la tabla histórica de abajo no demuestra cobertura
+> completa. El [cotejo de 79 numerales](evaluacion/AUDITORIA_79_NSR10_2026-12-08.md)
+> contra 10.909 filas vivas de `nsr10_chunks` confirmó 67 tramos con contenido por resolver,
+> 10 rótulos padre y 2 numerales suprimidos. En particular, las filas que dicen
+> «verbatim completo» para H, I o K no cubren esos huecos finos, y el Título I
+> debe cotejarse con el Decreto 945 de 2017 antes de reingestar.
+
 ## Carpeta de Drive
 
 - **Carpeta padre** (todos los 87 archivos PDF de NSR-10): `1cjG4OHjxLpla0s5dlpnWS_PAhTd6Dqmh`

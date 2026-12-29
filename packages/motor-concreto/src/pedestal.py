@@ -7,7 +7,7 @@ Se diseña como elemento a compresión con estribos. Verificaciones, todas con n
 - C.10.10.1.2 y C.10-6: r = 0.3·c y k·ℓu/r ≤ 22 (k = 1: el pedestal se trata como no arriostrado por prudencia).
 - C.7.6.3: separación libre entre barras ≥ max(1.5·db, 40 mm).
 - C.12.3.2: ℓdc = max(0.24·fy·db/√f'c, 0.043·fy·db) para los pasadores en compresión dentro de la zapata (sin reducciones por exceso de refuerzo; el
-  mínimo de 200 mm de C.12.3.1 se aplica por la práctica de ACI, no se re-verificó en el corpus). Disponible: h_zapata − 75 mm.
+  mínimo de 200 mm es de C.12.3.1, leído en la NSR-10 el 2026-12-16). Disponible: h_zapata − 75 mm.
 - C.7.10.5.1/.2: estribo mínimo No. 3; separación ≤ min(16 db_long, 48 db_estribo, menor dimensión).
 - Base del pedestal con momentos y cortante (C.15.8.1.4 -> C.11.6), numerales leídos del corpus el 2026-11-09:
   interacción P–M por la curva de columna (columna.curva, φ de C.9.3.2) y flexión biaxial con la suma lineal Mux/φMnx + Muy/φMny <= 1 (conservadora; la
