@@ -68,3 +68,15 @@ def test_sin_datos_de_suds_no_se_verifica():
 def test_la_pagina_no_presenta_el_ras_2000_como_vigente():
     datos = json.loads((RAIZ / "apps/web/src/data/comparativas.json").read_text(encoding="utf-8"))
     assert "RAS 2000" not in json.dumps(datos, ensure_ascii=False)
+
+
+@pytest.mark.parametrize("razon,d_D", [(0.999999, 0.8196), (1.0, 0.8196)])
+def test_manning_en_seccion_llena_exacta_no_salta_a_tubo_lleno(razon, d_D):
+    from src.manning import _hidraulica_seccion_llena, _relaciones_seccion_parcial
+    qf, vf = _hidraulica_seccion_llena(0.3, 0.005, 0.010)
+    y, v = _relaciones_seccion_parcial(razon * qf, qf, vf, 0.3)
+    assert y == pytest.approx(d_D, abs=2e-4)
+    th = 2 * __import__("math").acos(1 - 2 * y)
+    area = 0.3**2 / 8 * (th - __import__("math").sin(th))
+    assert v * area == pytest.approx(razon * qf, rel=1e-6)                 # Q = V·A
+    assert _relaciones_seccion_parcial(1.02 * qf, qf, vf, 0.3)[0] == 1.0   # por encima de Qf sigue el criterio conservador

@@ -34,7 +34,7 @@ _FUENTES = {
 _DATOS = {"orquestador": ("motor-geopot/data", "motor-apu/data")}
 _CAMPOS_ORQUESTADOR = ("luces_m", "alturas_piso_m", "carga_muerta_kn_m", "carga_viva_kn_m", "calidad_concreto", "fy_mpa",
                        "recubrimiento_mm", "municipio", "departamento", "perfil_suelo", "grupo_uso", "capacidad",
-                       "columnas_mm", "b_mm", "h_mm")
+                       "columnas_mm", "b_mm", "h_mm", "deposito_o_bodega")
 _CAMPOS_ANALISIS = ("luces_m", "alturas_piso_m", "carga_muerta_kn_m", "carga_viva_kn_m", "E_mpa")
 _CAMPOS_ZAPATA = ("q_adm_kpa", "profundidad_desplante_m", "peso_unitario_relleno_kn_m3", "asentamiento_max_mm",
                   "ks_kn_m3", "fc_mpa", "fy_mpa")
@@ -59,6 +59,7 @@ class SolicitudProyectoEstructural(BaseModel):
     perfil_suelo: str
     grupo_uso: str
     capacidad: Optional[str] = None
+    deposito_o_bodega: Optional[bool] = Field(None, description="True suma 25 % de la viva a la masa sísmica; null = no declarado, y se avisa (#709)")
     columnas_mm: list[float] = Field(..., min_length=1, max_length=8)
     b_mm: list[float] = Field(..., min_length=1, max_length=8)
     h_mm: list[float] = Field(..., min_length=1, max_length=12)
