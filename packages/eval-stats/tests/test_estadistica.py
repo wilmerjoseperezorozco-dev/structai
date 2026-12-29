@@ -132,3 +132,17 @@ def test_bootstrap_por_cluster_reproducible_y_mas_ancho_que_por_pregunta() -> No
     assert r1 == r2 and r1["n_clusters"] == 3 and r1["media"] == pytest.approx(0.5)
     ic_plano = e.ic_bootstrap_media(valores)
     assert (r1["ic_sup"] - r1["ic_inf"]) > (ic_plano[1] - ic_plano[0])
+
+
+def test_pareado_no_toma_replicas_por_preguntas_independientes() -> None:
+    a, b = np.zeros((3, 10)), np.repeat([[0.2], [0.4], [0.6]], 10, axis=1)
+    with pytest.raises(ValueError, match="un valor por pregunta"):
+        e.comparar_pareado(a, b)
+    assert e.comparar_pareado(a.mean(axis=1), b.mean(axis=1))["n_pares"] == 3
+
+
+@pytest.mark.parametrize("etiquetas", [
+    [x for i in range(30) for x in ((i, "k"), f"({i}, 'k')")], [x for i in range(30) for x in (i, float(i))]])
+def test_etiquetas_de_cluster_ambiguas_se_rechazan(etiquetas) -> None:
+    with pytest.raises(ValueError, match="etiquetas de clúster"):
+        e.bootstrap_por_cluster([0.0, 1.0] * 30, etiquetas)

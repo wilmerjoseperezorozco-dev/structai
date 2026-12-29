@@ -130,3 +130,15 @@ def test_elastoplastico_abstiene_si_la_referencia_no_coincide(monkeypatch):
 def test_elastoplastico_rechaza_datos_cruzados():
     with pytest.raises(ValidationError, match="exige factor_reduccion"):
         plast(acelerograma=acel([1.0] * 11), resistencia="factor_reduccion", fuerza_fluencia_n=10)
+
+
+@pytest.mark.parametrize("alfa", [0.0, 0.05, 0.2])
+def test_la_energia_disipada_no_incluye_la_que_guarda_el_endurecimiento(alfa):
+    """#1241: la disipada es ∫ fy·|dp| con p = u − f/k, calculada aparte sobre la historia completa."""
+    ag = [0.3 * math.sin(2 * math.pi * i * 0.002 / 0.7) for i in range(1500)]
+    v = plast(rigidez_post_fluencia_relativa=alfa, acelerograma=acel(ag, dt=0.002, unidad="g"),
+              resistencia="factor_reduccion", factor_reduccion=4)
+    p = [h.u_m - h.fuerza_resistente_n / 1e5 for h in v.historia]
+    disipada = v.fuerza_fluencia_n * sum(abs(b - a) for a, b in zip(p, p[1:]))
+    assert v.incursiones_fluencia > 1 and v.energia.histeretica_j == pytest.approx(disipada, rel=0.02)
+    assert v.energia.almacenada_endurecimiento_j == pytest.approx(0.5 * alfa * 1e5 / (1 - alfa) * p[-1] ** 2, rel=1e-6, abs=1e-12)

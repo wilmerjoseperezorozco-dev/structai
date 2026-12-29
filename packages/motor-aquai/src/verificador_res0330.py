@@ -5,7 +5,7 @@ Reglas deterministas; cada una devuelve cumple / no_cumple / requiere_criterio c
 """
 from __future__ import annotations
 
-from .marco_normativo import TABLA_16, TABLA_20, regla
+from .marco_normativo import AREA_TABLA_16, TABLA_16, TABLA_20, regla
 from .schemas import VerificacionNormativa
 
 
@@ -23,7 +23,7 @@ def verificar_metodo_racional(area_ha: float) -> VerificacionNormativa:
               "usar un modelo lluvia-escorrentía basado en abstracciones.")
 
 
-def verificar_periodo_retorno(tr_anios: float, tipo_tramo: str | None) -> VerificacionNormativa:
+def verificar_periodo_retorno(tr_anios: float, tipo_tramo: str | None, area_ha: float) -> VerificacionNormativa:
     if tipo_tramo is None:
         # #742: sin tipo de tramo no se puede aplicar la Tabla 16; queda declarado, no se calla
         return _v("periodo_retorno_minimo", "no_evaluado",
@@ -32,6 +32,10 @@ def verificar_periodo_retorno(tr_anios: float, tipo_tramo: str | None) -> Verifi
     if tipo_tramo not in TABLA_16:
         raise ValueError(f"Tipo de tramo '{tipo_tramo}' no reconocido. Opciones: {sorted(TABLA_16)}")
     descripcion, minimo = TABLA_16[tipo_tramo]
+    if not AREA_TABLA_16[tipo_tramo](area_ha):
+        return _v("periodo_retorno_minimo", "no_evaluado",
+                  f"El área declarada ({area_ha:g} ha) no corresponde al tipo de tramo elegido ({descripcion}): el mínimo de esa fila "
+                  "de la Tabla 16 no aplica. Corrija tipo_tramo o el área.")
     if tr_anios >= minimo:
         return _v("periodo_retorno_minimo", "cumple", f"TR = {tr_anios:g} años ≥ {minimo} años exigidos ({descripcion}).")
     return _v("periodo_retorno_minimo", "no_cumple", f"TR = {tr_anios:g} años < {minimo} años mínimos de la Tabla 16 ({descripcion}).")

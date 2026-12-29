@@ -46,11 +46,11 @@ def asentamiento_primario(*, cc: float, cr: float, e0: float, espesor_m: float, 
     _requerir(sigma_p_kpa >= sigma0_kpa, "La presión de preconsolidación σ'p no puede ser menor que σ'0 (suelo no consolidado: use σ'p = σ'0 y verifique el exceso de presión de poros)")
     if delta_kpa == 0:
         return 0.0
-    final = sigma0_kpa + delta_kpa
-    base = espesor_m / (1.0 + e0)
-    if final <= sigma_p_kpa:
-        return base * cr * math.log10(final / sigma0_kpa)
-    return base * (cr * math.log10(sigma_p_kpa / sigma0_kpa) + cc * math.log10(final / sigma_p_kpa))
+    base = espesor_m / (1.0 + e0) / math.log(10.0)          # log1p: σ'0 + Δσ perdía los incrementos muy pequeños (#136)
+    exceso = delta_kpa - (sigma_p_kpa - sigma0_kpa)
+    if exceso <= 0:
+        return base * cr * math.log1p(delta_kpa / sigma0_kpa)
+    return base * (cr * math.log(sigma_p_kpa / sigma0_kpa) + cc * math.log1p(exceso / sigma_p_kpa))
 
 
 def grado_consolidacion(tv: float) -> float:

@@ -62,7 +62,7 @@ def test_asentamiento_contra_el_limite_de_nsr10_h49():
     r = asentamiento_contrato(_asent(q_kpa=600.0, estratos=[_estrato(espesor_m=10.0, z_medio_m=5.0)]))
     assert r.valor["limite_total_mm"] == 300.0
     assert r.valor["asentamiento_total_mm"] > 300.0 and r.valor["cumple_asentamiento_total"] is False
-    assert r.advertencias == []
+    assert len(r.advertencias) == 1 and "Estrato grueso" in r.advertencias[0]     # 10 m con un solo punto medio (#136)
     chico = asentamiento_contrato(_asent())             # #1232: la primaria sola no alcanza para afirmar el total de H.4.9.2
     assert chico.valor["asentamiento_total_mm"] <= 300.0 and chico.valor["cumple_asentamiento_total"] is None
     assert any("asentamiento-total" in x for x in chico.advertencias)

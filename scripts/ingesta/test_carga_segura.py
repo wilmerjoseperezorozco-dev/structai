@@ -127,7 +127,7 @@ class Consulta:
         b = self.b
         if self.op == "select":
             r = [f for f in b.filas.values() if self.filtro(f)]
-            return types.SimpleNamespace(data=r[self.rango[0]:self.rango[1] + 1])
+            return types.SimpleNamespace(data=r[self.rango[0]:self.rango[1] + 1] if self.rango else r)
         if self.op == "delete":
             r = [f for f in b.filas.values() if self.filtro(f)]
             for f in r:
@@ -219,6 +219,16 @@ def test_con_id_propio_no_borra_lo_que_acaba_de_actualizar():
     nuevas = [{"id": f"G-{i}", "norma_id": "N1", "capitulo": "G", "titulo": "t", "contenido": "c"} for i in range(2, 8)]
     assert _cargar(b, nuevas, tabla="nsr10_chunks")
     assert sorted(b.filas) == [f"G-{i}" for i in range(2, 8)]
+
+
+def test_con_id_propio_no_pisa_filas_de_otra_norma_ni_acepta_ids_repetidos():
+    b = Base([{"id": "1", "norma_id": "N1", "capitulo": "A"}, {"id": "2", "norma_id": "N2", "capitulo": "B"}])
+    fila = {"norma_id": "N1", "capitulo": "A", "titulo": "t", "contenido": "c"}
+    with pytest.raises(cs.CargaRechazada, match="1 filas de otra norma.*'2'"):
+        _cargar(b, [{**fila, "id": "2"}], tabla="nsr10_chunks")
+    with pytest.raises(cs.CargaRechazada, match="1 ids repetidos"):
+        _cargar(b, [{**fila, "id": "1"}, {**fila, "id": "1"}], tabla="nsr10_chunks")
+    assert b.escrituras == [] and len(b.filas) == 2
 
 
 def test_fuentes_ausentes_detienen_antes_de_conectar(tmp_path):

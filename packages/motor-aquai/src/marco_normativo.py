@@ -11,6 +11,7 @@ Un valor sin verificar en texto no entra al registro: va en NO_VERIFICADO.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 FUENTE = "Resolución 0330 de 2017 (MVCT), texto consolidado del Gestor Normativo de la CRA"
@@ -63,6 +64,17 @@ TABLA_16: dict[str, tuple[str, int]] = {
     "canal_menor_1000ha": ("Canales abiertos que drenan áreas menores a 1000 hectáreas", 50),
     "canal_plano_mayor_1000ha": ("Canales abiertos en zonas planas y que drenan áreas mayores a 1000 hectáreas", 100),
     "canal_montanoso_mayor_1000ha": ("Canales abiertos en zonas montañosas (alta velocidad) o a media ladera, que drenan áreas mayores a 1000 hectáreas", 100),
+}
+
+# #742: el área que la propia fila de la Tabla 16 exige. En 1000 ha exactas la tabla no dice cuál fila; se admiten ambas.
+AREA_TABLA_16: dict[str, Callable[[float], bool]] = {
+    "residencial_inicial_menor_2ha": lambda a: a < 2,
+    "comercial_industrial_inicial_menor_2ha": lambda a: a < 2,
+    "alcantarillado_2_a_10ha": lambda a: 2 <= a <= 10,
+    "alcantarillado_mayor_10ha": lambda a: a > 10,
+    "canal_menor_1000ha": lambda a: a <= 1000,
+    "canal_plano_mayor_1000ha": lambda a: a >= 1000,
+    "canal_montanoso_mayor_1000ha": lambda a: a >= 1000,
 }
 
 # Tabla 20 (Art. 155): diámetro interno real de la tubería de entrada (hasta, mm) -> diámetro interno real mínimo de la tubería de la cámara (mm).

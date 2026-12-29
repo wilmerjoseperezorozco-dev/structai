@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 
-from .catalogue import P, S, engine
+from .catalogue import DESENC_KG, DESENC_KG_M2, P, S, engine
 from .engine import MotorAPU
 from .models import (
     AIU,
@@ -388,8 +388,8 @@ def calcular_apu_dinamico(
         )
         materiales.append(
             MaterialItem(
-                "DESENC", "Desencofrante emulsionado", UnidadMedida.UN,
-                cant.area_formaleta_m2 * 0.04, P["DESENC_LT"],
+                "DESENC", "Desencofrante emulsionado", UnidadMedida.KG,
+                cant.area_formaleta_m2 * DESENC_KG_M2, DESENC_KG,
             )
         )
         rendimiento_ml_dia = _RENDIMIENTO_ML_DIA[geo.tipo]
