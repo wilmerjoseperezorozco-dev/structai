@@ -26,7 +26,7 @@ from typing import Optional
 
 import numpy as np
 
-from .cargador import cargar_motor, modulo_cortante_basal
+from .cargador import cargar_motor, modulo_a4, modulo_cortante_basal
 from .constantes import GAMMA_CONCRETO_KN_M3
 from .validacion_entradas import exigir_magnitudes_finitas, exigir_positivos
 
@@ -47,6 +47,8 @@ _nudo = importlib.import_module("motor_concreto.nudo")
 _cc = importlib.import_module("motor_concreto.cantidades_costo")
 _vg = importlib.import_module("motor_concreto.viga")
 _gp = modulo_cortante_basal()
+_a4 = modulo_a4()
+ORDEN_CAPACIDAD = ("DMI", "DMO", "DES")
 cargar_motor("motor-viento", "motor_viento")
 _b6 = importlib.import_module("motor_viento.b6")
 
@@ -219,6 +221,15 @@ class ProyectoEdificio3D:
                 raise ValueError("Secciones positivas")
         if self.capacidad not in ("DES", "DMO", "DMI"):
             raise ValueError("capacidad: DES, DMO o DMI")
+        zona = _a4.zona_por_coeficientes(self.aa, self.av)
+        minima = _a4.CAPACIDAD_MINIMA[zona]
+        if ORDEN_CAPACIDAD.index(self.capacidad) < ORDEN_CAPACIDAD.index(minima):    # #1636
+            raise ValueError(f"Con Aa = {self.aa:g} y Av = {self.av:g} la amenaza es {zona.lower()} (A.2.3) y la Tabla A.3-3 no permite "
+                             f"pórticos de concreto {self.capacidad}: use {minima}" + (" o DES" if minima == "DMO" else ""))
+        for nivel, (b, _h) in enumerate(self.vigas_mm, 1):                           # #1635
+            luz = min(self.luces_x_m + self.luces_y_m)
+            if luz * 1000 <= b:
+                raise ValueError(f"Nivel {nivel}: la luz de {luz:g} m entre ejes no supera el ancho de la viga ({b:g} mm): no queda luz libre")
         _viga_mod.verificar_fc_capacidad(self.fc_mpa, self.capacidad)   # C.21.1.4.2 (#474)
         if self.margen_en not in ("todo", "vigas"):
             raise ValueError("margen_en: 'todo' o 'vigas'")
@@ -246,6 +257,18 @@ TEXTO_LOSA = {
     "dos_direcciones": "dos direcciones: triángulos y trapecios a 45°",
     "una_x": "una dirección, viguetas paralelas a x: uniforme sobre las vigas en y; las vigas en x solo llevan su peso",
     "una_y": "una dirección, viguetas paralelas a y: uniforme sobre las vigas en x; las vigas en y solo llevan su peso"}
+
+
+def avisos_ubicacion(p) -> list[str]:
+    """Contrasta Aa y Av con el Apéndice A-4 si se declaró el municipio (#1636). Un código que no existe es un error."""
+    if not p.divipola:
+        return []
+    f = _a4.buscar(codigo=p.divipola)
+    if abs(f["aa"] - p.aa) < 5e-4 and abs(f["av"] - p.av) < 5e-4:
+        return []
+    return [f"Se calculó con Aa = {p.aa:g} y Av = {p.av:g}, pero el Apéndice A-4 da Aa = {f['aa']:g} y Av = {f['av']:g} para "
+            f"{f['municipio']} ({f['departamento']}). Si los suyos salen de una microzonificación o de un estudio del sitio, deje la "
+            "fuente en la memoria; si no, corríjalos y repita el diseño."]
 
 
 def avisos_direccion_losa(p) -> list[str]:
@@ -1175,11 +1198,13 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
                                      "irregularidad_torsional": der["irregularidad_torsional"],
                                      "razon_torsional": der["razon_torsional_max"], "Ax": der["Ax"],
                                      "cumple": der["cumple_deriva"], "por_piso": _derivas_piso(der, m)})
-    if not der["cumple_deriva"]:
+    if der["cumple_deriva"] is None:
+        inf.fallas.append(f"Estabilidad: Qi = {der['Qi_max']:.2f} > 0,30, la estructura es potencialmente inestable (A.6.2.3); aumente secciones")
+    elif not der["cumple_deriva"]:
         inf.fallas.append(f"Deriva: usa el {100 * der['uso_max_limite']:.0f} % del límite (A.6.4); aumente secciones")
     if p.losa is None:
         inf.advertencias.append(ADVERTENCIA_LOSA)                    # #1588
-    inf.advertencias += avisos_direccion_losa(p)
+    inf.advertencias += avisos_ubicacion(p) + avisos_direccion_losa(p)
     if cubierta_liviana(p):
         inf.advertencias.append("Cubierta liviana: el modelo mantiene diafragma rígido en el último nivel (A.3.6.7.2); sin losa "
                                 "el diafragma es flexible y la distribución lateral real puede diferir. Las correas, el "

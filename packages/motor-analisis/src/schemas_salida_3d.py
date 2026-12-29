@@ -45,14 +45,15 @@ class AmplificacionTorsional(_Valor):
 class ValorFHE3D(_Valor):
     derivas: List[FilaDeriva3D]
     uso_max_limite: float
-    cumple_deriva: Optional[bool] = Field(description="null si algún Qi > 0,30: la deriva queda NO VERIFICADA")
+    cumple_deriva: Optional[bool] = Field(
+        description="null si algún Qi > 0,30: la deriva queda NO VERIFICADA, también en un piso exento por A.6.4.1.5")
     estado_p_delta: Literal["no_requerido", "incluido", "inestable_no_verificado"]
     sin_limite_un_piso: bool
     un_piso: bool
     limite_deriva: float
     factor_fisuradas: float
     irregularidad_torsional: Literal["ninguna", "1aP", "1bP"]
-    razon_torsional_max: float
+    razon_torsional_max: float = Field(description="δmax/δprom con la torsión accidental sin amplificar (Ax = 1, Tabla A.3-6)")
     Ax: AmplificacionTorsional
     iteraciones_Ax: int
     Qi_max: float
