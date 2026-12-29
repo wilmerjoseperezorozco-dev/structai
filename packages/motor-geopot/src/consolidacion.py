@@ -267,9 +267,12 @@ def coeficientes_cv(s: SolicitudConsolidacion) -> Tuple[List[sal.CvEscalon], Lis
     for esc in s.escalones_tiempo:
         t = np.array([x.t_min for x in esc.lecturas])
         d = np.array([x.deformacion_mm for x in esc.lecturas])
-        if any(b < a for a, b in zip(d, d[1:])):
+        baja = any(b < a for a, b in zip(d, d[1:]))
+        if baja:
             avisos.append(f"Escalón {esc.sigma_v_kpa:.0f} kPa: la deformación baja en alguna lectura (hinchamiento o "
-                          "error de lectura); los métodos gráficos pueden fallar.")
+                          "error de lectura). No se calcula Cv: los métodos gráficos suponen que siempre crece.")
+            out.append(sal.CvEscalon(sigma_v_kpa=esc.sigma_v_kpa, altura_drenaje_mm=esc.altura_drenaje_mm))
+            continue
         t90, cv_t = taylor(t, d, esc.altura_drenaje_mm)
         t50, cv_c = casagrande_log(t, d, esc.altura_drenaje_mm)
         if cv_t is None:
@@ -291,12 +294,22 @@ def _aceptan_consolidacion(cr: Optional[float], cv: Optional[float]) -> List[str
         ["/pilotes/asentamiento"]
 
 
-def _cv_para_motores(cvs: List[sal.CvEscalon], sp: Optional[float]) -> Optional[float]:
+def _cv_para_motores(cvs: List[sal.CvEscalon], sp: Optional[float], sigma_max: float) -> Tuple[Optional[float], List[str]]:
+    """Menor Cv de los escalones vírgenes (σ' ≥ σ'p) y las reservas que deben acompañarlo (#447)."""
     def valores(lista):
         return [v for c in lista for v in (c.cv_taylor_m2_dia, c.cv_casagrande_m2_dia) if v is not None]
     virgen = valores([c for c in cvs if sp is not None and c.sigma_v_kpa >= sp])
     todos = valores(cvs)
-    return min(virgen) if virgen else (min(todos) if todos else None)
+    if not virgen:
+        if todos and sp is not None:
+            return None, [f"Todos los escalones con Cv están por debajo de σ'p ({sp:.0f} kPa): son de recompresión, y no se pasa "
+                          "Cv a los motores porque el asentamiento virgen es más lento. Ensaye un escalón por encima de σ'p."]
+        return None, []
+    cv = min(virgen)
+    if all(c.sigma_v_kpa > sigma_max for c in cvs if cv in (c.cv_taylor_m2_dia, c.cv_casagrande_m2_dia)):
+        return cv, [f"El Cv que se pasa a los motores sale de un escalón por encima de la curva de compresibilidad "
+                    f"(que llega a {sigma_max:.0f} kPa): confirme que es de la misma muestra."]
+    return cv, []
 
 
 def _metodos_discrepan(c: sal.CompresibilidadConsolidacion) -> bool:
@@ -308,7 +321,8 @@ def consolidacion(s: SolicitudConsolidacion) -> sal.ResultadoConsolidacion:
     comp, avisos = compresibilidad(s)
     cvs, av_cv = coeficientes_cv(s)
     avisos += av_cv
-    cv = _cv_para_motores(cvs, comp.sigma_p_kpa)
+    cv, reservas = _cv_para_motores(cvs, comp.sigma_p_kpa, max(p.sigma_v_kpa for p in s.puntos))
+    avisos += reservas
     pm = None
     if comp.sigma_p_kpa is not None and comp.cc > 0:
         pm = sal.ConsolidacionParaMotores(
@@ -317,7 +331,7 @@ def consolidacion(s: SolicitudConsolidacion) -> sal.ResultadoConsolidacion:
             sigma_p_rango_kpa=[v for v in (comp.sigma_p_casagrande_kpa, comp.sigma_p_pacheco_silva_kpa) if v is not None],
             origen=f"consolidación {s.id_muestra or '(sin id)'}: σ'p = menor entre Casagrande y Pacheco Silva; "
                    "Cv = menor de los escalones con σ' ≥ σ'p",
-            motores_que_lo_aceptan=_aceptan_consolidacion(comp.cr, cv))
+            motores_que_lo_aceptan=_aceptan_consolidacion(comp.cr, cv), advertencias=reservas)
         if not pm.motores_que_lo_aceptan:
             avisos.append("Falta Cr: los motores de asentamiento no pueden usar estos parámetros todavía.")
     if _metodos_discrepan(comp):

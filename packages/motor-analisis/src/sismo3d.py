@@ -5,7 +5,7 @@ Numerales leídos en el corpus `nsr10_chunks` (2026-11-19):
   A.3.6.7.2  la excentricidad centro de masa - centro de rigidez la refleja el propio modelo (diafragma rígido con el
              maestro en el centro de masa).
   A.3.6-2    Ax = [δmax / (1,2·δprom)]² ≤ 3,0 con irregularidad torsional 1aP o 1bP (Tabla A.3-6: 1aP si
-             1,2 < δmax/δprom ≤ 1,4; 1bP si > 1,4; derivas de los extremos incluyendo la torsión accidental).
+             1,2 < δmax/δprom ≤ 1,4; 1bP si > 1,4; derivas de los extremos con la torsión accidental sin amplificar, Ax = 1).
   A.6.2-1    δt = r·θ;   A.6.2-4  δtot = |δcm| + |δt| + |δpd|   (δpd: F3, aquí solo se evalúa Qi).
   A.6.2-2    Qi = Pi·Δcm / (Vi·hpi): P-Δ obligatorio si Qi > 0,10; potencialmente inestable si Qi > 0,30.
   A.6.3.1.1  sin 1aP/1bP: deriva = diferencia de δcm entre pisos consecutivos (mayor de las dos direcciones).
@@ -73,22 +73,39 @@ def exigir_pesos_coherentes(p: Piso) -> None:
                          "carga_vertical_kn, que define Pi en P-Delta (A.6.2-2)")
 
 
-def _ejes(modelo: Portico3D, pisos: list[Piso]) -> list[list[tuple[int, int | None]]]:
-    """Por piso: pares (nodo del piso, nodo del mismo eje vertical en el piso de abajo o None si es la base)."""
+def _ejes(modelo: Portico3D, pisos: list[Piso]) -> list[list[int]]:
+    """Por piso, los nodos cuyo eje vertical corta la planta del piso de abajo (A.6.3.1.2). Abajo no hace falta un nodo: el
+    diafragma rígido da el desplazamiento de cualquiera de sus puntos. Un nodo fuera de esa planta (voladizo) no tiene punto
+    con qué compararse y queda por fuera; si no queda ninguno, la deriva no se puede verificar (#1638)."""
     dia = {d.nombre: d for d in modelo.diafragmas}
-    pares = []
-    for i, p in enumerate(pisos):
-        abajo = {}
-        if i > 0:
-            abajo = {(round(modelo.nodos[k].x, 6), round(modelo.nodos[k].y, 6)): k for k in dia[pisos[i - 1].diafragma].nodos}
-        fila = []
-        for k in dia[p.diafragma].nodos:
-            clave = (round(modelo.nodos[k].x, 6), round(modelo.nodos[k].y, 6))
-            if i > 0 and clave not in abajo:
-                continue                 # eje que nace en este piso: sin punto homólogo abajo
-            fila.append((k, abajo.get(clave)))
-        pares.append(fila)
-    return pares
+    filas = [list(dia[pisos[0].diafragma].nodos)]
+    for abajo, p in zip(pisos, pisos[1:]):
+        xs, ys = zip(*((modelo.nodos[k].x, modelo.nodos[k].y) for k in dia[abajo.diafragma].nodos))
+        fila = [k for k in dia[p.diafragma].nodos if min(xs) - 1e-6 <= modelo.nodos[k].x <= max(xs) + 1e-6
+                and min(ys) - 1e-6 <= modelo.nodos[k].y <= max(ys) + 1e-6]
+        if not fila:
+            raise ValueError(f"Ningún eje del piso {p.diafragma} cae sobre la planta del piso {abajo.diafragma}: la deriva del "
+                             "A.6.3.1.2 compara puntos del mismo eje vertical y aquí no hay. Revise las coordenadas")
+        filas.append(fila)
+    return filas
+
+
+def ejes_sin_revisar(modelo: Portico3D, pisos: list[Piso]) -> list[str]:
+    """Pisos con nodos en voladizo sobre el piso de abajo, cuya deriva de punto no se revisa (#1638)."""
+    dia = {d.nombre: d for d in modelo.diafragmas}
+    return [p.diafragma for p, fila in zip(pisos, _ejes(modelo, pisos)) if len(fila) < len(dia[p.diafragma].nodos)]
+
+
+def indice_estabilidad(P: float, deriva_cm: float, V: float, h: float, piso: str = "sin nombre") -> float:
+    """Qi = P·Δcm/(V·h) (A.6.2-2). Con V = 0 y deriva el cociente no existe: no se puede decir que P-Delta no haga falta (#786)."""
+    if not all(math.isfinite(v) for v in (P, deriva_cm, V, h)) or h <= 0 or P < 0 or V < 0:
+        raise ValueError("Qi (A.6.2-2) necesita P y V no negativos, h positiva y valores finitos")
+    if V > 0:
+        return P * abs(deriva_cm) / (V * h)
+    if P * abs(deriva_cm) > 1e-9 * h:
+        raise ValueError(f"Piso {piso}: el cortante es cero pero el piso se deforma, y Qi (A.6.2-2) queda sin definir. La fuerza "
+                         "sísmica de A.4.3 es mayor que cero en todos los pisos: revise las del último nivel")
+    return 0.0
 
 
 def _casos(pisos: list[Piso], fx: list[float], fy: list[float], ax: dict[str, list[float]]):
@@ -105,10 +122,8 @@ def _casos(pisos: list[Piso], fx: list[float], fy: list[float], ax: dict[str, li
     return casos
 
 
-def _desplazamientos(modelo: Portico3D, r, piso: Piso, k: int | None):
-    """(δtot,x, δtot,y, δcm,x, δcm,y) del punto k del piso según A.6.2-4 (sin P-Δ). k None → base."""
-    if k is None:
-        return 0.0, 0.0, 0.0, 0.0
+def _desplazamientos(modelo: Portico3D, r, piso: Piso, k: int):
+    """(δtot,x, δtot,y, δcm,x, δcm,y) en el piso del eje vertical del nodo k, según A.6.2-4 (sin P-Δ)."""
     d = next(dd for dd in modelo.diafragmas if dd.nombre == piso.diafragma)
     ux, uy, th = r.maestros[piso.diafragma]
     rx = modelo.nodos[k].y - d.y_cm     # brazo perpendicular a X
@@ -147,16 +162,16 @@ def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list
             j = 0 if d == "x" else 1
             for i, p in enumerate(pisos):
                 der = []
-                for k, kb in pares[i]:
+                for k in pares[i]:
                     # deriva de extremo incluyendo torsión, con signo (A.3-6 compara extremos)
                     ux, uy, th = r.maestros[p.diafragma]
                     dd = next(x for x in modelo.diafragmas if x.nombre == p.diafragma)
                     brazo = -(modelo.nodos[k].y - dd.y_cm) if j == 0 else (modelo.nodos[k].x - dd.x_cm)
                     sup = (ux if j == 0 else uy) + brazo * th
-                    if i > 0 and kb is not None:
+                    if i > 0:
                         ub, vb, tb = r.maestros[pisos[i - 1].diafragma]
                         db = next(x for x in modelo.diafragmas if x.nombre == pisos[i - 1].diafragma)
-                        brazo_b = -(modelo.nodos[kb].y - db.y_cm) if j == 0 else (modelo.nodos[kb].x - db.x_cm)
+                        brazo_b = -(modelo.nodos[k].y - db.y_cm) if j == 0 else (modelo.nodos[k].x - db.x_cm)
                         inf = (ub if j == 0 else vb) + brazo_b * tb
                     else:
                         inf = 0.0
@@ -167,13 +182,14 @@ def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list
                 razones[d][i] = max(razones[d][i], razon)
                 if razon > RAZON_1AP:
                     nuevo[d][i] = max(nuevo[d][i], min((razon / RAZON_1AP) ** 2, AX_MAX))
+        if it == 0:                                                  # #1644: la Tabla A.3-6 clasifica con Ax = 1
+            irregular = max(max(razones["x"]), max(razones["y"]))
         if all(abs(nuevo[d][i] - ax[d][i]) < 1e-3 for d in ax for i in range(n)):
             break                                                    # resultados se calcularon con este mismo ax
         ax = {d: [max(a, b) for a, b in zip(ax[d], nuevo[d])] for d in ax}
     else:
         # #728: sin convergencia, Ax y los resultados vendrían de iteraciones distintas; no se emite veredicto
         raise ValueError(f"La amplificación torsional Ax (A.3.6-2) no convergió en {max_iter} iteraciones")
-    irregular = max(max(razones["x"]), max(razones["y"]))
     tipo = "1bP" if irregular > RAZON_1BP else "1aP" if irregular > RAZON_1AP else "ninguna"
 
     limite = LIMITE_DERIVA[sistema]
@@ -190,12 +206,12 @@ def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list
                 regla = "A.6.3.1.1 (centro de masa)"
             else:
                 deriva = 0.0
-                for k, kb in pares[i]:
+                for k in pares[i]:
                     a = _desplazamientos(modelo, r, p, k)
-                    b = _desplazamientos(modelo, r, pisos[i - 1], kb) if i > 0 else (0.0,) * 4
+                    b = _desplazamientos(modelo, r, pisos[i - 1], k) if i > 0 else (0.0,) * 4
                     deriva = max(deriva, math.hypot(a[0] - b[0], a[1] - b[1]))
                 regla = "A.6.3-1 (ejes de columna, δtot de A.6.2-4)"
-            Q = P[i] * abs(cm) / (V[i] * p.altura_entrepiso_m) if V[i] > 0 else 0.0
+            Q = indice_estabilidad(P[i], cm, V[i], p.altura_entrepiso_m, p.diafragma)
             # #747: A.6.2-3 δpd = δcm·Qi/(1 − Qi) si Qi > 0,10, sumado en valor absoluto (A.6.2-4); con Qi > 0,30 no
             # hay deriva verificable (potencialmente inestable; C.10.11.6.2(b) no se evalúa)
             pd = abs(cm) * Q / (1.0 - Q) if Q_PDELTA < Q <= Q_INESTABLE else 0.0
@@ -210,7 +226,8 @@ def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list
     un_piso = n == 1
     exento = un_piso and bool(particiones_acomodan_deriva)
     inestable = any(f["Qi"] > Q_INESTABLE for f in filas)
-    cumple = True if exento else (None if inestable else bool(peor <= 1.0))
+    # #1637: A.6.4.1.5 exime del límite de deriva, no de la estabilidad de A.6.2.3
+    cumple = None if inestable else (exento or bool(peor <= 1.0))
     return {"derivas": filas, "uso_max_limite": peor, "cumple_deriva": cumple, "estado_p_delta": _estado_p_delta(filas),
             "sin_limite_un_piso": exento, "un_piso": un_piso, "limite_deriva": limite, "factor_fisuradas": factor,
             "irregularidad_torsional": tipo, "razon_torsional_max": irregular, "Ax": ax, "iteraciones_Ax": it + 1,

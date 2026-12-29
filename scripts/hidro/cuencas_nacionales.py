@@ -60,12 +60,16 @@ def acumular(dirs, *pesos):
         np.subtract.at(grado, sig, 1)
         sig = np.unique(sig)
         frente = sig[grado[sig] == 0]
+    if (grado > 0).any():                  # cada celda de un ciclo espera a la otra y su área queda sin sumar (#1568)
+        raise ValueError(f"La dirección de flujo tiene ciclos: {int((grado > 0).sum())} celdas no se pudieron acumular")
     return [t.reshape(nr, nc) for t in total]
 
 
 def ubicar(area, dist_km, radio=RADIO_KM, penalizacion=PENALIZACION_KM):
-    """Índice de la celda que maximiza ln(área) − distancia/penalización dentro del radio."""
+    """Índice de la celda que maximiza ln(área) − distancia/penalización dentro del radio; None si no hay ninguna (#1568)."""
     area, dist_km = np.asarray(area, float), np.asarray(dist_km, float)
+    if not ((dist_km <= radio) & (area > 0)).any():
+        return None
     return int(np.argmax(np.where((dist_km <= radio) & (area > 0), np.log(np.maximum(area, 1e-9)) - dist_km / penalizacion, -np.inf)))
 
 
@@ -116,6 +120,9 @@ def delinear(ruta_dir, ruta_camels, ruta_cat, ruta_medios, ruta_lluvia, estacion
         a, b = tamano_celda(la)
         dist = np.hypot((lat[s[0]][:, None] - la) * a, (lon[s[1]][None, :] - lo) * b)
         x = ubicar(area[s].ravel(), dist.ravel())
+        if x is None:
+            filas.append({**fila, "motivo_exclusion": "sin_cauce_cerca"})
+            continue
         auto, ap, v = area[s].ravel()[x], area_p[s].ravel()[x], vol[s].ravel()[x]
         final = camels.get(k, auto)
         lluvia = v / ap if ap >= 0.95 * auto else math.nan

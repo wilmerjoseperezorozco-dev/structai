@@ -56,5 +56,4 @@ async def decir_supuestos(request: Request, response: Response) -> None:
     except ValueError:
         return
     hallados = supuestos_de(camino, _esquema(campo.field_info.annotation), cuerpo) if isinstance(cuerpo, dict) else []
-    if hallados:
-        response.headers[CABECERA] = cabecera(hallados)
+    response.headers[CABECERA] = cabecera(hallados)        # también vacía: sin cabecera es «no se sabe», no «no supuso nada» (#1610)

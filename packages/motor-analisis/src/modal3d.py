@@ -26,7 +26,7 @@ from scipy.linalg import eigh
 
 from .portico3d import Diafragma, Portico3D
 from .sismo3d import (EXCENTRICIDAD_ACCIDENTAL, FACTOR_FISURADA, LIMITE_DERIVA, Q_INESTABLE, Q_PDELTA, Piso,
-                      _estado_p_delta, exigir_pesos_coherentes, factor_p_delta)
+                      _ejes, _estado_p_delta, exigir_pesos_coherentes, factor_p_delta, indice_estabilidad)
 
 G = 9.8                      # m/s², A.5.0
 AMORTIGUAMIENTO = 0.05       # el espectro de A.2.6 es para 5 % del crítico
@@ -94,7 +94,9 @@ def cqc(valores: np.ndarray, omega: np.ndarray, z: float = AMORTIGUAMIENTO) -> n
 def _respuestas(modelo: Portico3D, pisos: list[Piso], md: Modos, sa: Callable[[float], float], j: int, pares):
     """Respuestas modales (p, ...) en la dirección de excitación j: desplazamientos de maestros, cortantes y derivas."""
     n = len(pisos)
-    sa_m = np.array([sa(T) for T in md.periodos])
+    sa_m = np.array([sa(T) for T in md.periodos], float)
+    if not (np.all(np.isfinite(sa_m)) and np.all(sa_m >= 0)):     # #1642: un Sa negativo desaparece al elevarlo al cuadrado
+        raise ValueError("El espectro debe dar Sa finita y no negativa en todos los periodos del modelo (A.2.6)")
     A = md.gamma[:, j] * sa_m * G / md.omega**2           # amplitud modal
     U = md.phi * A[None, :]                               # (3n, p)
     ux, uy, th = U[0::3].T, U[1::3].T, U[2::3].T          # (p, n)
@@ -107,12 +109,12 @@ def _respuestas(modelo: Portico3D, pisos: list[Piso], md: Modos, sa: Callable[[f
     for i, p in enumerate(pisos):
         d = next(dd for dd in modelo.diafragmas if dd.nombre == p.diafragma)
         filas = []
-        for k, kb in pares[i]:
+        for k in pares[i]:
             xk, yk = modelo.nodos[k].x - d.x_cm, modelo.nodos[k].y - d.y_cm
             sup = np.stack([ux[:, i] - yk * th[:, i], uy[:, i] + xk * th[:, i]], axis=1)
-            if i > 0 and kb is not None:
+            if i > 0:
                 db = next(dd for dd in modelo.diafragmas if dd.nombre == pisos[i - 1].diafragma)
-                xb, yb = modelo.nodos[kb].x - db.x_cm, modelo.nodos[kb].y - db.y_cm
+                xb, yb = modelo.nodos[k].x - db.x_cm, modelo.nodos[k].y - db.y_cm
                 inf = np.stack([ux[:, i - 1] - yb * th[:, i - 1], uy[:, i - 1] + xb * th[:, i - 1]], axis=1)
             else:
                 inf = 0.0
@@ -125,7 +127,7 @@ def _respuestas(modelo: Portico3D, pisos: list[Piso], md: Modos, sa: Callable[[f
 def _con_cm_corrido(modelo: Portico3D, pisos: list[Piso], dx: float, dy: float) -> Portico3D:
     nuevos = [Diafragma(d.nombre, d.nodos, d.x_cm + dx * p.dim_x_m, d.y_cm + dy * p.dim_y_m)
               for d, p in zip(modelo.diafragmas, pisos)]
-    return Portico3D(modelo.nodos, modelo.elementos, modelo.apoyos, nuevos)
+    return Portico3D(modelo.nodos, modelo.elementos, modelo.apoyos, nuevos, modelo.membranas)
 
 
 def combinar_variantes_piso(P_i: float, h_m: float, casos: list[tuple[str, float, float, float]]) -> dict:
@@ -134,7 +136,7 @@ def combinar_variantes_piso(P_i: float, h_m: float, casos: list[tuple[str, float
     suma al Δ del mismo caso antes de la envolvente (A.6.2-4). Nunca se divide el máximo Δcm de un caso por el máximo V de otro."""
     filas = []
     for nombre, cm, v, pt in casos:
-        q = P_i * cm / (v * h_m) if v > 0 else 0.0
+        q = indice_estabilidad(P_i, cm, v, h_m)
         pd = cm * q / (1.0 - q) if Q_PDELTA < q <= Q_INESTABLE else 0.0
         filas.append({"caso": nombre, "Qi": float(q), "cm": float(cm), "v": float(v), "pt": float(pt), "pd": float(pd)})
     gob = max(filas, key=lambda c: c["Qi"])
@@ -154,9 +156,10 @@ def espectral(modelo: Portico3D, pisos: list[Piso], sa: Callable[[float], float]
         raise ValueError(f"Regularidad '{regularidad}' no reconocida; válidas: {', '.join(AJUSTE)}")
     if sistema not in LIMITE_DERIVA:
         raise ValueError(f"Sistema '{sistema}' no reconocido (Tabla A.6.4-1)")
+    if len(vs) != 2 or not all(math.isfinite(v) and v > 0 for v in vs):    # #1642: con NaN o negativo el ajuste quedaba en 1
+        raise ValueError("El cortante estático Vs (A.4.3) debe ser finito y mayor que cero en las dos direcciones: con él se ajusta el espectral (A.5.4.5)")
     if [p.diafragma for p in pisos] != [d.nombre for d in modelo.diafragmas]:
         raise ValueError("Los pisos deben darse de abajo hacia arriba, uno por diafragma y en el mismo orden")
-    from .sismo3d import _ejes
     pares = _ejes(modelo, pisos)
     masas = masas_piso(pisos)
     variantes = [("centro", modelo)]
@@ -175,7 +178,9 @@ def espectral(modelo: Portico3D, pisos: list[Piso], sa: Callable[[float], float]
     out_dir = {}
     for j, nombre in ((0, "x"), (1, "y")):
         vt = cqc(_respuestas(modelo, pisos, md0, sa, j, pares)["vbase"], md0.omega)
-        factor = max(1.0, AJUSTE[regularidad] * vs[j] / vt) if vt > 0 else 1.0
+        if vt <= 0:
+            raise ValueError("El espectro da cortante dinámico cero: no hay nada que ajustar a Vs (A.5.4.5). Revise Sa")
+        factor = max(1.0, AJUSTE[regularidad] * vs[j] / vt)
         # #786: Qi = P·Δcm/(V·h) se forma DENTRO de cada variante torsional (mismo Δcm y mismo V); luego se toma el máximo
         # de Qi con el caso que gobierna. Antes se dividía el máximo Δcm de una variante por el máximo V de otra.
         por_variante = []

@@ -8,6 +8,9 @@ from datetime import date
 from typing import Annotated, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .lab_concreto import CilindroConcreto
+from .sismica import contradiccion
+
 _DESC_CAPACIDAD = ("Capacidad de disipación del sistema (#1008). DMO/DES → f'c ≥ 21 MPa (C.21.1.4.2); DMI → 17 MPa "
                    "(C.5.1.1). null = la mínima que la zona permite al concreto (Tabla A.3-3), queda declarado")
 _DESC_EXCEPCION = "Estructura hasta de 3 pisos con muros de carga: exenta de los 21 MPa de C.21.1.4.2 (#1008)"
@@ -18,6 +21,13 @@ class ZonaSismicaRequest(BaseModel):
     departamento: Optional[str] = Field(None, description="Departamento (o, por compatibilidad, el nombre de un municipio)")
     municipio: Optional[str] = Field(None, description="Municipio tal como aparece en el Apéndice A-4 (tildes opcionales)")
     codigo_dane: Optional[str] = Field(None, pattern=r"^\d{5}$", description="Código DANE de 5 dígitos del municipio")
+
+    @model_validator(mode="after")
+    def _identificadores_coherentes(self):
+        motivo = contradiccion(self.departamento, self.municipio, self.codigo_dane)   # #357
+        if motivo:
+            raise ValueError(motivo)
+        return self
 
 
 class CilindroInput(BaseModel):
@@ -30,6 +40,13 @@ class CilindroInput(BaseModel):
     fecha_ensayo: date
     observaciones: str = ""
     muestra: Optional[str] = Field(None, description="Muestra de concreto de la que sale el cilindro (C.5.6.2.4). Sin ella se agrupa por fecha de colada")
+    secuencia: Optional[int] = Field(None, ge=1, le=10000, description=(
+        "Orden en que se tomó la muestra dentro del día de colada (1, 2, 3…). C.5.6.3.3(a) promedia ensayos consecutivos"))
+
+    @model_validator(mode="after")
+    def _edad_y_fechas(self):
+        CilindroConcreto(**self.model_dump())     # #1007: la regla vive en el motor
+        return self
 
 
 class SlumpInput(BaseModel):
@@ -51,6 +68,16 @@ class ConcretoRequest(BaseModel):
     elemento: str = ""
     cilindros: list[CilindroInput] = Field(default_factory=list, max_length=2000)
     slumps: list[SlumpInput] = Field(default_factory=list, max_length=2000)
+
+    @model_validator(mode="after")
+    def _cilindros_distintos(self):
+        vistos = set()
+        for c in self.cilindros:                  # #524
+            clave = (c.id_cilindro, c.muestra, c.fecha_colada)
+            if clave in vistos:
+                raise ValueError(f"cilindro {c.id_cilindro} repetido en la misma muestra: cada cilindro se ensaya una sola vez")
+            vistos.add(clave)
+        return self
 
 
 _PCT = dict(ge=0, le=100, allow_inf_nan=False)

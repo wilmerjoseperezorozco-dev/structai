@@ -95,7 +95,7 @@ test("priorización y diseñador de edificios usan los nombres del contrato", as
   const cuerpo = solicitudDe({
     nombre: "", municipio: "Bogotá", departamento: "", divipola: null, aa: 0.15, av: 0.2, capacidad: "DMO", perfil_suelo: "D", grupo_uso: "I",
     luces_x_m: [5], luces_y_m: [5], pisos: [{ altura_m: 3, columna_mm: 400, viga_b_mm: 300, viga_h_mm: 400 }],
-    carga_muerta_kpa: 5, carga_viva_kpa: 1.8, fc_mpa: 21, viento_m_s: 30,
+    carga_muerta_kpa: 5, carga_viva_kpa: 1.8, fc_mpa: 21, viento_m_s: 30, losa: "una_x",
   } as unknown as Parameters<typeof solicitudDe>[0]);
   expect(revisar("/orquestador/edificio-3d/diseno", cuerpo)).toEqual([]);
 });

@@ -116,6 +116,7 @@ class Magnitud(_Base):
     calculado: float
     referencia: float = Field(description="Solución exacta o publicada, obtenida sin este método")
     error_porcentaje: float = Field(description="Respecto a la referencia; en momentos, respecto al mayor de los dos")
+    fiable: bool = Field(description="Su propio error no pasa de la tolerancia y no hubo inestabilidad")
 
 
 class NivelMalla(_Base):
@@ -139,7 +140,7 @@ class Perfil(_Base):
 class ValorModeloNumerico(_Base):
     familia: Familia
     problema: str
-    fiable: bool = Field(description="El error con la división más fina no pasa de la tolerancia y no hubo inestabilidad")
+    fiable: bool = Field(description="Ni el error de la división más fina ni el de ningún resultado pasa de la tolerancia, y no hubo inestabilidad")
     tolerancia_porcentaje: float
     resultados: List[Magnitud]
     convergencia: List[NivelMalla]

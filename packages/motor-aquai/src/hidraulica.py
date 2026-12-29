@@ -88,7 +88,8 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
     advertencias: list[str] = []
     p_min, fuente_min = _minimo_presion(req)
     z_nodo = req.cota_nodo_salida_m
-    verifica_p = z_nodo is not None and p_min is not None
+    z_ini = req.cota_inicio_m
+    verifica_p = z_nodo is not None and p_min is not None and z_ini is not None
 
     # ── Si se especifica diámetro, solo verificar ──────────────────────────
     if req.diametro_mm is not None:
@@ -117,7 +118,7 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
             D_try_m  = D_try_mm / 1000.0
             V_try    = _velocidad(Q_m3s, D_try_m)
             hf_try   = _hazen_perdida_total(Q_m3s, C, D_try_m, L)
-            ok_p = (not verifica_p) or (req.cota_inicio_m - hf_try - z_nodo >= p_min)
+            ok_p = (not verifica_p) or (z_ini - hf_try - z_nodo >= p_min)
 
             if VELOCIDAD_MIN_MS <= V_try <= VELOCIDAD_MAX_MS and ok_p:
                 D_nom_mm = D_try_mm
@@ -143,12 +144,17 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
     # ── Verificaciones finales ─────────────────────────────────────────────
     hf_total  = _hazen_perdida_total(Q_m3s, C, D_m, L)
     V_final   = _velocidad(Q_m3s, D_m)
-    carga_salida = req.cota_inicio_m - hf_total
-    P_salida = carga_salida - z_nodo if z_nodo is not None else None
+    carga_salida = z_ini - hf_total if z_ini is not None else None
+    P_salida = carga_salida - z_nodo if (z_nodo is not None and carga_salida is not None) else None
     P_est = (req.cota_estatica_m - z_nodo) if (z_nodo is not None and req.cota_estatica_m is not None) else None
 
     cumple_v = VELOCIDAD_MIN_MS <= V_final <= VELOCIDAD_MAX_MS
-    if P_salida is None:
+    if carga_salida is None:
+        estado_p, cumple_p = "sin_carga_inicial", None
+        advertencias.append(
+            "Sin cota_inicio_m (cota piezométrica aguas arriba) no hay carga ni presión de salida: la presión no se verifica"
+            + ("" if req.diametro_mm is not None else " y el diámetro se eligió solo por velocidad") + " (#842).")
+    elif P_salida is None:
         estado_p, cumple_p = "sin_cota_nodo", None
         advertencias.append(
             f"Carga piezométrica de salida {carga_salida:.2f} m: NO es una presión. Sin cota_nodo_salida_m la presión "
@@ -205,7 +211,7 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
         velocidad_ms=round(V_final, 3),
         perdida_unitaria_mm=round(perdida_unitaria_mm, 2),
         perdida_total_mca=round(hf_total, 3),
-        carga_piezometrica_salida_m=round(carga_salida, 3),
+        carga_piezometrica_salida_m=round(carga_salida, 3) if carga_salida is not None else None,
         presion_salida_mca=round(P_salida, 3) if P_salida is not None else None,
         presion_estatica_mca=round(P_est, 3) if P_est is not None else None,
         presion_minima_aplicada_mca=p_min,

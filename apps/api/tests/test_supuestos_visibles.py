@@ -20,7 +20,7 @@ BASES["/concreto/zapata"].append({**BASES["/concreto/zapata"][0], "asentamiento_
 SPEC = main_module.app.openapi()
 COMP = SPEC["components"]["schemas"]
 # Trinquete: números opcionales sin valor por defecto que aún no dicen qué pasa si faltan. Solo puede bajar.
-MAX_OPCIONALES_SIN_DECLARAR = 282
+MAX_OPCIONALES_SIN_DECLARAR = 280
 
 
 def _opcionales(s, ruta="", vistos=frozenset()):

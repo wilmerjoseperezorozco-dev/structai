@@ -17,8 +17,8 @@ def proyecto(c=450.0, cy=None, **kw):
     n = 3
     return de.ProyectoEdificio3D(luces_x_m=(5.0, 5.0), luces_y_m=(5.0, 5.0), alturas_piso_m=(3.0,) * n,
                                  columnas_mm=(c,) * n, columnas_y_mm=None if cy is None else (cy,) * n,
-                                 vigas_mm=((350.0, 500.0),) * n, carga_muerta_kpa=6.0, carga_viva_kpa=1.8, aa=0.25,
-                                 av=0.25, perfil_suelo="D", capacidad="DMO", **kw)
+                                 vigas_mm=((350.0, 500.0),) * n, carga_muerta_kpa=6.0, carga_viva_kpa=1.8, aa=0.20,
+                                 av=0.20, perfil_suelo="D", capacidad="DMO", **kw)
 
 
 def test_costo_por_items_calculo_a_mano():

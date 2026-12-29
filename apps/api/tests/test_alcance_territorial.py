@@ -119,3 +119,38 @@ def test_ninguna_pieza_pasa_del_limite():
     assert all(_contar("Art. 1. " + p) <= pot.MAX_TOKENS for p in piezas)
     assert " ".join(piezas).split() == largo.split()
     assert any("4. El inciso" in p for p in piezas)
+
+
+@pytest.mark.parametrize("pregunta, fuera", [
+    ("Diseñar en Soledad, no en Barranquilla: altura máxima", (POT,)), ("antejardín fuera de Barranquilla", (POT,)),
+    ("¿En Barranquilla no se permite el voladizo?", ()), ("No en Barranquilla sino en Soledad; ¿qué deroga el decreto 212 de 2014?", ())])
+def test_un_municipio_nombrado_para_descartarlo_no_entra(pregunta, fuera):
+    assert at.normas_fuera_de_alcance(pregunta) == fuera
+
+
+def test_respaldo_por_rpc_amplia_si_la_norma_excluida_lleno_la_lista(monkeypatch):
+    """#32: con los primeros 3·k resultados del POT, la búsqueda nacional quedaba vacía."""
+    import rag_multi_norma as rmn
+    pedidos = []
+
+    class _Sb:
+        def rpc(self, nombre, args):
+            pedidos.append(args["match_count"])
+            return self
+
+        def execute(self):
+            filas = [{"chunk_id": str(i), "norma": POT if i < 6 else "Ley 388 de 1997", "seccion": "s", "contenido": "c",
+                      "score": 1.0, "metadata": None} for i in range(8)][:pedidos[-1]]
+            return type("R", (), {"data": filas})()
+    monkeypatch.setattr(rmn, "sb", _Sb())
+    monkeypatch.setattr(rmn, "embed_query", lambda q: [0.0])
+    monkeypatch.setattr(rmn, "_indice_local", lambda: None)
+    assert [c.chunk_id for c in rmn.search("cesiones de suelo", top_k=2)] == ["6", "7"]
+    assert pedidos == [6, 24]
+
+
+@pytest.mark.parametrize("q", ["POT de Soledad, no aplica Barranquilla", "POT de Soledad y no el de Barranquilla",
+                               "usos del suelo en Soledad, no los de Barranquilla"])
+def test_otras_formas_de_descartar_un_municipio_32(q):
+    assert at.normas_fuera_de_alcance(q)
+    assert not at.normas_fuera_de_alcance(q.replace("no ", "y también "))

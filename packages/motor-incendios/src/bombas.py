@@ -115,6 +115,14 @@ class CriteriosBomba:
     def __post_init__(self):
         if not self.fuente.strip():
             raise ValueError("declare la fuente de los criterios de bomba")
+        # #336: con un margen de NPSH negativo la bomba «cumplía» aunque cavitara
+        for nombre in ("margen_npsh_m", "q_jockey_lpm", "margen_jockey_kpa"):
+            h._finito_positivo(nombre, getattr(self, nombre), cero=True)
+        h._finito_positivo("factor_servicio", self.factor_servicio)
+        for x in (*self.q_diseno_frac_nominal, *self.q_npsh_frac_nominal, *self.motores_kw):
+            h._finito_positivo("fracción de Q nominal o tamaño de motor", x)
+        if self.q_diseno_frac_nominal[0] > self.q_diseno_frac_nominal[1]:
+            raise ValueError("q_diseno_frac_nominal debe ir de menor a mayor")
 
 
 @dataclass

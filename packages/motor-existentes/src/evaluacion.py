@@ -85,8 +85,10 @@ def evaluar(s: SolicitudEvaluacionExistente) -> dict:
     patrimonio_menor = s.patrimonio_historico and s.grupo_uso in ("I", "II")   # A.10.9.2.5 excluye III y IV
     if crit["permitido"] and not patrimonio_menor and gob is not None and if_der is not None:
         flex = [v for v in (if_der, if_def) if v is not None]
-        dentro = (_dentro(gob["indice_sobreesfuerzo"], crit["lim_is"], inclusivo=False)
+        dentro = (_dentro(gob["indice_sobreesfuerzo"], crit["lim_is"], crit["inclusivo"])
                   and all(_dentro(v, crit["lim_if"], crit["inclusivo"]) for v in flex))
+        if dentro and if_def is None:       # #1646: A.10.4.3.5 (b) pide evaluar deflexiones verticales y derivas
+            dentro = None
     return dict(
         phi_c=phi_c, phi_e=phi_e, r_prima=rp, criterio_r_prima=criterio_r, epoca=ep, nivel_seguridad=s.nivel_seguridad,
         nivel_permitido=crit["permitido"], memorial_notarial_requerido=crit["memorial"] and crit["permitido"],

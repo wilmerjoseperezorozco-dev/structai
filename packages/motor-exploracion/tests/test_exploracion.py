@@ -15,7 +15,7 @@ from src.contrato_api import SolicitudExploracion, TerrenoLote, pre_disenar_expl
 
 
 def _terreno(**kw):
-    base = dict(ubicacion="lote", relieve_local_1km_m=3.0, fraccion_pendiente_suave_5km=0.95, relieve_5km_m=30.0)
+    base = dict(ubicacion="lote", departamento="Casanare", relieve_local_1km_m=3.0, fraccion_pendiente_suave_5km=0.95, relieve_5km_m=30.0)
     base.update(kw)
     return TerrenoLote(**base)
 
@@ -103,6 +103,22 @@ def _nf(**kw):
 
 def test_llanura_con_relieve_bajo_da_alarma():
     assert _nf(relieve_local_1km_m=6.5)["estado"] == "alarma"
+
+
+@pytest.mark.parametrize("depto", ["Atlántico", "Vichada", "Arauca", "Quindío", None])
+@pytest.mark.parametrize("relieve,prioridad", [(3.0, "alta"), (12.0, "media")])
+def test_fuera_de_lo_validado_no_hay_alarma_ni_calma_708(depto, relieve, prioridad):
+    r = pre_disenar_exploracion(_sol(terreno=_terreno(departamento=depto, relieve_local_1km_m=relieve)))
+    v = r["nivel_freatico"].valor
+    assert v["estado"] == "sin_validar" and r["nivel_freatico"].en_borde_dominio
+    assert "probable" not in v["mensaje"] and "ídalo" in v["mensaje"] and "AUC" not in v["evidencia"]
+    piezometro = next(x for x in r["recomendaciones"].valor if x["medicion"] == "piezometro")
+    assert piezometro["prioridad"] == prioridad                         # el relieve bajo sigue pidiendo medir primero
+
+
+@pytest.mark.parametrize("depto", ["Casanare", "META", " guainía ", "Guaviare"])
+def test_los_departamentos_medidos_conservan_la_alarma_708(depto):
+    assert _nf(departamento=depto)["estado"] == "alarma"
 
 
 def test_llanura_sin_alarma_nunca_dice_nivel_hondo_como_conclusion():

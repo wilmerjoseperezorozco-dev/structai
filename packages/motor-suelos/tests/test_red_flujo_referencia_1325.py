@@ -43,8 +43,13 @@ def test_anchos_distintos_quedan_del_lado_seguro(d_T, b1, b2, razon):
         peso_especifico_saturado_kn_m3=19, peso_especifico_agua_kn_m3=9.81))
     r = referencia_modal.resolver(T, d_T * T, b1 * T, b2 * T, razon * KV, KV)
     assert 1.0 <= v.gradiente_salida / (DH * r.gradiente) <= 1.05
-    assert 1.0 <= v.exceso_carga_medio_prisma_m / (DH * r.carga_prisma) <= 1.05
+    if b2 < d_T / 2:                                   # el prisma de d/2 no cabe en lo modelado (#1243)
+        assert v.exceso_carga_medio_prisma_m is None and v.factor_seguridad_levantamiento is None
+        assert any("levantamiento" in a for a in v.advertencias)
+    else:
+        assert 1.0 <= v.exceso_carga_medio_prisma_m / (DH * r.carga_prisma) <= 1.05
     assert v.factor_forma == pytest.approx(r.factor_forma, rel=0.015)
     ic = (19 - 9.81) / 9.81                            # los dos factores de seguridad heredan ese lado seguro
     assert 0.95 <= v.factor_seguridad_sifonamiento / (ic / (DH * r.gradiente)) <= 1.0
-    assert 0.95 <= v.factor_seguridad_levantamiento / (ic * d_T * T / (DH * r.carga_prisma)) <= 1.0
+    if b2 >= d_T / 2:
+        assert 0.95 <= v.factor_seguridad_levantamiento / (ic * d_T * T / (DH * r.carga_prisma)) <= 1.0

@@ -331,3 +331,11 @@ def test_booleanos_rechazados_en_acero_frio_825():
         SolicitudViga.model_validate({"Mu_kNm": True})
     except _VE as e:
         assert any(err["loc"] == ("Mu_kNm",) for err in e.errors())
+
+
+def test_pestanas_que_se_cruzan_no_son_un_perfil_c_81():
+    from src.seccion import GeometriaC
+    for D in (100, 120):
+        with pytest.raises(ValueError, match="no caben"):
+            GeometriaC(200, 70, D, 2)
+    assert GeometriaC(200, 70, 99.9, 2).dc > 0 and GeometriaC(200, 70, 0, 2).dc == 0

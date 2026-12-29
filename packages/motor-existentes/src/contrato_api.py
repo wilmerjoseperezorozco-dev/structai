@@ -17,6 +17,8 @@ _SUPUESTOS = [
     "signos difieren): cada combinación de B.2 que importe debe entrar como su propia fila.",
     "Las fuerzas Fs vienen del método de la fuerza horizontal equivalente (A.4) o del análisis dinámico (A.5) que hizo el "
     "ingeniero (A.10.4.2.5); con seguridad limitada, el Ae lo toma del Apéndice A-4 (no está cargado en el motor).",
+    "Resultado condicionado: el motor no sabe con qué espectro, municipio ni método se calcularon Fs y las derivas, ni si son "
+    "los del nivel de seguridad declarado (A.10.4.2.1 y A.10.4.2.2). Cambiar el nivel aquí no recalcula las demandas.",
     "El índice de la estructura es el máximo entre los elementos marcados como críticos para la estabilidad general "
     "(A.10.4.3.2); la importancia relativa de cada elemento (A.10.4.3.1 b) la juzga el ingeniero al marcarlos.",
     "No se modelan las metodologías alternas de A.10.4.4 (ASCE 31, ATC-40, FEMA 178), la ampliación (A.10.7, A.10.8) ni "
@@ -43,9 +45,12 @@ def evaluacion_contrato(s: SolicitudEvaluacionExistente) -> ResultadoEvaluacionE
                    "estructura (A.10.4.3.2).")
     if valor.indice_flexibilidad_derivas is None:
         adv.append("Sin derivas de piso: falta el índice de flexibilidad (A.10.4.3.5); el resultado no es concluyente.")
+    if valor.indice_flexibilidad_deflexiones is None:
+        adv.append("Sin deflexiones verticales: A.10.4.3.5 (b) pide evaluar el índice de flexibilidad con las deflexiones y con "
+                   "las derivas. Mientras falten, el resultado no puede darse por dentro del límite.")
     if valor.indices_dentro_del_limite is False:
         adv.append(f"Índices por encima del límite de {numeral}: la intervención debe llevarlos a "
-                   + (f"IS < 1 e IF ≤ {valor.limite_indice_flexibilidad:g}." if valor.limite_flexibilidad_inclusivo
+                   + (f"IS ≤ 1 e IF ≤ {valor.limite_indice_flexibilidad:g}." if valor.limite_flexibilidad_inclusivo
                       else "valores menores que la unidad."))
     en_borde = any(0.9 <= x.indice_sobreesfuerzo <= 1.1 for x in valor.elementos if x.critico_estabilidad) or any(
         0.9 * valor.limite_indice_flexibilidad <= p.indice_flexibilidad <= 1.1 * valor.limite_indice_flexibilidad

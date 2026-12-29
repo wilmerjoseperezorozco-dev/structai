@@ -1,8 +1,10 @@
+import "./entorno";
 import { expect, iniciarSesionFalsa, test } from "./soporte";
 import { readFileSync } from "node:fs";
 import datos from "../src/data/edificio_portada.json";
 import { MODELO_PORTADA } from "../src/components/portada/edificio";
 import { edificioDxf } from "../src/lib/edificio-dxf";
+import { PLANTILLAS, aEnlace, deEnlace } from "../src/lib/edificio-api";
 
 /** Diseñador de edificios (#210). La respuesta falsa se arma con el edificio de la portada, que generó el motor. */
 
@@ -66,6 +68,18 @@ test("abre con un edificio diseñado; al fallar una viga lo dice, no muestra can
   const cuerpos = backend.peticiones.filter((r) => r.ruta === "/orquestador/edificio-3d/diseno").map((r) => r.cuerpo as Cuerpo);
   expect(cuerpos).toHaveLength(2);
   expect(cuerpos[1].vigas_mm[1]).toEqual([350, 250]);
+});
+
+test("la dirección de la losa viaja al motor solo si se define", async ({ page, backend }) => {
+  await page.goto("/edificio");
+  await expect(page.getByText("Cumple lo que el motor verifica")).toBeVisible({ timeout: 40_000 });
+  await page.getByRole("combobox", { name: /^Losa/ }).selectOption({ label: "Viguetas paralelas a X" });
+  await page.getByRole("button", { name: "Diseñar", exact: true }).click();
+  await expect.poll(() => backend.peticiones.filter((r) => r.ruta === "/orquestador/edificio-3d/diseno").map((r) => (r.cuerpo as { losa?: string }).losa)).toEqual([undefined, "una_x"]);
+  // Un enlace compartido la conserva: perderla daría otro diseño, con menos carga en las vigas principales.
+  const p = { ...PLANTILLAS[0].proyecto, losa: "una_y" as const };
+  expect(deEnlace(aEnlace(p))).toEqual(p);
+  expect(deEnlace(aEnlace({ ...p, losa: "otra" as never }))).toBeNull();
 });
 
 test("cambiar de municipio borra el código anterior hasta traer la amenaza nueva", async ({ page, backend }) => {

@@ -91,3 +91,10 @@ def test_parametros_invalidos_se_rechazan_por_esquema(kw):
 def test_periodo_rechaza_clave_desconocida_1086():
     with pytest.raises(ValidationError, match="pasos"):
         _s(pasos=12)
+
+
+def test_un_limite_de_presion_sin_nudos_de_demanda_no_se_da_por_verificado_138():
+    r = periodo_extendido_contrato(_s(nodos=[dict(id="T", cota_m=40.0), dict(id="R", cota_m=30.0, carga_fija_m=44.0)],
+                                      tramos=[dict(id="p", desde="T", hasta="R", longitud_m=500.0, diametro_m=0.2, c_hw=130.0)],
+                                      presion_min_m=200.0))
+    assert r.valor["cumple"] is None and r.valor["limites_verificados"] is False and any("no se verificó" in a for a in r.advertencias)

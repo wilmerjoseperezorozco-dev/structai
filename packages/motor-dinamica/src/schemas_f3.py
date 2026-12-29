@@ -123,8 +123,9 @@ class BalanceEnergia(_M):
     entrada_j: float
     cinetica_j: float
     amortiguamiento_j: float
-    deformacion_j: float = Field(description="∫ fs du: recuperable + histerética")
-    histeretica_j: float
+    deformacion_j: float = Field(description="∫ fs du: recuperable + almacenada por endurecimiento + histerética")
+    histeretica_j: float = Field(description="Disipada por fluencia")
+    almacenada_endurecimiento_j: float = Field(description="½·α·k/(1 − α)·(u − f/k)² al final; 0 si α = 0")
     residuo_relativo: float
 
 

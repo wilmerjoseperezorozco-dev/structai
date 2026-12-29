@@ -117,3 +117,31 @@ def test_un_router_sin_dueno_claro_detiene_el_inventario_1338():
     for prefijo, cargados in ((None, {"motor-a"}), ("/a", {"motor-b"}), ("/nuevo", {"motor-a"}), ("/a", set())):
         with pytest.raises(rm.ErrorRegistro):
             rm._paquete_del_router("x.py", prefijo, cargados, duenos)
+
+
+def test_pendiente_no_es_lo_mismo_que_comprobado_que_no_1180():
+    fila = {"valor": False, "evidencia": "falta la llamada real"}
+    assert rm._celda({"condicion_4": fila}, "condicion_4") == "no"
+    assert rm._celda({"condicion_4": {**fila, "estado": "pendiente"}}, "condicion_4") == "pendiente"
+    assert rm._celda({}, "condicion_4") == "?"
+    m = [_motor()]
+    assert not rm.validar_atestaciones(m, {"x": {"condicion_4": {**fila, "estado": "pendiente"}}})
+    assert rm.validar_atestaciones(m, {"x": {"condicion_4": {**fila, "estado": "quizas"}}})
+    assert rm.validar_atestaciones(m, {"x": {"condicion_4": {
+        "valor": True, "estado": "pendiente", "evidencia": "e", "revision": "r", "fecha": "2026-12-28"}}})
+
+
+def test_la_matriz_separa_desplegado_de_verificado_1180():
+    import matriz_madurez as mm
+    assert mm._operacion(None) == "?"
+    assert mm._operacion({"valor": True}) == "en producción verificado"
+    assert mm._operacion({"valor": False, "estado": "pendiente", "desplegado": {"commit": "a"}}) == "desplegado, sin verificar con llamada real"
+    assert mm._operacion({"valor": False, "estado": "pendiente"}) == "despliegue sin comprobar"
+    assert mm._operacion({"valor": False}) == "no desplegado"
+
+
+def test_el_valor_atestado_es_un_booleano_estricto_613():
+    m = [{"id": "x"}]
+    for v in (1, 0, "true", None):
+        assert rm.validar_atestaciones(m, {"x": {"condicion_4": {"valor": v, "evidencia": "e"}}}), v
+    assert not rm.validar_atestaciones(m, {"x": {"condicion_4": {"valor": False}}})

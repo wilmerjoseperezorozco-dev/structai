@@ -70,9 +70,10 @@ class Snapshot:
         return self.ev - self.ac
 
     @property
-    def tcpi(self) -> float:
+    def tcpi(self) -> Optional[float]:
+        """None si ya no queda presupuesto (BAC ≤ AC): el índice no existe y un 0 salía en verde (#773)."""
         denom = self.bac - self.ac
-        return (self.bac - self.ev) / denom if denom else 0.0
+        return (self.bac - self.ev) / denom if denom > 0 else None
 
     @property
     def eac(self) -> float:
@@ -96,7 +97,7 @@ class Snapshot:
             "pv": self.pv, "ev": self.ev, "ac": self.ac,
             "cpi": round(self.cpi, 4), "spi": round(self.spi, 4),
             "qpi": round(self.qpi, 4), "ppi": (round(self.ppi, 4) if self.ppi is not None else None),
-            "sv": round(self.sv, 2), "cv": round(self.cv, 2), "tcpi": round(self.tcpi, 4),
+            "sv": round(self.sv, 2), "cv": round(self.cv, 2), "tcpi": (round(self.tcpi, 4) if self.tcpi is not None else None),
             "eac": (round(self.eac_o_none, 2) if self.eac_o_none is not None else None), "percent_complete": self.percent_complete,
             "quality_pct": self.quality_pct, "incidents": self.incidents,
         }

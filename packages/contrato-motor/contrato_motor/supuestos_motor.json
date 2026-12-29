@@ -54,6 +54,16 @@
    }
   },
   "/aquai/hidraulica": {
+   "cota_inicio_m": {
+    "nombre": "Cota piezométrica aguas arriba",
+    "tipo": "no_revisa",
+    "texto": "la presión en la entrega, que depende de la carga con que llega el agua al tramo"
+   },
+   "cota_nodo_salida_m": {
+    "nombre": "Cota de la tubería en la entrega",
+    "tipo": "no_revisa",
+    "texto": "la presión en la entrega; solo informa la carga piezométrica"
+   },
    "presion_maxima_mca": {
     "nombre": "Presión máxima del proyecto",
     "tipo": "no_revisa",
@@ -65,11 +75,42 @@
     "texto": "en distribución, el mínimo de presión del Art. 61, que depende de la población"
    }
   },
+  "/aquai/hidraulica/manning": {
+   "diametro_interior_mm": {
+    "nombre": "Diámetro interior real",
+    "tipo": "supone",
+    "texto": "un interior estimado: el nominal por un factor según el material (por ejemplo, 0,955 en PVC)"
+   }
+  },
   "/aquai/poblacion": {
    "tasa_crecimiento": {
     "nombre": "Tasa de crecimiento",
     "tipo": "supone",
     "texto": "una tasa de crecimiento de referencia según el nivel de complejidad (entre 2,5 % y 4 % anual); no es la del municipio"
+   }
+  },
+  "/aquai/sui/reporte": {
+   "irca_promedio": {
+    "nombre": "IRCA promedio",
+    "tipo": "no_revisa",
+    "texto": "el riesgo de calidad del agua (IRCA)"
+   },
+   "muestras_no_conformes": {
+    "nombre": "Muestras no conformes",
+    "tipo": "no_revisa",
+    "texto": "el porcentaje de muestras conformes"
+   },
+   "muestras_tomadas": {
+    "nombre": "Muestras tomadas",
+    "tipo": "no_revisa",
+    "texto": "el porcentaje de muestras conformes"
+   }
+  },
+  "/aquai/tarifas/calcular": {
+   "altitud_msnm": {
+    "nombre": "Altitud del municipio",
+    "tipo": "no_revisa",
+    "texto": "el rango de consumo elegido contra la altitud promedio del municipio"
    }
   },
   "/aquai/saneamiento/lagunas": {
@@ -288,6 +329,13 @@
     "texto": "la meta de aprovechamiento de la Res. 0472"
    }
   },
+  "/geopot/laboratorio/concreto": {
+   "cilindros[].secuencia": {
+    "nombre": "Orden de toma de la muestra en el día",
+    "tipo": "no_revisa",
+    "texto": "el orden entre muestras del mismo día: si cambia el resultado de C.5.6.3.3(a), se deja sin evaluar"
+   }
+  },
   "/geopot/laboratorio/agregados/grueso": {
    "perdida_LA_pct": {
     "nombre": "Desgaste Los Ángeles",
@@ -465,6 +513,13 @@
     "nombre": "Espesor de la subbase",
     "tipo": "supone",
     "texto": "en pavimento rígido, el espesor mínimo de subbase"
+   }
+  },
+  "/fluidos/medidor-presion": {
+   "desnivel_garganta_m": {
+    "nombre": "Desnivel de la garganta sobre la entrada",
+    "tipo": "supone",
+    "texto": "equipo horizontal: la presión en la garganta es la de entrada menos la diferencia medida. Si la garganta queda más alta, su presión es menor y puede cavitar"
    }
   }
  }

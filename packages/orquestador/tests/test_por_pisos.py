@@ -190,7 +190,8 @@ def _caso_1574(luces, alturas, D, L, ciudad, depto, suelo):
 def test_1574_una_seccion_que_falla_con_unos_vecinos_no_queda_vetada(monkeypatch, caso, antes, tope):
     """`antes` se midió con los precios de entonces: los dos costos se comparan con esos mismos precios (#528)."""
     from motor_apu import cantidades
-    for tabla, valores in ((cantidades.P, {"DESENC_LT": 16_000}), (cantidades.S, {"OFICIAL": 72_000, "AYUDANTE": 48_000})):
+    monkeypatch.setattr(cantidades, "DESENC_KG", 16_000)
+    for tabla, valores in ((cantidades.S, {"OFICIAL": 72_000, "AYUDANTE": 48_000}),):
         for clave, valor in valores.items():
             monkeypatch.setitem(tabla, clave, valor)
     r = pp.diseno_por_pisos(caso, presupuesto_trabajo=2000, limite_tiempo_s=1e6)

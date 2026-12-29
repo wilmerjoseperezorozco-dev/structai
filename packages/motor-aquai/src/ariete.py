@@ -68,14 +68,13 @@ def _clase_presion(material: MaterialTuberia, presion_max_m: float) -> str:
             (25, "PN-25"),
         ]
     else:
-        clases = [
-            (6, "K7/PN-6"), (9, "K9/PN-9"), (12, "K12/PN-12"),
-        ]
+        clases = []          # #755: K7/K9 son clases de espesor, no presiones nominales; el acero se especifica por espesor y grado
 
     for limite, nombre in clases:
         if presion_bar <= limite:
             return nombre
-    return "PN-25+ (verificar con fabricante)"
+    return (f"Fuera de catálogo: exija al fabricante una presión admisible ≥ {math.ceil(presion_bar * 10) / 10:g} bar, "
+            "con sobrepresión transitoria incluida")
 
 
 def calcular_ariete(req: ArieteRequest) -> ArieteResponse:

@@ -619,7 +619,7 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
                     s_fuera = _redondeo(min(s_fuera_norma, s_sh_f, s_ties))
                     verifs.append(Verificacion("s en ℓo ≤ so", s_conf, s_norma, "mm", s_conf <= s_norma + 1e-9,
                                                "C.21.6.4.3 / C-21-5" if nivel == "DES" else "C.21.3.5.6"))
-                    verifs.append(Verificacion("Ash,prov ≥ Ash,req", av, ash_requerido(sec, s_conf, m, nivel), "mm²",
+                    verifs.append(Verificacion("Ash,prov ≥ Ash,req", ash_requerido(sec, s_conf, m, nivel), av, "mm²",
                                                av + 1e-9 >= ash_requerido(sec, s_conf, m, nivel),
                                                "C.21-7/-8" if nivel == "DES" else "C.21-2/-3"))
                     verifs.append(Verificacion("s fuera de ℓo", s_fuera, s_fuera_norma, "mm", s_fuera <= s_fuera_norma + 1e-9,

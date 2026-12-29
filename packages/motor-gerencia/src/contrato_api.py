@@ -32,14 +32,14 @@ def resultados_con_contrato(s: Snapshot) -> dict[str, ResultadoMotor]:
         adv.append("AC = 0: CPI y EAC por CPI no están definidos.")
     if not s.pv:
         adv.append("PV = 0: SPI no está definido.")
-    tcpi_def = bool(s.bac - s.ac)
-    if not tcpi_def:
-        adv.append("BAC = AC: TCPI no está definido (el presupuesto ya se gastó).")
+    if s.tcpi is None:
+        adv.append("BAC ≤ AC: TCPI no está definido (el presupuesto ya se gastó)."
+                   + (" Falta trabajo por ejecutar: terminarlo exige más presupuesto." if s.ev < s.bac else ""))
     eac = s.eac_o_none
     return {
         "indices": ResultadoMotor(
             valor={"cpi": _o_none(s.cpi, bool(s.ac)), "spi": _o_none(s.spi, bool(s.pv)),
-                   "tcpi": _o_none(s.tcpi, tcpi_def)},
+                   "tcpi": _o_none(s.tcpi, s.tcpi is not None)},
             unidad_si="adimensional", ecuacion="CPI = EV/AC; SPI = EV/PV; TCPI = (BAC − EV)/(BAC − AC)",
             referencia_normativa=_REF, supuestos=base, en_borde_dominio=bool(adv), advertencias=adv),
         "variaciones": ResultadoMotor(

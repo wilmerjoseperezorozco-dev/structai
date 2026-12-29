@@ -35,7 +35,7 @@ def test_ninguna_muestra_supera_su_curva_de_pandeo():
     E, fy, A = 200e9, 250e6, 1e-3
     lc = math.sqrt(2 * math.pi ** 2 * E / fy)
     for lam, reg in ((lc * 0.98, "johnson"), (lc * 1.02, "euler")):
-        r = u.propagar_pandeo(math.pi ** 2 * E / lam ** 2 * A, lam, reg, E, 0.05, fy, 0.10, A, 0.02, 5e4, 0.1)
+        r = u.propagar_pandeo(math.pi ** 2 * E / lam ** 2 * A, lam, reg, E, 0.05, fy, 0.10, A, 0.02, [(5e4, 0.1, None)])
         rng = u._rng()
         d = u.muestrear_normal(1.0, 0.02, u.N_SIMULATIONS, rng)
         Es = u.muestrear_normal(E, 0.05, u.N_SIMULATIONS, rng)

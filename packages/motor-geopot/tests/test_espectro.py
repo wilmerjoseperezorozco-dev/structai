@@ -83,3 +83,10 @@ def test_punto_directo_rechaza_nan():
     from src.espectro import _punto
     with pytest.raises(ValueError, match="real finito"):
         _punto(float("nan"), 0.15, 0.2, 1.3, 2.0, 1.0, 4.8)
+
+
+def test_perfil_e_con_tl_largo_no_pide_mas_de_diez_segundos_1629():
+    """Av = 0,1 y perfil E: Fv = 3,5, TL = 8,4 s y 1,25·TL = 10,5 s, más que el tope de 10 s de los periodos consultables."""
+    r = espectro_diseno(EspectroRequest(aa=0.1, av=0.1, perfil_suelo="E", grupo_uso="I"))
+    assert r.tl_s == pytest.approx(8.4) and max(p.T_s for p in r.curva) == 10.0
+    assert any(p.T_s == pytest.approx(8.4) for p in r.curva)

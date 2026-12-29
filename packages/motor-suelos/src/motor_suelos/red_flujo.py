@@ -77,8 +77,9 @@ class ResultadoRedFlujo(_Modelo):
     gradiente_salida: float = Field(description="Junto a la tablestaca, corregido por error de malla")
     gradiente_critico: float
     factor_seguridad_sifonamiento: float
-    exceso_carga_medio_prisma_m: float
-    factor_seguridad_levantamiento: float
+    exceso_carga_medio_prisma_m: Optional[float] = Field(
+        description="Prisma de ancho d/2 y alto d; null si aguas abajo se modeló menos de d/2 (#1243)")
+    factor_seguridad_levantamiento: Optional[float] = Field(description="null si el prisma no cabe en el modelo")
     caudal_entrada_m3_s_m: float = Field(description="Balance en la malla fina, sin corregir")
     caudal_bajo_punta_m3_s_m: float
     caudal_salida_m3_s_m: float
@@ -284,6 +285,14 @@ def resolver_red_flujo(s: SolicitudRedFlujo) -> ResultadoRedFlujo:
         f"Malla de la mitad ({gruesa.divisiones_usadas} divisiones): Δq = {dq:.2%}, Δi_salida = {di:.2%}.", paso_ref,
         f"Corregido por malla (lado seguro): q = {q:.4e} m³/s/m, i_salida = {i:.4g}, ha = {ha:.4g} m (con margen de {MARGEN_MALLA:.0%}); FS al sifonamiento = "
         f"{fs_s:.3g}, al levantamiento = {fs_l:.3g}.")
+    if s.ancho_aguas_abajo_m < s.hincado_m / 2 * (1 - 1e-9):        # #1243: la franja modelada es más angosta que el prisma
+        ha = fs_l = None
+        falta = (f"El prisma de levantamiento mide d/2 = {s.hincado_m / 2:g} m de ancho y aguas abajo solo se modelaron "
+                 f"{s.ancho_aguas_abajo_m:g} m: no se entrega factor de seguridad al levantamiento. Amplíe ancho_aguas_abajo_m, o revise "
+                 "el fondo completo si la excavación es así de angosta.")
+        adv.append(falta)
+        pasos = pasos[:-1] + (f"Corregido por malla (lado seguro): q = {q:.4e} m³/s/m, i_salida = {i:.4g}; FS al sifonamiento = {fs_s:.3g}.",
+                              falta)
     return fina.model_copy(update=dict(
         caudal_m3_s_m=q, factor_forma=q / (k_eq * dH), gradiente_salida=i, factor_seguridad_sifonamiento=fs_s,
         exceso_carga_medio_prisma_m=ha, factor_seguridad_levantamiento=fs_l, diferencia_malla_caudal=dq,

@@ -29,14 +29,13 @@ def extraer(capa: bytes) -> dict[str, bytes]:
 
 
 def main(carpeta: str) -> None:
+    hallados: dict[str, bytes] = {}
     for c in capas():
         if c["size"] > MAX_CAPA:
             break
         hallados = extraer(bajar_capa(c["digest"]))
         if set(hallados) == set(ARCHIVOS):
             break
-    else:
-        hallados = {}
     if set(hallados) != set(ARCHIVOS):
         raise SystemExit("  la imagen de producción no trae índice RAG")
     npz, manifiesto = (hallados[a] for a in ARCHIVOS)

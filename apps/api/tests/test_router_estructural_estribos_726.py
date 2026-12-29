@@ -60,6 +60,12 @@ def test_escala_y_limite_obligatorios(cliente, campo):
 def test_posicion_fuera_de_la_imagen_es_422(cliente):
     assert _post(cliente, _png(), posiciones_y_csv="10,80,900").status_code == 422
 
+
+def test_marcas_repetidas_son_422_y_no_cumplen(cliente):
+    r = _post(cliente, _png(), posiciones_y_csv="40,40,40")
+    assert r.status_code == 422 and "mismo sitio" in r.json()["detail"]
+
+
 def test_openapi_y_health_no_anuncian_pinn(cliente):
     esquema = cliente.get("/openapi.json").json()
     resumen = esquema["paths"]["/estructural/analizar-nudo"]["post"]["summary"]

@@ -149,6 +149,57 @@ def test_intervalos_de_la_medida():
     assert t.intervalos.C_grados.minimo == pytest.approx(59.98) and t.intervalos.a_m.minimo < t.a_m < t.intervalos.a_m.maximo
 
 
+def test_intervalo_lal_incluye_el_minimo_interior_1630():
+    """a = 1,5 ± 0,5; b = 2 ± 0,5; C = 30°: c baja hasta b·sen C = 0,75 m cuando a = b·cos C, dentro del rango."""
+    i = tri("LAL", a_m=1.5, b_m=2, C_grados=30, incertidumbre_lado_m=0.5).valor.soluciones[0].intervalos
+    assert i.c_m.minimo == pytest.approx(0.75)
+
+
+@pytest.mark.parametrize("caso", ["LLL", "LAL", "ALA", "AAL", "LLA"])
+def test_ninguna_medida_posible_se_sale_del_intervalo_1630(caso):
+    """Muestreo al azar dentro de la incertidumbre, sin usar los puntos críticos: ninguna salida cae fuera y el intervalo no sobra."""
+    rnd = random.Random(1630)
+    campos = {"LLL": ("a_m", "b_m", "c_m"), "LAL": ("a_m", "b_m", "C_grados"), "ALA": ("A_grados", "B_grados", "c_m"),
+              "AAL": ("A_grados", "B_grados", "a_m"), "LLA": ("a_m", "b_m", "A_grados")}[caso]
+    usados = 0
+    while usados < 60:
+        dato = {c: rnd.uniform(15, 120) if c.endswith("grados") else rnd.uniform(1.5, 3) for c in campos}
+        ul, ua = rnd.uniform(0.05, 0.5), rnd.uniform(1, 12)
+        inc = dict(incertidumbre_lado_m=ul) | ({} if caso == "LLL" else dict(incertidumbre_angulo_grados=ua))
+        try:
+            sols = tri(caso, **dato, **inc).valor.soluciones
+        except (ValueError, ValidationError):
+            continue
+        if not sols or sols[0].intervalos is None:
+            continue
+        usados += 1
+        ext = [{} for _ in sols]
+        for _ in range(250):
+            m = {}
+            for c, v in dato.items():
+                u = ua if c.endswith("grados") else ul
+                m[c] = v + rnd.choice((-u, u, rnd.uniform(-u, u)))
+            otros = tri(caso, **m).valor.soluciones
+            assert len(otros) in (0, len(sols))                  # 0: el motor se abstuvo por condicionamiento
+            for e, t in zip(ext, otros):
+                for k in ("a_m", "b_m", "c_m", "A_grados", "B_grados", "C_grados", "area_m2"):
+                    e.setdefault(k, []).append(getattr(t, k))
+        for e, s in zip(ext, sols):
+            for k, vs in e.items():
+                r = getattr(s.intervalos, k)
+                ancho = r.maximo - r.minimo
+                assert r.minimo - 1e-9 <= min(vs) and max(vs) <= r.maximo + 1e-9, (caso, dato, k)
+                assert max(vs) - min(vs) >= 0.8 * ancho - 1e-9, (caso, dato, k)
+
+
+def test_cerca_de_la_tangencia_no_inventa_un_angulo_recto_1284():
+    """b = 2, A = 30°: con a = 1 − 5e-13 no hay triángulo y con 1 + 5e-13 hay dos. Más cerca, el motor se abstiene."""
+    for a, n in ((1 - 6e-13, 0), (1 + 6e-13, 2), (1 - 1e-13, None), (1 + 1e-13, None)):
+        r = tri("LLA", a_m=a, b_m=2, A_grados=30)
+        assert r.valor.n_soluciones == n and r.en_borde_dominio and not any("tangente:" in x for x in r.advertencias)
+        assert n is not None or r.valor.abstencion.regla == "mal_condicionado"
+
+
 def test_si_la_medida_no_asegura_el_triangulo_no_hay_intervalo():
     r = tri("LLA", a_m=5.05, b_m=10, A_grados=30, incertidumbre_lado_m=0.1)
     assert r.valor.n_soluciones == 2 and r.valor.soluciones[0].intervalos is None

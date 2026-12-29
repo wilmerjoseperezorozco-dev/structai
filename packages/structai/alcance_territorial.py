@@ -19,9 +19,13 @@ def _plano(texto: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
 
 
+# «En Soledad, no en Barranquilla»: el lugar se nombra para descartarlo (#32)
+_DESCARTADO = re.compile(r"\b(?:no\s+(?:en|de|para|(?:el|la|los|las)(?:\s+(?:de|en))?|aplica(?:n)?(?:\s+(?:a|en|para))?)|fuera\s+de|excepto(?:\s+en)?|salvo(?:\s+en)?)\s+barranquilla\b")
+
+
 def normas_fuera_de_alcance(pregunta: str) -> tuple[str, ...]:
     """norma_ref que no deben competir por esta pregunta."""
-    q = _plano(pregunta or "")
+    q = _DESCARTADO.sub(" ", _plano(pregunta or ""))
     return tuple(n for n, patron in NORMAS_LOCALES.items() if not patron.search(q))
 
 

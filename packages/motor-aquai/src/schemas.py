@@ -174,7 +174,10 @@ class HazenWilliamsRequest(EntradaSinBooleanos):
                     "fabricante). Hazen-Williams usa el diámetro interior; sin él el cálculo con el nominal es "
                     "PRELIMINAR (#721). Requiere diametro_mm y no puede superarlo."
     )
-    cota_inicio_m: float    = Field(default=0.0, ge=-500, le=9000, allow_inf_nan=False, description="Cota piezométrica aguas arriba (m)")
+    cota_inicio_m: Optional[float] = Field(
+        default=None, ge=-500, le=9000, allow_inf_nan=False,
+        description="Cota piezométrica aguas arriba (m), con el mismo datum que la cota del nodo. Sin ella no se calcula carga "
+                    "ni presión: cero es una cota, no la ausencia del dato (#842)")
     # #842: la presión es carga piezométrica − cota del punto; sin la cota del nodo no se calcula presión
     cota_nodo_salida_m: Optional[float] = Field(
         None, allow_inf_nan=False,
@@ -221,14 +224,15 @@ class HazenWilliamsResponse(BaseModel):
     velocidad_ms: float
     perdida_unitaria_mm: float     = Field(description="Pérdida de carga por metro (mm/m)")
     perdida_total_mca: float
-    carga_piezometrica_salida_m: float = Field(description="Cota piezométrica aguas arriba − pérdidas (m), #842")
+    carga_piezometrica_salida_m: Optional[float] = Field(
+        description="Cota piezométrica aguas arriba − pérdidas (m); None sin cota_inicio_m (#842)")
     presion_salida_mca: Optional[float] = Field(
-        description="Presión dinámica en la entrega = carga piezométrica − cota del nodo; None sin cota_nodo_salida_m (#842)")
+        description="Presión dinámica en la entrega = carga piezométrica − cota del nodo; None si falta cota_inicio_m o cota_nodo_salida_m (#842)")
     presion_estatica_mca: Optional[float] = Field(None, description="cota_estatica_m − cota_nodo_salida_m, si se dieron")
     presion_minima_aplicada_mca: Optional[float] = Field(None, description="Mínimo usado en la verificación")
     fuente_presion_minima: str = Field("", description="De dónde sale el mínimo aplicado")
-    estado_presion: Literal["verificada", "sin_cota_nodo", "sin_minimo_normativo"] = Field(
-        description="verificada: presión calculada y comparada; sin_cota_nodo: no hay presión, solo carga piezométrica; "
+    estado_presion: Literal["verificada", "sin_carga_inicial", "sin_cota_nodo", "sin_minimo_normativo"] = Field(
+        description="verificada: presión calculada y comparada; sin_carga_inicial: falta cota_inicio_m; sin_cota_nodo: no hay presión, solo carga piezométrica; "
                     "sin_minimo_normativo: distribución sin población ni criterio declarado")
     coeficiente_C: int
     cumple_velocidad: bool
@@ -329,12 +333,16 @@ class HidrologiaResponse(BaseModel):
     intensidad_mm_h: float          = Field(description="Intensidad de diseño I (mm/h) con la curva del TR APLICADO")
     periodo_retorno_solicitado_anos: Optional[int] = Field(default=None, description="TR pedido por el usuario (#843)")
     conformidad_periodo_retorno: Literal["cumple", "no_cumple", "no_evaluada"] = Field(
-        default="no_evaluada", description="Tabla 16 (Res. 0330 Art. 135): no_evaluada si no se dio tipo_tramo (#742)")
+        default="no_evaluada", description="Tabla 16 (Res. 0330 Art. 135): no_evaluada si no se dio tipo_tramo o no corresponde al área (#742)")
     periodo_retorno_aplicado_anos: Optional[int] = Field(default=None, description="TR de la curva IDF realmente usada: el tabulado igual o inmediato superior (#843)")
     criterio_periodo_retorno: Optional[str] = Field(default=None, description="Regla de selección cuando el TR aplicado difiere del solicitado (#843)")
     estado_idf: Literal["NO_DIMENSIONABLE", "FUENTE_DECLARADA"] = Field(
         description="NO_DIMENSIONABLE: curva ilustrativa sin fuente verificable; el caudal no sirve para diseñar. "
                     "FUENTE_DECLARADA: curva de estación con procedencia completa, declarada por el usuario (#1198)")
+    estado_diseno: Literal["NO_APTO", "INCOMPLETO", "APTO_CONDICIONADO"] = Field(
+        description="Si el caudal sirve para diseñar (#1613). NO_APTO: curva ilustrativa, área fuera del método racional o período de retorno bajo "
+                    "el mínimo. INCOMPLETO: falta tipo_tramo o no corresponde al área. APTO_CONDICIONADO: pasa esas reglas, sujeto a comprobar la curva declarada")
+    razones_estado_diseno: list[str] = Field(description="Por qué el caudal quedó en ese estado")
     fuente_idf: str = Field(description="Procedencia de la curva usada")
     advertencias: list[str] = Field(description="Todas las que el diseñador debe leer antes de usar el caudal")
     caudal_diseno_m3s: float        = Field(description="Caudal de diseño Q (m³/s) — Método Racional")

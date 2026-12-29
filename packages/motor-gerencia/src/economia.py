@@ -282,8 +282,9 @@ def _recuperacion(flujos, i: float) -> Optional[float]:
 def _tirm(flujos, reinv: float, fin: float) -> Optional[float]:
     n = len(flujos) - 1
     neg = -math.fsum(x * (1 + fin) ** -k for k, x in enumerate(flujos) if x < 0)
-    pos = math.fsum(x * (1 + reinv) ** (n - k) for k, x in enumerate(flujos) if x > 0)
-    return (pos / neg) ** (1 / n) - 1 if neg > 0 and pos > 0 else None
+    # #1244: descontado al inicio y no llevado al final, (1 + reinv)^n no desborda con vidas largas
+    pos = math.fsum(x * (1 + reinv) ** -k for k, x in enumerate(flujos) if x > 0)
+    return (1 + reinv) * (pos / neg) ** (1 / n) - 1 if neg > 0 and pos > 0 else None
 
 
 def resolver_alternativas(s: SolicitudAlternativas) -> ResultadoAlternativas:

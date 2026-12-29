@@ -26,3 +26,10 @@ def test_posiciones_manuales_sin_confianza_inventada_726():
 def test_escala_y_limite_invalidos_726(kw):
     with pytest.raises(ValueError):
         InfracortexVisionSensor(**{**dict(s_max_diseno_mm=75.0, escala_mm_por_px=1.0), **kw})
+
+
+@pytest.mark.parametrize("marcas", [[40, 40, 40], [10, 80, 80.4]])
+def test_marcas_repetidas_se_rechazan_726(marcas):
+    """Tres marcas en el mismo sitio daban separación 0 mm y «CUMPLE»."""
+    with pytest.raises(ValueError, match="mismo sitio"):
+        InfracortexVisionSensor(s_max_diseno_mm=75.0, escala_mm_por_px=1.0).analizar(np.zeros((300, 300, 3), dtype=np.uint8), marcas)

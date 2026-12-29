@@ -107,3 +107,12 @@ def test_indice_dudoso_no_escribe_nada(falso, tmp_path, monkeypatch, contenido):
     with pytest.raises(SystemExit):
         i.main(str(tmp_path / "datos"))
     assert not (tmp_path / "datos").exists()
+
+
+def test_primera_capa_demasiado_grande_se_dice_sin_romperse(falso, tmp_path, monkeypatch):
+    import indice_desde_ecr as i
+
+    monkeypatch.setattr(i, "MAX_CAPA", 0)
+    monkeypatch.setattr(i, "capas", lambda: [{"digest": "sha256:a", "size": 1}])
+    with pytest.raises(SystemExit, match="no trae índice"):
+        i.main(str(tmp_path / "datos"))

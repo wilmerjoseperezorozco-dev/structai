@@ -5,7 +5,8 @@ Ejes locales del elemento: x del nodo i al j.
   Elemento no vertical: z_local = x × Z_global (horizontal) e y_local = z_local × x (en el plano vertical que contiene
   al elemento). En una viga horizontal, Iz resiste la flexión vertical (eje fuerte si el alma es vertical).
   Elemento vertical (columna): y_local = X_global, z_local = x × y. Así, en una columna, Iz resiste el desplazamiento
-  en X global e Iy el desplazamiento en Y global.
+  en X global e Iy el desplazamiento en Y global. Si la barra se aparta menos de 4,5e-5 rad de la vertical se trata como
+  vertical, con X_global proyectado sobre su plano normal para que los ejes sigan siendo perpendiculares (#1639).
   `eje_ref` (opcional) reemplaza la referencia: y_local se toma en el plano (x, eje_ref).
 Diafragma rígido (NSR-10 A.3.6.7.2 b): los nodos del piso comparten ux, uy y rz de un nodo maestro (centro de masa):
   ux_s = ux_m − (y_s − y_m)·rz_m,  uy_s = uy_m + (x_s − x_m)·rz_m,  rz_s = rz_m.
@@ -67,6 +68,8 @@ class Membrana:
 
 def k_membrana(xy: np.ndarray, E: float, nu: float, t: float) -> np.ndarray:
     """Rigidez 8×8 (u1, v1, …, u4, v4) del cuadrilátero QM6 con los 4 modos incompatibles condensados."""
+    if not (np.all(np.isfinite(xy)) and 0 < E < math.inf and 0 < t < math.inf and 0 <= nu < 0.5):       # #682
+        raise ValueError("Membrana: coordenadas finitas, E y t positivos y finitos, 0 ≤ nu < 0,5")
     D = E / (1 - nu**2) * np.array([[1, nu, 0], [nu, 1, 0], [0, 0, (1 - nu) / 2]])
     sx = np.array([-1, 1, 1, -1], float)
     sy = np.array([-1, -1, 1, 1], float)
@@ -118,6 +121,14 @@ class Caso3D:
     trapecios: dict[int, tuple[tuple[float, float], ...]] = field(default_factory=dict)
 
 
+def _vector(v, n: int, nombre: str) -> np.ndarray:
+    """v como n números finitos: un NaN se propagaría a todo el modelo sin aviso (#682)."""
+    a = np.asarray(v, float)
+    if a.shape != (n,) or not np.all(np.isfinite(a)):
+        raise ValueError(f"{nombre}: se esperan {n} números finitos y se recibió {v!r}")
+    return a
+
+
 def integrales_trapecio(x, L: float, a: float):
     """(∫q, ∬q) de 0 a x para un trapecio simétrico de pico 1 y rampa a: cortante y momento que quita la carga."""
     if a == 0.0:
@@ -160,8 +171,8 @@ class Portico3D:
                 raise ValueError("Una membrana necesita 4 nodos distintos y existentes")
             if len({round(nodos[k].z, 6) for k in mb.nodos}) != 1:
                 raise ValueError("Los nodos de una membrana deben estar a la misma cota")
-            if mb.E <= 0 or mb.t <= 0 or not 0 <= mb.nu < 0.5:
-                raise ValueError("Membrana: E y t positivos, 0 ≤ nu < 0,5")
+            if not (0 < mb.E < math.inf and 0 < mb.t < math.inf and 0 <= mb.nu < 0.5):
+                raise ValueError("Membrana: E y t positivos y finitos, 0 ≤ nu < 0,5")
         vistos: set[int] = set()
         nombres = set()
         for d in self.diafragmas:
@@ -234,14 +245,15 @@ class Portico3D:
         a, b = self.nodos[e.i], self.nodos[e.j]
         x = np.array([b.x - a.x, b.y - a.y, b.z - a.z]) / self.longitud(e)
         if e.eje_ref is not None:
-            v = np.asarray(e.eje_ref, float)
+            v = _vector(e.eje_ref, 3, "eje_ref")
             z = np.cross(x, v)
             if np.linalg.norm(z) < 1e-9:
                 raise ValueError("eje_ref no puede ser paralelo al elemento")
             z /= np.linalg.norm(z)
             y = np.cross(z, x)
         elif abs(x[2]) > 1 - 1e-9:           # vertical
-            y = np.array([1.0, 0.0, 0.0])
+            y = np.array([1.0, 0.0, 0.0]) - x[0] * x
+            y /= np.linalg.norm(y)
             z = np.cross(x, y)
         else:
             z = np.cross(x, [0.0, 0.0, 1.0])
@@ -321,7 +333,7 @@ class Portico3D:
     def _f0(self, e: Elemento3D, w_global) -> np.ndarray:
         """Fuerzas de empotramiento (ejes locales) por carga uniforme w (kN/m, ejes globales)."""
         L = self.longitud(e)
-        qx, qy, qz = self.rotacion(e) @ np.asarray(w_global, float)
+        qx, qy, qz = self.rotacion(e) @ _vector(w_global, 3, "carga uniforme")
         f = np.zeros(12)
         f[0] = f[6] = -qx * L / 2
         f[1], f[5], f[7], f[11] = -qy * L / 2, -qy * L**2 / 12, -qy * L / 2, qy * L**2 / 12
@@ -342,30 +354,37 @@ class Portico3D:
         return f
 
     # ---- solución -------------------------------------------------------------
+    def _barra(self, idx: int) -> Elemento3D:
+        """La barra cargada. Un índice negativo sería, en Python, la última barra (#1640)."""
+        if not 0 <= idx < len(self.elementos):
+            raise ValueError(f"Carga en elemento inexistente: {idx}")
+        return self.elementos[idx]
+
     def resolver(self, caso: Caso3D) -> Resultado3D:
         n = len(self.nodos)
         F = np.zeros(6 * n)
         for nodo, v in caso.nodales.items():
             if not 0 <= nodo < n:
                 raise ValueError(f"Carga en nodo inexistente: {nodo}")
-            F[6 * nodo:6 * nodo + 6] += v
+            F[6 * nodo:6 * nodo + 6] += _vector(v, 6, "carga nodal")
         f0s = {}
         for idx, w in caso.uniformes.items():
-            e = self.elementos[idx]
+            e = self._barra(idx)
             f0 = self._f0(e, w)
             f0s[idx] = f0
             F[self._gdl(e)] -= self._T(e).T @ f0
         for idx, partes in caso.trapecios.items():
             if not partes:
                 continue
-            e = self.elementos[idx]
+            e = self._barra(idx)
             f0 = sum(self._f0_trapecio(e, pico, a) for pico, a in partes)
             f0s[idx] = f0s[idx] + f0 if idx in f0s else f0
             F[self._gdl(e)] -= self._T(e).T @ f0
         Fr = self._C.T @ F
-        for nombre, (fx, fy, mz) in caso.maestros.items():
+        for nombre, fuerzas in caso.maestros.items():
             if nombre not in self._maestro_idx:
                 raise ValueError(f"Diafragma inexistente: {nombre}")
+            fx, fy, mz = _vector(fuerzas, 3, "fuerza en el maestro")
             a, b, c = self._maestro_idx[nombre]
             Fr[a] += fx
             Fr[b] += fy
