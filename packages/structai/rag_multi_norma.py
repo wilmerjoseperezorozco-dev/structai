@@ -40,6 +40,7 @@ import plugins_chat
 import politica_llm
 import alcance_territorial
 import calculo_chat
+import ambito_norma
 import articulos_fijos
 import complementos_nsr10
 import formulas_texto
@@ -736,6 +737,8 @@ def _seleccionar_contexto(question: str, candidatos: list["ChunkResult"], top_k:
     fijos = _con_articulos_fijos(question, propios + reordenados, top_k * 2)
     salida = _articulos_completos(fijos, top_k)
     cupo = complementos_nsr10.MAX_FORMULAS
+    for c in salida:
+        c.contenido = complementos_nsr10.corregir(c.contenido)
     for c in salida:                           # al final: así ningún paso anterior confunde la nota con texto de la norma
         nota = complementos_nsr10.notas(c.norma, c.seccion, c.contenido, cupo)
         c.contenido += nota
@@ -2326,6 +2329,8 @@ def _format_chunk_context(c: ChunkResult) -> str:
     """Antepone una advertencia visible cuando el chunk viene de una norma no vigente según el registro
     (normas_registro.estado_vigencia vía search_knowledge), solo con el respaldo que fija aviso_vigencia()."""
     header = f"[{c.norma} — {c.seccion}]"
+    if caso := ambito_norma.ambito(c.norma, c.seccion):
+        header = f"{header}\n[Ámbito: solo {caso}]"
     aviso = aviso_vigencia(c)
     if aviso:
         header = f"{header}\n{aviso}"
@@ -2386,6 +2391,8 @@ def _generar_respuesta(contexto: str, question: str, system_prompt: Optional[str
         prompt = prompt + referencia_internacional.REGLA_PROMPT
     if "[Aplica a: " in contexto:
         prompt = prompt + "\n\n" + articulos_fijos.REGLA
+    if "[Ámbito: " in contexto:
+        prompt = prompt + "\n\n" + ambito_norma.REGLA
     messages = [
         {"role": "system", "content": prompt},
         {"role": "user", "content": f"CONTEXTO NORMATIVO:\n{contexto}\n\nPREGUNTA: {question}"}

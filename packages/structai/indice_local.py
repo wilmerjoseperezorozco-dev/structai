@@ -351,7 +351,8 @@ PESO_SINONIMO = 0.4
 SINONIMOS_NORMA = ((re.compile(r"\bcuant[ií]as?\b", re.I), "área de refuerzo"),
                    (re.compile(r"\bcolumnas?\b", re.I), "elementos a compresión"),
                    (re.compile(r"\bvigas?\b", re.I), "elementos sometidos a flexión"))
-_NUMERAL = re.compile(r"^(?:NSR-10[^|—]{0,40}\|? ?)?([A-K](?:-[A-Z0-9]+)?(?:\.\d+)+)\s*(?:—|–|-|\|)")
+# «C.23-C.7.12.2.1» (tanques) no es «C.7.12.2.1»: sin el prefijo tapaba al artículo general (#1653)
+_NUMERAL = re.compile(r"^(?:NSR-10[^|—]{0,40}?\|? ?)?(?<![\w.\-])((?:C\.23-)?[A-K](?:-[A-Z0-9]+)?(?:\.\d+)+)\s*(?:—|–|-|\|)")
 _NO_SIMBOLO = {"De", "Es", "La", "Se", "Me", "As", "Al", "El", "En", "No", "Si", "Ha", "Le", "Te", "Un"}   # al empezar la frase
 
 

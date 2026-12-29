@@ -30,8 +30,27 @@ CORRECCIONES = {
         "DMO y DES (C.21.1.4.2). Las demás «medidas por zona» de este resumen no son texto de la norma: no las cites como exigencia.]",
 }
 
+# Fórmulas mal escritas en la base, cotejadas con la página oficial. Se corrigen al leer. Salieron de comparar 362 fragmentos con
+# fórmulas contra la norma (#1653): los números eran los mismos y solo cambiaba el orden, así que ninguna revisión de cifras las veía.
+FORMULAS_MAL = {
+    "T0=0.1*Aa*Fa/(Av*Fv)": "T0=0.1*Av*Fv/(Aa*Fa)",                                                               # A.2.6-6
+    "Lmin = Mo*t/Ap": "Lmin = Mo*Ap/t",                                                                           # E.3.6-1
+    "[a/h − (a/h)²/√((a/h)²+1+(a/h))]": "[a/h − (a/h)²/((a/h) + √(1+(a/h)²))]",                                     # F.4.3.3-74
+}
+
 # numeral → (norma, palabras que deben estar todas en la pregunta, texto)
 AUSENTES: dict[str, tuple[str, tuple[str, ...], str]] = {
+    "B.4.2.1": ("NSR-10 Título B — Cargas", (r"cargas? vivas?", r"viviendas?|residencial(?:es)?|apartamentos?|casas?", r"escaleras?|balcon(?:es)?|cuartos?|\bminim"),
+                "B.4.2.1 (Tabla B.4.2.1-1), uso residencial — balcones 5.0 kN/m²; cuartos privados y sus corredores 1.8 kN/m²; escaleras 3.0 kN/m²."),
+    "B.4.2.1-1": ("NSR-10 Título B — Cargas", (r"cargas? vivas?", r"parqueaderos?|garajes?|estacionamientos?|sotanos?"),
+                  "B.4.2.1 (Tabla B.4.2.1-1), garajes — automóviles de pasajeros 2.5 kN/m²; vehículos de carga de hasta 2000 kg de capacidad 5.0 kN/m²."),
+    "E.3.6.4": ("NSR-10 Título E — Casas de Uno y Dos Pisos", (r"longitud", r"\bmuros?\b", r"\bcasas?\b|\bviviendas?\b|confinad\w+|uno y dos pisos"),
+                "E.3.6.4 — Longitud mínima de muros confinados en cada dirección: Lmín = Mo·Ap/t (m), con Ap en m² y t en mm. Mo (Tabla E.3.6-1) según Aa: "
+                "0.40, 33; 0.35, 30; 0.30, 25; 0.25, 21; 0.20, 17; 0.15, 13; 0.10, 8; 0.05, 4."),
+    "H.3.2.3": ("NSR-10 Título H — Estudios Geotécnicos", (r"sondeos?|perforaciones", r"\bminim|cuantos|numero|profundidad", ),
+                "H.3.2.3 (Tabla H.3.2-1) — Mínimo por unidad de construcción: categoría baja (hasta 3 niveles y 800 kN por columna), 3 sondeos de 6 m; media (4 a 10 "
+                "niveles, 801 a 4000 kN), 4 de 15 m; alta (11 a 20 niveles, 4001 a 8000 kN), 4 de 25 m; especial (más de 20 niveles o de 8000 kN), 5 de "
+                "30 m. Manda la condición más desfavorable (H.3.1.1) y la profundidad se ajusta según H.3.2.5."),
     "B.6.5.11.1.1": ("NSR-10 Título B — Cargas", (r"presion(?:es)? interna|\bri\b", r"volumen|reduccion|\bri\b"),
                      "B.6.5.11.1.1 — Factor de reducción Ri de la presión interna, para edificios parcialmente cerrados de gran volumen sin "
                      "particiones. Aog = área total de aberturas en el cerramiento (m²); Vi = volumen interno sin particiones (m³)."),
@@ -79,6 +98,12 @@ def es_nsr10(norma: str | None, titulo: str = "") -> bool:
     """En la base la NSR-10 aparece como «NSR-10 Título C — …» y, en unas 2000 filas, solo como «C»."""
     n = norma or ""
     return n.startswith(f"NSR-10 Título {titulo}" if titulo else "NSR-10") or (n in set("ABCDEFGHIJK") and titulo in ("", n))
+
+
+def corregir(texto: str) -> str:
+    for mala, buena in FORMULAS_MAL.items():
+        texto = texto.replace(mala, buena)
+    return texto
 
 
 def _sin_espacios(t: str) -> str:

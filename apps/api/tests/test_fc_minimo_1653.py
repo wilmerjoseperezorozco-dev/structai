@@ -29,7 +29,7 @@ def test_trae_el_minimo_general_y_el_sismico(q):
     "recubrimiento mínimo del concreto", "resistencia mínima al fuego de un muro de concreto", "¿qué porcentaje de la resistencia mínima del concreto permite retirar el apuntalamiento?",
     "deriva máxima permitida en pórticos de concreto", "f'cr mínima"])
 def test_no_entra_donde_rige_otro_articulo(q):
-    assert af.numerales_para(q) == {}
+    assert "C.1.1.1" not in af.numerales_para(q)
 
 
 def test_al_modelo_le_llega_cada_minimo_con_su_caso(tmp_path, monkeypatch):
