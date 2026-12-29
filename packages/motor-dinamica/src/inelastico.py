@@ -124,8 +124,11 @@ def elastoplastico(s: SolicitudElastoplastico) -> ValorElastoplastico:
         raise ValueError("Registro demasiado largo para este periodo: la verificación pasaría de "
                          f"{PASOS_MAX} pasos")
     th, uh, fh, (ei, ek, ed, es), inc, umax = _newmark_np(m, c, k, alfa, fy, ag, dt, sub)
-    # Energía histerética: la de deformación menos la recuperable al final (con la rigidez elástica de descarga).
-    eh = es - fh[-1] ** 2 / (2 * k)
+    # Al descargar con la rigidez elástica no vuelve es − f²/2k. De eso, el endurecimiento cinemático guarda ½·H·p² con
+    # H = α·k/(1 − α) y p = u − f/k; solo el resto se disipó: es el ∫ fy·|dp| del deslizador (#1241).
+    p_final = uh[-1] - fh[-1] / k
+    e_end = 0.5 * alfa * k / (1 - alfa) * p_final ** 2
+    eh = es - fh[-1] ** 2 / (2 * k) - e_end
     escala_e = max(abs(ei), ek + ed + abs(es), 1e-300)
     res_e = abs(ek + ed + es - ei) / escala_e
     uref = _diferencia_central(m, c, k, alfa, fy, ag, dt, sub_ref)
@@ -153,6 +156,7 @@ def elastoplastico(s: SolicitudElastoplastico) -> ValorElastoplastico:
         desplazamiento_residual_m=uh[-1] - fh[-1] / k, incursiones_fluencia=inc,
         ductilidad_igual_desplazamiento=R, ductilidad_igual_energia=(R * R + 1) / 2,
         energia=BalanceEnergia(entrada_j=ei, cinetica_j=ek, amortiguamiento_j=ed, deformacion_j=es, histeretica_j=eh,
+                               almacenada_endurecimiento_j=e_end,
                                residuo_relativo=res_e),
         historia=[PuntoHistoriaInelastica(t_s=th[i], u_m=uh[i], fuerza_resistente_n=fh[i])
                   for i in range(0, len(th), paso_h)],

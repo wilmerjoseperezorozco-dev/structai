@@ -1578,6 +1578,7 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
     return mc.MemoriaCalculo(
         motor=MOTOR, proyecto={"nombre": p.nombre, "tipologia": "porticos_concreto_3d", "uso": p.uso, "divipola": p.divipola,
                                "sistema": f"pórticos de concreto resistentes a momentos {p.capacidad}"},
-        datos_entrada=entrada, cargas=cargas, modelacion=model, resultados_analisis=resultados, diseno=diseno, cantidades=cant,
+        datos_entrada=entrada, cargas=cargas, modelacion=model, resultados_analisis=resultados, diseno=diseno,
+        fallas_diseno=list(inf.fallas), cantidades=cant,
         no_verifica=[NO_VERIFICA_VIENTO if (x.startswith("Viento") and vw and vw.get("evaluado")) else x for x in NO_VERIFICA], advertencias=list(inf.advertencias) + [f"NO CUMPLE: {f}" for f in inf.fallas],
         caracteristicas=caract)
