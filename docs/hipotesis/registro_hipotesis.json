@@ -3020,6 +3020,23 @@
    "motor": null,
    "regla": null,
    "nota": "Batería saturada: la mejora máxima posible (2,8 puntos) es menor que el efecto mínimo detectable (3,9). Una corrida por modelo, qwen3.5 sin razonamiento."
+  },
+ {
+   "id": "DVT-BALANCE-INFO-631",
+   "titulo": "La ganancia de agregar una variable sigue una cuenta entre su R² parcial medido y el número de casos (revisión de la teoría A)",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_INFORMACION.md",
+    "scripts/hidro/balance_informacion.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "Con lluvia ensuciada a propósito, la fórmula queda a menos de 0,5 puntos de lo observado en 470 estaciones; corregir el área no cambió el aporte de la lluvia: +0,017 [−0,010; +0,051]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Datos ya usados: no confirma. DVT-REG-B0 deja de apoyar la teoría A, que sigue archivada."
   }
  ],
  "fuentes_sin_hipotesis": {
