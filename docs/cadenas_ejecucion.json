@@ -1,12 +1,12 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1220,
- "funciones": 6288,
+ "modulos": 1225,
+ "funciones": 6311,
  "resolucion": {
-  "externo": 1562,
+  "externo": 1564,
   "import": 618,
-  "local": 1040,
+  "local": 1044,
   "por_nombre": 214
  },
  "cadenas": [
@@ -42654,6 +42654,84 @@
    ]
   },
   {
+   "entrada": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa.py::main",
+   "pasos": 2,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_norma",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa.py::muestra",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "cache",
+      "embeddings"
+     ],
+     "via": "local",
+     "linea": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa.py:184",
+     "norma": true
+    },
+    {
+     "paso": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa.py::escribir",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa.py:185",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa_v2.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa_v2.py::main",
+   "pasos": 2,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_norma",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa_v2.py::muestra",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "cache",
+      "embeddings"
+     ],
+     "via": "local",
+     "linea": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa_v2.py:148",
+     "norma": true
+    },
+    {
+     "paso": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa_v2.py::escribir",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/evaluacion/golden/e3_modelos_locales/hoja_etiquetado_recompensa_v2.py:149",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/evaluacion/golden/e5_grafo/g2_g4_grafo.py",
    "clase": "pipeline",
    "familia": "scripts/evaluacion",
@@ -44489,6 +44567,56 @@
      ],
      "via": "externo",
      "linea": "scripts/evaluacion/golden/e1_enrutador/transcribir_heldout_k6.py:95",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/evaluacion/golden/e3_modelos_locales/analizar_recompensa_268.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/golden/e3_modelos_locales/analizar_recompensa_268.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/evaluacion/golden/e3_modelos_locales/analizar_recompensa_268.py:89",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/evaluacion/golden/e3_modelos_locales/analizar_recompensa_268_v2.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/golden/e3_modelos_locales/analizar_recompensa_268_v2.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/evaluacion/golden/e3_modelos_locales/analizar_recompensa_268_v2.py:113",
      "norma": false
     }
    ]
