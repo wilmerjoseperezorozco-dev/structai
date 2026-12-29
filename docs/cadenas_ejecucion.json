@@ -2,7 +2,7 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1197,
- "funciones": 6112,
+ "funciones": 6121,
  "resolucion": {
   "externo": 1528,
   "import": 564,
@@ -42960,7 +42960,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/licencias.py:139",
+     "linea": "scripts/inventario/licencias.py:183",
      "norma": false
     }
    ]
