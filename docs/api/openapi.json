@@ -64232,6 +64232,7 @@
     "type": "object"
    },
    "contrato_motor__memoria_calculo__Verificacion": {
+    "description": "`demanda` es lo pedido y `capacidad` lo disponible: cumple si demanda ≤ capacidad. En un mínimo, lo pedido es el mínimo.",
     "properties": {
      "capacidad": {
       "title": "Capacidad",
