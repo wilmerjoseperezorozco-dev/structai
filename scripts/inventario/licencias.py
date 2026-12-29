@@ -22,19 +22,63 @@ SALIDA = RAIZ / "docs" / "LICENCIAS_DEPENDENCIAS.md"
 _REQ = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 
 
-def clasificar(licencia: str) -> str:
-    t = licencia.upper()
-    if not t.strip() or t.strip() == "UNKNOWN" or t.startswith("SIN VERIFICAR"):
+# De la más libre a la más restrictiva. «AND» obliga a cumplir las dos; «OR» deja escoger.
+_ORDEN = ("permisiva", "copyleft débil: revisar", "copyleft fuerte: revisar", "copyleft fuerte (red): revisar", "revisar a mano", "sin verificar")
+_PERMISIVA = re.compile(
+    r"(THE )?(MIT(-0)?|0BSD|BSD([- ][234][- ]CLAUSE)?|(NEW|MODIFIED|SIMPLIFIED|3-CLAUSE|2-CLAUSE) BSD|APACHE( SOFTWARE)?([- ]2(\.0)?)?|ISC( LICENSE \(ISCL\))?|"
+    r"PSF(-2\.0)?|PYTHON(-2\.0| SOFTWARE FOUNDATION)?|HPND|HISTORICAL PERMISSION NOTICE AND DISCLAIMER \(HPND\)|(THE )?UNLICENSE( \(UNLICENSE\))?|"
+    r"CC0(-1\.0)?|ZLIB|BLUEOAK-1\.0\.0)( LICENSE)?(,? (VERSION )?2(\.0)?)?")
+
+
+def _atomo(licencia: str) -> str:
+    """Una sola licencia, sin operadores. Lo que no se reconoce completo se revisa a mano: «NOT MIT» no es MIT (#997)."""
+    t = " ".join(licencia.upper().split())
+    if not t or t == "UNKNOWN" or t.startswith("SIN VERIFICAR"):
         return "sin verificar"
+    if "LICENSEREF" in t or t.startswith("NOT "):
+        return "revisar a mano"
     if "AGPL" in t:
         return "copyleft fuerte (red): revisar"
     if "LGPL" in t or "MPL" in t or "EPL" in t:
         return "copyleft débil: revisar"
     if re.search(r"\bGPL", t) or "GNU GENERAL" in t:
         return "copyleft fuerte: revisar"
-    if any(k in t for k in ("MIT", "BSD", "APACHE", "ISC", "PSF", "PYTHON SOFTWARE", "HPND", "UNLICENSE", "0BSD", "CC0", "ZLIB", "BLUEOAK")):
-        return "permisiva"
-    return "revisar a mano"
+    return "permisiva" if _PERMISIVA.fullmatch(t) else "revisar a mano"
+
+
+def _partir(expresion: str, operador: str) -> List[str]:
+    """Corta por el operador solo fuera de paréntesis."""
+    partes, nivel, inicio = [], 0, 0
+    for m in re.finditer(rf"[()]|{operador}", expresion):
+        if m.group() in "()":
+            nivel += 1 if m.group() == "(" else -1
+        elif nivel == 0:
+            partes.append(expresion[inicio:m.start()].strip())
+            inicio = m.end()
+    return partes + [expresion[inicio:].strip()]
+
+
+def _entre_parentesis(t: str) -> bool:
+    if not (t.startswith("(") and t.endswith(")")):
+        return False
+    nivel = 0
+    for i, c in enumerate(t):
+        nivel += (c == "(") - (c == ")")
+        if nivel == 0:
+            return i == len(t) - 1
+    return False
+
+
+def clasificar(licencia: str) -> str:
+    """Interpreta AND, OR, WITH y paréntesis de una expresión SPDX (#997). Varias licencias separadas por «;» van como AND."""
+    t = licencia.strip()
+    while _entre_parentesis(t):
+        t = t[1:-1].strip()
+    for operador, escoger in ((";", max), (r"\bOR\b", min), (r"\bAND\b", max)):       # de menor a mayor precedencia
+        partes = _partir(t, operador)
+        if len(partes) > 1:
+            return escoger((clasificar(p) if p else "revisar a mano" for p in partes), key=_ORDEN.index)
+    return _atomo(_partir(t, r"\bWITH\b")[0])            # una excepción solo agrega permisos: no cambia la clase
 
 
 def leer_requirements(ruta: Path) -> List[str]:
@@ -76,7 +120,7 @@ def licencia_npm(nombre: str) -> Optional[str]:
 def recolectar() -> List[Dict[str, str]]:
     filas: List[Dict[str, str]] = []
     vistos = set()
-    fuentes = [("apps/api", RAIZ / "apps" / "api" / "requirements.txt")] + \
+    fuentes = [("apps/api", RAIZ / "apps" / "api" / n) for n in ("requirements.txt", "requirements-dev.txt")] + \
               [(f"packages/{p.parent.name}", p) for p in sorted((RAIZ / "packages").glob("*/requirements.txt"))]
     for origen, ruta in fuentes:
         for n in leer_requirements(ruta):

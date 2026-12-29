@@ -100,3 +100,24 @@ def test_contrato_arrugamiento():
         arrugamiento_perfil_c(sin, 5.0, 75.0, 1.0, apoyo="sujeta", carga="una_aleta", posicion="extremo")
     with pytest.raises(ValueError, match="voladizo"):
         arrugamiento_perfil_c(pf, 5.0, 75.0, 3.0, apoyo="sujeta", carga="dos_aletas", posicion="extremo", Lo_mm=150.0)
+
+
+def test_voladizo_no_supera_la_carga_interior_902():
+    """F.4.3.3.4.1: Pnc no puede superar el valor de carga interior sobre una aleta."""
+    topados = 0
+    for h in (60.0, 100.0, 200.0):
+        for t in (1.5, 2.0, 3.0):
+            for N in (19.0, 50.0, 100.0):
+                ext, inte = (coeficientes_tabla("sujeta", "rigidizada", "una_aleta", p) for p in ("extremo", "interior"))
+                if N / h > 2:
+                    continue
+                r = arrugamiento_alma(h, t, 340.0, N, 2.0, ext, Lo=h * 1.5, coef_interior=inte)
+                base, tope = (arrugamiento_alma(h, t, 340.0, N, 2.0, c).Pn for c in (ext, inte))
+                assert base - 1e-9 <= r.Pn <= max(tope, base) + 1e-9
+                topados += r.alfa < alfa_voladizo(h * 1.5, h, t) - 1e-9
+    # fuera de la fila interior (R/t > 5) el tope no se puede calcular: no se toma el aumento
+    ext, inte = (coeficientes_tabla("sujeta", "rigidizada", "una_aleta", p) for p in ("extremo", "interior"))
+    assert arrugamiento_alma(100.0, 1.5, 340.0, 50.0, 9.0, ext, Lo=150.0, coef_interior=inte).alfa == 1.0
+    with pytest.raises(ValueError, match="interior"):
+        arrugamiento_alma(100.0, 1.5, 340.0, 50.0, 2.0, ext, Lo=150.0)
+    assert topados == 14

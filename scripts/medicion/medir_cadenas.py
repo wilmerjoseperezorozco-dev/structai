@@ -50,7 +50,7 @@ def preparar_api():
         os.environ[k] = v
     api = RAIZ / "apps" / "api"
     sys.path.insert(0, str(api))
-    sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+    sys.path.insert(0, str(RAIZ / "packages" / "structai"))
     import main  # noqa: E402
     if os.environ["SUPABASE_URL"] != ENTORNO_PRUEBA["SUPABASE_URL"]:
         raise RuntimeError("SUPABASE_URL no es la de prueba: se aborta para no tocar producción")

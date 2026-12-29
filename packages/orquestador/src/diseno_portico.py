@@ -27,15 +27,19 @@ import numpy as np
 
 import importlib
 
+from .constantes import GAMMA_CONCRETO_KN_M3
+from .validacion_entradas import exigir_magnitudes_finitas, exigir_positivos
 from .cargador import cargar_motor, modulo_a4, modulo_cortante_basal, motor_apu_cantidades, motor_concreto_viga
 from .diseno_inverso import FC_MPA_POR_CALIDAD, ORDEN_CAPACIDAD
 from . import grilla_vectorizada as _gv
+from . import segundo_orden as _so
 from . import sismo_portico as _sp
 
 _cant = motor_apu_cantidades()
 _viga = motor_concreto_viga()
 cargar_motor("motor-concreto", "motor_concreto")
 _dv = importlib.import_module("motor_concreto.diseno_viga")
+_cc = importlib.import_module("motor_concreto.cantidades_costo")
 cargar_motor("motor-analisis", "motor_analisis")
 _pt = importlib.import_module("motor_analisis.portico")
 _cb = importlib.import_module("motor_analisis.combinaciones")
@@ -44,7 +48,7 @@ _sp_cb = modulo_cortante_basal()
 
 FACTOR_I_VIGA = 0.35
 FACTOR_I_COLUMNA = 0.70
-PESO_UNIT_KN_M3 = 24.0
+PESO_UNIT_KN_M3 = GAMMA_CONCRETO_KN_M3   # B.3.2 (#463)
 BASES_MM = tuple(range(200, 551, 50))
 ALTURAS_MM = tuple(range(300, 901, 50))
 DERIVA_MAX = 0.010                              # Tabla A.6.4-1, concreto reforzado
@@ -67,10 +71,36 @@ class ProyectoPortico:
     capacidad: Optional[str] = None             # solo puede subir la mínima de la zona; sin municipio es obligatoria
     perfil_suelo: Optional[str] = None          # "A".."E": si se da, E se DERIVA del espectro (A.4.3) y se verifica la deriva (A.6.4)
     grupo_uso: str = "I"                        # I, II, III, IV (Tabla A.2.5-1)
+    deposito_o_bodega: Optional[bool] = None    # #709: True suma 0,25·L al peso sísmico; None = no declarado (se avisa)
     aa: Optional[float] = None                  # opcionales: reemplazan a los del Apéndice A-4
     av: Optional[float] = None
     factor_deriva_fisurada: float = 1.0         # 0,7 solo si se quiere usar el permiso de A.6.4.1.1 (por defecto conservador)
     preseleccion: Optional[int] = None          # None = diseño exacto de todas; K = recorrer por proxy hasta reunir K diseños factibles
+    factor_precio_barra_grande: float = 1.0     # #460 F4: multiplica el precio del acero longitudinal de #9 en adelante
+    empalme_mecanico_columnas: bool = False    # #1300: en DES, empalme mecánico tipo 2 (C.21.1.6) donde el traslapo no cabe en la mitad central
+    traslapo_columnas: bool = True              # #460: un traslapo clase B en tracción por barra y por piso en el costo (por defecto desde la decisión de Wilmer, 2026-12-04)
+    mano_obra_acero: Optional[object] = None    # #528 F1: motor-apu `ManoObraAcero` (destajo COP/kg o jornal kg/día) sumada a la cuadrilla por ml; None = solo la cuadrilla por ml
+    items_obra: Optional[object] = None         # #528 F2: motor-apu `ItemsObra` (formaleta m², concreto m³, acero kg); None = cuadrilla por ml
+
+    def __post_init__(self):
+        # #1048: antes no se validaba nada aquí; un NaN o un True llegaban al análisis y salían como "sin sección factible"
+        exigir_magnitudes_finitas(self)
+        if not self.luces_m or not self.alturas_piso_m:
+            raise ValueError("Se necesita al menos un vano y un piso")
+        exigir_positivos(self, "luces_m", "alturas_piso_m", "columna_mm", "fy_mpa", "recubrimiento_mm",
+                         "factor_precio_barra_grande", "aa", "av")
+        exigir_positivos(self, "carga_muerta_kn_m", "carga_viva_kn_m", incluir_cero=True)
+        if self.deposito_o_bodega is not None and not isinstance(self.deposito_o_bodega, bool):
+            raise ValueError("deposito_o_bodega es True, False o None (no declarado)")
+        if len(self.columna_mm) != 2:
+            raise ValueError("columna_mm = (c1, c2)")
+        if self.fuerzas_laterales_kn is not None and len(self.fuerzas_laterales_kn) != len(self.alturas_piso_m):
+            raise ValueError("fuerzas_laterales_kn debe tener un valor por nivel (uno por piso)")
+        if not 0 < self.factor_deriva_fisurada <= 1.0:
+            raise ValueError("factor_deriva_fisurada en (0, 1] (0,7 = permiso de A.6.4.1.1)")
+        if self.preseleccion is not None and (isinstance(self.preseleccion, bool) or not isinstance(self.preseleccion, int)
+                                              or self.preseleccion < 1):
+            raise ValueError("preseleccion debe ser un entero ≥ 1 o None")
 
 
 @dataclass(frozen=True)
@@ -99,10 +129,11 @@ class InformePortico:
 
 SUPUESTOS = (
     "Una sola sección para todas las vigas, diseñada con la peor demanda de cualquier viga (conservador).",
+    "El caso D suma el peso propio de vigas y columnas; el de cada columna entra completo en su cabeza (conservador en la carga axial).",
     "Columnas dadas, no diseñadas; sin columna fuerte-viga débil (C.21.6.2) ni nudos (C.21.7).",
     "Inercias agrietadas viga 0,35·Ig y columna 0,70·Ig (C.10.10.4.1 verificado en el corpus). Ec = 4700√f'c (C.8.5.1).",
-    "Con perfil_suelo, E se deriva del espectro NSR-10 (Fa/Fv, Sa, Ta, Vs=Sa·W, Cvx, R=R0 de la Tabla A.3-3 con φ=1): estructura regular y redundante, sin torsión, sin P-Delta, peso sísmico = muerta + peso propio (sin viva), T = Ta. Sin perfil_suelo, E llega como dato (ya reducida por R).",
-    "Deriva (A.6.4, 1,0 % hp) con las mismas inercias agrietadas, Fs sin dividir por R (I=1 permitido por A.6.2.1.2), en el centro de masa; sin torsión ni P-Delta. Solo se verifica si E se deriva del espectro.",
+    "Con perfil_suelo, E se deriva del espectro NSR-10 (Fa/Fv, Sa, Ta, Vs=Sa·W, Cvx, R=R0 de la Tabla A.3-3 con φ=1): estructura regular y redundante, sin torsión, sin P-Delta, peso sísmico = muerta + peso propio (+ 0,25·L solo en depósitos o bodegas, #709), T = Ta. Sin perfil_suelo, E llega como dato (ya reducida por R).",
+    "Deriva (A.6.4, 1,0 % hp) con las mismas inercias agrietadas, Fs sin dividir por R (I=1 permitido por A.6.2.1.2), en el centro de masa; sin torsión y sin P-Delta en la deriva. Solo se verifica si E se deriva del espectro.",
     "Refuerzo longitudinal continuo en toda la luz, una capa por cara, mismo diámetro arriba y abajo; sin empalmes ni anclajes.",
     "Cortante por capacidad: φ = 0,75 verificado (C.9.3.2.3); DES con Mpr = 1,25·fy (notación C.2) y DMO con Mn (C.21.3.3 (a)/(b)) verificados en el corpus.",
     "Costo directo APU de las vigas (Barranquilla 2026); estribos modelados con separación equivalente por conteo.",
@@ -162,8 +193,10 @@ def _modelo(p: ProyectoPortico, b: float, h: float):
 
 def _analizar(p: ProyectoPortico, b: float, h: float, fuerzas=None):
     modelo, vigas, w_pp, nid, nx, ny = _modelo(p, b, h)
+    w_col = _sp.pesos_columna_kn(p.alturas_piso_m, [p.columna_mm] * (ny - 1))
     casos = {
-        "D": _pt.Caso("D", uniformes={k: p.carga_muerta_kn_m + w_pp for k in vigas}),
+        "D": _pt.Caso("D", uniformes={k: p.carga_muerta_kn_m + w_pp for k in vigas},
+                      nodales={nid(i, j + 1): (0.0, -w, 0.0) for j, w in enumerate(w_col) for i in range(nx)}),
         "L": _pt.Caso("L", uniformes={k: p.carga_viva_kn_m for k in vigas}),
     }
     laterales = fuerzas if fuerzas is not None else p.fuerzas_laterales_kn
@@ -179,7 +212,24 @@ def _analizar(p: ProyectoPortico, b: float, h: float, fuerzas=None):
     return modelo, vigas, res, w_pp
 
 
-def _demanda(p: ProyectoPortico, modelo, vigas, res, w_pp, h: float):
+def _combinaciones_con_delta(delta_s: float) -> dict:
+    """Las de B.2.4 con el sismo multiplicado por δs."""
+    if delta_s == 1.0:
+        return _cb.COMBINACIONES_NSR10
+    return {n: {c: f * delta_s if c == "E" else f for c, f in fs.items()} for n, fs in _cb.COMBINACIONES_NSR10.items()}
+
+
+def _q_escalar(p: ProyectoPortico, res, fuerzas, nid, nx: int, ny: int) -> list[float]:
+    """Q de cada entrepiso con las fuerzas de columna del análisis escalar (independiente de la ruta vectorizada)."""
+    if "E" not in res:
+        return [0.0] * (ny - 1)
+    grav = [sum(1.2 * res["D"].f_extremos[j * nx + i][0] + res["L"].f_extremos[j * nx + i][0] for i in range(nx)) for j in range(ny - 1)]
+    return list(_so.q_entrepisos(grav, fuerzas, _ux_niveles(res, nid, nx, ny), p.alturas_piso_m))
+
+
+def _demanda(p: ProyectoPortico, modelo, vigas, res, w_pp, h: float, delta_s: float = 1.0):
+    """delta_s: magnificador de segundo orden de las fuerzas laterales (C.10.10.7.1, A.6.2.3.2)."""
+    combos = _combinaciones_con_delta(delta_s)
     c1 = p.columna_mm[0] / 1000
     m_neg = m_pos_ap = m_pos_vano = v_max = v_grav = v_centro = 0.0
     ln_min, w_grav, gob = math.inf, 0.0, None
@@ -187,7 +237,7 @@ def _demanda(p: ProyectoPortico, modelo, vigas, res, w_pp, h: float):
         L = modelo.longitud(modelo.elementos[k])
         xi, xf = c1 / 2, L - c1 / 2
         x2h = (c1 / 2 + 2 * h / 1000, L - c1 / 2 - 2 * h / 1000)
-        env = _cb.envolvente(modelo, res, k, posiciones_extra=(xi, xf, *x2h))
+        env = _cb.envolvente(modelo, res, k, combos, posiciones_extra=(xi, xf, *x2h))
         ln_min = min(ln_min, L - c1)
         for x in (xi, xf):
             e = env.en(x)
@@ -216,13 +266,33 @@ def _costo_nivel(p: ProyectoPortico, d) -> float:
     for L in p.luces_m:
         ln_mm = L * 1000 - c1_mm
         n_est = max(2, _dv.contar_estribos(ln_mm, d.h, d.s_conf, d.s_centro, d.nivel != "DMI"))
+        # ganchos suplementarios de soporte lateral (DES C.21.5.3.3 y DMO C.21.3.4.7, #476, #504): por estribo de confinamiento de este vano
+        l_gan = (d.ganchos_por_estribo * _dv.contar_estribos_confinamiento(ln_mm, d.h, d.s_conf)
+                 * _cc.longitud_gancho_m(d.h, p.recubrimiento_mm, d.estribo_dia)) if d.ganchos_por_estribo else 0.0
         geo = _cant.GeometriaElementoConcreto(
             tipo=_cant.TipoElementoConcreto.VIGA, base_m=d.b / 1000, altura_m=d.h / 1000, longitud_m=L,
             recubrimiento_m=p.recubrimiento_mm / 1000,
             refuerzo_longitudinal=_cant.RefuerzoLongitudinal(d.n_sup + d.n_inf, d.dia),
-            estribos=_cant.Estribos(d.estribo_dia, L / (n_est - 1)))   # separación equivalente: mismo conteo de estribos
-        total += _cant.calcular_apu_dinamico(geo, calidad_concreto=p.calidad_concreto, run_montecarlo=False).costo_directo
+            estribos=_cant.Estribos(d.estribo_dia, L / (n_est - 1), longitud_ganchos_m=l_gan))   # separación equivalente
+        total += _cant.calcular_apu_dinamico(geo, calidad_concreto=p.calidad_concreto, run_montecarlo=False,
+                                             mano_obra_acero=p.mano_obra_acero, items_obra=p.items_obra).costo_directo
     return total
+
+
+def viva_sismica_kn_m(p) -> float:
+    """Carga viva que entra en la masa sísmica (#709): 0,25·L en depósitos o bodegas; 0 en los demás usos."""
+    return _sp.FRACCION_VIVA_BODEGA * p.carga_viva_kn_m if p.deposito_o_bodega else 0.0
+
+
+def supuesto_bodega(deposito_o_bodega: Optional[bool]) -> str:
+    if deposito_o_bodega:
+        return ("Depósito o bodega declarado: el peso sísmico suma el 25 % de la carga viva en todos los niveles "
+                "(NSR-10 Título A, definición de M).")
+    if deposito_o_bodega is None:
+        return ("Uso como depósito o bodega NO declarado: el peso sísmico no incluye carga viva. Si la edificación es un "
+                "depósito o bodega, la NSR-10 (definición de M, Título A) exige sumar el 25 % de la masa que causa la carga "
+                "viva: declare deposito_o_bodega.")
+    return "No es depósito ni bodega (declarado): el peso sísmico no incluye carga viva."
 
 
 def _ctx_sismico(p: ProyectoPortico, cap: str, info: Optional[dict]):
@@ -237,8 +307,10 @@ def _ctx_sismico(p: ProyectoPortico, cap: str, info: Optional[dict]):
 
 def _basal_escalar(p: ProyectoPortico, ctx, b: float, h: float):
     nx = len(p.luces_m) + 1
-    pesos = tuple(float(x) for x in _sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b, h))
-    return _sp.fuerzas_escalar(ctx, pesos, _sp.alturas_nivel_m(p.alturas_piso_m)), pesos
+    pesos = tuple(float(x) for x in _sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b, h,
+                                                       viva_sismica_kn_m(p)))
+    base = _sp.peso_base_kn(p.alturas_piso_m[0], nx, p.columna_mm)
+    return _sp.fuerzas_escalar(ctx, pesos, _sp.alturas_nivel_m(p.alturas_piso_m), base), pesos
 
 
 def _ux_niveles(res, nid, nx: int, ny: int) -> list[float]:
@@ -261,7 +333,8 @@ def _precios_relativos(p: ProyectoPortico) -> float:
         geo = _cant.GeometriaElementoConcreto(
             tipo=_cant.TipoElementoConcreto.VIGA, base_m=b, altura_m=h, longitud_m=L, recubrimiento_m=p.recubrimiento_mm / 1000,
             refuerzo_longitudinal=_cant.RefuerzoLongitudinal(n, "5"), estribos=_cant.Estribos("3", 0.15))
-        return _cant.calcular_apu_dinamico(geo, calidad_concreto=p.calidad_concreto, run_montecarlo=False).costo_directo
+        return _cant.calcular_apu_dinamico(geo, calidad_concreto=p.calidad_concreto, run_montecarlo=False,
+                                           mano_obra_acero=p.mano_obra_acero, items_obra=p.items_obra).costo_directo
 
     base = costo(0.30, 0.50, 4)
     d_conc = (costo(0.30, 0.60, 4) - base) / (0.30 * 0.10)          # costo por m² de sección de concreto
@@ -296,16 +369,18 @@ def _lote_vectorizado(p: ProyectoPortico, ctx, b_all: np.ndarray, h_all: np.ndar
     pesos = fuerzas = None
     r_deriva = 1.0
     if ctx is not None:
-        pesos = _sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b_all, h_all)
+        pesos = _sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b_all, h_all,
+                                   viva_sismica_kn_m(p))
         par = _sp.parametros_espectro(ctx, alt_niv)
-        fuerzas = _sp.fuerzas_vectorizadas(par, pesos, alt_niv)
+        fuerzas = _sp.fuerzas_vectorizadas(par, pesos, alt_niv, _sp.peso_base_kn(p.alturas_piso_m[0], nx, p.columna_mm))
         r_deriva = par["r"] * par["sa_deriva"] / par["sa"]
     elif p.fuerzas_laterales_kn:
         fuerzas = np.broadcast_to(np.asarray(p.fuerzas_laterales_kn, dtype=float), (N, n_lev)).copy()
     lote = _gv.analizar_lote(tpl, b_mm=b_all, h_mm=h_all, Ec=Ec, factor_i_viga=FACTOR_I_VIGA, carga_muerta=p.carga_muerta_kn_m,
                              carga_viva=p.carga_viva_kn_m, peso_unit=PESO_UNIT_KN_M3, c1_m=p.columna_mm[0] / 1000,
                              fuerzas_e=fuerzas, alturas_piso_m=p.alturas_piso_m, combinaciones=_cb.COMBINACIONES_NSR10,
-                             r_deriva=r_deriva, nx=nx, pesos=pesos, con_columnas=con_columnas)
+                             r_deriva=r_deriva, nx=nx, pesos=pesos, con_columnas=con_columnas,
+                             pesos_columna=_sp.pesos_columna_kn(p.alturas_piso_m, [p.columna_mm] * n_lev))
     return lote, tpl, nid, nx, ny, pesos, fuerzas
 
 
@@ -318,6 +393,7 @@ def diseno_portico(p: ProyectoPortico, top: int = 5, *, grilla: Optional[tuple] 
     if p.calidad_concreto not in FC_MPA_POR_CALIDAD:
         raise ValueError(f"calidad_concreto '{p.calidad_concreto}' no soportada: {sorted(FC_MPA_POR_CALIDAD)}")
     cap, info = _capacidad(p)
+    _viga.verificar_fc_capacidad(FC_MPA_POR_CALIDAD[p.calidad_concreto], cap)   # C.21.1.4.2 (#474)
     ctx = _ctx_sismico(p, cap, info)
     mat = _viga.Materiales(fc=FC_MPA_POR_CALIDAD[p.calidad_concreto], fy=p.fy_mpa, fyt=p.fy_mpa)
     bases, alturas = grilla if grilla is not None else (BASES_MM, ALTURAS_MM)
@@ -335,6 +411,7 @@ def diseno_portico(p: ProyectoPortico, top: int = 5, *, grilla: Optional[tuple] 
     ok = np.ones(N, dtype=bool)
     if ctx is not None:
         ok &= lote.deriva_max * p.factor_deriva_fisurada <= DERIVA_MAX
+    ok &= lote.q_max <= _so.Q_MAX                      # C.10.10.7.3: con Q > 1/3 haría falta un análisis de segundo orden
     n_deriva = int(ok.sum())
     idx = np.flatnonzero(ok)
 
@@ -375,7 +452,8 @@ def diseno_portico(p: ProyectoPortico, top: int = 5, *, grilla: Optional[tuple] 
             cbz, pesos_o = _basal_escalar(p, ctx, o.b, o.h)
             fuerzas_o = cbz.fuerzas_diseno_kn
         modelo, vigas, res, w_pp = _analizar(p, o.b, o.h, fuerzas_o)
-        dem_s, gob = _demanda(p, modelo, vigas, res, w_pp, o.h)
+        ds = _so.delta_s(max(_q_escalar(p, res, fuerzas_o, nid, nx, ny)))
+        dem_s, gob = _demanda(p, modelo, vigas, res, w_pp, o.h, ds)
         e = gob["env"]
         gobernante = {"x": e.x.tolist(), "M_max": e.M_max.tolist(), "M_min": e.M_min.tolist(), "V_max": e.V_max.tolist(),
                       "V_min": e.V_min.tolist(), "combo_M_max": e.combo_M_max, "combo_M_min": e.combo_M_min, "combo_V": e.combo_V}
@@ -389,7 +467,8 @@ def diseno_portico(p: ProyectoPortico, top: int = 5, *, grilla: Optional[tuple] 
             "t_vectorizado_s": round(t1 - t0, 4), "t_diseno_costo_s": round(t2 - t1, 4),
             "paridad_escalar_max_dif_rel": paridad, "preseleccion": p.preseleccion}
     return InformePortico(cap, info, candidatos[0] if candidatos else None, tuple(candidatos[:top]), N, len(candidatos),
-                          gobernante, SUPUESTOS, basal, diag)
+                          gobernante, SUPUESTOS + ((supuesto_bodega(p.deposito_o_bodega),) if ctx is not None else ()),
+                          basal, diag)
 
 
 def resumen(i: InformePortico) -> str:

@@ -7,10 +7,14 @@ import pytest
 from src.muro_contencion import GeometriaMuro, Relleno, SueloApoyo
 from src.muro_contencion_estructural import disenar_estructura
 from src.muro_pantalla import acciones_pantalla, disenar_bandeja
-from src.viga import Materiales
+from src.viga import GAMMA_CONCRETO_REFORZADO_KN_M3, Materiales
 
 M = Materiales(28.0, 420.0)
 R = Relleno(18.0, 30.0)
+# γc de B.3.2 (#463). Muro base 3,0/0,5/0,3/0,6/1,6: 2,15 m³/m de concreto y 86,4 kN/m de relleno; con γc = 24 daba
+# ΣV = 138 y Mr = 200,58.
+GC = GAMMA_CONCRETO_REFORZADO_KN_M3
+V0, MR0 = 2.15 * GC + 86.4, 2.2375 * GC + 146.88
 S = SueloApoyo(30.0, 200.0)
 G0 = GeometriaMuro(3.0, 0.5, 0.3, 0.3, 0.6, 2.6)
 GB = GeometriaMuro(3.0, 0.5, 0.3, 0.3, 0.6, 2.6, bandeja_y=1.2, bandeja_vuelo=0.8, bandeja_esp=0.2)
@@ -41,25 +45,25 @@ def test_la_bandeja_no_alivia_por_encima_de_ella():
 
 
 def test_losa_de_la_bandeja_a_mano():
-    # z_t = 3 - 1.2 - 0.2 = 1.6; wu = 1.2 (18·1.6 + 24·0.2) = 40.32 kN/m²; Mu = wu·0.8²/2 = 12.90
+    # z_t = 3 - 1.2 - 0.2 = 1.6; wu = 1.2 (18·1.6 + γc·0.2) (40,32 con γc = 24); Mu = wu·0.8²/2
     f = disenar_bandeja(GB, R, M)
-    assert f.mu_knm_m == pytest.approx(40.32 * 0.64 / 2, rel=1e-9)
+    assert f.mu_knm_m == pytest.approx(1.2 * (18 * 1.6 + GC * 0.2) * 0.64 / 2, rel=1e-9)
     assert disenar_bandeja(G0, R, M) is None
 
 
 def test_sismo_en_la_pantalla_a_mano():
     kh = 0.2
     dp = 0.5 * 18.0 * (_kae(30.0, kh) - 1.0 / 3.0) * 9.0
-    esperado = 1.6 * 27.0 + 1.4 * (1.8 * dp + kh * 24.0 * 0.3 * 3.0 * 1.5)
+    esperado = 1.6 * 27.0 + 1.4 * (1.8 * dp + kh * GC * 0.3 * 3.0 * 1.5)
     mu, vu = acciones_pantalla(G0, R, 0.0, kh)
     assert mu == pytest.approx(esperado, rel=5e-4)
-    assert vu == pytest.approx(1.6 * 27.0 + 1.4 * (dp + kh * 24.0 * 0.3 * 3.0), rel=5e-4)
+    assert vu == pytest.approx(1.6 * 27.0 + 1.4 * (dp + kh * GC * 0.3 * 3.0), rel=5e-4)
 
 
 def test_dentellon_diseno_a_mano():
     g = GeometriaMuro(3.0, 0.5, 0.3, 0.3, 0.6, 1.6, dentellon_prof=0.4, dentellon_ancho=0.4)
     d = disenar_estructura(g, R, S, M)
-    fk = 1.6 * 36.75 - (138.0 + 0.4 * 0.4 * 24.0) * math.tan(math.radians(20.0))
+    fk = 1.6 * 36.75 - (V0 + 0.4 * 0.4 * GC) * math.tan(math.radians(20.0))
     assert d.dentellon.vu_kn_m == pytest.approx(fk, rel=1e-6)
     assert d.dentellon.mu_knm_m == pytest.approx(fk * 0.2, rel=1e-6)
 

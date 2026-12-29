@@ -1,0 +1,139 @@
+{
+  "fuente": "SECOP II, contratos electrónicos (datos.gov.co jbjy-vk9h), consulta pública",
+  "consultado": "2026-11-29",
+  "filtro": {
+    "fecha_de_firma_desde": "2026-08-10",
+    "departamentos": [
+      "Valle del Cauca",
+      "Risaralda",
+      "Quindío",
+      "Caldas",
+      "Chocó"
+    ],
+    "objeto_contiene_alguna": [
+      "DEMOLI",
+      "ESCOMBR",
+      "RCD",
+      "RESIDUOS DE CONSTRUCCI"
+    ]
+  },
+  "privacidad": "sin nombre ni documento de proveedor; el objeto del contrato no se publica",
+  "contratos": 89,
+  "filas_duplicadas_descartadas": 0,
+  "valor_por_departamento_cop": {
+    "Caldas": {
+      "n": 23,
+      "min": 9734096.0,
+      "mediana": 220000060.0,
+      "max": 5500000000.0,
+      "suma": 16843843220.12
+    },
+    "Chocó": {
+      "n": 2,
+      "min": 449611250.0,
+      "mediana": 809785825.0,
+      "max": 1169960400.0,
+      "suma": 1619571650.0
+    },
+    "Quindío": {
+      "n": 14,
+      "min": 4600000.0,
+      "mediana": 25865475.0,
+      "max": 1000000000.0,
+      "suma": 3393068189.94
+    },
+    "Risaralda": {
+      "n": 17,
+      "min": 16800000.0,
+      "mediana": 500000000.0,
+      "max": 8000000000.0,
+      "suma": 25890299991.0
+    },
+    "Valle del Cauca": {
+      "n": 33,
+      "min": 4500000.0,
+      "mediana": 294799207.26,
+      "max": 7999950000.0,
+      "suma": 31458136749.75
+    }
+  },
+  "valor_total_cop": {
+    "n": 89,
+    "min": 4500000.0,
+    "mediana": 294799207.26,
+    "max": 8000000000.0,
+    "suma": 79204919800.81
+  },
+  "valor_por_actividad_cop": {
+    "alquiler_maquinaria": {
+      "n": 18,
+      "min": 25000000.0,
+      "mediana": 757841408.75,
+      "max": 8000000000.0,
+      "suma": 26704018329.29
+    },
+    "apoyo_profesional": {
+      "n": 7,
+      "min": 4500000.0,
+      "mediana": 16999992.0,
+      "max": 352974468.0,
+      "suma": 465505410.0
+    },
+    "aprovechamiento": {
+      "n": 3,
+      "min": 1001000000.0,
+      "mediana": 1075069800.0,
+      "max": 5169150000.0,
+      "suma": 7245219800.0
+    },
+    "demolicion": {
+      "n": 28,
+      "min": 32208652.12,
+      "mediana": 324377486.32,
+      "max": 5500000000.0,
+      "suma": 27901372404.82
+    },
+    "gestion_rcd": {
+      "n": 22,
+      "min": 4600000.0,
+      "mediana": 175000000.0,
+      "max": 7999950000.0,
+      "suma": 14024150091.8
+    },
+    "no_relacionado": {
+      "n": 11,
+      "min": 5000000.0,
+      "mediana": 50000000.0,
+      "max": 1579746154.0,
+      "suma": 2864653764.9
+    }
+  },
+  "reglas_actividad": {
+    "no_relacionado": "SUMINISTRO DE COMBUSTIBLE|REDUCTORES|VALLAS|REPUESTOS|PODA|ROCER|SENSIBILIZACI|ADQUISICI[OÓ]N DE PREDIO|VERTIMIENTO",
+    "apoyo_profesional": "SERVICIOS PROFESIONALES|APOYO A LA GESTI|INFORMES T[EÉ]CNICOS|INTERVENTOR",
+    "aprovechamiento": "APROVECHAMIENTO|TRANSFORMACI|SEPARACI|CLASIFICACI|PUNTO LIMPIO",
+    "alquiler_maquinaria": "ALQUILER|MAQUINARIA",
+    "demolicion": "DEMOLI",
+    "gestion_rcd": "ESCOMBR|RCD|RESIDUOS DE CONSTRUCCI"
+  },
+  "por_orden": {
+    "Nacional": 4,
+    "Territorial": 85
+  },
+  "por_modalidad": {
+    "Contratación directa": 78,
+    "Mínima cuantía": 3,
+    "Selección Abreviada de Menor Cuantía": 2,
+    "Contratación régimen especial (con ofertas)": 2,
+    "Licitación pública Obra Publica": 1,
+    "Contratación régimen especial": 1,
+    "Concurso de méritos abierto": 1,
+    "Contratación Directa (con ofertas)": 1
+  },
+  "objeto_menciona_emergencia_o_sismo": 65,
+  "objeto_menciona_asbesto_o_fibrocemento": 0,
+  "objeto_monto_agotable_o_precios_unitarios": 9,
+  "objeto_mixto_con_obra_nueva_o_reparacion": 3,
+  "valores_unitarios_declarados": [],
+  "advertencia": "El valor del contrato suele incluir actividades distintas de la demolición (obra nueva, transporte, interventoría). El valor unitario es valor total / cantidad declarada en el objeto: es una cota superior del costo de demoler, no un precio de demolición."
+}

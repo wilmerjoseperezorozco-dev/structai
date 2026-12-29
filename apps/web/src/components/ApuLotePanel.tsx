@@ -34,7 +34,7 @@ export default function ApuLotePanel() {
     setEstado({ fase: "descargando" });
     try {
       const blob = await descargarPlantillaAPU();
-      descargarBlob(blob, "plantilla_apu_construdata.xlsx");
+      descargarBlob(blob, "plantilla_apu_structai.xlsx");
       setEstado({ fase: "idle" });
     } catch (e: unknown) {
       setEstado({ fase: "error", mensaje: e instanceof Error ? e.message : "Error descargando plantilla" });
@@ -62,7 +62,7 @@ export default function ApuLotePanel() {
 
   return (
     <div className="bg-concrete-800 border border-concrete-700 rounded-xl p-4">
-      <h2 className="text-sm font-semibold text-concrete-300 uppercase tracking-wide flex items-center gap-2 mb-1">
+      <h2 className="text-lg font-semibold text-concrete-50 flex items-center gap-2 mb-1">
         <FileSpreadsheet size={14} /> APU por lote (Excel)
       </h2>
       <p className="text-xs text-concrete-500 mb-3">
@@ -98,7 +98,7 @@ export default function ApuLotePanel() {
         <button
           onClick={() => inputRef.current?.click()}
           disabled={cargando}
-          className="flex items-center justify-center gap-2 text-sm bg-brand-700/40 hover:bg-brand-700/70 disabled:opacity-50 disabled:cursor-not-allowed border border-brand-600/50 text-brand-200 rounded-lg px-3 py-2 transition"
+          className="flex items-center justify-center gap-2 text-sm bg-brand-900 hover:bg-brand-800 disabled:opacity-50 disabled:cursor-not-allowed border border-brand-600/50 text-brand-200 rounded-lg px-3 py-2 transition"
         >
           {estado.fase === "subiendo" ? (
             <Loader2 size={14} className="animate-spin" />
@@ -121,14 +121,14 @@ export default function ApuLotePanel() {
       )}
 
       {estado.fase === "listo" && (
-        <div className="flex items-center gap-2 text-xs text-green-300 bg-green-900/20 border border-green-700/40 rounded-lg px-3 py-2 mt-3">
+        <div className="flex items-center gap-2 text-xs text-green-800 bg-green-50 border border-green-300 rounded-lg px-3 py-2 mt-3">
           <CheckCircle2 size={14} className="flex-shrink-0" />
           <span>Presupuesto calculado y descargado ({estado.filename}). Filas con error quedan resaltadas en rojo dentro del archivo, con el detalle en la columna &quot;error_detalle&quot;.</span>
         </div>
       )}
 
       {estado.fase === "error" && (
-        <div className="flex items-center gap-2 text-xs text-red-300 bg-red-900/20 border border-red-700/40 rounded-lg px-3 py-2 mt-3">
+        <div className="flex items-center gap-2 text-xs text-red-800 bg-red-50 border border-red-300 rounded-lg px-3 py-2 mt-3">
           <AlertTriangle size={14} className="flex-shrink-0" />
           <span>{estado.mensaje}</span>
         </div>

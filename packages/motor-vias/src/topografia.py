@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from math import sqrt
+from math import isfinite, sqrt
 
 
 class EstandarNivelacion(Enum):
@@ -76,6 +76,8 @@ def error_cierre_permisible_mm(
     perímetro del circuito cerrado); C es el coeficiente (mm) de la entidad
     de referencia (INVIAS=10, IDU=5, IGAC=2).
     """
+    if not isfinite(distancia_km):
+        raise ValueError("distancia_km debe ser finita")
     if distancia_km < 0:
         raise ValueError("distancia_km debe ser mayor o igual que 0")
     coef = COEFICIENTES_CIERRE[estandar]
@@ -104,6 +106,8 @@ def verificar_cierre_nivelacion(
     diferencias de nivelación ida/vuelta, o cierre del circuito) contra la
     tolerancia permisible C*sqrt(K) del estándar seleccionado.
     """
+    if not isfinite(error_medido_mm):
+        raise ValueError("error_medido_mm debe ser finito")
     error_medido_abs = abs(error_medido_mm)
     permisible = error_cierre_permisible_mm(distancia_km, estandar)
     return ResultadoCierreNivelacion(

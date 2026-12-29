@@ -53,11 +53,13 @@ class MotorDeformacion:
         if carga.tipo == TipoCarga.DISTRIBUIDA_GENERAL and carga.funcion is not None:
             w_func = carga.funcion
         elif carga.tipo == TipoCarga.PUNTUAL:
+            # #972: carga puntual exacta (forma cerrada); antes se reemplazaba por un parche de ancho L/400 que no es dato
             a = (carga.posicion if carga.posicion is not None else 0.5) * L
-            ancho = max(L / 400.0, 1e-4)
-
-            def w_func(x: float, _a=a, _P=carga.magnitud, _ancho=ancho) -> float:
-                return _P / _ancho if abs(x - _a) <= _ancho / 2 else 0.0
+            if cond == CondicionApoyo.EMPOTRADA_EMPOTRADA:
+                return beam_theory.empotrada_empotrada_puntual_a(carga.magnitud, a, L, EI)
+            if cond == CondicionApoyo.EMPOTRADA_APOYADA:
+                return beam_theory.empotrada_apoyada_puntual(carga.magnitud, a, L, EI)
+            raise ValueError(f"Carga puntual no soportada para la condición de apoyo {cond}")
         else:
             def w_func(x: float, _w=carga.magnitud) -> float:
                 return _w
@@ -116,6 +118,7 @@ class MotorDeformacion:
             contribuciones = [
                 uncertainty.ContribucionCarga(
                     v_det=r.v(x_star), M_det=r.M(x_m_star), carga_mean=c.magnitud, cov_carga=c.cov_carga,
+                    grupo=c.grupo_correlacion,
                 )
                 for r, c in resultados
             ]
@@ -134,30 +137,43 @@ class MotorDeformacion:
             resultado.esfuerzo_p95 = inc.esfuerzo.p95
             resultado.indice_confiabilidad = inc.indice_confiabilidad_esfuerzo
             resultado.probabilidad_falla = inc.probabilidad_falla_esfuerzo
+            resultado.indice_confiabilidad_deflexion = inc.indice_confiabilidad_deflexion
+            resultado.probabilidad_falla_deflexion = inc.probabilidad_falla_deflexion
             resultado.notas.append(
                 f"IC90% esfuerzo flexión: [{inc.esfuerzo.p05/1e6:.1f}, {inc.esfuerzo.p95/1e6:.1f}] MPa "
                 f"· β={inc.indice_confiabilidad_esfuerzo:.2f} · Pf≈{inc.probabilidad_falla_esfuerzo:.2e}"
             )
+            resultado.supuesto_dependencia_cargas = inc.supuesto_dependencia
+            resultado.notas.append(inc.supuesto_dependencia)
 
         return resultado
 
     def analizar_columna(
-        self, elemento: ElementoEstructural, carga_axial: CargaAplicada,
+        self, elemento: ElementoEstructural, carga_axial: CargaAplicada | list[CargaAplicada],
         momento_adicional: float = 0.0, run_montecarlo: bool = True,
     ) -> ResultadoDeformacion:
-        """Análisis de pandeo (Euler/Johnson) + esfuerzo combinado axial+flexión."""
+        """Análisis de pandeo (Euler/Johnson) + esfuerzo combinado axial+flexión.
+
+        Las cargas axiales dadas son simultáneas y se suman (#1622); para alternativas, una llamada por combinación.
+        """
+        axiales = [carga_axial] if isinstance(carga_axial, CargaAplicada) else list(carga_axial)
+        P = sum(c.magnitud for c in axiales)
+        if not P > 0:
+            raise ValueError(f"La carga axial neta de la columna es {P:g} N. El pandeo solo se verifica en compresión (magnitud positiva); "
+                             "la tracción necesita otra verificación.")
+        momento_adicional = abs(momento_adicional)      # el signo no alivia: la fibra más comprimida está de un lado o del otro
         material = elemento.material
         seccion = elemento.seccion
         L = elemento.longitud
         K = elemento.K
 
         pandeo = column_theory.analizar_columna(
-            carga_axial.magnitud, material.E, seccion.Ix, seccion.area, material.fy, K, L,
+            P, material.E, seccion.Ix, seccion.area, material.fy, K, L,
         )
 
         S_det = min(seccion.modulo_seccion_sup, seccion.modulo_seccion_inf) if seccion.c_inf > 0 else seccion.modulo_seccion_sup
         esfuerzo_comb, factor_amp = column_theory.esfuerzo_combinado_viga_columna(
-            carga_axial.magnitud, seccion.area, momento_adicional, S_det, pandeo.carga_critica,
+            P, seccion.area, momento_adicional, S_det, pandeo.carga_critica,
         )
 
         notas = [
@@ -165,6 +181,8 @@ class MotorDeformacion:
             f"(transición λc={pandeo.esbeltez_transicion:.1f})",
             f"Factor de amplificación P-Δ: {factor_amp:.3f}" if factor_amp != float("inf") else "P ≥ Pcr — columna inestable",
         ]
+        if len(axiales) > 1:
+            notas.append(f"Carga axial total: {P / 1e3:.1f} kN, suma de {len(axiales)} acciones simultáneas.")
 
         resultado = ResultadoDeformacion(
             elemento_id=elemento.id, tipo_analisis="pandeo",
@@ -180,7 +198,7 @@ class MotorDeformacion:
                 pandeo.carga_critica, pandeo.esbeltez, pandeo.regimen,
                 material.E, material.cov_E, material.fy, material.cov_fy,
                 seccion.area, seccion.cov_dimension,
-                carga_axial.magnitud, carga_axial.cov_carga,
+                [(c.magnitud, c.cov_carga, c.grupo_correlacion) for c in axiales],
             )
             resultado.deflexion_mean = inc.carga_critica.mean
             resultado.deflexion_std = inc.carga_critica.std
@@ -192,6 +210,10 @@ class MotorDeformacion:
                 f"IC90% carga crítica pandeo: [{inc.carga_critica.p05/1e3:.1f}, {inc.carga_critica.p95/1e3:.1f}] kN "
                 f"· β={inc.indice_confiabilidad:.2f} · Pf≈{inc.probabilidad_falla:.2e}"
             )
+            if len(axiales) > 1:
+                resultado.supuesto_dependencia_cargas = uncertainty.describir_dependencia(
+                    [uncertainty.ContribucionCarga(0.0, 0.0, c.magnitud, c.cov_carga, c.grupo_correlacion) for c in axiales])
+                resultado.notas.append(resultado.supuesto_dependencia_cargas)
 
         return resultado
 
@@ -200,9 +222,17 @@ class MotorDeformacion:
     ) -> ResultadoDeformacion:
         """Punto de entrada único: despacha a flexión o pandeo según tipo_elemento."""
         if elemento.tipo_elemento == TipoElemento.COLUMNA:
-            carga_axial = next((c for c in cargas if c.tipo == TipoCarga.PUNTUAL), cargas[0])
-            momento = sum(c.magnitud for c in cargas if c.descripcion == "momento")
-            return self.analizar_columna(elemento, carga_axial, momento, run_montecarlo)
+            if any(c.tipo != TipoCarga.PUNTUAL for c in cargas):
+                raise ValueError("En una columna las cargas van como «puntual»: compresión axial en N o, con descripcion «momento», un momento en "
+                                 "N·m. Una carga distribuida lateral no se verifica aquí.")
+            def es_momento(c: CargaAplicada) -> bool:
+                return c.descripcion.strip().lower() == "momento"
+
+            momentos = [c for c in cargas if es_momento(c)]
+            axiales = [c for c in cargas if not es_momento(c)]
+            if not axiales:
+                raise ValueError("La columna necesita al menos una carga axial de compresión")
+            return self.analizar_columna(elemento, axiales, sum(c.magnitud for c in momentos), run_montecarlo)
         return self.analizar_viga(elemento, cargas, run_montecarlo)
 
     def analizar_desde_deteccion(
@@ -212,7 +242,7 @@ class MotorDeformacion:
         """
         Pipeline clasificación → deformación: toma la clase que devolvió el
         detector de visión (/detect) y arma un ElementoEstructural de partida
-        con dimensiones típicas del catálogo Construdata para analizarlo de
+        con dimensiones típicas del catálogo de referencia para analizarlo de
         inmediato. Retorna None si la clase no es analizable estructuralmente.
         """
         elemento = elemento_desde_deteccion(clase_detectada, longitud=longitud)

@@ -1,0 +1,113 @@
+# Despliegue de la API a AWS Lambda SIN claves (OIDC) y con aprobación humana (#1202, oleada 0).
+#
+# - Se lanza a mano: Actions → «Desplegar» → Run workflow (rama master). Nadie inicia sesión en AWS.
+# - El job corre en el environment «produccion»: GitHub espera la aprobación del responsable antes de empezar, y
+#   solo la rama master puede usarlo (infra/aws/preparar_entorno_github.sh).
+# - Solo despliega un commit cuyo CI terminó en verde.
+# - AWS confía en el token OIDC de ESTE repositorio en ESTE environment y da un rol que solo sube la imagen y actualiza
+#   el código de la función (infra/aws/crear_rol_oidc.sh). No hay claves de AWS guardadas en GitHub.
+# - El trabajo lo hace el mismo infra/aws/desplegar.sh de siempre: prueba la imagen en local, la sube, verifica
+#   producción y revierte solo si falla.
+# - Sin acciones de terceros para AWS: el token se cambia por credenciales con la CLI que trae el runner.
+name: Desplegar
+
+on:
+  workflow_dispatch:
+    inputs:
+      sin_indice_rag:
+        description: "Imagen sin índice RAG local (la API usa las RPC de Supabase). Solo si la lectura de Supabase falla."
+        type: boolean
+        default: false
+
+concurrency:
+  group: desplegar-produccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  desplegar:
+    name: 🚀 API → AWS Lambda
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: produccion
+    permissions:
+      contents: read
+      actions: read        # leer el resultado del CI de este commit
+      id-token: write      # token OIDC para AWS
+    defaults:
+      run:
+        shell: bash      # -eo pipefail: un fallo dentro de una tubería (| tee) detiene el paso
+    env:
+      REGION: us-east-2
+      PY: python
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: El CI de este commit terminó en verde
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          c="$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=${{ github.sha }}&status=completed" \
+                -q '[.workflow_runs[] | select(.event=="push")] | sort_by(.created_at) | last | .conclusion')"
+          echo "CI de ${GITHUB_SHA::7}: ${c:-sin correr}"
+          [ "$c" = "success" ] || { echo "::error::Solo se despliega un commit con el CI de master en verde."; exit 1; }
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Dependencias del script de despliegue
+        # Las MISMAS versiones que la API (apps/api/requirements.txt): el índice RAG usa el Snowball español 2.2.0
+        # (packages/structai/indice_local.py); otra versión cambiaría los lemas y el hash del índice.
+        run: |
+          grep -iE '^(httpx|python-dotenv|numpy|snowballstemmer)==' apps/api/requirements.txt | sed 's/[[:space:]]*#.*//' > "$RUNNER_TEMP/deps.txt"
+          [ "$(wc -l < "$RUNNER_TEMP/deps.txt")" -eq 4 ] || { echo "::error::Faltan dependencias fijadas en apps/api/requirements.txt"; cat "$RUNNER_TEMP/deps.txt"; exit 1; }
+          pip install -q -r "$RUNNER_TEMP/deps.txt" pytest
+          python -c "import httpx, dotenv, numpy, snowballstemmer; print('dependencias OK')"
+
+      - name: Prueba del contexto de construcción
+        run: python -m pytest -q infra/aws/test_contexto_build.py
+
+      - name: Credenciales temporales de AWS por OIDC (sin claves guardadas)
+        env:
+          ROL: ${{ vars.AWS_ROL_DESPLIEGUE }}
+        run: |
+          [ -n "$ROL" ] || { echo "::error::Falta la variable AWS_ROL_DESPLIEGUE (infra/aws/preparar_entorno_github.sh)."; exit 1; }
+          TOKEN="$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                    "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | python -c 'import sys,json; print(json.load(sys.stdin)["value"])')"
+          echo "::add-mask::$TOKEN"
+          read -r AK SK ST < <(aws sts assume-role-with-web-identity --region "$REGION" --role-arn "$ROL" \
+              --role-session-name "despliegue-${GITHUB_RUN_ID}" --web-identity-token "$TOKEN" --duration-seconds 3600 \
+              --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)
+          [ -n "${ST:-}" ] || { echo "::error::AWS no entregó credenciales: revise la confianza del rol (environment produccion)."; exit 1; }
+          for v in "$AK" "$SK" "$ST"; do echo "::add-mask::$v"; done
+          { echo "AWS_ACCESS_KEY_ID=$AK"; echo "AWS_SECRET_ACCESS_KEY=$SK"; echo "AWS_SESSION_TOKEN=$ST"
+            echo "AWS_DEFAULT_REGION=$REGION"; } >> "$GITHUB_ENV"
+          echo "Rol asumido por 1 h."
+
+      - name: Desplegar (infra/aws/desplegar.sh)
+        env:
+          # Lectura de solo lectura para la instantánea del índice RAG; desplegar.sh nunca la imprime.
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SIN_INDICE_RAG: ${{ inputs.sin_indice_rag && '1' || '' }}
+          TOKEN_PRUEBA: ${{ secrets.TOKEN_PRUEBA }}
+        run: |
+          : > "$RUNNER_TEMP/vacio.env"          # las claves llegan por el entorno, no por archivo
+          # El CI de este mismo commit ya corrió las pruebas de apps/api (incluidas las del índice y las llamadas reales).
+          ENV_API="$RUNNER_TEMP/vacio.env" bash infra/aws/desplegar.sh --sin-pruebas 2>&1 | tee "$RUNNER_TEMP/despliegue.log"
+
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo "### Despliegue de \`${GITHUB_SHA::7}\`"
+            echo '```'
+            grep -E "^\\[[0-9]/7\\]|imagen (anterior|nueva)|^OK|^X|Para revertir|indice_rag_local|-> |Error|No se" "$RUNNER_TEMP/despliegue.log" 2>/dev/null || echo "sin registro"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

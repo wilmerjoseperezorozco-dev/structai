@@ -28,17 +28,19 @@ from motor_geotecnia.contrato_api import (  # noqa: E402
     diferencial_contrato, montecarlo_contrato, multicapa_contrato, portante_contrato, portante_excentrica_contrato,
 )
 
+import motor_geotecnia.schemas_salida as sal  # noqa: E402  (salida totalmente tipada, #356)
+
 router = APIRouter(prefix="/geotecnia", tags=["Geotecnia"])
 
 
-@router.get("/salud")
+@router.get("/salud", response_model=sal.SaludGeotecnia)
 def salud():
     return {"estado": "ok", "motor": "Geotecnia", "metodos": ["consolidación unidimensional de Terzaghi", "asentamiento total a 20 años (H.4.8.4, H.4.9.2)",
                                                              "diferencial y giro (Tabla H.4.9-1, H.4.9.4)", "consolidación multicapa",
                                                              "Monte Carlo del primario", "capacidad portante de Vesić (centrada, excéntrica e inclinada)"]}
 
 
-@router.post("/asentamiento", summary="Asentamiento por consolidación primaria y tiempo (NSR-10 H.4.9)")
+@router.post("/asentamiento", response_model=sal.ResultadoAsentamiento, summary="Asentamiento por consolidación primaria y tiempo (NSR-10 H.4.9)")
 @limiter.limit("20/minute")
 def endpoint_asentamiento(request: Request, req: SolicitudAsentamiento, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -47,7 +49,7 @@ def endpoint_asentamiento(request: Request, req: SolicitudAsentamiento, user: Au
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/portante", summary="Capacidad portante de cimentación superficial (Vesić)")
+@router.post("/portante", response_model=sal.ResultadoPortante, summary="Capacidad portante de cimentación superficial (Vesić)")
 @limiter.limit("20/minute")
 def endpoint_portante(request: Request, req: SolicitudPortante, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -56,7 +58,7 @@ def endpoint_portante(request: Request, req: SolicitudPortante, user: Authentica
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/asentamiento-total", summary="Asentamiento total a 20 años: inmediato + consolidación + secundario (NSR-10 H.4.8.4, H.4.9.2)")
+@router.post("/asentamiento-total", response_model=sal.ResultadoAsentamientoTotal, summary="Asentamiento total a 20 años: inmediato + consolidación + secundario (NSR-10 H.4.8.4, H.4.9.2)")
 @limiter.limit("20/minute")
 def endpoint_asentamiento_total(request: Request, req: SolicitudAsentamientoTotal, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -65,7 +67,7 @@ def endpoint_asentamiento_total(request: Request, req: SolicitudAsentamientoTota
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/diferencial", summary="Asentamiento diferencial y giro (NSR-10 Tabla H.4.9-1 y H.4.9.4)")
+@router.post("/diferencial", response_model=sal.ResultadoDiferencial, summary="Asentamiento diferencial y giro (NSR-10 Tabla H.4.9-1 y H.4.9.4)")
 @limiter.limit("20/minute")
 def endpoint_diferencial(request: Request, req: SolicitudDiferencial, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -74,7 +76,7 @@ def endpoint_diferencial(request: Request, req: SolicitudDiferencial, user: Auth
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/multicapa", summary="Consolidación unidimensional multicapa en el tiempo (NSR-10 H.4.8.2)")
+@router.post("/multicapa", response_model=sal.ResultadoMulticapa, summary="Consolidación unidimensional multicapa en el tiempo (NSR-10 H.4.8.2)")
 @limiter.limit("20/minute")
 def endpoint_multicapa(request: Request, req: SolicitudMulticapa, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -83,7 +85,7 @@ def endpoint_multicapa(request: Request, req: SolicitudMulticapa, user: Authenti
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/asentamiento-montecarlo", summary="Monte Carlo del asentamiento primario con Cc y e0 inciertos (NSR-10 H.4.9.2)")
+@router.post("/asentamiento-montecarlo", response_model=sal.ResultadoMonteCarlo, summary="Monte Carlo del asentamiento primario con Cc y e0 inciertos (NSR-10 H.4.9.2)")
 @limiter.limit("10/minute")
 def endpoint_montecarlo(request: Request, req: SolicitudMonteCarlo, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -92,7 +94,7 @@ def endpoint_montecarlo(request: Request, req: SolicitudMonteCarlo, user: Authen
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/portante-excentrica", summary="Capacidad portante con excentricidad e inclinación (Vesić; NSR-10 H.4.10, Tabla H.4.7-1)")
+@router.post("/portante-excentrica", response_model=sal.ResultadoPortanteExcentrica, summary="Capacidad portante con excentricidad e inclinación (Vesić; NSR-10 H.4.10, Tabla H.4.7-1)")
 @limiter.limit("20/minute")
 def endpoint_portante_excentrica(request: Request, req: SolicitudPortanteExcentrica, user: AuthenticatedUser = Depends(get_current_user)):
     try:

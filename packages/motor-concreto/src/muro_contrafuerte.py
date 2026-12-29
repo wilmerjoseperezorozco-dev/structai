@@ -131,8 +131,8 @@ def disenar_contrafuerte(g: GeometriaMuro, r: Relleno, m: Materiales, kh: float 
         vs = max(vu_cf / PHI_CORTANTE - vc / PHI_CORTANTE, 0.0)
         if vs > 0.66 * math.sqrt(m.fc) * esp * 1000.0 * d / 1000.0:
             motivos.append(f"contrafuerte y = {y:.2f} m: cortante Vu {vu_cf:.0f} kN excede el máximo con estribos (C.11.4.7.9)")
-        avs_cortante = vs * 1000.0 / (m.fy * d) * 1000.0                                      # mm²/m de altura
-        avs_min = max(0.062 * math.sqrt(m.fc), 0.35) * esp * 1000.0 / m.fy * 1000.0
+        avs_cortante = vs * 1000.0 / (min(m.fy, 420.0) * d) * 1000.0   # fy ≤ 420 (C.11.4.2)                                      # mm²/m de altura
+        avs_min = max(0.062 * math.sqrt(m.fc), 0.35) * esp * 1000.0 / min(m.fy, 420.0) * 1000.0
         amarre = float(_w_mayorada(g, r, h - y, kh, gamma_c)) * L * 1000.0 / (PHI_FLEXION * m.fy)
         at = max(avs_cortante, avs_min, amarre)
         at_max = max(at_max, at)

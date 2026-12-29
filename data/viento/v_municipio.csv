@@ -1086,8 +1086,8 @@ divipola,municipio,departamento,lon,lat,v_cabecera,v_asignada,v_en_radio_fronter
 86760,SANTIAGO,PUTUMAYO,-77.0026,1.1471,28.0,28.0,28,False,sin rótulo: nota de la figura (28 m/s)
 86865,VALLE DEL GUAMUEZ,PUTUMAYO,-76.9068,0.4235,28.0,28.0,28,False,sin rótulo: nota de la figura (28 m/s)
 86885,VILLAGARZÓN,PUTUMAYO,-76.6172,1.0288,28.0,28.0,28,False,sin rótulo: nota de la figura (28 m/s)
-88001,SAN ANDRÉS,"ARCHIPIÉLAGO DE SAN ANDRÉS, PROVIDENCIA Y SANTA CATALINA",,,36.0,36.0,36.0,False,recuadro San Andrés y Providencia (región 5)
-88564,PROVIDENCIA,"ARCHIPIÉLAGO DE SAN ANDRÉS, PROVIDENCIA Y SANTA CATALINA",,,36.0,36.0,36.0,False,recuadro San Andrés y Providencia (región 5)
+88001,SAN ANDRÉS,"ARCHIPIÉLAGO DE SAN ANDRÉS, PROVIDENCIA Y SANTA CATALINA",,,44.0,44.0,44.0,False,"región 6, Decreto 1711 de 2021"
+88564,PROVIDENCIA,"ARCHIPIÉLAGO DE SAN ANDRÉS, PROVIDENCIA Y SANTA CATALINA",,,49.0,49.0,49.0,False,"región 7, Decreto 1711 de 2021"
 91001,LETICIA,AMAZONAS,-69.9417,-4.1989,28.0,28.0,28,False,sin rótulo: nota de la figura (28 m/s)
 91263,EL ENCANTO,AMAZONAS,-73.2071,-1.7481,28.0,28.0,28,False,sin rótulo: nota de la figura (28 m/s)
 91405,LA CHORRERA,AMAZONAS,-72.7919,-1.4426,28.0,28.0,28,False,sin rótulo: nota de la figura (28 m/s)

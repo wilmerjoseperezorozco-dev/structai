@@ -1,0 +1,19 @@
+{
+ "desde": "2018-12",
+ "hasta": "2026-10",
+ "fuente": "DANE: ICCV 2018-2021 encadenado con ICOCED 2021-2026",
+ "nivel": 1.273,
+ "rango": 1.48,
+ "indices": {
+  "Total": 1.5637,
+  "Materiales": 1.4723,
+  "Mano de obra": 1.7306,
+  "Equipo": 1.4212,
+  "Acero corrugado": 1.4011,
+  "Malla": 1.028,
+  "Alambre": 2.0021,
+  "Concreto común": 1.4995,
+  "Elementos metálicos": 1.6025,
+  "Formaleta y accesorios": 1.538
+ }
+}

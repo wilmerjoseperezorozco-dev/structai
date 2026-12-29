@@ -1,0 +1,107 @@
+{
+ "casos": 2048,
+ "estados": {
+  "ok -> ok": 1321,
+  "ok -> sin_solucion": 27,
+  "sin_solucion -> ok": 92,
+  "sin_solucion -> sin_solucion": 608
+ },
+ "todos": {
+  "n": 1321,
+  "y_costo_cop_m2": {
+   "mediana_pct": 7.86,
+   "p10": -8.31,
+   "p90": 11.83
+  },
+  "y_acero_kg_m2": {
+   "mediana_pct": 23.37,
+   "p10": -1.26,
+   "p90": 36.23
+  },
+  "y_concreto_m3_m2": {
+   "mediana_pct": 0.0,
+   "p10": -14.11,
+   "p90": 3.39
+  },
+  "y_uso_deriva": {
+   "mediana_pct": 0.95,
+   "p10": -3.39,
+   "p90": 39.51
+  },
+  "misma_seccion": 579
+ },
+ "por_zona": {
+  "alta": {
+   "n": 568,
+   "y_costo_cop_m2": {
+    "mediana_pct": 9.9,
+    "p10": 7.04,
+    "p90": 12.81
+   },
+   "y_acero_kg_m2": {
+    "mediana_pct": 31.0,
+    "p10": 20.45,
+    "p90": 39.86
+   },
+   "y_concreto_m3_m2": {
+    "mediana_pct": 0.0,
+    "p10": -0.97,
+    "p90": 4.01
+   },
+   "y_uso_deriva": {
+    "mediana_pct": 0.5,
+    "p10": -3.73,
+    "p90": 2.1
+   },
+   "misma_seccion": 361
+  },
+  "baja": {
+   "n": 358,
+   "y_costo_cop_m2": {
+    "mediana_pct": -6.02,
+    "p10": -13.65,
+    "p90": -0.83
+   },
+   "y_acero_kg_m2": {
+    "mediana_pct": 0.89,
+    "p10": -6.57,
+    "p90": 8.86
+   },
+   "y_concreto_m3_m2": {
+    "mediana_pct": -11.06,
+    "p10": -22.69,
+    "p90": 0.0
+   },
+   "y_uso_deriva": {
+    "mediana_pct": 28.14,
+    "p10": 0.93,
+    "p90": 70.32
+   },
+   "misma_seccion": 31
+  },
+  "intermedia": {
+   "n": 395,
+   "y_costo_cop_m2": {
+    "mediana_pct": 7.85,
+    "p10": 4.81,
+    "p90": 11.02
+   },
+   "y_acero_kg_m2": {
+    "mediana_pct": 23.05,
+    "p10": 14.91,
+    "p90": 29.36
+   },
+   "y_concreto_m3_m2": {
+    "mediana_pct": 0.0,
+    "p10": -1.82,
+    "p90": 5.45
+   },
+   "y_uso_deriva": {
+    "mediana_pct": 0.4,
+    "p10": -5.47,
+    "p90": 6.28
+   },
+   "misma_seccion": 187
+  }
+ }
+}

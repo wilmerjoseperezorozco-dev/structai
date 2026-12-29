@@ -313,3 +313,29 @@ def test_eje_neutro_brentq_igual_a_sustitucion_sucesiva(dims, fy):
         y = y_nuevo
     assert r.y_eje_neutro == pytest.approx(y, abs=1e-6)
     assert r.Se < r.Sx_bruto
+
+
+# ── #825: true no es una magnitud ─────────────────────────────────────────────────────────────────────────────────
+def test_booleanos_rechazados_en_acero_frio_825():
+    import pytest as _pt
+    from pydantic import ValidationError as _VE
+    from src.solicitudes import SolicitudViga
+    from src.flexion import interaccion_flexion_cortante
+    with _pt.raises(ValueError):
+        interaccion_flexion_cortante(True, 1.0, 10.0, 10.0)
+    campos = {n for n in SolicitudViga.model_fields}
+    assert {"Mu_kNm", "Vu_kN"} <= campos
+    with _pt.raises(_VE):
+        SolicitudViga.model_validate({"Mu_kNm": True})
+    try:
+        SolicitudViga.model_validate({"Mu_kNm": True})
+    except _VE as e:
+        assert any(err["loc"] == ("Mu_kNm",) for err in e.errors())
+
+
+def test_pestanas_que_se_cruzan_no_son_un_perfil_c_81():
+    from src.seccion import GeometriaC
+    for D in (100, 120):
+        with pytest.raises(ValueError, match="no caben"):
+            GeometriaC(200, 70, D, 2)
+    assert GeometriaC(200, 70, 99.9, 2).dc > 0 and GeometriaC(200, 70, 0, 2).dc == 0

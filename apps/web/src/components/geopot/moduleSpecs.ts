@@ -8,12 +8,14 @@ import {
   clasificarUSCS,
   clasificarAASHTO,
   analizarProctor,
+  convertirVolumenTierra,
   analizarCBR,
   analizarGranulometria,
   verificarAgregadoGrueso,
   verificarAgregadoFino,
   disenarMezcla,
 } from "@/lib/geopot-api";
+import { cifra, type Informe } from "@/lib/informe";
 
 export type FieldType = "number" | "text" | "select" | "date" | "pairs";
 
@@ -42,6 +44,8 @@ export interface ModuleSpec {
   fields: FieldSpec[];
   submit: (payload: Record<string, unknown>) => Promise<Record<string, unknown>>;
   transform?: (raw: Record<string, string>) => Record<string, unknown>;
+  validar?: (raw: Record<string, string>) => string | null;
+  informe?: (datos: Record<string, unknown>, entradas: Record<string, unknown>) => Informe;
 }
 
 const ZONA_SISMICA: FieldOption[] = [
@@ -53,6 +57,67 @@ const ZONA_SISMICA: FieldOption[] = [
 const TIPO_PROCTOR: FieldOption[] = [
   { value: "MODIFICADO", label: "Modificado (INV E-142)" },
   { value: "ESTANDAR", label: "Estándar (INV E-141)" },
+];
+
+interface EstadoVolumetrico {
+  estado: "banco" | "suelto" | "compactado";
+  volumen_m3: number;
+  densidad_seca_gcm3: number;
+  masa_humeda_t: number | null;
+  saturacion_pct: number | null;
+  rango_80: { minimo_m3: number; maximo_m3: number } | null;
+}
+
+const NOMBRE_ESTADO = { banco: "en banco", suelto: "sueltos", compactado: "compactados" } as const;
+
+function informeEstados(datos: Record<string, unknown>): Informe {
+  const v = datos.valor as {
+    estado_medido: EstadoVolumetrico["estado"];
+    masa_seca_t: number;
+    estados: EstadoVolumetrico[];
+    expansion_banco_a_suelto_pct: number | null;
+    banco_por_m3_compactado: number | null;
+    suelto_por_m3_compactado: number | null;
+  };
+  const medido = v.estados.find((e) => e.estado === v.estado_medido)!;
+  const otros = v.estados.filter((e) => e !== medido);
+  const m3 = (e: EstadoVolumetrico) => `${cifra(e.volumen_m3, "m³")} ${NOMBRE_ESTADO[e.estado]}`;
+  const cifras: Informe["cifras"] = [{ nombre: "Masa seca (no cambia)", valor: cifra(v.masa_seca_t, "t") }];
+  if (v.expansion_banco_a_suelto_pct !== null) cifras.push({ nombre: "Esponjamiento al excavar", valor: cifra(v.expansion_banco_a_suelto_pct, "%") });
+  if (v.banco_por_m3_compactado !== null) cifras.push({ nombre: "Corte por m³ de relleno", valor: cifra(v.banco_por_m3_compactado, "m³") });
+  if (v.suelto_por_m3_compactado !== null) cifras.push({ nombre: "Suelto por m³ de relleno", valor: cifra(v.suelto_por_m3_compactado, "m³") });
+  return {
+    titular: `${m3(medido)} equivalen a ${otros.map(m3).join(" y ")}`,
+    cifras,
+    verificaciones: [],
+    tablas: [{
+      titulo: "Volumen en cada estado",
+      cabeza: ["Estado", "Volumen", "Rango del 80 %", "Densidad seca", "Saturación", "Peso con agua"],
+      filas: v.estados.map((e) => [
+        ESTADO_VOLUMEN.find((o) => o.value === e.estado)!.label,
+        cifra(e.volumen_m3, "m³"),
+        e.rango_80 ? `${cifra(e.rango_80.minimo_m3)} a ${cifra(e.rango_80.maximo_m3, "m³")}` : "—",
+        `${e.densidad_seca_gcm3.toLocaleString("es-CO", { maximumFractionDigits: 3 })} g/cm³`,
+        e.saturacion_pct === null ? "—" : cifra(e.saturacion_pct, "%"),
+        e.masa_humeda_t === null ? "—" : cifra(e.masa_humeda_t, "t"),
+      ]),
+    }],
+    advertencias: datos.advertencias as string[],
+    supuestos: datos.supuestos as string[],
+    norma: String(datos.referencia_normativa),
+    aviso: String(datos.aviso_responsabilidad_profesional),
+  };
+}
+
+const ESTADO_VOLUMEN: FieldOption[] = [
+  { value: "banco", label: "En banco (sin excavar)" },
+  { value: "suelto", label: "Suelto (volqueta o acopio)" },
+  { value: "compactado", label: "Compactado (relleno terminado)" },
+];
+
+const ENSAYO_COMPACTACION: FieldOption[] = [
+  { value: "MODIFICADO", label: "Modificado (INV E-142)" },
+  { value: "NORMAL", label: "Normal (INV E-141)" },
 ];
 
 const CONDICION_CBR: FieldOption[] = [
@@ -78,17 +143,20 @@ const IMPUREZAS: FieldOption[] = [
   { value: "OSCURO", label: "Oscuro" },
 ];
 
-/** Convierte texto multilínea "a,b" por línea en [[a,b], ...] */
+/** Convierte texto multilínea "a,b" por línea en [[a,b], ...]. Una línea inválida detiene el cálculo y se nombra. */
 function parsePairs(text: string): [number, number][] {
-  return text
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => {
-      const [a, b] = l.split(",").map((v) => Number(v.trim()));
-      return [a, b] as [number, number];
-    })
-    .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b));
+  const errores: number[] = [];
+  const pares: [number, number][] = [];
+  text.split("\n").forEach((linea, i) => {
+    const l = linea.trim();
+    if (!l) return;
+    const partes = l.split(",").map((v) => v.trim());
+    const [a, b] = partes.map(Number);
+    if (partes.length !== 2 || partes.some((p) => p === "") || !Number.isFinite(a) || !Number.isFinite(b)) errores.push(i + 1);
+    else pares.push([a, b]);
+  });
+  if (errores.length) throw new Error(`Cada línea debe tener dos números separados por coma. Revisa la línea ${errores.join(", ")}.`);
+  return pares;
 }
 
 export const GEOPOT_MODULES: ModuleSpec[] = [
@@ -96,11 +164,13 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
     id: "sismica",
     label: "Zona sísmica",
     grupo: "Sísmica",
-    descripcion: "Clasificación sísmica NSR-10 por departamento: Aa, Av, Fa, Fv, zona y medidas constructivas mínimas.",
-    normaRef: "NSR-10 Título A.2",
+    descripcion: "Aa, Av y zona de amenaza sísmica por municipio (NSR-10 Apéndice A-4). Con solo el departamento se muestra el rango y cuántos municipios hay en cada zona.",
+    normaRef: "NSR-10 Título A.2 · Apéndice A-4",
     submit: consultarZonaSismica,
     fields: [
-      { key: "departamento", label: "Departamento o capital", type: "text", default: "Atlántico", help: "Ej. 'Atlántico' o 'Barranquilla' — no importan las tildes" },
+      { key: "municipio", label: "Municipio", type: "text", default: "Barranquilla", required: false, help: "La NSR-10 asigna Aa y Av por municipio. No importan las tildes." },
+      { key: "departamento", label: "Departamento", type: "text", default: "Atlántico", required: false, help: "Opcional si el municipio no tiene homónimos; solo, da el rango del departamento." },
+      { key: "codigo_dane", label: "Código DANE (5 dígitos)", type: "text", required: false, help: "Opcional; si lo escribe, manda sobre el nombre." },
     ],
   },
   {
@@ -172,11 +242,12 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
     fields: [
       { key: "pasa_200_pct", label: "% que pasa tamiz #200", type: "number", default: 65 },
       { key: "pasa_4_pct", label: "% que pasa tamiz #4", type: "number", default: 95 },
-      { key: "ll", label: "Límite líquido LL (%)", type: "number", required: false },
-      { key: "ip", label: "Índice de plasticidad IP (%)", type: "number", required: false },
-      { key: "d10", label: "D10 (mm)", type: "number", required: false },
+      { key: "ll", label: "Límite líquido LL (%)", type: "number", default: 42, required: false, help: "Necesario si los finos son 5 % o más" },
+      { key: "ip", label: "Índice de plasticidad IP (%)", type: "number", default: 18, required: false, help: "Necesario si los finos son 5 % o más" },
+      { key: "d10", label: "D10 (mm)", type: "number", required: false, help: "D10, D30 y D60: necesarios si los finos son 12 % o menos" },
       { key: "d30", label: "D30 (mm)", type: "number", required: false },
       { key: "d60", label: "D60 (mm)", type: "number", required: false },
+      { key: "ll_secado_horno", label: "LL secado al horno (%)", type: "number", required: false, help: "Opcional: con él se evalúa si el suelo es orgánico (OL/OH)" },
     ],
   },
   {
@@ -190,6 +261,8 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
       { key: "ll", label: "Límite líquido LL (%)", type: "number", default: 42 },
       { key: "ip", label: "Índice de plasticidad IP (%)", type: "number", default: 18 },
       { key: "pasa_200_pct", label: "% que pasa tamiz #200", type: "number", default: 65 },
+      { key: "pasa_40_pct", label: "% que pasa tamiz #40", type: "number", required: false, help: "Necesario si puede ser A-1 o A-3 (finos ≤ 25 % e IP ≤ 6)" },
+      { key: "pasa_10_pct", label: "% que pasa tamiz #10", type: "number", required: false, help: "Necesario para distinguir A-1-a de A-1-b" },
     ],
   },
   {
@@ -204,21 +277,62 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
       { key: "tipo", label: "Tipo de ensayo", type: "select", options: TIPO_PROCTOR, default: "MODIFICADO" },
       { key: "puntos", label: "Puntos (humedad_%, densidad_seca_g_cm3) — uno por línea", type: "pairs", default: "8,1.82\n10,1.93\n12,1.97\n14,1.94\n16,1.88" },
       { key: "densidad_campo_gcm3", label: "Densidad de campo medida (g/cm³)", type: "number", required: false },
-      { key: "porcentaje_minimo", label: "% de compactación mínimo requerido", type: "number", default: 95 },
+      { key: "porcentaje_minimo", label: "Compactación mínima exigida (%)", type: "number", required: false, help: "Lo fija la especificación del proyecto. Sin él se informa el porcentaje, sin decir si cumple" },
     ],
     transform: (raw) => ({
       id_muestra: raw.id_muestra,
       tipo: raw.tipo,
       puntos: parsePairs(raw.puntos || ""),
       densidad_campo_gcm3: raw.densidad_campo_gcm3 ? Number(raw.densidad_campo_gcm3) : undefined,
-      porcentaje_minimo: Number(raw.porcentaje_minimo || 95),
+      porcentaje_minimo: raw.porcentaje_minimo ? Number(raw.porcentaje_minimo) : undefined,
     }),
+  },
+  {
+    id: "estados_volumetricos",
+    label: "Cortes y rellenos (esponjamiento)",
+    grupo: "Suelos",
+    descripcion: "Pasa un volumen de tierra entre banco, suelto y compactado con las densidades medidas. No usa factores típicos.",
+    normaRef: "Masa seca · INV E-141, E-142, E-161",
+    submit: convertirVolumenTierra,
+    informe: informeEstados,
+    fields: [
+      { key: "volumen_m3", label: "Volumen (m³)", type: "number", default: 1000 },
+      { key: "estado", label: "¿En qué estado se midió?", type: "select", options: ESTADO_VOLUMEN, default: "compactado" },
+      { key: "banco", label: "Densidad seca en banco (g/cm³)", type: "number", required: false, step: 0.001, help: "Suelo natural, antes de excavar" },
+      { key: "banco_w", label: "Humedad en banco (%)", type: "number", required: false },
+      { key: "suelto", label: "Densidad seca suelta (g/cm³)", type: "number", required: false, step: 0.001, help: "Material excavado, en volqueta o acopio" },
+      { key: "suelto_w", label: "Humedad del material suelto (%)", type: "number", required: false, help: "Con ella se calcula el peso que cargan las volquetas" },
+      { key: "proctor", label: "Densidad seca máxima del Proctor (g/cm³)", type: "number", required: false, step: 0.001 },
+      { key: "ensayo", label: "Tipo de Proctor", type: "select", options: ENSAYO_COMPACTACION, default: "MODIFICADO" },
+      { key: "gc", label: "Compactación exigida (%)", type: "number", required: false, help: "Lo fija la especificación del proyecto" },
+      { key: "gs", label: "Gravedad específica Gs", type: "number", required: false, step: 0.01, help: "Con ella y la humedad se calcula la saturación y se descartan densidades imposibles" },
+    ],
+    validar: (raw) => {
+      if (Boolean(raw.proctor) !== Boolean(raw.gc)) return "Para el relleno compactado escribe la densidad máxima del Proctor y la compactación exigida.";
+      const dados = [["banco", raw.banco], ["suelto", raw.suelto], ["compactado", raw.proctor]].filter(([, v]) => v).map(([e]) => e);
+      if (!dados.includes(raw.estado)) return "Falta la densidad del estado en que se midió el volumen.";
+      return dados.length < 2 ? "Escribe la densidad de otro estado: sin ella no se puede convertir." : null;
+    },
+    transform: (raw) => {
+      const num = (v?: string) => (v ? Number(v) : undefined);
+      const densidad = (seca?: string, w?: string) => (seca ? { seca_gcm3: Number(seca), humedad_pct: num(w) } : undefined);
+      return {
+        volumen_m3: num(raw.volumen_m3),
+        estado: raw.estado,
+        banco: densidad(raw.banco, raw.banco_w),
+        suelto: densidad(raw.suelto, raw.suelto_w),
+        compactado_proctor: raw.proctor
+          ? { densidad_seca_maxima_gcm3: Number(raw.proctor), ensayo: raw.ensayo, grado_compactacion_pct: num(raw.gc) }
+          : undefined,
+        gs: num(raw.gs),
+      };
+    },
   },
   {
     id: "cbr",
     label: "CBR de laboratorio",
     grupo: "Suelos",
-    descripcion: "Relación de soporte californiano y clasificación de subrasante, con estimación referencial de espesor de pavimento.",
+    descripcion: "Relación de soporte californiano y clasificación de subrasante. El espesor del pavimento se calcula en Vías.",
     normaRef: "INV E-148",
     submit: analizarCBR,
     fields: [
@@ -228,7 +342,6 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
       { key: "densidad_seca", label: "Densidad seca (g/cm³)", type: "number", default: 1.9 },
       { key: "humedad_pct", label: "Humedad (%)", type: "number", default: 11.5 },
       { key: "condicion", label: "Condición", type: "select", options: CONDICION_CBR, default: "SATURADO" },
-      { key: "esal_millones", label: "ESAL de diseño (millones)", type: "number", required: false, help: "Si se provee, estima espesor de pavimento AASHTO 93" },
     ],
   },
   {

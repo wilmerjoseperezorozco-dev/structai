@@ -1,0 +1,242 @@
+[
+ {
+  "id": 1,
+  "nota": "equivocada",
+  "causa": "articulo_partido",
+  "observacion": "Remite a la ecuación A.2.6-15 (periodos menores que T0) y no escribe ninguna; la A.2.6-12 está en el fragmento siguiente."
+ },
+ {
+  "id": 2,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 3,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": "Valor correcto con cita equivocada: A.3.6.8.2 en vez de A.8.2.1.1."
+ },
+ {
+  "id": 4,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 5,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 6,
+  "nota": "no_evaluada",
+  "causa": "instrumento",
+  "observacion": "ConnectError: la pregunta activa una consulta a la base, y la corrida es sin red. No es un fallo del chat."
+ },
+ {
+  "id": 7,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 8,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 9,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 10,
+  "nota": "equivocada",
+  "causa": "texto_guardado_mal",
+  "observacion": "No da la ecuación (se guardó sin ella) y afirma que Ri tiende a 1.0 al crecer el volumen: tiende a 0.5."
+ },
+ {
+  "id": 11,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 12,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 13,
+  "nota": "equivocada",
+  "causa": "modelo",
+  "observacion": "Mide el alambre interior desde la cara de compresión (es desde d/2) y agrega reglas de C.18.11.2.2, que es de columnas."
+ },
+ {
+  "id": 14,
+  "nota": "equivocada",
+  "causa": "texto_guardado_mal",
+  "observacion": "0.33·f'c en vez de 0.33·√f'c: con 21 MPa, 4.6 veces el límite real. Inventa además un factor «c»."
+ },
+ {
+  "id": 15,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 16,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 17,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 18,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 19,
+  "nota": "equivocada",
+  "causa": "texto_guardado_mal",
+  "observacion": "Ecuación C.11-30 sin sentido: se guardó en trozos desordenados."
+ },
+ {
+  "id": 20,
+  "nota": "equivocada",
+  "causa": "modelo",
+  "observacion": "Da 300 mm (malla lisa, C.3.5.3.6) y descarta los 400 mm de la corrugada, que tenía a la vista."
+ },
+ {
+  "id": 21,
+  "nota": "equivocada",
+  "causa": "busqueda",
+  "observacion": "Da el criterio de núcleos (85 % y 75 %) como aceptación de cilindros. C.5.6.3.3 no llegó a las fuentes."
+ },
+ {
+  "id": 22,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": "Escribe «a» en vez de Aa."
+ },
+ {
+  "id": 23,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": "Escribe «m f′»."
+ },
+ {
+  "id": 24,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 25,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 26,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 27,
+  "nota": "incompleta",
+  "causa": "articulo_partido",
+  "observacion": "Falta fy ≥ 240 MPa, que está en el fragmento siguiente."
+ },
+ {
+  "id": 28,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 29,
+  "nota": "equivocada",
+  "causa": "modelo",
+  "observacion": "Los cuatro casos bien, pero da j = 0.015 para fachadas con más de 25 % de aberturas: la tabla E.1.3-1 dice 0.020."
+ },
+ {
+  "id": 30,
+  "nota": "equivocada",
+  "causa": "texto_guardado_mal",
+  "observacion": "Raíz cuarta de todo el producto; la norma lleva √ en el primer factor y ⁴√ solo en el segundo. Así se transcribió."
+ },
+ {
+  "id": 31,
+  "nota": "no_responde",
+  "causa": "texto_guardado_mal",
+  "observacion": "F.2.9.3.2.2 no está en la base."
+ },
+ {
+  "id": 32,
+  "nota": "incompleta",
+  "causa": "texto_guardado_mal",
+  "observacion": "Da 38 mm, que es cierto para sistemas sísmicos (F.3.10.2.2 d). Falta el caso general de 51 mm, que no está en la base. La clave tampoco preveía los dos casos."
+ },
+ {
+  "id": 33,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 34,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 35,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": ""
+ },
+ {
+  "id": 36,
+  "nota": "incompleta",
+  "causa": "articulo_partido",
+  "observacion": "Falta la reducción del 50 %, que está en el fragmento siguiente."
+ },
+ {
+  "id": 37,
+  "nota": "incompleta",
+  "causa": "modelo",
+  "observacion": "Falta 80 m para categoría baja."
+ },
+ {
+  "id": 38,
+  "nota": "equivocada",
+  "causa": "vigencia",
+  "observacion": "Da 3000 m² sin avisar que la Ley 1796 de 2016 lo bajó a 2000 m². El cambio no está en la base."
+ },
+ {
+  "id": 39,
+  "nota": "equivocada",
+  "causa": "articulo_partido",
+  "observacion": "Afirma que no hay más condiciones; faltan el 75 % de fachada y no tener zona habitable encima."
+ },
+ {
+  "id": 40,
+  "nota": "correcta",
+  "causa": "",
+  "observacion": "Cita K.3.4 en vez de K.3.3.4."
+ }
+]

@@ -18,7 +18,7 @@ _BANDA_CRITICA = (0.8, 1.25)   # Tc cerca de 2L/a: la transición cierre rápido
 
 
 class SolicitudAriete(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
 
     longitud_m: float = Field(..., ge=1e-2, le=200000, allow_inf_nan=False)
     diametro_m: float = Field(..., ge=1e-3, le=5, allow_inf_nan=False)
@@ -63,8 +63,11 @@ def ariete_contrato(s: SolicitudAriete) -> ResultadoMotor:
     borde, notas = False, []
     if r["cavitacion"]:
         borde = True
-        notas.append(f"Cavitación: la carga mínima ({min(r['envolvente']['h_min_m']):.1f} m) baja de la carga de "
-                     f"vapor ({r['h_vapor_m']:.1f} m): el modelo no simula separación de columna y los resultados posteriores no son válidos.")
+        pc = r["primera_cavitacion"]
+        notas.append(f"Cavitación: la carga llega a la de vapor ({r['h_vapor_m']:.1f} m) en t = {pc['t_s']:.3f} s, a "
+                     f"x = {pc['x_m']:.0f} m del embalse. El modelo no simula separación de columna: la simulación se detiene "
+                     "ahí, la envolvente y las series valen solo hasta ese instante y el pico reportado es una COTA INFERIOR "
+                     "(el colapso de la cavidad puede producir una sobrepresión mayor; #968).")
     if _BANDA_CRITICA[0] * r["tiempo_critico_s"] <= s.t_cierre_s <= _BANDA_CRITICA[1] * r["tiempo_critico_s"]:
         borde = True
         notas.append("El tiempo de cierre está cerca del tiempo crítico 2L/a: el pico depende mucho de la ley de cierre real.")
@@ -79,7 +82,20 @@ def ariete_contrato(s: SolicitudAriete) -> ResultadoMotor:
         r2 = simular_ariete(**kw, n_tramos=2 * s.n_tramos)
         pico, pico2 = r["valvula"]["h_max_m"], r2["valvula"]["h_max_m"]
         dif = abs(pico2 - pico) / max(abs(pico2), 1e-9)
-        malla = {"pico_malla_doble_m": pico2, "diferencia_relativa": dif}
+        # #1000: el mínimo de toda la tubería también decide, porque de él sale el aviso de cavitación.
+        minimo, minimo2 = min(r["envolvente"]["h_min_m"]), min(r2["envolvente"]["h_min_m"])
+        dif_min = abs(minimo2 - minimo)
+        malla = {"pico_malla_doble_m": pico2, "diferencia_relativa": dif, "minimo_malla_doble_m": minimo2,
+                 "diferencia_minimo_m": dif_min, "cavitacion_malla_doble": r2["cavitacion"],
+                 "t_cavitacion_malla_doble_s": r2["primera_cavitacion"]["t_s"] if r2["cavitacion"] else None}
+        if r["cavitacion"] != r2["cavitacion"]:
+            borde = True
+            notas.append(f"La cavitación no es concluyente: con {s.n_tramos} tramos {'sí' if r['cavitacion'] else 'no'} aparece y con "
+                         f"{2 * s.n_tramos} {'sí' if r2['cavitacion'] else 'no'}. Trátela como posible y repita con más tramos.")
+        elif not r["cavitacion"] and min(minimo, minimo2) - h_vapor <= dif_min:
+            borde = True
+            notas.append(f"La carga mínima ({min(minimo, minimo2):.2f} m) queda a menos del error de la malla ({dif_min:.2f} m) de la de vapor "
+                         f"({h_vapor:.2f} m): no se puede descartar la cavitación.")
         if dif > _TOL_MALLA:
             borde = True
             notas.append(f"El pico cambia {dif * 100:.1f} % al duplicar los tramos: la discretización no es suficiente, use más tramos.")
@@ -100,13 +116,16 @@ def ariete_contrato(s: SolicitudAriete) -> ResultadoMotor:
         "Es una verificación de análisis, no una norma: el diseño de protección contra transitorios requiere criterio profesional y las "
         "presiones de trabajo y de prueba de la tubería.",
     ] + notas
+    if "altitud_m" not in s.model_fields_set:
+        supuestos.append("Altitud no indicada: se asumió nivel del mar (0 m). En altura la presión atmosférica es menor y la "
+                         "cavitación empieza antes; indique altitud_m del sitio (#1085).")
     if s.celeridad_ms is None:
         supuestos.append(f"Celeridad calculada con Korteweg (anclaje «{s.anclaje}», ν = {s.poisson:g}): {a:.0f} m/s.")
     return ResultadoMotor(
         valor={**{k: v for k, v in r.items() if k != "tiempos_s"}, "tiempos_s": r["tiempos_s"], "celeridad_ms": a, "malla": malla},
         unidad_si="Tiempo en s; carga en m; caudal en m³/s; celeridad en m/s",
         ecuacion="ΔH = a·V0/g (Joukowsky); C+: H_P = C_P − B·Q_P, C−: H_P = C_M + B·Q_P, B = a/(g·A); a = √(K/ρ)/√(1 + K·D/(E·e))",
-        referencia_normativa="Joukowsky (1898) · Wylie y Streeter (1993) · Chaudhry (2014) · RAS 2000 Título B (verificación de transitorios)",
+        referencia_normativa="Joukowsky (1898) · Wylie y Streeter (1993) · Chaudhry (2014); sin artículo de norma citado: el límite de presión lo fija quien consulta",
         supuestos=supuestos,
         en_borde_dominio=bool(borde),
     )

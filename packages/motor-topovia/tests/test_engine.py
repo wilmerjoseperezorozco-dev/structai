@@ -62,6 +62,16 @@ class TestPoligonalCerrada:
         )
         assert resultado.error_lineal == pytest.approx(0.0, abs=0.001)
         assert resultado.cumple_lineal is True
+        # El residuo binario (~1e-14 m) no se reporta como «1 en 10¹⁶»: por debajo de 0,1 mm la precisión es infinita (#441)
+        assert resultado.precision == float("inf")
+
+    def test_precision_finita_con_error_medible(self):
+        # Cuadrado con un lado 1 mm más largo: e = 1 mm ≥ 0,1 mm, la precisión sí es significativa: 1 : 400,001/0,001
+        vertices = [Vertice(id=c, angulo_horizontal=90.0, distancia_al_siguiente=d)
+                    for c, d in zip("ABCD", (100.001, 100.0, 100.0, 100.0))]
+        r = calcular_poligonal_cerrada(vertices=vertices, azimut_inicial=0.0, norte_inicial=0.0, este_inicial=0.0)
+        assert r.error_lineal == pytest.approx(0.001, abs=1e-9)
+        assert r.precision == pytest.approx(400.001 / 0.001, rel=1e-6)
 
     def test_coordenadas_cuadrado(self, poligonal_4_vertices):
         resultado = calcular_poligonal_cerrada(
@@ -293,3 +303,19 @@ def test_sn_flexible_crece_con_el_transito_y_decrece_con_la_rigidez_de_la_subras
     verificar_monotonia(lambda w: calcular_sn_flexible(w, 5000), [1e5, 5e5, 1e6, 5e6, 1e7], estricta=True)
     verificar_monotonia(lambda mr: calcular_sn_flexible(1e6, mr), [3000, 5000, 8000, 12000], creciente=False, estricta=True)
     verificar_monotonia(lambda r: calcular_sn_flexible(1e6, 5000, r), [0.6, 0.75, 0.85, 0.95, 0.99], estricta=True)
+
+
+def test_diagrama_de_masas_en_un_solo_estado_793():
+    """El relleno ya está compactado: con corte = relleno y factor 1 el diagrama cierra en cero."""
+    s = [SeccionTransversal(abscisa=a, puntos=[(-5, c), (0, c), (5, c)], cota_eje_terreno=0.0)
+         for a, c in ((0.0, 2.0), (20.0, 2.0), (20.001, -2.0), (40.001, -2.0))]
+    vols, d = calcular_volumenes(s, factor_compactacion=1.0)
+    vc, vr = sum(v.volumen_corte for v in vols), sum(v.volumen_relleno for v in vols)
+    assert vc == pytest.approx(vr, rel=1e-6) and vr > 100
+    assert d[-1].ordenada == pytest.approx(0.0, abs=1e-6)
+    assert calcular_volumenes(s, factor_compactacion=0.9)[1][-1].ordenada == pytest.approx(0.9 * vc - vr)
+
+
+def test_subbase_sin_aporte_no_cuelga_736():
+    with pytest.raises(ValueError, match="subbase no aporta"):
+        disenar_pavimento_flexible(cbr=3.0, w18=5_000_000, a3=0.0)

@@ -1,0 +1,27 @@
+{
+  "endpoint": "/redes/permanente",
+  "cuerpo": {
+    "nodos": [
+      {
+        "id": "R",
+        "cota_m": 50.0,
+        "carga_fija_m": 100.0
+      },
+      {
+        "id": "N",
+        "cota_m": 40.0,
+        "demanda_m3s": 0.1
+      }
+    ],
+    "tramos": [
+      {
+        "id": "p",
+        "desde": "R",
+        "hasta": "N",
+        "longitud_m": 1000.0,
+        "diametro_m": 0.3,
+        "c_hw": 130.0
+      }
+    ]
+  }
+}

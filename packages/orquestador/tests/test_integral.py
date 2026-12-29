@@ -42,6 +42,7 @@ def test_equilibrio_vertical_compresion_positiva():
     story0 = [ic for ic, (st, *_r) in enumerate(tpl.columnas) if st == 0]
     w_pp = dp.PESO_UNIT_KN_M3 * 0.3 * 0.6
     carga_D = (p.carga_muerta_kn_m + w_pp) * sum(p.luces_m) * len(p.alturas_piso_m)
+    carga_D += dp.PESO_UNIT_KN_M3 * pc.columna_mm[0] * pc.columna_mm[1] / 1e6 * sum(p.alturas_piso_m) * nx     # las columnas también pesan
     carga_L = p.carga_viva_kn_m * sum(p.luces_m) * len(p.alturas_piso_m)
     assert f[story0, 0, 0].sum() == pytest.approx(carga_D, rel=1e-9)          # P en la base bajo D
     assert f[story0, 0, 1].sum() == pytest.approx(carga_L, rel=1e-9)

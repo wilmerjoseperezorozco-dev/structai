@@ -57,11 +57,14 @@ export async function iniciarSesionFalsa(page: Page) {
   ]);
 }
 
-export type Manejador = (req: Request) => { status?: number; json: unknown } | Promise<{ status?: number; json: unknown }>;
+type Respuesta = { status?: number; json: unknown; headers?: Record<string, string> };
+export type Manejador = (req: Request) => Respuesta | Promise<Respuesta>;
 
 interface Backend {
   /** Responde POST /consultar con lo que devuelva `fn`. */
   consultar(fn: Manejador): void;
+  /** Responde cualquier otra ruta del backend, p. ej. `ruta("POST /vias/pavimentos", fn)`. */
+  ruta(clave: string, fn: Manejador): void;
   /** Peticiones que llegaron al backend falso, en orden. */
   peticiones: { metodo: string; ruta: string; cuerpo: unknown }[];
   /** Hosts externos bloqueados (cualquier cosa que no sea el backend falso ni localhost:PUERTO). */
@@ -73,6 +76,7 @@ export const test = base.extend<{ backend: Backend }>({
     const rutas = new Map<string, Manejador>();
     const backend: Backend = {
       consultar: (fn) => rutas.set("POST /consultar", fn),
+      ruta: (clave, fn) => rutas.set(clave, fn),
       peticiones: [],
       bloqueadas: [],
     };
@@ -96,7 +100,9 @@ export const test = base.extend<{ backend: Backend }>({
         const fn = rutas.get(clave);
         if (!fn) return route.fulfill({ status: 404, json: { detail: `Sin fixture para ${clave}` } });
         const r = await fn(req);
-        return route.fulfill({ status: r.status ?? 200, json: r.json });
+        // El backend está en otro origen: sin exponerla, el navegador oculta la cabecera, como en producción.
+        const cors = r.headers && { "access-control-allow-origin": new URL(page.url()).origin, "access-control-allow-credentials": "true", "access-control-expose-headers": Object.keys(r.headers).join(", ") };
+        return route.fulfill({ status: r.status ?? 200, json: r.json, ...(cors && { headers: { ...r.headers, ...cors } }) });
       }
       backend.bloqueadas.push(url.origin);
       return route.abort("blockedbyclient");

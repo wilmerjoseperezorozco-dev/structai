@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
+from .numeros import es_finito
 
 
 @dataclass(frozen=True)
@@ -58,7 +59,7 @@ def _int2(fi: float, fj: float, gi: float, gj: float, l: float, t: float) -> flo
 
 def propiedades_brutas(nodos: Sequence[tuple[float, float]], t: float) -> Propiedades:
     """Propiedades de la línea poligonal `nodos` (mm) con espesor t (mm). Falla si la geometría es degenerada."""
-    if not (t > 0 and math.isfinite(t)):
+    if not (t > 0 and es_finito(t)):
         raise ValueError(f"Espesor t = {t} inválido: debe ser positivo (NSR-10 F.4.3.1).")
     if len(nodos) < 2:
         raise ValueError("Se necesitan al menos 2 nodos para definir la sección (NSR-10 F.4.3.1).")
@@ -111,14 +112,16 @@ class GeometriaC:
 
     def __post_init__(self) -> None:
         for nombre, v in (("H", self.H), ("B", self.B), ("t", self.t)):
-            if not (v > 0 and math.isfinite(v)):
+            if not (v > 0 and es_finito(v)):
                 raise ValueError(f"{nombre} = {v} inválido: debe ser positivo (NSR-10 F.4.3.1).")
-        if not (self.D >= 0 and math.isfinite(self.D)):
+        if not (self.D >= 0 and es_finito(self.D)):
             raise ValueError(f"D = {self.D} inválido: 0 para C sin pestaña o positivo (NSR-10 F.4.2.4).")
         if self.H <= 2 * self.t or self.B <= 2 * self.t:
             raise ValueError("H y B deben exceder 2t para que existan anchos planos (NSR-10 F.4.2).")
         if 0 < self.D <= self.t:
             raise ValueError("D debe exceder t para que la pestaña tenga ancho plano (NSR-10 F.4.2.4).")
+        if 2 * self.D >= self.H:            # #81: las dos pestañas se tocan o se cruzan y el área se contaba dos veces
+            raise ValueError(f"Las pestañas (2·D = {2 * self.D:g} mm) no caben en la altura H = {self.H:g} mm: no es un perfil C.")
 
     @property
     def con_pestana(self) -> bool:

@@ -1,0 +1,6 @@
+{
+ "a": 9.44736679280638,
+ "b": 1.9791489545198537,
+ "R_estrella": 0.008451180877770123,
+ "nota": "R* reajustado con la regla general corregida (apoyos en la posición real de los muros) sobre los mismos datos ya vistos de HE5b2 (8 964 pares), antes de generar los edificios de E3. AUC en muestra 0,962; sensibilidad 0,878 y especificidad 0,898."
+}

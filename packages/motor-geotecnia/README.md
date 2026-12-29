@@ -1,5 +1,51 @@
 # motor-geotecnia (#136)
 
+<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Cimentaciones superficiales
+
+Capacidad portante (incluida la excéntrica), asentamientos inmediatos, por consolidación, multicapa, diferenciales y con incertidumbre Monte Carlo.
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | NSR-10 Título H.4 |
+| Endpoints | 8 (8 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 180 funciones en 13 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en producción | pendiente de re-verificar (ver `docs/registro_motores.json`) |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/geotecnia/asentamiento` | SolicitudAsentamiento | ResultadoAsentamiento | Asentamiento por consolidación primaria y tiempo (NSR-10 H.4.9) |
+| POST | `/geotecnia/asentamiento-montecarlo` | SolicitudMonteCarlo | ResultadoMonteCarlo | Monte Carlo del asentamiento primario con Cc y e0 inciertos (NSR-10 H.4.9.2) |
+| POST | `/geotecnia/asentamiento-total` | SolicitudAsentamientoTotal | ResultadoAsentamientoTotal | Asentamiento total a 20 años: inmediato + consolidación + secundario (NSR-10 H.4.8.4, H.4.9.2) |
+| POST | `/geotecnia/diferencial` | SolicitudDiferencial | ResultadoDiferencial | Asentamiento diferencial y giro (NSR-10 Tabla H.4.9-1 y H.4.9.4) |
+| POST | `/geotecnia/multicapa` | SolicitudMulticapa | ResultadoMulticapa | Consolidación unidimensional multicapa en el tiempo (NSR-10 H.4.8.2) |
+| POST | `/geotecnia/portante` | SolicitudPortante | ResultadoPortante | Capacidad portante de cimentación superficial (Vesić) |
+| POST | `/geotecnia/portante-excentrica` | SolicitudPortanteExcentrica | ResultadoPortanteExcentrica | Capacidad portante con excentricidad e inclinación (Vesić; NSR-10 H.4.10, Tabla H.4.7-1) |
+| GET | `/geotecnia/salud` | — | SaludGeotecnia | Salud |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- Ninguno documentado todavía en `docs/motores.json`. Que no haya límites escritos no significa que no existan.
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/motor-geotecnia
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
+<!-- ficha-catalogo:fin -->
+
 Asentamientos y capacidad portante de cimentaciones superficiales según el Título H de la NSR-10. Los valores
 normativos se cotejaron con la NSR-10 impresa (Minvivienda / AIS, 2010; copia local fuera del repositorio, págs. H-17
 a H-19).
@@ -8,7 +54,7 @@ a H-19).
 |---|---|---|---|
 | `asentamiento_contrato` | `POST /geotecnia/asentamiento` | Consolidación primaria última por estratos y t90 | H.4.8.2, H.4.9.2 |
 | `asentamiento_total_contrato` | `…/asentamiento-total` | Inmediato + consolidación a 20 años + secundario, contra 30 / 15 cm | H.4.8.1–H.4.8.4, H.4.9.2 |
-| `diferencial_contrato` | `…/diferencial` | Δ entre apoyos contiguos contra ℓ/1000, ℓ/500, ℓ/300 o ℓ/160; giro contra ℓ/250 | H.4.9.3 (Tabla H.4.9-1), H.4.9.4 |
+| `diferencial_contrato` | `…/diferencial` | Δ entre apoyos contiguos contra ℓ/1000, ℓ/500, ℓ/300 o ℓ/160 y giro contra ℓ/250, vano por vano: pendiente local y distorsión angular contra el más estricto; informa el vano crítico | H.4.9.3 (Tabla H.4.9-1), H.4.9.4 |
 | `multicapa_contrato` | `…/multicapa` | Consolidación multicapa en el tiempo (volúmenes finitos, solución espectral) | H.4.8.2 |
 | `montecarlo_contrato` | `…/asentamiento-montecarlo` | Percentiles y P(S > límite) con Cc y e0 lognormales | H.4.9.2 |
 | `portante_contrato` | `…/portante` | q_ult de Vesić, carga vertical centrada | H.4.7 (Tabla H.4.7-1) |

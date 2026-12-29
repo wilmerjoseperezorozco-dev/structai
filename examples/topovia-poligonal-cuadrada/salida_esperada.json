@@ -1,0 +1,37 @@
+{
+  "fuente": "Geometría: cuadrado de 100 m recorrido en sentido antihorario desde (N 1000, E 1000) con azimut inicial 0° (norte); ángulos interiores de 90° suman (n − 2)·180° = 360°",
+  "tolerancia_relativa": 1e-09,
+  "tolerancia_absoluta": 1e-06,
+  "valores": [
+    {
+      "ruta": "cierre_angular.valor.suma_teorica_deg",
+      "esperado": 360.0,
+      "calculo": "(4 − 2) × 180°"
+    },
+    {
+      "ruta": "cierre_lineal.valor.error_lineal_m",
+      "esperado": 0.0,
+      "calculo": "un cuadrado exacto cierra sin error"
+    },
+    {
+      "ruta": "cierre_lineal.valor.perimetro_m",
+      "esperado": 400.0,
+      "calculo": "4 × 100 m"
+    },
+    {
+      "ruta": "coordenadas_compensadas.valor.1.norte_m",
+      "esperado": 1100.0,
+      "calculo": "1000 + 100·cos 0°"
+    },
+    {
+      "ruta": "coordenadas_compensadas.valor.2.este_m",
+      "esperado": 900.0,
+      "calculo": "giro antihorario: hacia el oeste, 1000 − 100"
+    },
+    {
+      "ruta": "coordenadas_compensadas.valor.3.norte_m",
+      "esperado": 1000.0,
+      "calculo": "regreso al norte inicial"
+    }
+  ]
+}

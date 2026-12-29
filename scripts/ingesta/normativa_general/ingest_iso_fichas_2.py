@@ -17,17 +17,20 @@ propias — nunca se reproduce el texto normativo ni el de las guías de
 terceros. Ver normas_registro.notas_vigencia por código para el detalle
 de cada decisión.
 
-Uso: python scripts/ingesta/normativa_general/ingest_iso_fichas_2.py
+Uso: python scripts/ingesta/normativa_general/ingest_iso_fichas_2.py              # simulación: no escribe
+     (con --escribir carga en Supabase)
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import argumentos, conectar, raiz_repo, reemplazar  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from dotenv import load_dotenv
@@ -218,12 +221,8 @@ def _rows_for(ficha: list[dict], codigo: str, motor: str, norma_ref_suffix: str)
 
 
 def main():
-    from sentence_transformers import SentenceTransformer
-    from supabase import create_client
-
-    supabase_url = os.environ["SUPABASE_URL"]
-    supabase_key = os.environ["SUPABASE_SERVICE_KEY"]
-    sb = create_client(supabase_url, supabase_key)
+    args = argumentos(__doc__.strip().splitlines()[0])
+    sb = conectar()
 
     fichas = [
         ("NTC-ISO-31000-2018", FICHA_31000, "NTC-ISO 31000:2018"),
@@ -232,35 +231,13 @@ def main():
         ("ISO-14001-2015", FICHA_14001, "ISO 14001:2015"),
     ]
 
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    print("Cargando modelo de embeddings local...")
-    model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
-
-    total = 0
+    rows = []
     for codigo, ficha, ref in fichas:
         norma_row = sb.table("normas_registro").select("id").eq("codigo", codigo).execute()
         if not norma_row.data:
             raise RuntimeError(f"{codigo} no existe en normas_registro — registrarlo primero")
-        norma_id = norma_row.data[0]["id"]
-
-        rows = _rows_for(ficha, codigo, "gerencia", ref)
-        for row in rows:
-            row["norma_id"] = norma_id
-
-        print(f"Generando embeddings para {codigo} ({len(rows)} chunks)...")
-        textos = [f"{r['titulo']}. {r['contenido']}" for r in rows]
-        vectores = model.encode(textos, normalize_embeddings=True, show_progress_bar=False)
-        for row, vec in zip(rows, vectores):
-            row["embedding"] = vec.tolist()
-
-        borrado = sb.table("motor_chunks").delete().eq("norma_id", norma_id).execute()
-        print(f"  {codigo}: limpiados {len(borrado.data)} chunks previos")
-
-        sb.table("motor_chunks").insert(rows).execute()
-        print(f"  {codigo}: OK, {len(rows)} chunks de ficha técnica cargados")
-        total += len(rows)
-
-    print(f"\nTotal: {total} chunks de ficha técnica cargados en motor_chunks (motor='gerencia')")
+        rows += [{**r, "norma_id": norma_row.data[0]["id"]} for r in _rows_for(ficha, codigo, "gerencia", ref)]
+    reemplazar(sb, "motor_chunks", "norma_id", rows, args, esperados={r["norma_id"] for r in rows})
 
 
 if __name__ == "__main__":

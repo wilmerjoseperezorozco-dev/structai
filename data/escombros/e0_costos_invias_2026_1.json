@@ -1,0 +1,241 @@
+{
+ "fuente": "INVIAS, Análisis de Precios Unitarios Regionalizados de Referencia, periodo 2026-1 (https://www.invias.gov.co/publicaciones/4149/analisis-de-precios-unitarios-apu-regionalizados-de-referencia/), leído de las tablas invias_actividad_costos e invias_insumos_precios de StructAI (#389).",
+ "notas": [
+  "Costo directo, sin AIU ni IVA.",
+  "201.5: demolición elemento a elemento, mecanizada, de casas o edificaciones incluyendo cimientos; 201.7: demolición controlada y mecanizada de estructuras de concreto reforzado. Unidad m3 según el APU; el volumen de medida (en sitio o suelto) lo fija la especificación INVIAS Art. 201, no verificado aquí.",
+  "No es demolición de alto riesgo post-sismo, ni incluye disposición en escombrera, gestión de asbesto ni trituración.",
+  "La asignación de cada municipio (Cali, Pereira, Armenia, Manizales, Quibdó) a una provincia INVIAS no se verificó; se reporta el rango departamental."
+ ],
+ "provincias": [
+  {
+   "departamento": "CALDAS",
+   "provincia_invias": "ALTO OCCIDENTE",
+   "codigo": "1701",
+   "demolicion_edificaciones_201_5_cop_m3": 109322,
+   "demolicion_estructuras_201_7_cop_m3": 201295,
+   "transporte_rcd_T0010032_cop_m3km": 1852,
+   "transporte_rcd_T0100037_cop_tkm": 1730
+  },
+  {
+   "departamento": "CALDAS",
+   "provincia_invias": "ALTO ORIENTE",
+   "codigo": "1702",
+   "demolicion_edificaciones_201_5_cop_m3": 108788,
+   "demolicion_estructuras_201_7_cop_m3": 200760,
+   "transporte_rcd_T0010032_cop_m3km": 1032,
+   "transporte_rcd_T0100037_cop_tkm": 1051
+  },
+  {
+   "departamento": "CALDAS",
+   "provincia_invias": "BAJO OCCIDENTE",
+   "codigo": "1703",
+   "demolicion_edificaciones_201_5_cop_m3": 154786,
+   "demolicion_estructuras_201_7_cop_m3": 249471,
+   "transporte_rcd_T0010032_cop_m3km": 1852,
+   "transporte_rcd_T0100037_cop_tkm": 1730
+  },
+  {
+   "departamento": "CALDAS",
+   "provincia_invias": "CENTRO",
+   "codigo": "1704",
+   "demolicion_edificaciones_201_5_cop_m3": 109322,
+   "demolicion_estructuras_201_7_cop_m3": 208042,
+   "transporte_rcd_T0010032_cop_m3km": 1852,
+   "transporte_rcd_T0100037_cop_tkm": 1730
+  },
+  {
+   "departamento": "CALDAS",
+   "provincia_invias": "NORTE",
+   "codigo": "1706",
+   "demolicion_edificaciones_201_5_cop_m3": 108304,
+   "demolicion_estructuras_201_7_cop_m3": 200276,
+   "transporte_rcd_T0010032_cop_m3km": 1125,
+   "transporte_rcd_T0100037_cop_tkm": 1103
+  },
+  {
+   "departamento": "CALDAS",
+   "provincia_invias": "ORIENTE",
+   "codigo": "1705",
+   "demolicion_edificaciones_201_5_cop_m3": 86129,
+   "demolicion_estructuras_201_7_cop_m3": 166022,
+   "transporte_rcd_T0010032_cop_m3km": 1870,
+   "transporte_rcd_T0100037_cop_tkm": 1098
+  },
+  {
+   "departamento": "CHOCO",
+   "provincia_invias": "ATRATO",
+   "codigo": "2701",
+   "demolicion_edificaciones_201_5_cop_m3": 102814,
+   "demolicion_estructuras_201_7_cop_m3": 182287,
+   "transporte_rcd_T0010032_cop_m3km": 1233,
+   "transporte_rcd_T0100037_cop_tkm": 1268
+  },
+  {
+   "departamento": "CHOCO",
+   "provincia_invias": "DARIEN",
+   "codigo": "2702",
+   "demolicion_edificaciones_201_5_cop_m3": 122706,
+   "demolicion_estructuras_201_7_cop_m3": 198563,
+   "transporte_rcd_T0010032_cop_m3km": 1323,
+   "transporte_rcd_T0100037_cop_tkm": 1281
+  },
+  {
+   "departamento": "CHOCO",
+   "provincia_invias": "PACIFICO NORTE",
+   "codigo": "2703",
+   "demolicion_edificaciones_201_5_cop_m3": 119442,
+   "demolicion_estructuras_201_7_cop_m3": 198668,
+   "transporte_rcd_T0010032_cop_m3km": 1398,
+   "transporte_rcd_T0100037_cop_tkm": 1281
+  },
+  {
+   "departamento": "CHOCO",
+   "provincia_invias": "PACIFICO SUR",
+   "codigo": "2704",
+   "demolicion_edificaciones_201_5_cop_m3": 122688,
+   "demolicion_estructuras_201_7_cop_m3": 198545,
+   "transporte_rcd_T0010032_cop_m3km": 1311,
+   "transporte_rcd_T0100037_cop_tkm": 1463
+  },
+  {
+   "departamento": "CHOCO",
+   "provincia_invias": "SAN JUAN",
+   "codigo": "2705",
+   "demolicion_edificaciones_201_5_cop_m3": 106283,
+   "demolicion_estructuras_201_7_cop_m3": 183099,
+   "transporte_rcd_T0010032_cop_m3km": 1250,
+   "transporte_rcd_T0100037_cop_tkm": 1463
+  },
+  {
+   "departamento": "QUINDIO",
+   "provincia_invias": "CAPITAL",
+   "codigo": "6301",
+   "demolicion_edificaciones_201_5_cop_m3": 81876,
+   "demolicion_estructuras_201_7_cop_m3": 175923,
+   "transporte_rcd_T0010032_cop_m3km": 1349,
+   "transporte_rcd_T0100037_cop_tkm": 1647
+  },
+  {
+   "departamento": "QUINDIO",
+   "provincia_invias": "CORDILLERANOS",
+   "codigo": "6302",
+   "demolicion_edificaciones_201_5_cop_m3": 95805,
+   "demolicion_estructuras_201_7_cop_m3": 190777,
+   "transporte_rcd_T0010032_cop_m3km": 1279,
+   "transporte_rcd_T0100037_cop_tkm": 1647
+  },
+  {
+   "departamento": "QUINDIO",
+   "provincia_invias": "FRIA",
+   "codigo": "6303",
+   "demolicion_edificaciones_201_5_cop_m3": 83464,
+   "demolicion_estructuras_201_7_cop_m3": 177612,
+   "transporte_rcd_T0010032_cop_m3km": 1275,
+   "transporte_rcd_T0100037_cop_tkm": 1647
+  },
+  {
+   "departamento": "QUINDIO",
+   "provincia_invias": "NORTE",
+   "codigo": "6304",
+   "demolicion_edificaciones_201_5_cop_m3": 83568,
+   "demolicion_estructuras_201_7_cop_m3": 177717,
+   "transporte_rcd_T0010032_cop_m3km": 1350,
+   "transporte_rcd_T0100037_cop_tkm": 1647
+  },
+  {
+   "departamento": "QUINDIO",
+   "provincia_invias": "VALLE",
+   "codigo": "6305",
+   "demolicion_edificaciones_201_5_cop_m3": 83568,
+   "demolicion_estructuras_201_7_cop_m3": 177716,
+   "transporte_rcd_T0010032_cop_m3km": 1349,
+   "transporte_rcd_T0100037_cop_tkm": 1647
+  },
+  {
+   "departamento": "RISARALDA",
+   "provincia_invias": "VERTIENTE DEL PACIFICO",
+   "codigo": "6603",
+   "demolicion_edificaciones_201_5_cop_m3": 84488,
+   "demolicion_estructuras_201_7_cop_m3": 172172,
+   "transporte_rcd_T0010032_cop_m3km": 1687,
+   "transporte_rcd_T0100037_cop_tkm": 1463
+  },
+  {
+   "departamento": "RISARALDA",
+   "provincia_invias": "VERTIENTE OCCIDENTE",
+   "codigo": "6602",
+   "demolicion_edificaciones_201_5_cop_m3": 83853,
+   "demolicion_estructuras_201_7_cop_m3": 174351,
+   "transporte_rcd_T0010032_cop_m3km": 1309,
+   "transporte_rcd_T0100037_cop_tkm": 1647
+  },
+  {
+   "departamento": "RISARALDA",
+   "provincia_invias": "VERTIENTE ORIENTAL",
+   "codigo": "6601",
+   "demolicion_edificaciones_201_5_cop_m3": 84928,
+   "demolicion_estructuras_201_7_cop_m3": 175426,
+   "transporte_rcd_T0010032_cop_m3km": 1870,
+   "transporte_rcd_T0100037_cop_tkm": 1647
+  },
+  {
+   "departamento": "VALLE DEL CAUCA",
+   "provincia_invias": "CENTRO",
+   "codigo": "7601",
+   "demolicion_edificaciones_201_5_cop_m3": 96351,
+   "demolicion_estructuras_201_7_cop_m3": 187506,
+   "transporte_rcd_T0010032_cop_m3km": 1030,
+   "transporte_rcd_T0100037_cop_tkm": 1030
+  },
+  {
+   "departamento": "VALLE DEL CAUCA",
+   "provincia_invias": "NORTE",
+   "codigo": "7602",
+   "demolicion_edificaciones_201_5_cop_m3": 83716,
+   "demolicion_estructuras_201_7_cop_m3": 182932,
+   "transporte_rcd_T0010032_cop_m3km": 1687,
+   "transporte_rcd_T0100037_cop_tkm": 1463
+  },
+  {
+   "departamento": "VALLE DEL CAUCA",
+   "provincia_invias": "OCCIDENTE",
+   "codigo": "7603",
+   "demolicion_edificaciones_201_5_cop_m3": 99380,
+   "demolicion_estructuras_201_7_cop_m3": 179008,
+   "transporte_rcd_T0010032_cop_m3km": 1052,
+   "transporte_rcd_T0100037_cop_tkm": 1014
+  },
+  {
+   "departamento": "VALLE DEL CAUCA",
+   "provincia_invias": "ORIENTE",
+   "codigo": "7604",
+   "demolicion_edificaciones_201_5_cop_m3": 82818,
+   "demolicion_estructuras_201_7_cop_m3": 173164,
+   "transporte_rcd_T0010032_cop_m3km": 975,
+   "transporte_rcd_T0100037_cop_tkm": 972
+  },
+  {
+   "departamento": "VALLE DEL CAUCA",
+   "provincia_invias": "SUR",
+   "codigo": "7605",
+   "demolicion_edificaciones_201_5_cop_m3": 90618,
+   "demolicion_estructuras_201_7_cop_m3": 183374,
+   "transporte_rcd_T0010032_cop_m3km": 1418,
+   "transporte_rcd_T0100037_cop_tkm": 1647
+  }
+ ],
+ "rango": {
+  "demolicion_edificaciones_201_5_cop_m3": [
+   81876,
+   154786
+  ],
+  "demolicion_estructuras_201_7_cop_m3": [
+   166022,
+   249471
+  ],
+  "transporte_rcd_T0010032_cop_m3km": [
+   975,
+   1870
+  ]
+ }
+}

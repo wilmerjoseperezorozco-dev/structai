@@ -8,9 +8,9 @@ Por region (N4):
   Caribe     n= 192 | N1 +0.52 [+0.18,+0.72] | N2 +0.49 [+0.23,+0.61] | N3 +0.31 [+0.09,+0.47]
   Andina     n= 627 | N1 +0.52 [+0.40,+0.60] | N2 +0.24 [+0.12,+0.33] | N3 +0.11 [-0.03,+0.21]
   Pacifica   n= 177 | N1 +0.06 [-0.24,+0.54] | N2 -0.10 [-0.42,+0.42] | N3 -0.15 [-0.37,+0.18]
-C:\Users\HP\Desktop\optimizacion para negocios en el atlantico\tubara\construdata\scripts\satelite\contraste_sgc_nacional.py:26: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+C:\Users\HP\Desktop\optimizacion para negocios en el atlantico\tubara\structai\scripts\satelite\contraste_sgc_nacional.py:26: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
   for k, f, v in [("N1", lambda i: spearmanr(pen[i], sg[i])[0], spearmanr(pen, sg)[0]),
-C:\Users\HP\Desktop\optimizacion para negocios en el atlantico\tubara\construdata\scripts\satelite\contraste_sgc_nacional.py:27: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+C:\Users\HP\Desktop\optimizacion para negocios en el atlantico\tubara\structai\scripts\satelite\contraste_sgc_nacional.py:27: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
   ("N2", lambda i: spearmanr(den[i], sg[i])[0], spearmanr(den, sg)[0]),
 C:\Users\HP\AppData\Local\Programs\Python\Python314\Lib\site-packages\numpy\lib\_function_base_impl.py:3036: RuntimeWarning: invalid value encountered in divide
   c /= stddev[:, None]

@@ -65,10 +65,20 @@ class Bomba:
 
     def __post_init__(self):
         for c in (self.curva_kpa, self.npshr_m, self.eficiencia):
-            if list(c) != sorted(c) or len(c) < 2:
-                raise ValueError(f"{self.id}: curva sin ordenar o con menos de 2 puntos")
+            if len(c) < 2 or any(not b[0] > a[0] for a, b in zip(c, c[1:])):      # #978: dos valores para un mismo caudal no son una curva
+                raise ValueError(f"{self.id}: curva sin ordenar, con caudales repetidos o con menos de 2 puntos")
         if self.curva_kpa[0][0] != 0:
             raise ValueError(f"{self.id}: la curva debe empezar en Q = 0 (cierre)")
+        for c in (self.curva_kpa, self.npshr_m, self.eficiencia):
+            for q, y in c:
+                if not (math.isfinite(q) and math.isfinite(y)) or q < 0 or y < 0:
+                    raise ValueError(f"{self.id}: punto de curva no finito o negativo ({q!r}, {y!r})")
+        if any(eta > 1 for _, eta in self.eficiencia):
+            raise ValueError(f"{self.id}: eficiencia > 1 (declárela como fracción, no en %)")
+        for nombre in ("q_nominal_lpm", "p_nominal_kpa", "largo_m", "ancho_m"):
+            x = getattr(self, nombre)
+            if not math.isfinite(x) or x <= 0:
+                raise ValueError(f"{self.id}: {nombre} debe ser finito y > 0")
 
 
 @dataclass(frozen=True)
@@ -105,6 +115,14 @@ class CriteriosBomba:
     def __post_init__(self):
         if not self.fuente.strip():
             raise ValueError("declare la fuente de los criterios de bomba")
+        # #336: con un margen de NPSH negativo la bomba «cumplía» aunque cavitara
+        for nombre in ("margen_npsh_m", "q_jockey_lpm", "margen_jockey_kpa"):
+            h._finito_positivo(nombre, getattr(self, nombre), cero=True)
+        h._finito_positivo("factor_servicio", self.factor_servicio)
+        for x in (*self.q_diseno_frac_nominal, *self.q_npsh_frac_nominal, *self.motores_kw):
+            h._finito_positivo("fracción de Q nominal o tamaño de motor", x)
+        if self.q_diseno_frac_nominal[0] > self.q_diseno_frac_nominal[1]:
+            raise ValueError("q_diseno_frac_nominal debe ir de menor a mayor")
 
 
 @dataclass
@@ -117,6 +135,46 @@ class Verificacion:
     npshr_m: dict = field(default_factory=dict)
     p_eje_max_kw: Optional[float] = None
     motor_kw: Optional[float] = None
+
+
+def potencia_eje_max_kw(b: Bomba) -> Optional[float]:
+    """Máximo de P(Q) = Q·ΔP(Q)/η(Q) sobre el tramo de curva con datos de eficiencia (#712).
+
+    Con la interpolación lineal del propio motor, en cada intervalo entre puntos de quiebre de AMBAS curvas
+    ΔP = p0 + p1·Q y η = e0 + e1·Q, así que P(Q) es racional y puede tener el máximo DENTRO del intervalo:
+    dP/dQ = 0  ⇔  p1·e1·Q² + 2·p1·e0·Q + p0·e0 = 0. Se evalúan los extremos y las raíces que caen dentro.
+    Antes solo se evaluaban los puntos de la curva de presión, y el máximo interior quedaba por fuera."""
+    qmin = max(b.curva_kpa[0][0], b.eficiencia[0][0])
+    qmax = min(b.curva_kpa[-1][0], b.eficiencia[-1][0])
+    if qmax <= qmin:
+        return None
+    quiebres = sorted({q for q, _ in (*b.curva_kpa, *b.eficiencia) if qmin <= q <= qmax} | {qmin, qmax})
+
+    def pot(q: float) -> Optional[float]:
+        dp, eta = _interp(list(b.curva_kpa), q), _interp(list(b.eficiencia), q)
+        if dp is None or eta is None or eta <= 0:
+            return None
+        return (q / 60000.0) * dp / eta
+
+    candidatos = list(quiebres)
+    for qa, qb in zip(quiebres, quiebres[1:]):
+        if qb - qa <= 1e-12:
+            continue
+        pa, pb = _interp(list(b.curva_kpa), qa), _interp(list(b.curva_kpa), qb)
+        ea, eb = _interp(list(b.eficiencia), qa), _interp(list(b.eficiencia), qb)
+        p1, e1 = (pb - pa) / (qb - qa), (eb - ea) / (qb - qa)
+        p0, e0 = pa - p1 * qa, ea - e1 * qa
+        a2, a1, a0 = p1 * e1, 2 * p1 * e0, p0 * e0
+        if abs(a2) > 1e-15:
+            disc = a1 * a1 - 4 * a2 * a0
+            raices = [] if disc < 0 else [(-a1 + sg * math.sqrt(disc)) / (2 * a2) for sg in (1, -1)]
+        elif abs(a1) > 1e-15:
+            raices = [-a0 / a1]
+        else:
+            raices = []
+        candidatos += [r for r in raices if qa < r < qb]
+    pots = [x for x in (pot(q) for q in candidatos) if x is not None]
+    return max(pots) if pots else None
 
 
 def npsh_disponible_m(s: Succion, q_lpm: float) -> float:
@@ -152,12 +210,9 @@ def verificar_bomba(b: Bomba, q_d: float, p_d: float, s: Succion, c: CriteriosBo
         v.npsha_m[fr], v.npshr_m[fr] = a, rq
         if rq is None or a < rq + c.margen_npsh_m - 1e-9:
             v.motivos.append(f"NPSH a {fr:.2f}·Q_nom: disponible {a:.2f} m < requerido {rq} + margen {c.margen_npsh_m}")
-    # Potencia máxima en el eje sobre el tramo de curva con datos de eficiencia (sin sobrecarga en ese rango).
-    qmax = min(b.curva_kpa[-1][0], b.eficiencia[-1][0])
-    qs = [q for q, _ in b.curva_kpa if b.eficiencia[0][0] <= q <= qmax] + [qmax]
-    pots = [(q / 60000.0) * _interp(list(b.curva_kpa), q) / _interp(list(b.eficiencia), q) for q in qs
-            if _interp(list(b.eficiencia), q)]
-    v.p_eje_max_kw = max(pots) if pots else None
+    if not b.eficiencia[0][0] - 1e-9 <= q_d <= b.eficiencia[-1][0] + 1e-9:
+        v.motivos.append(f"la curva de eficiencia no cubre Q_diseño = {q_d:.0f} L/min: la potencia no se puede acotar")
+    v.p_eje_max_kw = potencia_eje_max_kw(b)
     if v.p_eje_max_kw is not None:
         req = v.p_eje_max_kw * c.factor_servicio
         v.motor_kw = next((m for m in sorted(c.motores_kw) if m >= req - 1e-9), None)

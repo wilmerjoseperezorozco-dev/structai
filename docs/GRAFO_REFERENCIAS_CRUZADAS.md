@@ -2,6 +2,8 @@
 
 Fecha: 2026-11-08. Estado: **tabla creada y poblada; todavía no se usa en la recuperación** (no se ha medido si mejora las respuestas).
 
+**Actualización de auditoría, 2026-12-09:** los 137 enlaces inicialmente `sin_destino` fueron cotejados en [#436](evaluacion/auditoria_referencias_nsr10.md): 120 aristas apuntan a 73 numerales ya contenidos en chunks agrupados, cuatro usan otra notación, ocho apuntan al Apéndice A-4 representado en una tabla aparte y cinco corresponden a citas sin destino localizable en el PDF cotejado. Por tanto, la fila histórica de 137 no debe interpretarse como 137 huecos de ingesta. La reparación del resolvedor y el recálculo del grafo tienen seguimiento en #636; los números de esta tabla son la línea base anterior a esa reparación.
+
 ## Qué es
 Tabla `normas_referencias_cruzadas` (migración `20261108160000`). Una fila = un chunk de `nsr10_chunks` que cita un numeral con una palabra clave («sección», «numeral», «capítulo», «título», «apéndice» + numeral tipo `F.4.3.3.2` o `A-3.2`). El destino es el numeral, no un chunk, porque una sección puede estar partida en varios chunks.
 

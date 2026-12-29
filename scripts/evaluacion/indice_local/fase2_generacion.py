@@ -50,7 +50,7 @@ def main() -> int:
     ap.add_argument("--max-preguntas", type=int, default=0)
     a = ap.parse_args()
     clave = fc._preparar_entorno()
-    sys.path.insert(0, str(fc.API)); sys.path.insert(0, str(fc.RAIZ / "packages" / "construdata"))
+    sys.path.insert(0, str(fc.API)); sys.path.insert(0, str(fc.RAIZ / "packages" / "structai"))
     sys.path.insert(0, str(fc.API / "tests"))
     import rag_multi_norma as rmn  # noqa: E402
     import test_rag_motores_regresion as tm  # noqa: E402

@@ -1,0 +1,9 @@
+{
+ "n_filas": 8964,
+ "a": 7.752592928072985,
+ "b": 1.7087113221180128,
+ "R_estrella": 0.010704411947247664,
+ "auc_R_piso_en_muestra": 0.9541086489706229,
+ "auc_razon_A3672a_en_muestra": 0.9535579960056262,
+ "nota": "Datos de HE5b2 ya vistos: el ajuste construye la teoría; no es evidencia a favor."
+}

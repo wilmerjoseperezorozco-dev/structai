@@ -19,7 +19,7 @@ if [ "${1:-}" != "--sin-pruebas" ]; then
   (cd apps/api && SUPABASE_URL=http://localhost:54321 SUPABASE_JWT_SECRET=local python -m pytest tests/test_router_proyecto.py tests/test_router_orquestador.py tests/test_router_analisis.py tests/test_router_concreto.py tests/test_router_geotecnia.py tests/test_router_pilotes.py tests/test_router_licuacion.py tests/test_router_redes.py -q) || { echo "Pruebas fallidas: no se despliega."; exit 1; }
   (cd packages/motor-redes && python -m pytest tests -q) || { echo "Pruebas de motor-redes fallidas: no se despliega."; exit 1; }
   (cd packages/dag-proyecto && python -m pytest tests -q) || { echo "Pruebas del DAG fallidas: no se despliega."; exit 1; }
-  (cd apps/api && SUPABASE_URL=http://localhost:54321 SUPABASE_JWT_SECRET=local python -m pytest tests/test_indice_local.py ../../infra/gcp/test_llamadas_reales.py -q) || { echo "Pruebas del índice RAG local fallidas: no se despliega."; exit 1; }
+  (cd apps/api && SUPABASE_URL=http://localhost:54321 SUPABASE_JWT_SECRET=local python -m pytest tests/test_indice_local.py ../../infra/aws/test_llamadas_reales.py -q) || { echo "Pruebas del índice RAG local fallidas: no se despliega."; exit 1; }
 fi
 
 echo "[3/7] Índice RAG local (búsqueda híbrida en memoria)"
@@ -75,7 +75,7 @@ fi
 # Llamadas reales (condición 4 de docs/REGLAS_MOTORES_DE_CALCULO.md) a redes, geotecnia y licuación, comparadas con un
 # cálculo a mano independiente. Requiere un JWT válido de Supabase en TOKEN_PRUEBA; sin él no se afirma la condición 4.
 REV_CAND="$(descr --format='value(status.latestCreatedRevisionName)')"
-if ! PYTHONIOENCODING=utf-8 python infra/gcp/llamadas_reales.py "$URL_CAND"; then
+if ! PYTHONIOENCODING=utf-8 python infra/aws/llamadas_reales.py "$URL_CAND"; then
   echo "X Una llamada real no coincide con el cálculo a mano. El tráfico sigue en $REV_ANTERIOR."; exit 1
 fi
 [ -n "${TOKEN_PRUEBA:-}" ] && echo "  Para registrar la condición 4: edite docs/registro_motores.json (revision=$REV_CAND, fecha=$(date +%F)) y ejecute scripts/inventario/registro_motores.py"

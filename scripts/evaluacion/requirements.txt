@@ -1,4 +1,4 @@
-# ── Evaluación RAGAS del pipeline RAG (packages/construdata/rag_multi_norma.py) ──
+# ── Evaluación RAGAS del pipeline RAG (packages/structai/rag_multi_norma.py) ──
 #
 # Instalar en un VENV APARTE, nunca junto a apps/api/requirements.txt.
 # Conflicto real encontrado y verificado el 2026-08-27 (no teórico): la

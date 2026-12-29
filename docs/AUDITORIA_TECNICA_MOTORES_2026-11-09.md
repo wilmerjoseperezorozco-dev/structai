@@ -1,11 +1,11 @@
-# Auditoría técnica de los motores de cálculo de StructAI/Construdata
+# Auditoría técnica de los motores de cálculo de StructAI
 
 **Fecha:** 9 de noviembre de 2026. **Alcance:** 19 paquetes de `packages/`, API y scripts asociados.
 
 ## 1. Método y límites de la evidencia
 
 - Escaneo estático de 19 paquetes (líneas, funciones, presencia de álgebra lineal, logaritmos, optimización, ML, geoespacial, llamadas externas, constantes y citas normativas). Un escaneo por texto indica presencia, no corrección.
-- Ejecución de las suites de prueba de los 12 motores y del orquestador: 762 pruebas, 0 fallas (motor-acero-frio 7, motor-analisis 10, motor-apu 31, motor-aquai 83, motor-concreto 287, motor-deformacion 55, motor-estructural 18, motor-geopot 65, motor-gerencia 38, motor-topovia 18 antes de esta auditoría, motor-vias 62, motor-vulnerabilidad-vivienda 17, orquestador 71). No se ejecutaron las pruebas de construdata, eval-stats, rag-audit-kit, bim-intelligence, yolo ni ai-gateway. Pruebas que pasan demuestran consistencia con lo que el autor esperaba, no corrección física.
+- Ejecución de las suites de prueba de los 12 motores y del orquestador: 762 pruebas, 0 fallas (motor-acero-frio 7, motor-analisis 10, motor-apu 31, motor-aquai 83, motor-concreto 287, motor-deformacion 55, motor-estructural 18, motor-geopot 65, motor-gerencia 38, motor-topovia 18 antes de esta auditoría, motor-vias 62, motor-vulnerabilidad-vivienda 17, orquestador 71). No se ejecutaron las pruebas de structai, eval-stats, rag-audit-kit, bim-intelligence, yolo ni ai-gateway. Pruebas que pasan demuestran consistencia con lo que el autor esperaba, no corrección física.
 - Verificación independiente de un motor (AASHTO-93 en motor-topovia) contra la raíz exacta de la ecuación (Brent). Resultado en la sección 3.
 - Lectura dirigida de los módulos citados. Lo no leído se marca como tal en la tabla.
 
@@ -28,7 +28,7 @@
 | motor-analisis | Motor | 178 | 13 | 10 | Pórtico plano (rigidez directa) |
 | motor-acero-frio | Motor | 93 | 6 | 7 | Acero conformado en frío (MVP) |
 | orquestador | Integrador | 1.579 | 64 | 71 | Diseño integral de edificio: pórticos, MILP por pisos, acoplamiento entre motores |
-| construdata | Datos/plugins | 4.723 | 176 | no ejecutadas | Clientes de datos abiertos (IDEAM, IGAC, DIVIPOLA, INVIAS), plugins del chat, noticias |
+| structai | Datos/plugins | 4.723 | 176 | no ejecutadas | Clientes de datos abiertos (IDEAM, IGAC, DIVIPOLA, INVIAS), plugins del chat, noticias |
 | bim-intelligence | Soporte | 2.498 | 115 | sin pruebas | Lectura/análisis BIM |
 | rag-audit-kit | Soporte | 276 | 10 | no ejecutadas | Auditoría de calidad del RAG |
 | ai-gateway | Soporte | 237 | 13 | sin pruebas | Enrutamiento de modelos de lenguaje |
@@ -95,7 +95,7 @@ Las celdas con 'n/d' indican que este informe no verificó ese aspecto, no que n
 | motor-vulnerabilidad-vivienda | Vulnerabilidad de vivienda | Parcial | No | No | No | n/d | Índice sin calibración contra daños observados (no verificado) | n/d | 17 pruebas | No | n/d | Atributos de vivienda | n/d | n/d | n/d | python puro |
 | motor-acero-frio | Acero conformado en frío | Parcial | No | No | No | n/d | MVP de 93 líneas | Issue #81 | 7 pruebas | No | n/d | Perfil, espesor | AISI/NSR-10 F (no verificado) | n/d | n/d | python puro |
 | eval-stats | Estadística de evaluación | Sí | No | No | Bootstrap, pareadas | Salidas de evaluación | Sin API | Plan maestro eval | n/d | n/d | n/d | n/d | n/d | n/d | n/d | numpy |
-| construdata (datos) | Clientes de datos abiertos y plugins | No aplica | No | No | No | IDEAM, IGAC, DIVIPOLA, INVIAS, NOAA ONI, noticias (113 referencias a servicios externos) | 30 bloques 'except Exception'; URLs fijas en código | n/d | n/d | n/d | n/d | n/d | n/d | n/d | n/d | httpx/urllib |
+| structai (datos) | Clientes de datos abiertos y plugins | No aplica | No | No | No | IDEAM, IGAC, DIVIPOLA, INVIAS, NOAA ONI, noticias (113 referencias a servicios externos) | 30 bloques 'except Exception'; URLs fijas en código | n/d | n/d | n/d | n/d | n/d | n/d | n/d | n/d | httpx/urllib |
 | Sustitutos (scripts/) | Zapata y muro (LightGBM) | No | No | No | Sí (0 inseguros en 5.000 casos; brecha mediana 1,3 %) | Sintéticos | Fuera de paquetes; sin guardia de dominio documentada en producción | Docs escalamiento | Resumen en docs | Sí | n/d | Geometría, cargas | n/d | n/d | n/d | LightGBM |
 
 ## 7. Plan por fases (orden de importancia)

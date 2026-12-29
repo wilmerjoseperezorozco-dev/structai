@@ -40,7 +40,7 @@ def profundidad_10pct(B_m: float, L_m: float) -> float:
     for n, v in (("ancho de planta", B_m), ("largo de planta", L_m)):
         if not (math.isfinite(v) and v > 0):
             raise ValueError(f"El {n} debe ser positivo y finito ({REF}).")
-    lo, hi = 1e-3, 50.0 * max(B_m, L_m)
+    lo, hi = 1e-3 * min(B_m, L_m), 50.0 * max(B_m, L_m)      # #741: a escala de la planta, para que encierre la raíz
     for _ in range(200):
         mid = 0.5 * (lo + hi)
         if razon_boussinesq_centro(B_m, L_m, mid) > FRACCION_ESFUERZO:

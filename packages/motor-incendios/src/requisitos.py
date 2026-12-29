@@ -27,6 +27,17 @@ SUPUESTOS = (
 )
 ORDEN_CAT = {"I": 0, "II": 1, "III": 2}         # I es la más exigente
 
+# Catálogo de grupos y subgrupos de ocupación del Capítulo K.2 (leído en el PDF oficial, K.2.2–K.2.11, 2026-12-16).
+# E, M, P y T no tienen subgrupos numerados. #982: un código fuera de este catálogo se rechaza.
+SUBGRUPOS_K2 = frozenset({"A-1", "A-2", "C-1", "C-2", "E", "F-1", "F-2", "I-1", "I-2", "I-3", "I-4", "I-5",
+                          "L-1", "L-2", "L-3", "L-4", "L-5", "M", "P", "R-1", "R-2", "R-3", "T"})
+
+
+def validar_subgrupo(subgrupo) -> str:
+    if not isinstance(subgrupo, str) or subgrupo not in SUBGRUPOS_K2:
+        raise ValueError(f"subgrupo de ocupación {subgrupo!r} no existe en K.2; válidos: {', '.join(sorted(SUBGRUPOS_K2))}")
+    return subgrupo
+
 
 @dataclass
 class Resultado:
@@ -39,13 +50,36 @@ def _grupo(subgrupo: str) -> str:
     return subgrupo.split("-")[0]
 
 
+def _entero(nombre: str, v, minimo: int) -> int:
+    """#750: entero real (no bool, no fraccionario) y ≥ mínimo. No se repara: un dato imposible se rechaza."""
+    if isinstance(v, bool) or not isinstance(v, int) or v < minimo:
+        raise ValueError(f"{nombre} debe ser un entero ≥ {minimo}; se recibió {v!r}")
+    return v
+
+
+def _magnitud(nombre: str, v, *, positiva: bool, admite_inf: bool = False) -> float:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or math.isnan(v) or (math.isinf(v) and not admite_inf):
+        raise ValueError(f"{nombre} debe ser un número finito; se recibió {v!r}")
+    if v < 0 or (positiva and v == 0):
+        raise ValueError(f"{nombre} debe ser {'> 0' if positiva else '≥ 0'}; se recibió {v!r}")
+    return float(v)
+
+
 def _col_pisos(pisos: int, n_cols: int) -> int:
-    return min(max(pisos, 1), n_cols) - 1
+    """Columna de la tabla: el último encabezado agrupa "n_cols o más pisos". Solo se aplica tras validar pisos ≥ 1."""
+    return min(_entero("pisos", pisos, 1), n_cols) - 1
 
 
 def categoria_riesgo(subgrupo: str, pisos: int, area_total_m2: float, *, cc_mj_m2: Optional[float] = None,
                      alarmas_y_rociadores: bool = False, area_unidad_promedio_m2: Optional[float] = None) -> Resultado:
     """Categoría I/II/III (J.3.3). None si la tabla no da un valor verificado o falta un dato."""
+    validar_subgrupo(subgrupo)
+    _entero("pisos", pisos, 1)
+    _magnitud("area_total_m2", area_total_m2, positiva=True)
+    if cc_mj_m2 is not None:
+        _magnitud("cc_mj_m2", cc_mj_m2, positiva=False)
+    if area_unidad_promedio_m2 is not None:
+        _magnitud("area_unidad_promedio_m2", area_unidad_promedio_m2, positiva=True)
     g = _grupo(subgrupo)
     if pisos > 10:                                                  # J.3.3.1.1 (c) y J.3.3.1.2 (a)
         return Resultado("II" if alarmas_y_rociadores else "I", "J.3.3.1.2(a)" if alarmas_y_rociadores else "J.3.3.1.1(c)")
@@ -85,11 +119,11 @@ class Edificacion:
     altura_m: float
     area_total_m2: float                          # incluidas las áreas de mezanines
     area_max_piso_m2: Optional[float] = None
-    pisos_bajo_calle: int = 0
+    pisos_bajo_calle: Optional[int] = None          # #981: None = no informado (≠ 0); las reglas que dependen quedan indeterminadas
     area_piso_bajo_calle_m2: float = 0.0          # C-2: piso bajo calle con mercancías combustibles
     mercancia_combustible_bajo_calle: bool = False
     area_sin_muros_cortafuego_m2: float = 0.0     # A-1 y F-1
-    aislamiento_m: float = math.inf               # a áreas de uso público y linderos (A-1 y F-1)
+    aislamiento_m: Optional[float] = None         # a áreas de uso público y linderos (A-1 y F-1). #980: None = no informado; inf = sin vecinos
     acceso_publico: bool = False                  # grupo A
     volumen_llantas_m3: float = 0.0               # grupo A
     confinamiento: bool = False                   # I-1
@@ -105,26 +139,78 @@ class Edificacion:
     espacio_libre_perimetral_m: float = 0.0
     uso_temporal: bool = False
 
+    def __post_init__(self):
+        """#750: el dominio físico se valida en la frontera. Pisos 0, negativos, booleanos o fraccionarios no se
+        convierten en "un piso": se rechazan antes de asignar categoría o exención."""
+        validar_subgrupo(self.subgrupo)
+        for u in self.usos_mixtos:
+            if validar_subgrupo(u) == "M":
+                raise ValueError("usos_mixtos declara los usos de un grupo M: no puede contener M")
+        _entero("pisos", self.pisos, 1)
+        if self.pisos_bajo_calle is not None:
+            _entero("pisos_bajo_calle", self.pisos_bajo_calle, 0)
+        _entero("carga_ocupacion", self.carga_ocupacion, 0)
+        _magnitud("altura_m", self.altura_m, positiva=True)
+        _magnitud("area_total_m2", self.area_total_m2, positiva=True)
+        for nombre in ("area_piso_bajo_calle_m2", "area_sin_muros_cortafuego_m2", "volumen_llantas_m3",
+                       "distancia_max_acceso_bomberos_m", "espacio_libre_perimetral_m"):
+            _magnitud(nombre, getattr(self, nombre), positiva=False)
+        if self.aislamiento_m is not None:
+            _magnitud("aislamiento_m", self.aislamiento_m, positiva=False, admite_inf=True)   # inf = sin vecinos declarados
+        if self.cc_mj_m2 is not None:
+            _magnitud("cc_mj_m2", self.cc_mj_m2, positiva=False)
+
 
 def exento_cuantificacion(e: Edificacion) -> Resultado:
     """J.3.3.3: edificaciones que no requieren cuantificar su resistencia al fuego (J.4 sigue aplicando).
     No se modelan J.3.3.3.5 (estacionamientos abiertos), J.3.3.3.10 (incremento por calles) ni J.3.3.3.11–12."""
     g, s = _grupo(e.subgrupo), e.subgrupo
-    a_piso = e.area_max_piso_m2 if e.area_max_piso_m2 is not None else e.area_total_m2 / max(e.pisos, 1)
+    a_max = _area_max_piso(e)
+    pendientes: list[str] = []
+
+    def por_piso(limite: float, num: str) -> bool:
+        """#977: el límite es por CADA piso, no el promedio. Sin el área del piso mayor solo se concluye si el área
+        total ya cabe (todo piso ≤ total) o si el promedio ya excede (algún piso > promedio)."""
+        if a_max is not None:
+            return a_max <= limite
+        if e.area_total_m2 <= limite:
+            return True
+        if e.area_total_m2 / e.pisos > limite:
+            return False
+        pendientes.append(f"{num} (≤ {limite:g} m² por piso)")
+        return False
+
     reglas = [
-        (g == "C" and e.pisos <= 2 and a_piso <= 500, "J.3.3.3.1"),
-        (s == "I-3" and e.pisos == 1 and e.area_total_m2 <= 1200, "J.3.3.3.2"),
-        (s in ("R-1", "R-2") and e.pisos <= 3, "J.3.3.3.3"),
-        (g == "E" and e.pisos <= 2, "J.3.3.3.4"),
-        (g == "F" and not e.explosivos_o_inflamables and e.pisos <= 2 and a_piso <= 1000, "J.3.3.3.6"),
-        (g == "F" and e.pisos == 1 and e.espacio_libre_perimetral_m > 10, "J.3.3.3.7"),
-        (e.estructura_incombustible and e.cc_mj_m2 is not None and e.cc_mj_m2 <= 250, "J.3.3.3.8"),
-        (g == "T" and e.uso_temporal, "J.3.3.3.9"),
+        (lambda: g == "C" and e.pisos <= 2 and por_piso(500, "J.3.3.3.1"), "J.3.3.3.1"),
+        (lambda: s == "I-3" and e.pisos == 1 and e.area_total_m2 <= 1200, "J.3.3.3.2"),
+        (lambda: s in ("R-1", "R-2") and e.pisos <= 3, "J.3.3.3.3"),
+        (lambda: g == "E" and e.pisos <= 2, "J.3.3.3.4"),
+        (lambda: g == "F" and not e.explosivos_o_inflamables and e.pisos <= 2 and por_piso(1000, "J.3.3.3.6"),
+         "J.3.3.3.6"),
+        (lambda: g == "F" and e.pisos == 1 and e.espacio_libre_perimetral_m > 10, "J.3.3.3.7"),
+        (lambda: e.estructura_incombustible and e.cc_mj_m2 is not None and e.cc_mj_m2 <= 250, "J.3.3.3.8"),
+        (lambda: g == "T" and e.uso_temporal, "J.3.3.3.9"),
     ]
     for cumple, num in reglas:
-        if cumple:
+        if cumple():
             return Resultado(True, num)
+    if pendientes:
+        return Resultado(None, "J.3.3.3", "no evaluable sin el área del piso mayor (area_max_piso_m2): "
+                                          + ", ".join(pendientes) + "; con el promedio no se concede la exención")
     return Resultado(False, "J.3.3.3")
+
+
+def _area_max_piso(e: Edificacion) -> Optional[float]:
+    """Área del piso mayor: la dada (validada contra el total) o, con un solo piso, el área total. Si no, None."""
+    if e.area_max_piso_m2 is None:
+        return e.area_total_m2 if e.pisos == 1 else None
+    a = e.area_max_piso_m2
+    if isinstance(a, bool) or not isinstance(a, (int, float)) or not math.isfinite(a) or a <= 0:
+        raise ValueError(f"area_max_piso_m2 debe ser finita y > 0; se recibió {a!r}")
+    if a > e.area_total_m2 * (1 + 1e-9) or a * e.pisos < e.area_total_m2 * (1 - 1e-9):
+        raise ValueError(f"area_max_piso_m2 = {a:g} m² es incoherente con {e.area_total_m2:g} m² en {e.pisos} pisos: "
+                         "el piso mayor debe estar entre el promedio y el total")
+    return a
 
 
 def horas_requeridas(categoria: str) -> dict[str, Optional[float]]:
@@ -210,10 +296,30 @@ def _recub_viga(tabla, ancho: float, i: int) -> Optional[float]:
 @dataclass
 class Exigencia:
     sistema: str                   # "rociadores" | "tomas_fijas_mangueras" | "extintores" | "estaciones_manguera_38mm"
-    exigido: bool
+    exigido: Optional[bool]        # None = indeterminado: falta un dato o la norma lo deja al criterio (#981, #982)
     numerales: list = field(default_factory=list)
     alcance: str = "toda la edificación"
     nota: str = ""
+    pendientes: list = field(default_factory=list)   # [(numeral, dato que falta o criterio)] que impiden concluir
+
+    @property
+    def estado(self) -> str:
+        return "exigido" if self.exigido else "indeterminado" if self.exigido is None else "no_exigido"
+
+
+def _y(*conds) -> Optional[bool]:
+    """Conjunción de tres valores: False si alguna es False; None si alguna es desconocida; True si todas lo son."""
+    if any(c is False for c in conds):
+        return False
+    return None if any(c is None for c in conds) else True
+
+
+def _aislamiento_menor(e: "Edificacion", limite_m: float) -> Optional[bool]:
+    return None if e.aislamiento_m is None else e.aislamiento_m < limite_m
+
+
+def _bajo_calle(e: "Edificacion", n: int) -> Optional[bool]:
+    return None if e.pisos_bajo_calle is None else e.pisos_bajo_calle >= n
 
 
 def _supera(e: Edificacion, n_pisos: int, h_m: float) -> bool:
@@ -225,15 +331,19 @@ def _por_subgrupo(e: Edificacion, s: str) -> list[Exigencia]:
     roc, tom, ext = Exigencia("rociadores", False), Exigencia("tomas_fijas_mangueras", False), Exigencia("extintores", False)
     extra: list[Exigencia] = []
 
-    def r(cond, num, alcance=None):
-        if cond:
+    def r(cond, num, alcance=None, falta="pisos_bajo_calle"):
+        if cond is None:
+            roc.pendientes.append((num, falta))
+        elif cond:
             roc.exigido = True
             roc.numerales.append(num)
             if alcance:
                 roc.alcance = alcance
 
-    def t(cond, num):
-        if cond:
+    def t(cond, num, falta="pisos_bajo_calle"):
+        if cond is None:
+            tom.pendientes.append((num, falta))
+        elif cond:
             tom.exigido = True
             tom.numerales.append(num)
 
@@ -241,7 +351,7 @@ def _por_subgrupo(e: Edificacion, s: str) -> list[Exigencia]:
         a1 = s == "A-1"
         r(a1 and _supera(e, 3, 9.0), "J.4.3.1.1(a)")
         r(a1 and e.area_sin_muros_cortafuego_m2 > 1000, "J.4.3.1.1(b)")
-        r(a1 and e.aislamiento_m < 18, "J.4.3.1.1(c)")
+        r(_y(a1, _aislamiento_menor(e, 18.0)), "J.4.3.1.1(c)", falta="aislamiento_m")
         r(a1 and e.area_total_m2 > 2200, "J.4.3.1.1(d)")
         r(e.acceso_publico, "J.4.3.1.1(e)")
         r(e.volumen_llantas_m3 > 500, "J.4.3.1.1(f)")
@@ -250,7 +360,7 @@ def _por_subgrupo(e: Edificacion, s: str) -> list[Exigencia]:
     elif g == "C":
         r(s == "C-2" and _supera(e, 3, 9.0), "J.4.3.2.1(a)")
         r(s == "C-2" and e.area_total_m2 > 1100, "J.4.3.2.1(b)")
-        r(s == "C-2" and e.pisos_bajo_calle > 0 and e.area_piso_bajo_calle_m2 > 200 and e.mercancia_combustible_bajo_calle,
+        r(_y(s == "C-2", _bajo_calle(e, 1), e.area_piso_bajo_calle_m2 > 200, e.mercancia_combustible_bajo_calle),
           "J.4.3.2.1(c)")
         r(s == "C-1" and _supera(e, 6, 18.0), "J.4.3.2.1(d)")
         t(True, "J.4.3.2.2")
@@ -259,7 +369,7 @@ def _por_subgrupo(e: Edificacion, s: str) -> list[Exigencia]:
         r(s == "F-1" and _supera(e, 3, 9.0), "J.4.3.3.1(a)")
         r(s == "F-1" and e.area_sin_muros_cortafuego_m2 > 1000, "J.4.3.3.1(b)")
         r(s == "F-2" and e.area_total_m2 > 2200, "J.4.3.3.1(c)")
-        r(s == "F-1" and e.aislamiento_m < 18, "J.4.3.3.1(d)")
+        r(_y(s == "F-1", _aislamiento_menor(e, 18.0)), "J.4.3.3.1(d)", falta="aislamiento_m")
         r(s == "F-2" and _supera(e, 6, 18.0), "J.4.3.3.1(e)")
         t(True, "J.4.3.3.2")
         ext.exigido, ext.numerales = True, ["J.4.3.3.3"]
@@ -268,11 +378,12 @@ def _por_subgrupo(e: Edificacion, s: str) -> list[Exigencia]:
         r(s == "I-2", "J.4.3.4.1(b)")
         r(s == "I-3" and e.area_total_m2 >= 2000, "J.4.3.4.1(c)")
         r(s == "I-3" and _supera(e, 4, 12.0), "J.4.3.4.1(d)")
-        r(s == "I-3" and e.pisos_bajo_calle >= 1, "J.4.3.4.1(e)")
+        r(_y(s == "I-3", _bajo_calle(e, 1)), "J.4.3.4.1(e)")
         if s in ("I-4", "I-5"):
             roc.nota = "J.4.3.4.1(f): según su uso (oficinas como C-1, asambleas como L); declárelo como uso mixto (M)"
+            roc.pendientes.append(("J.4.3.4.1(f)", "uso específico de cada espacio (declárelo como M)"))
         t(_supera(e, 3, 9.0), "J.4.3.4.2(a)")
-        t(e.pisos_bajo_calle >= 1, "J.4.3.4.2(b)")
+        t(_bajo_calle(e, 1), "J.4.3.4.2(b)")
         t(e.distancia_max_acceso_bomberos_m > 30, "J.4.3.4.2(c)")
         ext.exigido, ext.numerales = True, ["J.4.3.4.3"]
     elif g == "L":
@@ -282,7 +393,7 @@ def _por_subgrupo(e: Edificacion, s: str) -> list[Exigencia]:
         r(s == "L-3" and e.l3_con_fiestas_o_alcohol, "J.4.3.5.1(b)")
         r(e.escenario, "J.4.3.5.1(c)")
         t(_supera(e, 4, 12.0), "J.4.3.5.2(a)")
-        t(e.pisos_bajo_calle >= 2, "J.4.3.5.2(b)")
+        t(_bajo_calle(e, 2), "J.4.3.5.2(b)")
         t(e.distancia_max_acceso_bomberos_m > 30 and not roc.exigido, "J.4.3.5.2(c)")
         if e.escenario:
             extra.append(Exigencia("estaciones_manguera_38mm", True, ["J.4.3.5.2(d)"], "a cada lado del escenario"))
@@ -316,8 +427,13 @@ def _por_subgrupo(e: Edificacion, s: str) -> list[Exigencia]:
     else:
         nota = (f"J.4.3 no tiene numeral propio para {s}; J.4.3 exige recursos de extinción en toda edificación según su "
                 "uso: el diseñador debe definirlos")
-        return [Exigencia("rociadores", False, [], nota=nota), Exigencia("tomas_fijas_mangueras", False, [], nota=nota),
-                Exigencia("extintores", False, [], nota=nota)]
+        return [Exigencia(x, None, [], nota=nota, pendientes=[("J.4.3", "criterio del diseñador según el uso")])
+                for x in ("rociadores", "tomas_fijas_mangueras", "extintores")]
+    for x in (roc, tom):                                        # #981/#982: sin regla cumplida y con algo pendiente
+        if not x.exigido and x.pendientes:
+            x.exigido = None
+            faltan = "; ".join(f"{n}: falta {d}" for n, d in x.pendientes)
+            x.nota = (x.nota + "; " if x.nota else "") + f"indeterminado ({faltan})"
     if roc.exigido and tom.exigido and g in ("I", "L"):
         tom.nota = "con rociadores, las tomas fijas se diseñan según NTC 2301 y NFPA 13 (J.4.3.4.2(d) / J.4.3.5.2(e))"
     return [roc, tom, ext] + extra
@@ -334,6 +450,9 @@ def sistemas_exigidos(e: Edificacion) -> list[Exigencia]:
     for s in e.usos_mixtos:
         for x in _por_subgrupo(e, s):
             u = union.setdefault(x.sistema, Exigencia(x.sistema, False, [], x.alcance))
+            if x.exigido is None and u.exigido is False:
+                u.exigido = None
+                u.pendientes += [(n, f"{d} (uso {s})") for n, d in x.pendientes]
             if x.exigido:
                 u.exigido = True
                 u.numerales += [f"{n} (uso {s})" for n in x.numerales]

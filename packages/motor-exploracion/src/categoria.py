@@ -16,13 +16,13 @@ _BORDE_REL = 0.05   # carga a ±5 % de un límite: la categoría cambia con una 
 
 
 def por_niveles(niveles: int) -> str:
-    if not (isinstance(niveles, int) and niveles >= 1):
+    if not (isinstance(niveles, int) and not isinstance(niveles, bool) and niveles >= 1):
         raise ValueError(f"El número de niveles debe ser un entero ≥ 1 ({REF}).")
     return next((c for c, m in NIVELES_MAX if niveles <= m), "especial")
 
 
 def por_carga(carga_kn: float) -> str:
-    if not (math.isfinite(carga_kn) and carga_kn > 0):
+    if isinstance(carga_kn, bool) or not (math.isfinite(carga_kn) and carga_kn > 0):
         raise ValueError(f"La carga máxima de servicio debe ser positiva y finita ({REF}).")
     return next((c for c, m in CARGA_MAX_KN if carga_kn <= m), "especial")
 

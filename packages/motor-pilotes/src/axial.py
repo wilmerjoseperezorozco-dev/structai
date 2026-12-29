@@ -25,6 +25,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import exigir  # noqa: E402
+from contrato_motor.entradas import es_magnitud  # noqa: E402
 
 PA_KPA = 101.325          # presión atmosférica, H.4.7-3
 GAMMA_W = 9.81            # kN/m³
@@ -81,11 +82,46 @@ def alfa_nsr10(su_kpa: float) -> float:
     return min(1.0, 0.2 + 0.8 * math.exp(0.35 - 2.0 * su_kpa / PA_KPA))
 
 
+def _validar_nivel_freatico(nivel_freatico_m: Optional[float]) -> None:
+    """None = sin nivel freático modelado. Un NaN o +inf no es "sin agua": se rechaza (#698)."""
+    if nivel_freatico_m is None:
+        return
+    if not es_magnitud(nivel_freatico_m):
+        _falla(f"El nivel freático debe ser un número finito o null (sin nivel freático); se recibió {nivel_freatico_m!r}")
+    if nivel_freatico_m < 0:
+        _falla("El nivel freático no puede ser negativo (z medido desde la superficie)")
+
+
+def _validar_pilote(pilote: Pilote) -> None:
+    for nombre in ("ancho_m", "longitud_m"):
+        v = getattr(pilote, nombre)
+        if not (es_magnitud(v) and v > 0):                       # #1021: True no es 1 m
+            _falla(f"El pilote: {nombre} debe ser un número finito y positivo; se recibió {v!r}")
+
+
+def _validar_peso_saturado(e, i: int) -> None:
+    """γsat > γw, o el peso sumergido no es positivo y σ'v deja de crecer con la profundidad; y γsat ≥ γ, porque llenar de
+    agua los poros del mismo suelo no puede volverlo más liviano (#1004). Aplica también si el estrato está en seco."""
+    g = e.gamma_sat_kn_m3
+    if g is None:
+        return
+    if not es_magnitud(g):
+        _falla(f"Estrato {i}: gamma_sat_kn_m3 debe ser un número finito (no booleano); se recibió {g!r}")
+    if not (g > GAMMA_W and g >= e.gamma_kn_m3):
+        _falla(f"Estrato {i}: gamma_sat_kn_m3 debe ser mayor que el peso del agua ({GAMMA_W} kN/m³) y no menor que "
+               f"gamma_kn_m3 ({e.gamma_kn_m3}); se recibió {g!r}")
+
+
 def _validar_estrato(e: Estrato, i: int) -> None:
     for nombre in ("espesor_m", "gamma_kn_m3"):
         v = getattr(e, nombre)
-        if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+        if not (es_magnitud(v) and v > 0):                       # #1021: True no es 1
             _falla(f"Estrato {i}: {nombre} debe ser positivo; se recibió {v!r}")
+    _validar_peso_saturado(e, i)
+    for nombre in ("su_kpa", "c_kpa", "phi_deg", "k_lateral", "qp_ult_kpa"):
+        v = getattr(e, nombre)
+        if v is not None and not es_magnitud(v):
+            _falla(f"Estrato {i}: {nombre} debe ser un número finito (no booleano); se recibió {v!r}")
     if e.comportamiento == "no_drenado":
         if e.su_kpa is None:
             _falla(f"Estrato {i} no drenado: falta Su")
@@ -166,6 +202,40 @@ def punta_unitaria_nsr(ep: Estrato) -> float:
     return ep.qp_ult_kpa
 
 
+ZONA_PUNTA_DIAMETROS = 3.0   # #729: zona de influencia bajo la punta (hipótesis de práctica, no literal de NSR-10/CCP-14)
+
+
+def punta_gobernante(estratos, longitud_m: float, ancho_m: float, i_punta: int, qp_de) -> dict:
+    """#729: la punta no puede valer más que el estrato más débil de la zona de influencia [L, L + 3·D].
+
+    Antes se usaba solo el estrato del último tramo (asignado por su punto medio): con la punta justo en el contacto
+    fuerte/débil, mandaba el estrato fuerte de arriba y el blando de abajo no entraba al cálculo. `qp_de(i)` devuelve
+    qp,ult (kPa) del estrato i como estrato de apoyo, o None si no se puede evaluar con los datos dados.
+    HIPÓTESIS (no está en la NSR-10): zona de 3·D y regla del mínimo, sin interpolar por el espesor de la capa fuerte
+    (conservadora frente a Meyerhof 1976; el manual USACE EM 1110-2-2906 §4-18 pide considerar capas débiles cercanas)."""
+    zona_m = ZONA_PUNTA_DIAMETROS * ancho_m
+    z, en_zona = 0.0, []
+    for i, e in enumerate(estratos):
+        a, b = z, z + e.espesor_m
+        z = b
+        if i != i_punta and b > longitud_m + 1e-9 and a < longitud_m + zona_m - 1e-9:
+            en_zona.append(i)
+    cubierta = z >= longitud_m + zona_m - 1e-9
+    qp_apoyo = qp_de(i_punta)
+    candidatos, sin_evaluar = [(qp_apoyo, i_punta)], []
+    for i in en_zona:
+        q = qp_de(i)
+        if q is None:
+            sin_evaluar.append(i)
+        else:
+            candidatos.append((q, i))
+    qp, i_gob = min(candidatos)
+    return {"qp_unitaria_kpa": qp, "qp_unitaria_estrato_apoyo_kpa": qp_apoyo, "estrato_punta_gobierna": i_gob,
+            "estratos_zona_punta": en_zona, "estratos_zona_punta_sin_evaluar": sin_evaluar,
+            "zona_punta_m": zona_m, "zona_punta_cubierta": cubierta,
+            "punta_reducida_por_capa_debil": i_gob != i_punta}
+
+
 def capacidad_individual(estratos: Sequence[Estrato], pilote: Pilote, *, nivel_freatico_m: Optional[float],
                          combinacion: Combinacion) -> dict:
     """Capacidad última y admisible a compresión (kN) de un pilote individual."""
@@ -173,10 +243,8 @@ def capacidad_individual(estratos: Sequence[Estrato], pilote: Pilote, *, nivel_f
         _falla("Se requiere al menos un estrato")
     for i, e in enumerate(estratos):
         _validar_estrato(e, i)
-    if not (pilote.ancho_m > 0 and pilote.longitud_m > 0):
-        _falla("Ancho y longitud del pilote deben ser positivos")
-    if nivel_freatico_m is not None and nivel_freatico_m < 0:
-        _falla("El nivel freático no puede ser negativo (z medido desde la superficie)")
+    _validar_pilote(pilote)
+    _validar_nivel_freatico(nivel_freatico_m)
     fs_punta = exigir(combinacion, FS_PUNTA, "NSR-10 Tabla H.4.7-1", "Combinación de carga")
     p, L = pilote.perimetro_m, pilote.longitud_m
     tramos = _tramos(estratos, nivel_freatico_m, L)
@@ -191,12 +259,19 @@ def capacidad_individual(estratos: Sequence[Estrato], pilote: Pilote, *, nivel_f
 
     i_punta = tramos[-1][0]
     ep = estratos[i_punta]
-    qp_unit = punta_unitaria_nsr(ep)
+
+    def qp_de(i):
+        e = estratos[i]
+        if i != i_punta and e.comportamiento != "no_drenado" and not (e.qp_ult_kpa is not None and e.qp_ult_kpa > 0):
+            return None                                   # capa drenada bajo la punta sin qp del estudio: no evaluable
+        return punta_unitaria_nsr(e)
+    zona = punta_gobernante(estratos, L, pilote.ancho_m, i_punta, qp_de)
+    qp_unit = zona["qp_unitaria_kpa"]
     qp_ult = qp_unit * pilote.area_punta_m2
     qp_adm = qp_ult / fs_punta
 
     z_base_estrato = sum(e.espesor_m for e in estratos[: i_punta + 1])
     return {"qs_ult_kn": qs_ult, "qs_adm_kn": qs_adm, "qp_ult_kn": qp_ult, "qp_adm_kn": qp_adm,
             "q_ult_kn": qs_ult + qp_ult, "q_adm_kn": qs_adm + qp_adm, "fs_punta": fs_punta,
-            "qp_unitaria_kpa": qp_unit, "estrato_punta": i_punta,
+            "estrato_punta": i_punta, **zona,
             "distancia_punta_a_base_estrato_m": z_base_estrato - L, "tramos": detalle}

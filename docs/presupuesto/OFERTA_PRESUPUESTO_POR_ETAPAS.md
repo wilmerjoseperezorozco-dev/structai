@@ -100,7 +100,7 @@ Precios (`apu_precios_referencia`): 4.566 filas. De ellas, 1.754 son insumos sue
 | RCD (Res. 1257 de 2021), SST (Res. 0312 de 2019), alturas (Res. 4272 de 2021), accesibilidad (Ley 361 de 1997) | costos transversales que el revisor debe exigir | públicas; NTC 4143 es de ICONTEC |
 | Precios de edificación fuera del Atlántico | presupuestos para el resto del país | hoy todo es Barranquilla, Puerto Colombia y Atlántico. Fuentes: visor del IDU (Bogotá), SECOP II (ya cruzado con RUES), listas de gobernaciones (no publicadas en línea; pedirlas por derecho de petición) |
 | Desglose de materiales y mano de obra | ajuste por región y por salario | solo 255 de 2.812 actividades lo tienen |
-| Calidad de datos | — | 22 filas de Construdata con el encabezado "DETALLADOS GENERALES" pegado e invertido (`SODALLATED SELARENEG`); una es solo el encabezado |
+| Calidad de datos | — | 22 filas de la publicación de precios con el encabezado "DETALLADOS GENERALES" pegado e invertido (`SODALLATED SELARENEG`); una es solo el encabezado |
 
 ## 4. Orden recomendado
 

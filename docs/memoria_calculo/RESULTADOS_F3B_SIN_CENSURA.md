@@ -1,5 +1,9 @@
 # Resultados F3b (#275, #276): confiabilidad sin censura (FORM + muestreo por importancia)
 
+> **Repetida el 2026-12-27 con edificios al día (#307):** la conclusión sobre la altura (H-F3b-3) no se sostiene. Ver [RESULTADOS_307B_CORPUS_Y_FORM.md](RESULTADOS_307B_CORPUS_Y_FORM.md).
+
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 Corrida única según [`PRERREGISTRO_F3B_SIN_CENSURA.md`](PRERREGISTRO_F3B_SIN_CENSURA.md) (incluida su enmienda tras el piloto), del 2026-11-20.
 
 - **Edificios:** 1.348 de 1.348 reproducidos.
