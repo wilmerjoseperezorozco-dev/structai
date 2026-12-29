@@ -2,12 +2,12 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1197,
- "funciones": 6118,
+ "funciones": 6125,
  "resolucion": {
   "externo": 1528,
-  "import": 564,
+  "import": 568,
   "local": 929,
-  "por_nombre": 199
+  "por_nombre": 203
  },
  "cadenas": [
   {
@@ -15,7 +15,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico_punta_a_punta",
-   "pasos": 143,
+   "pasos": 145,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -223,6 +223,26 @@
      ],
      "via": "local",
      "linea": "packages/orquestador/src/constructibilidad.py:72",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cargador.py::modulo_a4",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/contrato_api.py:33",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-geopot/src/a4.py::aviso_microzonificacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/orquestador/src/contrato_api.py:34",
      "norma": true
     },
     {
@@ -4435,7 +4455,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico",
-   "pasos": 35,
+   "pasos": 37,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -4794,6 +4814,26 @@
      "via": "import",
      "linea": "packages/orquestador/src/diseno_integral.py:383",
      "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cargador.py::modulo_a4",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/contrato_api.py:33",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-geopot/src/a4.py::aviso_microzonificacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/orquestador/src/contrato_api.py:34",
+     "norma": true
     }
    ]
   },
@@ -4802,7 +4842,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_pareto",
-   "pasos": 30,
+   "pasos": 32,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -5099,7 +5139,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/contrato_api.py:148",
+     "linea": "packages/orquestador/src/contrato_api.py:157",
      "norma": true
     },
     {
@@ -5109,7 +5149,27 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/contrato_api.py:153",
+     "linea": "packages/orquestador/src/contrato_api.py:162",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cargador.py::modulo_a4",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/contrato_api.py:33",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-geopot/src/a4.py::aviso_microzonificacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/orquestador/src/contrato_api.py:34",
      "norma": true
     }
    ]
@@ -5119,7 +5179,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico_por_pisos",
-   "pasos": 20,
+   "pasos": 22,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -5327,6 +5387,26 @@
      ],
      "via": "local",
      "linea": "packages/orquestador/src/constructibilidad.py:72",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cargador.py::modulo_a4",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/contrato_api.py:33",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-geopot/src/a4.py::aviso_microzonificacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/orquestador/src/contrato_api.py:34",
      "norma": true
     }
    ]
@@ -6556,7 +6636,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/estructural.py:198",
+     "linea": "apps/api/routers/estructural.py:201",
      "norma": true
     },
     {
@@ -6566,7 +6646,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/estructural.py:241",
+     "linea": "apps/api/routers/estructural.py:244",
      "norma": true
     }
    ]
@@ -8448,7 +8528,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/estructural.py:328",
+     "linea": "apps/api/routers/estructural.py:334",
      "norma": true
     }
    ]

@@ -136,3 +136,23 @@ def test_los_modelos_de_respuesta_aceptan_el_contrato_y_lo_dejan_opcional():
     from src.models import ResultadoMotor
     assert all(isinstance(x, ResultadoMotor) for x in r.values())
 
+
+
+def test_zona_con_r_invalido_se_rechaza_681():
+    import pytest
+
+    from src.load_engine import CARGAS_GRAVEDAD_DEFAULT, ZONA_SISMICA_ATLANTICO, calcular_demanda_cortante_nudo
+    cargas = {**CARGAS_GRAVEDAD_DEFAULT, "numero_pisos": 3}
+    assert calcular_demanda_cortante_nudo(cargas, ZONA_SISMICA_ATLANTICO)["Vs_basal_N"] > 0
+    for r in (0, -5, float("nan"), float("inf"), True):
+        with pytest.raises(ValueError, match="'R'"):
+            calcular_demanda_cortante_nudo(cargas, {**ZONA_SISMICA_ATLANTICO, "R": r})
+
+
+def test_viga_excentrica_reduce_el_nudo_418():
+    """bc = hc = 500, bw = 300: centrada bj = 500; con el eje a 100 mm del lado, bj = 200 y la resistencia baja en esa proporción."""
+    from src.nudo_c217 import EntradaNudo, verificar_nudo
+    kw = dict(fc=28, fy=420, fyt=420, hc=500, bc=500, bw=300, h_viga=500, as_neg_izq=600, as_pos_izq=600)
+    c, x = verificar_nudo(EntradaNudo(**kw)), verificar_nudo(EntradaNudo(**kw, x_mm=100))
+    assert (c["bj_mm"], x["bj_mm"]) == (500, 200)
+    assert abs(x["phi_Vn_kN"] / c["phi_Vn_kN"] - 0.4) < 1e-3

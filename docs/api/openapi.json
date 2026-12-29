@@ -19109,6 +19109,11 @@
       "title": "Error Porcentaje",
       "type": "number"
      },
+     "fiable": {
+      "description": "Su propio error no pasa de la tolerancia y no hubo inestabilidad",
+      "title": "Fiable",
+      "type": "boolean"
+     },
      "nombre": {
       "title": "Nombre",
       "type": "string"
@@ -19128,7 +19133,8 @@
      "unidad",
      "calculado",
      "referencia",
-     "error_porcentaje"
+     "error_porcentaje",
+     "fiable"
     ],
     "title": "Magnitud",
     "type": "object"
@@ -36206,8 +36212,16 @@
       "type": "integer"
      },
      "exceso_carga_medio_prisma_m": {
-      "title": "Exceso Carga Medio Prisma M",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Prisma de ancho d/2 y alto d; null si aguas abajo se modeló menos de d/2 (#1243)",
+      "title": "Exceso Carga Medio Prisma M"
      },
      "factor_forma": {
       "description": "q/(k·ΔH) con k = √(kx·kz): equivale a Nf/Nd de una red dibujada",
@@ -36215,8 +36229,16 @@
       "type": "number"
      },
      "factor_seguridad_levantamiento": {
-      "title": "Factor Seguridad Levantamiento",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si el prisma no cabe en el modelo",
+      "title": "Factor Seguridad Levantamiento"
      },
      "factor_seguridad_sifonamiento": {
       "title": "Factor Seguridad Sifonamiento",
@@ -47339,6 +47361,20 @@
       "title": "Coeficiente Descarga",
       "type": "number"
      },
+     "desnivel_garganta_m": {
+      "anyOf": [
+       {
+        "maximum": 1000.0,
+        "minimum": -1000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "z₂ − z₁: positivo si la garganta queda más alta que la toma de entrada. Sin dato se supone horizontal",
+      "title": "Desnivel Garganta M"
+     },
      "diametro_garganta_m": {
       "exclusiveMinimum": 0.0,
       "maximum": 20.0,
@@ -47352,7 +47388,7 @@
       "type": "number"
      },
      "diferencia_presion_pa": {
-      "description": "p₁ − p₂ corregida por elevación",
+      "description": "Diferencia piezométrica: (p₁ + ρ·g·z₁) − (p₂ + ρ·g·z₂). En un equipo horizontal es p₁ − p₂",
       "exclusiveMinimum": 0.0,
       "maximum": 100000000.0,
       "title": "Diferencia Presion Pa",
@@ -59816,7 +59852,7 @@
       "type": "string"
      },
      "fiable": {
-      "description": "El error con la división más fina no pasa de la tolerancia y no hubo inestabilidad",
+      "description": "Ni el error de la división más fina ni el de ningún resultado pasa de la tolerancia, y no hubo inestabilidad",
       "title": "Fiable",
       "type": "boolean"
      },

@@ -159,7 +159,9 @@ def resolver_tuberia(s: SolicitudTuberia) -> ResultadoTuberia:
         q = _biseccion(lambda x: total(x, d), Q_MIN, CAUDAL_MAX, s.perdida_disponible_m, "un caudal")
     elif s.incognita == "diametro":
         # la pérdida baja con D: se busca en 1/D para tener una función creciente
-        d = 1 / _biseccion(lambda x: total(q, 1 / x), 1 / D_MAX, 1 / D_MIN, s.perdida_disponible_m, "un diámetro")
+        # Colebrook no vale con ε/D > 0,05: el intervalo no puede entrar ahí (#1242)
+        d_min = max(D_MIN, s.rugosidad_m / RUGOSIDAD_REL_MAX * (1 + 1e-12))
+        d = 1 / _biseccion(lambda x: total(q, 1 / x), 1 / D_MAX, 1 / d_min, s.perdida_disponible_m, "un diámetro")
     v, re, f, hf, hm = _estado(s, q, d)
     rel = s.rugosidad_m / d
     if rel > RUGOSIDAD_REL_MAX:

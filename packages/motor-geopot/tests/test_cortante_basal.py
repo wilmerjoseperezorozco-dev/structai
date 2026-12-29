@@ -162,3 +162,12 @@ def test_peso_base_entra_en_vs_y_no_en_el_reparto_1352():
     for mal in (-1.0, _NAN, True):
         with pytest.raises(ValueError):
             cb.cortante_basal(**kw, peso_base_kn=mal)
+
+
+@pytest.mark.parametrize("sistema", ["porticos_acero", "arriostrados_excentricos", "muros"])
+def test_no_presta_el_r0_del_concreto_a_otro_sistema_1628(sistema):
+    kw = dict(aa=0.25, av=0.25, perfil="D", capacidad="DES", grupo_uso="I", pesos_nivel_kn=(1000.0,), alturas_nivel_m=(3.0,), peso_base_kn=0.0)
+    assert cb.cortante_basal(**kw).r == 7.0
+    with pytest.raises(ValueError, match="R0"):
+        cb.cortante_basal(**kw, sistema=sistema)
+    assert cb.periodo_aproximado(12.0, sistema) > 0                  # el período sí sirve para esos sistemas

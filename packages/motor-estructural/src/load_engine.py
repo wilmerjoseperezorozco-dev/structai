@@ -181,6 +181,14 @@ def _validar_cargas(cargas: dict) -> None:
         raise ValueError(f"'numero_pisos' debe ser un entero ≥ 1 ({cargas['numero_pisos']!r}).")
 
 
+def _validar_zona(zona: dict) -> None:
+    """#681: R ≤ 0 daba un cortante negativo o infinito que después se veía como un nudo sin demanda."""
+    for k in ("R", "Ct", "alpha"):
+        v = zona[k]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
+            raise ValueError(f"'{k}' de la zona sísmica debe ser finito y mayor que 0; se recibió {v!r}.")
+
+
 def exponente_k_a432(T: float) -> float:
     """NSR-10 A.4.3.2: exponente de la distribución vertical de la fuerza sísmica según el período T (s)."""
     if not math.isfinite(T) or T <= 0:
@@ -210,6 +218,7 @@ def calcular_demanda_cortante_nudo(
     Ver docstring de _sa().
     """
     _validar_cargas(cargas)
+    _validar_zona(zona)
     _validar_amortiguamiento(xi_pct, metodo_amortiguamiento)
     At    = cargas["tributaria_viga"]
     CM    = (cargas["peso_propio_losa"] + cargas["carga_muerta_adicional"]) * At * 1000

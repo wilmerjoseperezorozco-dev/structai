@@ -121,6 +121,7 @@ async def analizar_nudo(
     bw_otro_lado: Optional[float] = Form(None, description="Ancho de la viga de la misma dirección en la cara opuesta [mm]; vacío = no llega viga"),
     bw_ortogonal_1: Optional[float] = Form(None, description="Ancho de una viga de la dirección ortogonal [mm]; vacío = no llega (cara no confinada)"),
     bw_ortogonal_2: Optional[float] = Form(None, description="Ancho de la otra viga ortogonal [mm]; vacío = no llega (cara no confinada)"),
+    x_mm:         Optional[float] = Form(None, gt=0, le=5000, allow_inf_nan=False, description="Menor distancia del eje de la viga al lado de la columna [mm] (C.21.7.4.1); vacío = viga centrada (bc/2). Una viga excéntrica reduce el ancho efectivo del nudo"),
     as_neg_izq:   float      = Form(1136.0, description="As superior de la viga en una cara del nudo [mm²]"),
     as_pos_izq:   float      = Form(852.0,  description="As inferior de esa viga [mm²]"),
     as_neg_der:   float      = Form(0.0,    description="As superior de la viga de la cara opuesta [mm²]; 0 = nudo exterior"),
@@ -174,6 +175,8 @@ async def analizar_nudo(
 
         try:
             rotacion_viga, rotacion_columna, posicion_mm = motor.extraer_topologia_nudo(guid_viga, guid_columna)
+        except ValueError as e:   # #681: el GUID existe pero no es una viga o una columna
+            raise HTTPException(status_code=422, detail=f"IFC no válido para el nudo: {e}")
         except Exception as e:
             raise HTTPException(status_code=404, detail=f"GUIDs no encontrados en el IFC: {e}")
 
@@ -193,7 +196,7 @@ async def analizar_nudo(
             bw_otro_lado=bw_otro_lado, bw_ortogonal_1=bw_ortogonal_1, bw_ortogonal_2=bw_ortogonal_2,
             as_neg_izq=as_neg_izq, as_pos_izq=as_pos_izq, as_neg_der=as_neg_der, as_pos_der=as_pos_der,
             vcol_kn=vcol_kN, n_cara=n_cara, dia_col=dia_col, estribo_col=estribo_col, recubrimiento=recubrimiento,
-            dia_viga=dia_viga)
+            dia_viga=dia_viga, x_mm=x_mm)
         try:
             chequeo = _nudo_c217.verificar_nudo(entrada, nivel=capacidad)
         except (ValueError, KeyError) as e:
@@ -300,7 +303,10 @@ async def inspeccion_estribos(
         s_max_diseno_mm=s_max_diseno_mm,
         escala_mm_por_px=escala_mm_por_px,
     )
-    detecciones, separaciones = sensor.analizar(img, posiciones)
+    try:
+        detecciones, separaciones = sensor.analizar(img, posiciones)
+    except ValueError as e:   # #726: marcas repetidas
+        raise HTTPException(status_code=422, detail=str(e))
 
     fallos   = sum(1 for s in separaciones if not s.cumple_nsr10)
     veredicto = "CUMPLE" if fallos == 0 else "INCUMPLE"
