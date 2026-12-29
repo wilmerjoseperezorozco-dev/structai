@@ -58,3 +58,36 @@ def test_los_paquetes_del_repositorio_verifican_y_un_hash_alterado_se_detecta():
     p = next(p for p in m.paquetes().values() if p.estado == "VIGENTE")      # tampoco una versión revisada puede cambiar en silencio
     alterado = p.model_copy(update={"codigo": [p.codigo[0].model_copy(update={"sha256": H})]})
     assert any("cambió" in e for e in m.errores_de_hash(alterado))
+
+
+@pytest.mark.parametrize("cambio", [{"revisor": ""}, {"alcance": "  "}, {"fecha": "2026-12-99"}])
+def test_una_revision_humana_en_blanco_no_vale_613(cambio):
+    rev = {"revisor": "Quien revisa", "fecha": "2026-12-07", "enlace": "https://github.com/x/y", "alcance": "ecuaciones"}
+    assert PaqueteEvidencia(**_base(estado="VIGENTE", revision_humana=rev)).revision_humana
+    with pytest.raises(ValidationError):
+        PaqueteEvidencia(**_base(estado="VIGENTE", revision_humana={**rev, **cambio}))
+    with pytest.raises(ValidationError):
+        PaqueteEvidencia(**_base(ambito={"region": ""}))
+
+
+def test_dos_archivos_con_la_misma_clave_se_detectan_613(monkeypatch):
+    m = _script()
+    p = next(iter(m.paquetes().values()))
+    monkeypatch.setattr(m, "paquetes", lambda: {m.DIR / "a.json": p, m.DIR / "b.json": p})
+    assert any("está en dos archivos" in e for e in m.verificar())
+
+
+@pytest.mark.parametrize("estado", ["CANDIDATA", "VIGENTE"])
+def test_git_ref_es_solo_para_retirada_613(estado):
+    """Con git_ref se comparaba el commit viejo y el código publicado podía ser otro."""
+    rev = {"revisor": "Wilmer", "fecha": "2026-12-07", "enlace": "https://github.com/o/r/issues/1#c", "alcance": "informe"}
+    with pytest.raises(ValidationError, match="solo para RETIRADA"):
+        PaqueteEvidencia(**_base(estado=estado, revision_humana=rev, git_ref="abcdef1"))
+
+
+def test_la_hipotesis_tiene_que_ser_del_mismo_motor_613():
+    m = _script()
+    assert m.motor_coincide("motor-licuacion/spt", "packages/motor-licuacion/src/contrato_api.py")
+    assert m.motor_coincide("motor-pilotes/x", "packages/motor-pilotes")
+    for otro in ("packages/motor-otro/src/otro.py", "packages/motor-licuacion-2", None):
+        assert not m.motor_coincide("motor-licuacion/spt", otro)

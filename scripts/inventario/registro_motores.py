@@ -179,7 +179,7 @@ def validar_atestaciones(motores: List[dict], atest: Dict[str, dict]) -> List[st
             e = a.get(c)
             if e is None:
                 continue
-            if e.get("valor") not in (True, False):
+            if type(e.get("valor")) is not bool:              # 1 y 0 son iguales a True y False en Python (#613)
                 problemas.append(f"{mid}.{c}: «valor» debe ser true o false")
             elif e.get("estado") not in (None, "pendiente") or (e.get("estado") and e["valor"] is True):
                 problemas.append(f"{mid}.{c}: «estado» solo admite «pendiente», y con «valor» false")

@@ -16,7 +16,7 @@ if _RUTA not in sys.path:
 
 from contrato_motor import ResultadoMotor  # noqa: E402
 
-_UNIDADES = {"radio": "m", "ancho": "m", "velocidad": "km/h", "peralte": "%", "pendiente": "%", "bombeo": "%",
+_UNIDADES = {"friccion": "adimensional", "radio": "m", "ancho": "m", "velocidad": "km/h", "peralte": "%", "pendiente": "%", "bombeo": "%",
              "espesor": "cm", "cbr": "%"}
 
 

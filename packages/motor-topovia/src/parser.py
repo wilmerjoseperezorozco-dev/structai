@@ -6,6 +6,8 @@ y los convierte a objetos Punto/Vertice normalizados.
 ══════════════════════════════════════════════════════════════
 """
 import csv
+import io
+import math
 import re
 from pathlib import Path
 from typing import Optional
@@ -29,78 +31,100 @@ def detectar_formato(ruta: Path) -> str:
     return "csv"
 
 
-def leer_csv(ruta: Path) -> list[Punto]:
+def _numero(texto: str, que: str, coma_decimal: bool = False) -> float:
+    t = texto.strip()
+    if not t:
+        raise ValueError(f"falta {que}")
+    try:
+        v = float(t.replace(",", ".") if coma_decimal else t)
+    except ValueError:
+        raise ValueError(f"{que} «{t}» no es un número") from None
+    if not math.isfinite(v):
+        raise ValueError(f"{que} «{t}» no es finito")
+    return v
+
+
+def _exigir_filas(ruta: Path, malas: list[str]) -> None:
+    """Un punto que no se pudo leer detiene la importación: perderlo en silencio cambia el levantamiento (#443)."""
+    if malas:
+        resto = f" y {len(malas) - 10} más" if len(malas) > 10 else ""
+        raise ValueError(f"{Path(ruta).name}: {len(malas)} fila(s) sin leer. " + "; ".join(malas[:10]) + resto)
+
+
+def leer_csv(ruta: Path, cota_si_falta: Optional[float] = None) -> list[Punto]:
     """
     Lee CSV con columnas: ID, Norte, Este, Cota[, Descripción]
-    Detecta separador automáticamente (coma o punto y coma).
+    Detecta el separador (coma o punto y coma); con punto y coma acepta coma decimal.
+
+    Una cota vacía es un error salvo que se dé `cota_si_falta`: 0 m es una cota real, no «sin dato» (#443).
     """
-    puntos: list[Punto] = []
-    with open(ruta, "r", encoding="utf-8-sig") as f:
+    with open(ruta, "r", encoding="utf-8-sig", newline="") as f:
         contenido = f.read()
-
     sep = ";" if ";" in contenido.split("\n")[0] else ","
-    lineas = contenido.strip().split("\n")
-
-    # Saltar encabezado si no es numérico
-    inicio = 0
-    campos_1 = lineas[0].split(sep)
-    if len(campos_1) >= 3:
-        try:
-            float(campos_1[1].strip())
-        except ValueError:
-            inicio = 1
-
-    for linea in lineas[inicio:]:
-        campos = [c.strip() for c in linea.split(sep)]
-        if len(campos) < 3:
+    lector = csv.reader(io.StringIO(contenido), delimiter=sep)
+    puntos: list[Punto] = []
+    malas: list[str] = []
+    primera = True
+    for campos in lector:
+        if not any(c.strip() for c in campos):
             continue
+        if primera:
+            primera = False
+            if len(campos) >= 3 and not any(re.search(r"\d", c) for c in campos[1:3]):
+                continue                                          # encabezado
         try:
-            punto_id = campos[0]
-            norte = float(campos[1])
-            este = float(campos[2])
-            cota = float(campos[3]) if len(campos) > 3 and campos[3] else 0.0
-            desc = campos[4] if len(campos) > 4 else ""
+            if len(campos) < 3:
+                raise ValueError("tiene menos de 3 columnas")
+            sin_cota = len(campos) < 4 or not campos[3].strip()
             puntos.append(Punto(
-                id=punto_id, norte=norte, este=este,
-                cota=cota, descripcion=desc,
-            ))
-        except (ValueError, IndexError):
-            continue
-
+                id=campos[0].strip(), norte=_numero(campos[1], "Norte", sep == ";"), este=_numero(campos[2], "Este", sep == ";"),
+                cota=cota_si_falta if sin_cota and cota_si_falta is not None else _numero("" if sin_cota else campos[3], "la cota", sep == ";"),
+                descripcion=campos[4].strip() if len(campos) > 4 else ""))
+        except ValueError as e:
+            malas.append(f"línea {lector.line_num}: {e}")
+    _exigir_filas(ruta, malas)
     return puntos
 
 
-def leer_gsi_leica(ruta: Path) -> list[Punto]:
+# Código de unidad de una palabra GSI (sexto carácter) → metros por unidad del último dígito. Los códigos en pies no se leen.
+_GSI_METROS = {"0": 1e-3, "6": 1e-4, "8": 1e-5}
+
+
+def _gsi_metros(palabra: str, que: str) -> float:
+    """Palabra GSI-8 o GSI-16: WI (2), información (4, el último es la unidad), signo (1) y dígitos."""
+    if len(palabra) < 8 or palabra[6] not in "+-" or not palabra[7:].isdigit():
+        raise ValueError(f"{que} «{palabra}» no es una palabra GSI válida")
+    if palabra[5] not in _GSI_METROS:
+        raise ValueError(f"{que}: unidad GSI «{palabra[5]}» no soportada (solo metros: 0, 6 y 8)")
+    return int(palabra[6:]) * _GSI_METROS[palabra[5]]
+
+
+def leer_gsi_leica(ruta: Path, cota_si_falta: Optional[float] = None) -> list[Punto]:
     """
-    Lee formato GSI-16 de Leica.
-    Campos: 11=ID, 81=Norte, 82=Este, 83=Cota
+    Lee GSI-8 y GSI-16 de Leica (GSI ONLINE for Leica TPS and DNA, formato de palabra y tabla de unidades).
+    Campos: 11=ID, 81=Este, 82=Norte, 83=Cota. Respeta el signo y la unidad de cada palabra (#443).
     """
     puntos: list[Punto] = []
+    malas: list[str] = []
     with open(ruta, "r", encoding="utf-8-sig") as f:
-        for linea in f:
-            campos = linea.strip().split()
-            datos: dict[str, str] = {}
-            for campo in campos:
-                if campo.startswith("*"):
-                    campo = campo[1:]
-                wi = campo[:2]
-                valor = campo[7:]  # GSI-16: posición 7+
-                datos[wi] = valor
-
-            if "81" in datos and "82" in datos:
-                punto_id = datos.get("11", "").lstrip("0") or "P"
-                try:
-                    norte = int(datos["81"]) / 10000.0 if "." not in datos["81"] else float(datos["81"])
-                    este = int(datos["82"]) / 10000.0 if "." not in datos["82"] else float(datos["82"])
-                    cota = 0.0
-                    if "83" in datos:
-                        cota = int(datos["83"]) / 10000.0 if "." not in datos["83"] else float(datos["83"])
-                    puntos.append(Punto(
-                        id=punto_id, norte=norte, este=este, cota=cota,
-                    ))
-                except (ValueError, KeyError):
-                    continue
-
+        for i, linea in enumerate(f, 1):
+            datos = {c[:2]: c for c in (x.lstrip("*") for x in linea.split())}
+            if "81" not in datos and "82" not in datos:
+                continue                                          # observación sin coordenadas
+            try:
+                if "81" not in datos or "82" not in datos:
+                    raise ValueError("trae una sola coordenada (81 o 82)")
+                if "83" in datos:
+                    cota = _gsi_metros(datos["83"], "la cota")
+                elif cota_si_falta is not None:
+                    cota = cota_si_falta
+                else:
+                    raise ValueError("falta la cota (83)")
+                puntos.append(Punto(id=datos.get("11", "")[7:].lstrip("0") or "P", norte=_gsi_metros(datos["82"], "Norte"),
+                                    este=_gsi_metros(datos["81"], "Este"), cota=cota))
+            except ValueError as e:
+                malas.append(f"línea {i}: {e}")
+    _exigir_filas(ruta, malas)
     return puntos
 
 
@@ -123,6 +147,8 @@ def leer_raw_topcon(ruta: Path) -> list[Punto]:
                     norte = float(partes[2])
                     este = float(partes[3])
                     cota = float(partes[4])
+                    if not all(math.isfinite(x) for x in (norte, este, cota)):
+                        continue
                     puntos.append(Punto(
                         id=punto_id, norte=norte, este=este, cota=cota,
                     ))

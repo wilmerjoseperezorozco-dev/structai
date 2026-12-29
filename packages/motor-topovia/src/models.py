@@ -158,15 +158,18 @@ class SeccionTransversal:
     abscisa: float  # K+xxx
     puntos: list[tuple[float, float]]  # (distancia al eje, cota relativa)
     cota_eje_terreno: float
-    cota_eje_rasante: float = 0.0
+    cota_eje_rasante: Optional[float] = None  # None: `puntos` ya son cotas relativas a la plantilla (terreno − plantilla)
 
     @property
-    def es_corte(self) -> bool:
-        return self.cota_eje_rasante > self.cota_eje_terreno
+    def es_corte(self) -> Optional[bool]:
+        """True si el terreno queda por encima de la rasante; None sin rasante declarada."""
+        h = self.altura_corte_relleno
+        return None if h is None else h > 0
 
     @property
-    def altura_corte_relleno(self) -> float:
-        return self.cota_eje_rasante - self.cota_eje_terreno
+    def altura_corte_relleno(self) -> Optional[float]:
+        """Terreno − rasante en el eje: positiva en corte, negativa en relleno (la misma convención de los volúmenes, #443)."""
+        return None if self.cota_eje_rasante is None else self.cota_eje_terreno - self.cota_eje_rasante
 
 
 @dataclass(frozen=True)

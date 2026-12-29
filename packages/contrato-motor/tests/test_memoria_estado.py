@@ -95,3 +95,13 @@ def test_una_memoria_con_elementos_sin_disenar_no_aprueba():
     assert m.estado == "CUMPLE"
     con = m.model_copy(update={"fallas_diseno": ["Columnas del piso 1 (250 mm): ningún refuerzo cumple"]})
     assert con.estado == "NO CUMPLE" and con.cumple is False and json.loads(con.a_json())["cumple"] is False
+
+
+def test_cumple_no_contradice_los_numeros_826():
+    base = dict(nombre="Flexión", unidad="kN·m", referencia="C.9.3")
+    for d, c in ((100, 10), (1, 0), (float("nan"), 1), (1, float("inf"))):
+        with pytest.raises(ValueError):
+            mc.Verificacion(demanda=d, capacidad=c, cumple=True, **base)
+    assert mc.Verificacion(demanda=300, capacidad=350, cumple=True, **base).cumple             # un mínimo: 300 pedidos, 350 dispuestos
+    assert mc.Verificacion(demanda=100 + 1e-7, capacidad=100, cumple=True, **base).cumple      # redondeo
+    assert not mc.Verificacion(demanda=1, capacidad=2, cumple=False, **base).cumple

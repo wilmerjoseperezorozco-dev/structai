@@ -121,11 +121,21 @@ def errores_de_hash(p: PaqueteEvidencia) -> list[str]:
     return errs
 
 
+def motor_coincide(motor_paquete: str, motor_hipotesis: str | None) -> bool:
+    """«motor-licuacion/spt» y «packages/motor-licuacion/src/…» son del mismo paquete."""
+    return f"packages/{motor_paquete.split('/')[0]}/" in f"{motor_hipotesis or ''}/"
+
+
 def verificar() -> list[str]:
     registro = {h["id"]: h for h in json.loads((RAIZ / "docs/hipotesis/registro_hipotesis.json").read_text(encoding="utf-8"))["hipotesis"]}
     todos = paquetes()
     por_clave = {_clave(p): p for p in todos.values()}
     errs: list[str] = []
+    rutas: dict[str, Path] = {}
+    for ruta, p in todos.items():                             # una clave repetida ocultaría un paquete en el índice (#613)
+        if _clave(p) in rutas:
+            errs.append(f"{_clave(p)} está en dos archivos: {rutas[_clave(p)].name} y {ruta.relative_to(RAIZ).as_posix()}")
+        rutas.setdefault(_clave(p), ruta)
     vigentes: dict[str, str] = {}
     for ruta, p in todos.items():
         rel = ruta.relative_to(RAIZ).as_posix()
@@ -138,6 +148,8 @@ def verificar() -> list[str]:
             errs.append(f"{rel}: la hipótesis {p.hipotesis} no está en el registro")
         elif h.get("destino") != "MOTOR":
             errs.append(f"{rel}: la hipótesis {p.hipotesis} no tiene destino MOTOR")
+        elif not motor_coincide(p.motor, h.get("motor")):
+            errs.append(f"{rel}: la hipótesis {p.hipotesis} es de {h.get('motor')}, no de {p.motor}")
         for campo in ("sustituye", "sustituido_por"):
             ref = getattr(p, campo)
             if ref and ref not in por_clave:

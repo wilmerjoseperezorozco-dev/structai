@@ -2,7 +2,7 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1197,
- "funciones": 6130,
+ "funciones": 6142,
  "resolucion": {
   "externo": 1520,
   "import": 570,
@@ -38947,7 +38947,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:359",
+     "linea": "scripts/inventario/catalogo_motores.py:364",
      "norma": false
     },
     {
@@ -38957,7 +38957,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:371",
+     "linea": "scripts/inventario/catalogo_motores.py:376",
      "norma": false
     },
     {
@@ -38967,7 +38967,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:379",
+     "linea": "scripts/inventario/catalogo_motores.py:384",
      "norma": false
     }
    ]
@@ -42410,7 +42410,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/hidro/cuencas_nacionales.py:149",
+     "linea": "scripts/hidro/cuencas_nacionales.py:151",
      "norma": false
     }
    ]
@@ -43210,7 +43210,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/licencias.py:139",
+     "linea": "scripts/inventario/licencias.py:183",
      "norma": false
     }
    ]
@@ -43285,7 +43285,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/inventario/paquete_evidencia.py:187",
+     "linea": "scripts/inventario/paquete_evidencia.py:199",
      "norma": false
     }
    ]
