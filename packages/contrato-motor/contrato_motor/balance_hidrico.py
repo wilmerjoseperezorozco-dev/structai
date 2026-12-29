@@ -32,6 +32,6 @@ def falta_agua(caudal_medio_m3s: float, area_km2: float, lluvia_mm: float, minim
 
     Contra 337 áreas de CAMELS-COL, el 10 % detecta 7 de 18 áreas infladas más de 2 veces, con 4 falsas alarmas en 305 buenas (#1568).
     """
-    if not (math.isfinite(lluvia_mm) and lluvia_mm > 0):
-        raise ValueError("la lluvia debe ser finita y positiva")
+    if not (math.isfinite(lluvia_mm) and lluvia_mm > 0 and 0 < minimo < 1):
+        raise ValueError("la lluvia debe ser finita y positiva, y el mínimo una fracción entre 0 y 1")
     return escorrentia_mm(caudal_medio_m3s, area_km2) < minimo * lluvia_mm

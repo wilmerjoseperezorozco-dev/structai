@@ -29,6 +29,7 @@ import numpy as np
 
 from . import diseno_portico as _dp
 from . import grilla_vectorizada as _gv
+from . import segundo_orden as _so
 from .cargador import cargar_motor
 from .diseno_inverso import FC_MPA_POR_CALIDAD
 
@@ -392,7 +393,9 @@ def _verificar_optimo(po, ctx, o: CandidatoIntegral, verificar: bool):
         cbz, pesos_o = _dp._basal_escalar(po, ctx, o.b, o.h)
         fuerzas_o = cbz.fuerzas_diseno_kn
     modelo, vigas, res, w_pp = _dp._analizar(po, o.b, o.h, fuerzas_o)
-    dem_s, _gob = _dp._demanda(po, modelo, vigas, res, w_pp, o.h)
+    nx, ny = len(po.luces_m) + 1, len(po.alturas_piso_m) + 1
+    ds = _so.delta_s(max(_dp._q_escalar(po, res, fuerzas_o, lambda i, j: j * nx + i, nx, ny)))
+    dem_s, _gob = _dp._demanda(po, modelo, vigas, res, w_pp, o.h, ds)
     paridad = max(abs(getattr(dem_s, k) - getattr(o.demanda_viga, k)) / max(1.0, abs(getattr(dem_s, k)))
                   for k in ("M_neg_apoyo", "M_pos_apoyo", "M_pos_vano", "V_max", "V_centro", "V_gravedad", "w_grav"))
     lote1, tpl1, *_r = _dp._lote_vectorizado(po, ctx, np.array([o.b]), np.array([o.h]), con_columnas=True)

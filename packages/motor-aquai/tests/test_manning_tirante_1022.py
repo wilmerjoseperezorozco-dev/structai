@@ -89,7 +89,8 @@ def test_tope_075_se_cita_como_criterio_heredado_no_como_norma_vigente():
 
 # ── #1058: un solo estado de velocidad máxima ────────────────────────────────────────────────────────────────────
 def test_concreto_reforzado_sobre_5_ms_sin_excepcion_no_cumple():
-    r = calcular_manning(ManningRequest(caudal_diseno_ls=100.0, pendiente_m_m=0.2, material=MaterialTuberia.CONCRETO_REFORZADO))
+    r = calcular_manning(ManningRequest(caudal_diseno_ls=100.0, pendiente_m_m=0.2, material=MaterialTuberia.CONCRETO_REFORZADO,
+                                        diametro_nominal_mm=250))
     assert 5.0 < r.velocidad_real_ms <= 6.0
     assert r.verificaciones_normativas[0].estado == "no_cumple"
     assert r.cumple_velocidad_max is False
@@ -101,3 +102,17 @@ def test_concreto_reforzado_con_excepcion_por_pendiente_no_se_contradice():
                                         pendiente_terreno_m_m=0.4))
     assert r.verificaciones_normativas[0].estado == "requiere_criterio"
     assert r.cumple_velocidad_max is True
+
+
+def test_elige_el_diametro_que_tambien_respeta_la_velocidad_818():
+    """Con 300 mm alcanzan capacidad y tirante, pero V pasa de 3 m/s: hay un comercial mayor que cumple todo."""
+    base = dict(caudal_diseno_ls=125.0, pendiente_m_m=0.027, material=MaterialTuberia.PVC)
+    r = calcular_manning(ManningRequest(**base))
+    assert r.diametro_nominal_mm > 300 and r.cumple_velocidad_max and any("Con 300 mm" in a for a in r.advertencias)
+    fijo = calcular_manning(ManningRequest(**base, diametro_nominal_mm=300))        # el pedido no se cambia
+    assert fijo.diametro_nominal_mm == 300 and not fijo.cumple_velocidad_max
+
+
+def test_si_ningun_diametro_respeta_la_velocidad_queda_el_menor_y_lo_dice_818():
+    r = calcular_manning(ManningRequest(caudal_diseno_ls=125.0, pendiente_m_m=0.3, material=MaterialTuberia.PVC))
+    assert r.diametro_nominal_mm == 200 and not r.cumple_velocidad_max and any("Velocidad" in a for a in r.advertencias)

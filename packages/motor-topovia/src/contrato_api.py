@@ -157,7 +157,7 @@ class SolicitudVolumenes(BaseModel):
 
 
 def volumenes_masas(s: SolicitudVolumenes) -> dict[str, ResultadoMotor]:
-    secc = [SeccionTransversal(abscisa=x.abscisa_m, puntos=[(p[0], p[1]) for p in x.puntos], cota_eje_terreno=0.0, cota_eje_rasante=0.0)
+    secc = [SeccionTransversal(abscisa=x.abscisa_m, puntos=[(p[0], p[1]) for p in x.puntos], cota_eje_terreno=0.0)
             for x in s.secciones]
     vols, _ = calcular_volumenes(secc)
     fh = s.factor_conversion_corte

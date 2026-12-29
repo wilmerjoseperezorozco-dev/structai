@@ -8,6 +8,7 @@ import { Microfono } from "@/components/voz/Microfono";
 import { TecladoMagnitudes } from "@/components/simbolos/TecladoMagnitudes";
 import { insertar, tecladoVisible, type Magnitud } from "@/lib/magnitudes";
 import ReactMarkdown from "react-markdown";
+import { conProductos } from "@/lib/productos";
 import remarkGfm from "remark-gfm";
 import {
   Send,
@@ -217,10 +218,10 @@ const MARKDOWN_COMPONENTS = {
     <code className="bg-concrete-900 px-1 py-0.5 rounded text-brand-200 font-mono text-xs">{children}</code>
   ),
   ul: ({ children }: { children?: ReactNode }) => (
-    <ul className="list-disc list-inside space-y-1 mb-2">{children}</ul>
+    <ul className="list-disc pl-5 space-y-1 mb-2">{children}</ul>
   ),
   ol: ({ children }: { children?: ReactNode }) => (
-    <ol className="list-decimal list-inside space-y-1 mb-2">{children}</ol>
+    <ol className="list-decimal pl-6 space-y-1 mb-2">{children}</ol>
   ),
   li: ({ children }: { children?: ReactNode }) => <li className="text-concrete-200">{children}</li>,
   h1: ({ children }: { children?: ReactNode }) => (
@@ -381,7 +382,7 @@ const Bubble = memo(function Bubble({
         StructAI
       </p>
       <div className="rounded-xl bg-concrete-800/40 px-4 py-3 text-sm leading-relaxed text-concrete-100">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>{msg.text}</ReactMarkdown>
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>{conProductos(msg.text)}</ReactMarkdown>
       </div>
 
       {/* Metadatos RAG */}

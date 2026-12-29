@@ -16,7 +16,7 @@ from typing import Annotated, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .contrato_api import _Positiva  # agrega contrato-motor al path
+from .contrato_api import _Positiva, avisos_microzonificacion  # agrega contrato-motor al path
 from contrato_motor import ResultadoMotor  # noqa: E402
 
 from . import constructibilidad as _obra  # noqa: E402
@@ -221,6 +221,7 @@ def ejecutar_por_pisos(s: SolicitudPorPisos):
         e = inf.optimo.pisos
         adv += _obra.avisos([x.seccion.c for x in e], [x.seccion.h for x in e], s.luces_m,
                             [(x.piso + 1, x.columna.separacion_libre(p.recubrimiento_mm), x.columna.n_barras) for x in e])
+    adv += avisos_microzonificacion(s)
     supuestos = list(inf.supuestos)
     origen = "por práctica de obra (#528); max_columnas_distintas lo cambia" if s.max_columnas_distintas is None else "declarado en la solicitud"
     supuestos.append(f"Máximo {max_col} sección(es) de columna distinta(s) en {len(s.alturas_piso_m)} piso(s), {origen}.")

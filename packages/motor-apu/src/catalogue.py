@@ -92,6 +92,11 @@ P = {
 # ─── SALARIOS 2027 ─────────────────────────────────────────────
 # Mínimo de 2027: Decreto 1985 de 2026. Múltiplos por oficio: INVIAS 2026-1 (ayudante 1,05; oficial 1,70; maestro 2,50 mínimos).
 SMMLV_2027 = 1_927_746
+# #528: el consumo de las recetas (0,03 a 0,04 por m² de formaleta) está en kg, no en canecas. Fichas: Pintuco Desmoldante 3x1,
+# 20–40 g/m² según la formaleta; Sika Separol, 20–30 g/m² puro sobre metal y 60 g/m² de dilución sobre madera.
+DESENC_KG = P["DESENC_LT"] / 16                 # COP/kg de la caneca de 16 kg
+DESENC_KG_M2 = 0.04
+
 MINIMOS_POR_OFICIO = {"AYUDANTE": 1.05, "OFICIAL": 1.70, "MAESTRO": 2.50}
 S = {oficio: round(SMMLV_2027 * minimos / 30) for oficio, minimos in MINIMOS_POR_OFICIO.items()}   # jornal básico, COP/día
 FACTOR_PREST = 1.6084   # Factor prestaciones sociales Colombia
@@ -108,7 +113,7 @@ def apu_columna_40x30():
         MaterialItem("ACE",   "Acero corrugado Fig. 60000 PSI",           UnidadMedida.KG, 1.0,  P["ACE_FIG_KG"], desperdicio=0.03),
         MaterialItem("ALM",   "Alambre negro #18 recocido",               UnidadMedida.KG, 0.09, P["ALM_18_KG"], desperdicio=0.05),
         MaterialItem("BARR",  "Barra corrugada G-60 3/8\"×6m",            UnidadMedida.UN, 2.46, P["BARR_38_6M"], desperdicio=0.02),
-        MaterialItem("DESENC","Desencofrante emulsionado 16 kg",           UnidadMedida.UN, 0.03, P["DESENC_LT"]),
+        MaterialItem("DESENC","Desencofrante emulsionado",           UnidadMedida.KG, 0.03, DESENC_KG),
         MaterialItem("D58",   "Distanciador CM-20 6.5mm-5/8\"",           UnidadMedida.UN, 4.0,  P["DIST_58"]),
         MaterialItem("TABL",  "Tabla chapa 30×2cm×2.9m",                  UnidadMedida.UN, 1.0,  P["TABLA_CHAPA"], desperdicio=0.10),
         MaterialItem("REPR",  "Repisa 8×4cm×2.9m ordinario",              UnidadMedida.UN, 1.0,  P["REPISA_4CM"], desperdicio=0.10),
@@ -135,7 +140,7 @@ def apu_concreto_columna_m3():
     """Concreto en columnas f'c=3000 PSI — vaciado en sitio (m³)"""
     materiales = [
         MaterialItem("CTO",  "Concreto CTE. Grava Común 3000 PSI", UnidadMedida.M3, 1.03, P["CTO_3000"], desperdicio=0.02),
-        MaterialItem("DESENC","Desencofrante emulsionado 16 kg",    UnidadMedida.UN, 0.25, P["DESENC_LT"]),
+        MaterialItem("DESENC","Desencofrante emulsionado",    UnidadMedida.KG, 0.25, DESENC_KG),
         MaterialItem("PUNT", "Puntilla con cabeza 2\"",             UnidadMedida.LB, 3.33, P["PUNTILLA_2"], desperdicio=0.05),
         MaterialItem("MEM",  "Membrana curadora blanco",            UnidadMedida.KG, 0.50, P["MEM_CURA_KG"]),
         MaterialItem("TABL", "Tabla chapa ordinaria 0.30m",         UnidadMedida.UN, 8.33, P["TABLA_CHAPA"], desperdicio=0.15),
@@ -165,7 +170,7 @@ def apu_viga_30x40():
         MaterialItem("ACE",   "Acero figurado 60000 PSI",            UnidadMedida.KG, 1.0,  P["ACE_FIG_KG"], desperdicio=0.03),
         MaterialItem("ALM",   "Alambre negro #18 recocido",          UnidadMedida.KG, 0.09, P["ALM_18_KG"], desperdicio=0.05),
         MaterialItem("BARR",  "Barra corrugada G-60 3/8\"×6m",       UnidadMedida.UN, 2.46, P["BARR_38_6M"], desperdicio=0.02),
-        MaterialItem("DESENC","Desencofrante emulsionado 16 kg",      UnidadMedida.UN, 0.03, P["DESENC_LT"]),
+        MaterialItem("DESENC","Desencofrante emulsionado",      UnidadMedida.KG, 0.03, DESENC_KG),
         MaterialItem("D58",   "Distanciador CM-20 6.5mm-5/8\"",      UnidadMedida.UN, 4.0,  P["DIST_58"]),
         MaterialItem("REPR",  "Repisa 8×4cm×2.9m",                   UnidadMedida.UN, 0.60, P["REPISA_4CM"], desperdicio=0.10),
         MaterialItem("TABL",  "Tabla chapa 30×2cm×2.9m",             UnidadMedida.UN, 1.0,  P["TABLA_CHAPA"], desperdicio=0.10),
@@ -219,7 +224,7 @@ def apu_zapata_120x120x45():
         MaterialItem("ACE",   "Acero figurado 60000 PSI",             UnidadMedida.KG, 1.0,  P["ACE_FIG_KG"], desperdicio=0.03),
         MaterialItem("ALM",   "Alambre negro #18 recocido",           UnidadMedida.KG, 0.25, P["ALM_18_KG"], desperdicio=0.05),
         MaterialItem("BARR",  "Barra corrugada G-60 3/8\"×6m",        UnidadMedida.UN, 3.36, P["BARR_38_6M"], desperdicio=0.02),
-        MaterialItem("DESENC","Desencofrante emulsionado 16 kg",       UnidadMedida.UN, 0.04, P["DESENC_LT"]),
+        MaterialItem("DESENC","Desencofrante emulsionado",       UnidadMedida.KG, 0.04, DESENC_KG),
         MaterialItem("D58",   "Distanciador CM-20 6.5mm-5/8\"",       UnidadMedida.UN, 4.0,  P["DIST_58"]),
         MaterialItem("D14",   "Distanciador CP-30 clip pinza 1/4\"",  UnidadMedida.UN, 4.0,  P["DIST_14"]),
         MaterialItem("REPR",  "Repisa 8×4cm×2.9m",                    UnidadMedida.UN, 2.0,  P["REPISA_4CM"], desperdicio=0.10),
@@ -263,7 +268,7 @@ def apu_placa_aligerada(espesor_m: float = ESPESOR_PLACA_ALIG_M, volumen_caseton
         MaterialItem("ALM",   "Alambre negro #18 recocido",          UnidadMedida.KG, 0.50, P["ALM_18_KG"], desperdicio=0.05),
         MaterialItem("BARR",  "Barra corrugada G-60 3/8\"×6m",       UnidadMedida.UN, 3.36, P["BARR_38_6M"], desperdicio=0.02),
         *mat_caseton,
-        MaterialItem("DESENC","Desencofrante emulsionado 16 kg",      UnidadMedida.UN, 0.03, P["DESENC_LT"]),
+        MaterialItem("DESENC","Desencofrante emulsionado",      UnidadMedida.KG, 0.03, DESENC_KG),
         MaterialItem("D14",   "Distanciador CP-30 clip pinza 1/4\"", UnidadMedida.UN, 4.0,  P["DIST_14"]),
         MaterialItem("DURN",  "Durmiente 4×4cm×2.9m",                UnidadMedida.UN, 3.50, P["DURMIENTE_4CM"], desperdicio=0.10),
         MaterialItem("TABL",  "Tabla chapa 30×2cm×2.9m",             UnidadMedida.UN, 0.40, P["TABLA_CHAPA"], desperdicio=0.10),
@@ -295,7 +300,7 @@ def apu_muro_concreto_10cm():
     ref. 2018 B/QUILLA $126,823/m × 1.82 = $230,819/m²"""
     materiales = [
         MaterialItem("CTO",   "Concreto CTE. Grava Común 3000 PSI", UnidadMedida.M3, 0.11, P["CTO_3000"], desperdicio=0.03),
-        MaterialItem("DESENC","Desencofrante emulsionado 16 kg",      UnidadMedida.UN, 0.03, P["DESENC_LT"]),
+        MaterialItem("DESENC","Desencofrante emulsionado",      UnidadMedida.KG, 0.03, DESENC_KG),
         MaterialItem("D14",   "Distanciador PPN-100 1/4\"",          UnidadMedida.UN, 4.0,  P["DIST_14"]),
         MaterialItem("FORM",  "Formaleta m² con accesorios (día)",    UnidadMedida.DIA,1.0,  P["FORM_M2"]),
         MaterialItem("MELL",  "Malla electrosoldada XX-159",          UnidadMedida.UN, 0.14, P["MALLA_XX159"]),

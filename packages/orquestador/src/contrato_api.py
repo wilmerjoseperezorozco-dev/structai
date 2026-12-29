@@ -17,12 +17,21 @@ if _RUTA not in sys.path:
 from contrato_motor import ResultadoMotor  # noqa: E402
 from contrato_motor.entradas import MagnitudFinita  # noqa: E402
 
+from .cargador import modulo_a4  # noqa: E402
 from .diseno_integral import diseno_integral  # noqa: E402
 from .diseno_portico import DERIVA_MAX, ProyectoPortico, supuesto_bodega  # noqa: E402
 
 _MAX_COLUMNAS, _MAX_B, _MAX_H, _MAX_VANOS, _MAX_PISOS = 8, 8, 12, 6, 8
 _FRACCION_DERIVA_BORDE = 0.95
 _SCWB_BORDE = 1.05           # razón ΣMnc/(1,2·ΣMnb) − 1 menor a 5 %
+
+
+def avisos_microzonificacion(s) -> list[str]:
+    """El espectro del diseño es el nacional: donde hay microzonificación adoptada no es el exigido (A.2.9, #76)."""
+    if not (s.municipio or s.codigo_dane):
+        return []
+    a4 = modulo_a4()
+    return a4.aviso_microzonificacion(a4.buscar(municipio=s.municipio, departamento=s.departamento, codigo=s.codigo_dane)["codigo"])
 
 
 _Positiva = Annotated[MagnitudFinita, Field(gt=0)]     # #1048: cada elemento finito, no booleano y > 0
@@ -83,7 +92,7 @@ def disenar_integral_contrato(s: SolicitudDisenoIntegral) -> ResultadoMotor:
         ecuacion="Mínimo de costo total (vigas + columnas) sobre la rejilla declarada, sujeto a deriva Δ/hp ≤ 1,0 %, estabilidad Q ≤ límite, "
                  "flexo-compresión con todas las combinaciones, ΣMnc ≥ 1,2·ΣMnb y cortante por capacidad; análisis por rigidez directa",
         referencia_normativa="NSR-10 Título A (A.2, A.3, A.4, A.6.4) y Título C (C.10.10.5.2, C.21.6)",
-        supuestos=list(informe.supuestos), en_borde_dominio=bool(en_borde),
+        supuestos=list(informe.supuestos), en_borde_dominio=bool(en_borde), advertencias=avisos_microzonificacion(s),
     )
 
 
@@ -164,5 +173,5 @@ def optimizar_portico_contrato(s: SolicitudParetoPortico) -> ResultadoMotor:
                  "rejilla (c, b, h, f'c), sujeto a deriva Δ/hp ≤ 1,0 %, estabilidad Q, flexo-compresión, ΣMnc ≥ 1,2·ΣMnb y cortante "
                  "por capacidad; cada punto con nombre reanalizado por la ruta escalar de referencia",
         referencia_normativa="NSR-10 Título A (A.2, A.3, A.4, A.6.4) y Título C (C.10.10.5.2, C.21.6); CO₂e A1–A3 (EN 15804)",
-        supuestos=supuestos, en_borde_dominio=any(borde(c) for c in inf.puntos.values()),
+        supuestos=supuestos, en_borde_dominio=any(borde(c) for c in inf.puntos.values()), advertencias=avisos_microzonificacion(s),
     )

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional
 
@@ -39,6 +40,9 @@ class Linea(BaseModel):
 
 
 class Verificacion(BaseModel):
+    """`demanda` es lo pedido y `capacidad` lo disponible: cumple si demanda ≤ capacidad. En un mínimo, lo pedido es el mínimo."""
+    model_config = ConfigDict(validate_assignment=True)      # cambiar la demanda después vuelve a comprobar «cumple» (#826)
+
     nombre: str
     demanda: float
     capacidad: float
@@ -46,6 +50,15 @@ class Verificacion(BaseModel):
     cumple: bool
     referencia: str
     nota: str = ""
+
+    @model_validator(mode="after")
+    def _coherente(self):
+        """#826: «cumple» no puede contradecir los números. Un «no cumple» con holgura sí se admite: puede fallar por otra condición."""
+        if not (math.isfinite(self.demanda) and math.isfinite(self.capacidad)):
+            raise ValueError(f"{self.nombre}: demanda y capacidad deben ser finitas")
+        if self.cumple and self.demanda > self.capacidad + 1e-6 * abs(self.capacidad) + 1e-12:   # relativa: no depende de la unidad
+            raise ValueError(f"{self.nombre}: marcada como cumple con demanda {self.demanda:g} mayor que capacidad {self.capacidad:g} {self.unidad}")
+        return self
 
     @property
     def razon(self) -> float:
@@ -99,6 +112,8 @@ class MemoriaCalculo(BaseModel):
     modelacion: list[Linea]
     resultados_analisis: dict[str, Any]
     diseno: list[ElementoDisenado]
+    # Lo que el motor no pudo diseñar o no cumple, aunque no tenga una fila en `diseno`: una memoria parcial no aprueba (#815)
+    fallas_diseno: list[str] = Field(default_factory=list)
     cantidades: Optional[Cantidades] = None
     no_verifica: list[str]
     advertencias: list[str] = Field(default_factory=list)
@@ -145,7 +160,7 @@ class MemoriaCalculo(BaseModel):
     @property
     def estado(self) -> EstadoCumplimiento:
         falla = any(not v.cumple for e in self.diseno for v in e.verificaciones)
-        if falla or self.resultados_analisis.get("cumple_deriva") is False:
+        if falla or self.fallas_diseno or self.resultados_analisis.get("cumple_deriva") is False:
             return "NO CUMPLE"
         return "NO EVALUABLE" if self.pendientes else "CUMPLE"
 

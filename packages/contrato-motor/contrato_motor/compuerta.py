@@ -4,7 +4,8 @@ Ningún modelo de lenguaje invoca motores hoy. Si algún día lo hace, esta func
 endpoint y devuelve LISTA, FALTAN_DATOS o RECHAZADA. No completa ni adivina nada. Los valores por defecto que el motor
 usaría se listan en `asumidos`, para que quien pregunta los vea antes de calcular.
 
-No sustituye la validación del motor (rangos, listas cerradas y reglas entre campos): la precede.
+Revisa también los límites que el esquema declara (mínimo, máximo, longitud). No sustituye la validación del motor, que además
+tiene reglas entre campos: la precede.
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ class RevisionInvocacion(BaseModel):
     faltantes: list[str]
     desconocidos: list[str]
     tipo_invalido: list[str]
+    fuera_de_limite: list[str] = []      # el tipo es correcto, pero incumple un límite declarado (#1515)
     asumidos: list[Asumido]
 
 
@@ -62,6 +64,21 @@ def _tipo_ok(s: Mapping[str, Any], v: Any) -> bool:
             "array": isinstance(v, (list, tuple))}.get(t, True) if isinstance(t, str) else True
 
 
+class _FueraDeLimite:
+    """Marca un valor de tipo correcto que incumple un límite del esquema."""
+
+
+def _en_limites(s: Mapping[str, Any], v: Any) -> bool:
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return (v >= s.get("minimum", v) and v <= s.get("maximum", v)
+                and v > s.get("exclusiveMinimum", -math.inf) and v < s.get("exclusiveMaximum", math.inf))
+    if isinstance(v, str):
+        return s.get("minLength", 0) <= len(v) <= s.get("maxLength", math.inf)
+    if isinstance(v, (list, tuple)):
+        return s.get("minItems", 0) <= len(v) <= s.get("maxItems", math.inf)
+    return True
+
+
 def _une(partes: list[Hallazgos]) -> Hallazgos:
     return ([x for p in partes for x in p[0]], [x for p in partes for x in p[1]],
             [x for p in partes for x in p[2]], [x for p in partes for x in p[3]], [x for p in partes for x in p[4]])
@@ -76,6 +93,8 @@ def _revisar(s: Mapping[str, Any], v: Any, comp: Mapping[str, Any], ruta: str) -
             return min(ramas, key=lambda h: (any(r == propio for r, _ in h[2]), len(h[0]) + len(h[1]) + len(h[2])))
     if not _tipo_ok(s, v):
         return [], [], [(ruta or "(cuerpo)", v)], [], []
+    if not _en_limites(s, v):
+        return [], [], [(ruta or "(cuerpo)", _FueraDeLimite())], [], []
     if isinstance(v, Mapping):
         props, extra = s.get("properties", {}), s.get("additionalProperties")
         pre = f"{ruta}." if ruta else ""
@@ -100,7 +119,9 @@ def revisar_invocacion(esquema: Mapping[str, Any], argumentos: Any, componentes:
     """¿Se puede llamar al motor con estos argumentos? `componentes` son los `components.schemas` del OpenAPI (o `$defs`)."""
     faltan, sobran, tipo, asumidos, _ = _revisar(esquema, argumentos, componentes or esquema.get("$defs", {}), "")
     estado = "RECHAZADA" if sobran or tipo else "FALTAN_DATOS" if faltan else "LISTA"
-    return RevisionInvocacion(estado=estado, faltantes=faltan, desconocidos=sobran, tipo_invalido=[r for r, _ in tipo], asumidos=asumidos)
+    return RevisionInvocacion(estado=estado, faltantes=faltan, desconocidos=sobran, asumidos=asumidos,
+                              tipo_invalido=[r for r, v in tipo if not isinstance(v, _FueraDeLimite)],
+                              fuera_de_limite=[r for r, v in tipo if isinstance(v, _FueraDeLimite)])
 
 
 def booleanos_fuera_de_lugar(esquema: Mapping[str, Any], argumentos: Any, componentes: Mapping[str, Any] | None = None) -> list[str]:

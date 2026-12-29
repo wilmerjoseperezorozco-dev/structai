@@ -26,7 +26,8 @@ from typing import Optional
 
 import numpy as np
 
-from .cargador import cargar_motor, modulo_cortante_basal
+from .cargador import cargar_motor, modulo_a4, modulo_cortante_basal
+from . import segundo_orden as _so
 from .constantes import GAMMA_CONCRETO_KN_M3
 from .validacion_entradas import exigir_magnitudes_finitas, exigir_positivos
 
@@ -47,6 +48,8 @@ _nudo = importlib.import_module("motor_concreto.nudo")
 _cc = importlib.import_module("motor_concreto.cantidades_costo")
 _vg = importlib.import_module("motor_concreto.viga")
 _gp = modulo_cortante_basal()
+_a4 = modulo_a4()
+ORDEN_CAPACIDAD = ("DMI", "DMO", "DES")
 cargar_motor("motor-viento", "motor_viento")
 _b6 = importlib.import_module("motor_viento.b6")
 
@@ -78,7 +81,7 @@ NO_VERIFICA = (
     "Losas, escaleras, cimentación, muros y elementos no estructurales.",
     "Viento (Título B.6), empuje de tierras, cargas de construcción y cargas verticales sísmicas (A.3.6.13).",
     "Carga viva alternada combinada con sismo: los patrones de C.8.11.2 se aplican solo en 1.2D+1.6L.",
-    "Efectos P-Δ explícitos: solo se evalúa Qi (A.6.2.3) y la magnificación δs de C.10.10.7.",
+    "Efectos P-Δ explícitos: solo se evalúa Qi (A.6.2.3) y la magnificación δs de C.10.10.7, en columnas y vigas.",
     "Empalmes, longitudes de desarrollo y despiece real (las cantidades subestiman el acero entre 5 y 15 %).",
     "Deflexiones con aleta de losa, contraflecha o secuencia constructiva: se usa la sección rectangular (conservador).",
     "Irregularidades en planta y altura (A.3.3) más allá de la torsional: se usa φa = φp = φr = 1,0.",
@@ -219,6 +222,15 @@ class ProyectoEdificio3D:
                 raise ValueError("Secciones positivas")
         if self.capacidad not in ("DES", "DMO", "DMI"):
             raise ValueError("capacidad: DES, DMO o DMI")
+        zona = _a4.zona_por_coeficientes(self.aa, self.av)
+        minima = _a4.CAPACIDAD_MINIMA[zona]
+        if ORDEN_CAPACIDAD.index(self.capacidad) < ORDEN_CAPACIDAD.index(minima):    # #1636
+            raise ValueError(f"Con Aa = {self.aa:g} y Av = {self.av:g} la amenaza es {zona.lower()} (A.2.3) y la Tabla A.3-3 no permite "
+                             f"pórticos de concreto {self.capacidad}: use {minima}" + (" o DES" if minima == "DMO" else ""))
+        for nivel, (b, _h) in enumerate(self.vigas_mm, 1):                           # #1635
+            luz = min(self.luces_x_m + self.luces_y_m)
+            if luz * 1000 <= b:
+                raise ValueError(f"Nivel {nivel}: la luz de {luz:g} m entre ejes no supera el ancho de la viga ({b:g} mm): no queda luz libre")
         _viga_mod.verificar_fc_capacidad(self.fc_mpa, self.capacidad)   # C.21.1.4.2 (#474)
         if self.margen_en not in ("todo", "vigas"):
             raise ValueError("margen_en: 'todo' o 'vigas'")
@@ -246,6 +258,18 @@ TEXTO_LOSA = {
     "dos_direcciones": "dos direcciones: triángulos y trapecios a 45°",
     "una_x": "una dirección, viguetas paralelas a x: uniforme sobre las vigas en y; las vigas en x solo llevan su peso",
     "una_y": "una dirección, viguetas paralelas a y: uniforme sobre las vigas en x; las vigas en y solo llevan su peso"}
+
+
+def avisos_ubicacion(p) -> list[str]:
+    """Contrasta Aa y Av con el Apéndice A-4 si se declaró el municipio (#1636). Un código que no existe es un error."""
+    if not p.divipola:
+        return []
+    f = _a4.buscar(codigo=p.divipola)
+    if abs(f["aa"] - p.aa) < 5e-4 and abs(f["av"] - p.av) < 5e-4:
+        return _a4.aviso_microzonificacion(p.divipola)             # A.2.9: con los valores nacionales puede faltar la local (#76)
+    return [f"Se calculó con Aa = {p.aa:g} y Av = {p.av:g}, pero el Apéndice A-4 da Aa = {f['aa']:g} y Av = {f['av']:g} para "
+            f"{f['municipio']} ({f['departamento']}). Si los suyos salen de una microzonificación o de un estudio del sitio, deje la "
+            "fuente en la memoria; si no, corríjalos y repita el diseño."]
 
 
 def avisos_direccion_losa(p) -> list[str]:
@@ -815,8 +839,14 @@ def _q_casos(m: Modelo, k: int, xs: np.ndarray, ncasos: int, pats, qw=None) -> t
     return q1, q2
 
 
-def _demanda_vigas(p, m: Modelo, F, C, nivel: int, pats=(), qw=None, es_w=None):
+def _demanda_vigas(p, m: Modelo, F, C, nivel: int, pats=(), qw=None, es_w=None, delta_s: float = 1.0, i_w: Optional[int] = None):
+    """delta_s multiplica los casos laterales (sismo y viento, desde la columna i_w): C.10.10.7.1 y A.6.2.3.2 (#559)."""
     piso = nivel - 1
+    if delta_s != 1.0:
+        C = C.copy()
+        C[:, 2:N_CASOS_BASE] *= delta_s
+        if i_w is not None:
+            C[:, i_w:] *= delta_s
     cx, cy = (v / 1000 for v in lados_columna(p, piso))
     h = p.vigas_mm[piso][1] / 1000
     vigas = [k for k, t in enumerate(m.meta) if t[0] in ("vx", "vy") and t[1] == nivel]
@@ -1062,6 +1092,21 @@ def _klu(p, m: Modelo, piso: int, eje: Optional[str] = None) -> float:
     return peor
 
 
+def _q_entrepiso(p, m: Modelo, F, res, piso: int, sis: dict) -> float:
+    """Q = ΣPu·Δo/(Vus·ℓc) del entrepiso con los casos de diseño, la mayor de las dos direcciones (C.10.10.5.2)."""
+    cols = [k for k, t in enumerate(m.meta) if t[0] == "col" and t[1] == piso]
+    grav = 1.2 * F[0, cols, 0].sum() + 1.0 * F[1, cols, 0].sum()
+    q = 0.0
+    for c_idx, j in ((0, 0), (2, 1)):                                # Ex+e → ux, Ey+e → uy
+        r = res[2 + c_idx]
+        u_sup = r.maestros[f"P{piso + 1}"][j]
+        u_inf = r.maestros[f"P{piso}"][j] if piso > 0 else 0.0
+        vus = sum(sis["x" if j == 0 else "y"]["E_kn"][piso:])
+        if vus > 0:
+            q = max(q, grav * abs(u_sup - u_inf) / (vus * p.alturas_piso_m[piso]))
+    return float(q)
+
+
 def _demanda_columnas(p, m: Modelo, F, C, es_e, res, piso: int, mat, sis: dict, i_w: Optional[int] = None):
     """DemandaColumna del piso (ambos ejes concatenados) y las demandas por eje para la flexión biaxial."""
     cols = [k for k, t in enumerate(m.meta) if t[0] == "col" and t[1] == piso]
@@ -1072,17 +1117,7 @@ def _demanda_columnas(p, m: Modelo, F, C, es_e, res, piso: int, mat, sis: dict, 
     Cg, Ce = C.copy(), C.copy()
     Cg[:, 2:N_CASOS_BASE], Cg[:, i_w:] = 0.0, 0.0                    # gravedad: D, L y patrones de L
     Ce[:, :2], Ce[:, N_CASOS_BASE:i_w] = 0.0, 0.0                    # con desplazamiento lateral: sismo y viento
-    # Qi del entrepiso con los casos de diseño (C.10.10.7): Q = ΣPu·Δo / (Vus·lc)
-    grav = 1.2 * Fc[0, :, 0].sum() + 1.0 * Fc[1, :, 0].sum()
-    q = 0.0
-    for c_idx, j in ((0, 0), (2, 1)):                                # Ex+e → ux, Ey+e → uy
-        r = res[2 + c_idx]
-        u_sup = r.maestros[f"P{piso + 1}"][j]
-        u_inf = r.maestros[f"P{piso}"][j] if piso > 0 else 0.0
-        e_kn = sis["x" if j == 0 else "y"]["E_kn"]
-        vus = sum(e_kn[piso:])
-        if vus > 0:
-            q = max(q, grav * abs(u_sup - u_inf) / (vus * p.alturas_piso_m[piso]))
+    q = _q_entrepiso(p, m, F, res, piso, sis)
     if q > Q_MAX:
         return None, None, q
     ds = 1.0 / (1.0 - q) if q > _col.Q_SIN_AMPLIFICAR else 1.0
@@ -1175,11 +1210,13 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
                                      "irregularidad_torsional": der["irregularidad_torsional"],
                                      "razon_torsional": der["razon_torsional_max"], "Ax": der["Ax"],
                                      "cumple": der["cumple_deriva"], "por_piso": _derivas_piso(der, m)})
-    if not der["cumple_deriva"]:
+    if der["cumple_deriva"] is None:
+        inf.fallas.append(f"Estabilidad: Qi = {der['Qi_max']:.2f} > 0,30, la estructura es potencialmente inestable (A.6.2.3); aumente secciones")
+    elif not der["cumple_deriva"]:
         inf.fallas.append(f"Deriva: usa el {100 * der['uso_max_limite']:.0f} % del límite (A.6.4); aumente secciones")
     if p.losa is None:
         inf.advertencias.append(ADVERTENCIA_LOSA)                    # #1588
-    inf.advertencias += avisos_direccion_losa(p)
+    inf.advertencias += avisos_ubicacion(p) + avisos_direccion_losa(p)
     if cubierta_liviana(p):
         inf.advertencias.append("Cubierta liviana: el modelo mantiene diafragma rígido en el último nivel (A.3.6.7.2); sin losa "
                                 "el diafragma es flexible y la distribución lateral real puede diferir. Las correas, el "
@@ -1221,11 +1258,13 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
     total = _cc.Cantidades(0.0, 0.0, 0.0)
     costo_total = 0.0                                                # suma por elemento (con recargo de columnas, #541)
     disenos_viga = {}
+    q_pisos = [_q_entrepiso(p, m, F, res, piso, sis) for piso in range(n)]
     for nivel in range(1, n + 1):
         b, h = p.vigas_mm[nivel - 1]
         c, c_y = lados_columna(p, nivel - 1)
         cm = min(c, c_y)                                             # #541: el lado menor es el caso conservador de C.21.5.1.4
-        dem, vigas = _demanda_vigas(p, m, F, C_vigas, nivel, pats, qw, es_w)
+        ds = _so.delta_s(min(max(q_pisos[nivel - 1:nivel + 1]), Q_MAX))   # con Q > 1/3 la falla se declara en las columnas
+        dem, vigas = _demanda_vigas(p, m, F, C_vigas, nivel, pats, qw, es_w, ds, i_w)
         cand0 = _dv.disenar(b, h, dem, p.capacidad, mat, recubrimiento=rec, columna_c1=cm, columna_c2=cm)
         cand = []
         for d in cand0:                                              # C.9.5: el refuerzo cambia Icr, se filtra por candidato
@@ -1553,6 +1592,7 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
     return mc.MemoriaCalculo(
         motor=MOTOR, proyecto={"nombre": p.nombre, "tipologia": "porticos_concreto_3d", "uso": p.uso, "divipola": p.divipola,
                                "sistema": f"pórticos de concreto resistentes a momentos {p.capacidad}"},
-        datos_entrada=entrada, cargas=cargas, modelacion=model, resultados_analisis=resultados, diseno=diseno, cantidades=cant,
+        datos_entrada=entrada, cargas=cargas, modelacion=model, resultados_analisis=resultados, diseno=diseno,
+        fallas_diseno=list(inf.fallas), cantidades=cant,
         no_verifica=[NO_VERIFICA_VIENTO if (x.startswith("Viento") and vw and vw.get("evaluado")) else x for x in NO_VERIFICA], advertencias=list(inf.advertencias) + [f"NO CUMPLE: {f}" for f in inf.fallas],
         caracteristicas=caract)

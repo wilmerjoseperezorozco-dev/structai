@@ -8,7 +8,14 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+def _ev_en_presupuesto(bac: float, *snapshots: "SnapshotInput") -> None:
+    """El valor ganado es una fracción del presupuesto: no lo supera (#773). Con EV = 3·BAC salía un costo final negativo."""
+    for s in snapshots:
+        if s.ev > bac * (1 + 1e-9):
+            raise ValueError(f"Periodo {s.period}: EV = {s.ev:g} supera el BAC = {bac:g}. Si el alcance creció, actualice el BAC.")
 
 
 class SnapshotInput(BaseModel):
@@ -38,12 +45,22 @@ class ProjectInput(BaseModel):
     duration_months: int = Field(default=12, le=1200)
     snapshots: list[SnapshotInput] = Field(default_factory=list, max_length=1200)
 
+    @model_validator(mode="after")
+    def _ev(self):
+        _ev_en_presupuesto(self.bac, *self.snapshots)
+        return self
+
 
 class SnapshotKPIRequest(BaseModel):
     """Cálculo de KPIs para un único snapshot, sin necesidad de historial completo."""
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     bac: float = Field(..., gt=0, description="Presupuesto al término (> 0)")
     snapshot: SnapshotInput
+
+    @model_validator(mode="after")
+    def _ev(self):
+        _ev_en_presupuesto(self.bac, self.snapshot)
+        return self
 
 
 class PortfolioRequest(BaseModel):

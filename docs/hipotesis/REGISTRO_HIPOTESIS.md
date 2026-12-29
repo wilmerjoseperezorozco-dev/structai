@@ -4,7 +4,7 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**150 hipótesis** · DVT: 105 · RVI: 45 · reglas de abstención: 38
+**151 hipótesis** · DVT: 105 · RVI: 46 · reglas de abstención: 38
 
 | Veredicto | n |
 |---|---:|
@@ -12,7 +12,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 6 |
-| NO_CONCLUYENTE | 8 |
+| NO_CONCLUYENTE | 9 |
 | NO_CONFIRMADA | 44 |
 | NO_EVALUABLE | 8 |
 | VALIDACION | 3 |
@@ -103,7 +103,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (69)
+## Resultado informativo (no cambia el comportamiento) (70)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -167,6 +167,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-F3-275` | RVI | Confiabilidad bajo gravedad de pórticos NSR-10 (β ≥ 3,8) | CONFIRMADA | H-F3a: mediana de β ≥ 3,8 en las tres zonas | #276 | — | [RESULTADOS_F3_CONFIABILIDAD.md](../../docs/memoria_calculo/RESULTADOS_F3_CONFIABILIDAD.md) |
 | `RVI-F3B-275` | RVI | Confiabilidad sin censura: dispersión de β entre zonas y alturas | CONFIRMADA | H-F3b-1/2/3 confirmadas; puerta de calidad 100 % concordancia | #276 | — | [RESULTADOS_F3B_SIN_CENSURA.md](../../docs/memoria_calculo/RESULTADOS_F3B_SIN_CENSURA.md) |
 | `RVI-HL1-1398` | RVI | Un índice a mano de vuelco (λ) anticipa la tracción neta última en la cimentación de pórticos regulares | NO_CONFIRMADA | AUC 0,871 [0,813; 0,921] frente al 0,90 exigido; ventaja de 0,099 [0,008; 0,194] sobre Aa·Fa | #1398 | — | [RESULTADOS_HL1_LEVANTAMIENTO.md](../../scripts/memorias_sinteticas/RESULTADOS_HL1_LEVANTAMIENTO.md) |
+| `RVI-E3B-QWEN35-302` | RVI | qwen3.5:9b responde mejor que qwen2.5:7b en las 142 pruebas con modelo de StructAI | NO_CONCLUYENTE | 136 de 142 frente a 138 de 142: −1,4 puntos, IC95 [−4,2; +1,4], McNemar p = 0,625 | #302 | — | [RESULTADOS_E3B_QWEN35_9B.md](../../docs/evaluacion/RESULTADOS_E3B_QWEN35_9B.md) |
 | `RVI-324C-CIM` | RVI | La cimentación de los edificios redimensionados por viento | NO_CONFIRMADA | Predicciones de Wilmer refutadas (+0,24 pp; 0/11 por excentricidad); con 100 kPa de 9-12 pisos no caben zapatas aisladas | #324 | — | [RESULTADOS_324C_CIMENTACION_VIENTO.md](../../docs/memoria_calculo/RESULTADOS_324C_CIMENTACION_VIENTO.md) |
 | `RVI-333-H5H6` | RVI | Costo real de la transición de cimentación | CONFIRMADA | Zapata rectangular resuelve 5/5 con 200 kPa; losa rígida infactible 0/11 con 100 kPa | #333 | — | [RESULTADOS_333_H5_H6.md](../../docs/memoria_calculo/RESULTADOS_333_H5_H6.md) |
 | `RVI-333-H7H8` | RVI | Qué explica que las zapatas no quepan | NO_CONFIRMADA | La regla N ≥ 11 o P > 3.500 kN falla en ambos sentidos | #333 | — | [RESULTADOS_333_H7_H8.md](../../docs/memoria_calculo/RESULTADOS_333_H7_H8.md) |

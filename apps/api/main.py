@@ -31,6 +31,7 @@ Wiring:
 
 import asyncio
 import io
+import json
 import math
 import os
 # #1268: OpenBLAS reparte cada solve entre todos los núcleos; con los sistemas pequeños de los pórticos (decenas a cientos de
@@ -935,7 +936,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-StructAI-Huella", "X-StructAI-Supuestos"],
+    expose_headers=["X-StructAI-Huella", "X-StructAI-Motores", "X-StructAI-Supuestos"],
 )
 
 
@@ -964,6 +965,8 @@ async def huella_middleware(request: Request, call_next):
     cuerpo = await request.body()
     response = await call_next(request)
     response.headers["X-StructAI-Huella"] = _huella_solicitud(request.method, request.url.path, API_VERSION, cuerpo)
+    # #1608: la versión sale del mismo proceso que calculó; preguntarla aparte a /health podía responderla otro despliegue.
+    response.headers["X-StructAI-Motores"] = json.dumps(_versiones_motores(), separators=(",", ":"))
     return response
 
 # ── Rate limiting por usuario (o IP si no hay sesión) ────────────────────────
@@ -1248,6 +1251,7 @@ class EstribosRequest(BaseModel):
     diametro_pulg: str = Field(..., description="Clave del diámetro del estribo")
     espaciamiento_m: float = Field(..., gt=0, description="Separación entre estribos (m)")
     gancho_desarrollo_m: float = Field(0.10, ge=0, description="Longitud extra por los 2 ganchos a 135°")
+    longitud_ganchos_m: float = Field(0.0, ge=0, le=10_000, description="Longitud total de ganchos suplementarios (ramas interiores) de TODO el elemento (m), según el despiece")
 
 class APUCantidadesRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -1350,7 +1354,8 @@ class CargaInput(BaseModel):
         None, min_length=1, max_length=40,
         description="Cargas con el mismo grupo comparten el factor aleatorio en Monte Carlo (correlación perfecta, "
                     "ρ = 1). Sin grupo, la carga es independiente de las demás (#783).")
-    descripcion: str = ""
+    descripcion: str = Field("", description="Texto libre. En una columna, «momento» indica que la magnitud es un momento en N·m; "
+                             "las demás cargas son axiales de compresión simultáneas y se suman (#1622)")
 
 
 class DeformRequest(BaseModel):
@@ -2537,6 +2542,7 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
             diametro_pulg=body.estribos.diametro_pulg,
             espaciamiento_m=body.estribos.espaciamiento_m,
             gancho_desarrollo_m=body.estribos.gancho_desarrollo_m,
+            longitud_ganchos_m=body.estribos.longitud_ganchos_m,
         )
 
     try:
@@ -2656,12 +2662,12 @@ def _calcular_fila_apu(fila: dict) -> tuple[dict, Optional["APUDesglose"]]:
 
     resultado: dict = {k: None for k in apu_excel.COLUMNAS_SALIDA}
     try:
+        cantidad = fila["cantidad"]
+        # Mismo contrato que POST /apu/calculate (cantidad >= 0,01): un número negativo o no finito daría un presupuesto sin sentido.
+        if not (math.isfinite(cantidad) and cantidad >= 0.01):
+            raise ValueError("cantidad debe ser un número mayor o igual a 0,01")
         if fila["modo"] == "catalogo":
             actividad_id = fila["actividad_id"]
-            cantidad = fila["cantidad"]
-            # Mismo contrato que POST /apu/calculate (cantidad >= 0,01): un número negativo o no finito daría un presupuesto sin sentido.
-            if not (math.isfinite(cantidad) and cantidad >= 0.01):
-                raise ValueError("cantidad debe ser un número mayor o igual a 0,01")
             result = get_apu(actividad_id)
             if result is None:
                 raise ValueError(f"actividad_id '{actividad_id}' no existe en el catálogo (ver hoja Catalogo_APU)")
@@ -2695,6 +2701,7 @@ def _calcular_fila_apu(fila: dict) -> tuple[dict, Optional["APUDesglose"]]:
                     diametro_pulg=fila["estribos"]["diametro_pulg"],
                     espaciamiento_m=fila["estribos"]["espaciamiento_m"],
                     gancho_desarrollo_m=fila["estribos"]["gancho_desarrollo_m"],
+                    longitud_ganchos_m=fila["estribos"]["longitud_ganchos_m"],
                 )
                 if fila.get("estribos") else None
             )
@@ -3035,7 +3042,7 @@ def admin_listar_usuarios(request: Request):
 
 @app.get("/admin/feedback", tags=["Admin"])
 @app.get("/v1/admin/feedback", tags=["Admin"])
-def admin_feedback(request: Request, limite: int = 50):
+def admin_feedback(request: Request, limite: int = Query(50, ge=1, le=500, description="Preguntas por página")):
     """Preguntas con feedback negativo (más recientes primero) + conteo
     agregado util/no-útil/sin-feedback. Requiere profiles.role = 'admin'."""
     require_admin(request)
@@ -3046,7 +3053,7 @@ def admin_feedback(request: Request, limite: int = 50):
         .select("id, pregunta, respuesta, normas_citadas, norma_hint, created_at, feedback_comentario") \
         .eq("feedback_util", False) \
         .order("created_at", desc=True) \
-        .limit(max(1, min(limite, 500))) \
+        .limit(limite) \
         .execute()
 
     # count="exact" con head=True -- pide solo el conteo (HEAD request, cero

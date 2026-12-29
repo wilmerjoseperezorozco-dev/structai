@@ -35,8 +35,10 @@ def factores_capacidad(phi_deg: float) -> tuple[float, float, float]:
     """(Nc, Nq, Nγ) de Vesić. Nc → π+2 cuando φ → 0."""
     _requerir(_finito_real(phi_deg) and 0.0 <= phi_deg <= PHI_MAX_DEG, f"El ángulo de fricción debe estar en [0°, {PHI_MAX_DEG}°]; se recibió {phi_deg}")
     phi = math.radians(phi_deg)
-    nq = math.exp(math.pi * math.tan(phi)) * math.tan(math.pi / 4 + phi / 2) ** 2
-    nc = math.pi + 2.0 if phi_deg == 0.0 else (nq - 1.0) / math.tan(phi)
+    # Nq − 1 con expm1: restar 1 a un Nq casi igual a 1 daba Nc negativo con φ diminuto (#136). tan²(45+φ/2) = e^(2·atanh(sen φ)).
+    nq1 = math.expm1(math.pi * math.tan(phi) + 2.0 * math.atanh(math.sin(phi)))
+    nq = nq1 + 1.0
+    nc = math.pi + 2.0 if phi_deg == 0.0 else nq1 / math.tan(phi)
     ng = 2.0 * (nq + 1.0) * math.tan(phi)
     return nc, nq, ng
 
@@ -78,7 +80,7 @@ def capacidad_portante_general(*, c_kpa: float, phi_deg: float, gamma_kn_m3: flo
     sg = 1.0 - 0.4 * razon
     k = Df_m / B_m if Df_m <= B_m else math.atan(Df_m / B_m)
     dq = 1.0 + 2.0 * t * (1.0 - s) ** 2 * k
-    dc = 1.0 + 0.4 * k if phi_deg == 0.0 else dq - (1.0 - dq) / (nc * t)
+    dc = 1.0 + 0.4 * k if phi_deg == 0.0 else dq + 2.0 * (1.0 - s) ** 2 * k / nc      # = dq − (1 − dq)/(Nc·tan φ), sin restar dq ≈ 1 (#136)
     q, g_ef = _pesos_con_agua(gamma_kn_m3, gamma_sat_kn_m3, nivel_freatico_m, Df_m, B_m)
     q_ult = c_kpa * nc * sc * dc + q * nq * sq * dq + 0.5 * g_ef * B_m * ng * sg
     _requerir(q_ult > 0, "La capacidad portante resultante es nula o negativa (suelo sin cohesión ni sobrecarga a nivel de desplante): no hay capacidad que verificar")
@@ -98,11 +100,12 @@ def _factores_inclinacion(*, phi_deg: float, c_kpa: float, V_kn: float, H_kn: fl
         _requerir(ic > 0, "La carga horizontal agota la resistencia al deslizamiento de la base (ic ≤ 0)")
         return ic, 1.0, 1.0, m
     phi = math.radians(phi_deg)
-    base = 1.0 - H_kn / (V_kn + area_ef_m2 * c_kpa / math.tan(phi))
+    x = H_kn / (V_kn + area_ef_m2 * c_kpa / math.tan(phi))
+    base = 1.0 - x
     _requerir(base > 0, "La carga horizontal supera la resistencia disponible (1 − H/(V + A'·c·cot φ) ≤ 0)")
     iq = base ** m
     ig = base ** (m + 1.0)
-    ic = iq - (1.0 - iq) / (nc * math.tan(phi))
+    ic = iq - -math.expm1(m * math.log1p(-x)) / (nc * math.tan(phi))
     return ic, iq, ig, m
 
 

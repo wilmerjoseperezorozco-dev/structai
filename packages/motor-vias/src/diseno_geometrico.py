@@ -287,6 +287,8 @@ class MotorValidacion:
 
         if params.peralte is not None:
             self._validar_peralte(params, restricciones_aplicadas)
+            if params.radio_curva is not None and params.radio_curva > 0:
+                self._validar_friccion_curva(params, restricciones_aplicadas)
 
         if params.pendiente_longitudinal is not None:
             self._validar_pendiente(params, restricciones_aplicadas)
@@ -367,6 +369,27 @@ class MotorValidacion:
             "maximo": peralte_max,
             "cumple": cumple,
             "referencia": "Capítulo 3 - 3.1.3.2",
+        })
+
+    def _validar_friccion_curva(self, params: ParametrosDiseno, restricciones: List[Dict[str, Any]]):
+        """Radio y peralte juntos (#443): V²/(127·R) − e es la fricción que la curva pide y no puede pasar de fTmáx (Tabla 3.1).
+
+        El radio mínimo de las Tablas 3.2 y 3.3 supone el peralte máximo; con menos peralte la curva necesita más radio. Las tablas
+        redondean el radio al metro, así que se admite esa diferencia de 0,5 m."""
+        v, e = params.velocidad_diseno, params.peralte / 100
+        f_max = self.manual._friccion(v)
+        radio = v ** 2 / (127 * (e + f_max))
+        cumple = params.radio_curva >= radio - 0.5
+        if not cumple:
+            self._errores.append(
+                f"Con peralte {params.peralte:g}% la curva de {params.radio_curva:g} m pide más fricción que la máxima a {v:g} km/h: "
+                f"necesita un radio de al menos {radio:.0f} m, o más peralte")
+        restricciones.append({
+            "nombre": "Fricción transversal de la curva",
+            "valor": round(max(0.0, v ** 2 / (127 * params.radio_curva) - e), 4),
+            "maximo": round(f_max, 4),
+            "cumple": cumple,
+            "referencia": "Capítulo 3 - ecuación 3.1.3.4 y Tabla 3.1",
         })
 
     def _validar_pendiente(self, params: ParametrosDiseno, restricciones: List[Dict[str, Any]]):

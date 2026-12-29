@@ -8,8 +8,9 @@ import ResultView from "@/components/aquai/ResultView";
 import SupuestosDelMotor from "@/components/SupuestosDelMotor";
 import VistaInforme from "@/components/VistaInforme";
 import type { Informe } from "@/lib/informe";
-import { fraseDe, supuestosDe } from "@/lib/supuestos";
+import { filasDeSupuestos, notasDeSupuestos } from "@/lib/supuestos";
 import { supabase } from "@/lib/supabase";
+import { grupoMotor, versionDe } from "@/lib/version-motores";
 
 // Panel común de los dominios con formulario por módulo (AquAI, GeoPot, Vías, Gerencia). Antes eran cuatro copias.
 
@@ -103,13 +104,7 @@ function datosVisibles(mod: ModuloSpec, raw: Record<string, string>): { etiqueta
     .map((f) => ({ etiqueta: f.label, valor: f.options?.find((o) => o.value === raw[f.key])?.label ?? raw[f.key].replace(".", f.type === "number" ? "," : ".") }));
 }
 
-/** Lo mismo que avisa la pantalla, para que la memoria impresa también lo diga. */
-function datosSupuestos(mod: ModuloSpec, datos: Record<string, unknown>): { etiqueta: string; valor: string }[] {
-  return supuestosDe(datos).lista.map((s) => ({
-    etiqueta: mod.fields.find((f) => f.key === s.campo)?.label ?? s.nombre,
-    valor: `Sin dato: ${fraseDe(s)}`,
-  }));
-}
+const nombresDe = (mod: ModuloSpec) => Object.fromEntries(mod.fields.map((f) => [f.key, f.label]));
 
 const ENTRADA =
   "bg-concrete-800 border border-concrete-700 rounded-lg px-2 py-1.5 text-sm text-concrete-100 outline-none focus:border-brand-600";
@@ -147,15 +142,27 @@ function Campo({ field, value, onChange }: { field: CampoSpec; value: string; on
   );
 }
 
-function TraerDeOtroModulo({ etiqueta, origen, disponible, onTraer }: { etiqueta: string; origen?: Origen; disponible: unknown; onTraer: () => void }) {
+const conComa = (x: unknown) => String(x).replace(".", ",");
+
+function TraerDeOtroModulo({ etiqueta, origen, vencido, disponible, onTraer, onFijar }: {
+  etiqueta: string; origen?: Origen; vencido: boolean; disponible: unknown; onTraer: () => void; onFijar: () => void;
+}) {
   const hay = typeof disponible === "number";
-  if (origen && hay && String(disponible) === origen.valor) return <p role="status" className="mt-1 text-xs text-green-800">Traído de «{etiqueta}».</p>;
+  if (origen && !vencido && !origen.fijado) return <p role="status" className="mt-1 text-xs text-green-800">Traído de «{etiqueta}».</p>;
   return (
     <div className="mt-1 text-xs text-concrete-400">
-      {origen && <p role="alert" className="text-amber-800">«{etiqueta}» cambió después de traer este valor. Recalcúlalo y tráelo otra vez.</p>}
+      {origen?.fijado && <p role="status">{conComa(origen.valor)} quedó fijo: es el valor que tenía «{etiqueta}» antes de cambiar.</p>}
+      {vencido && (
+        <>
+          <p role="alert" className="text-amber-800">«{etiqueta}» cambió después de traer este valor. Recalcúlalo y tráelo otra vez.</p>
+          <button type="button" onClick={onFijar} className="min-h-10 text-left text-navy-600 underline underline-offset-2 hover:text-navy-900">
+            Seguir con {conComa(origen!.valor)} como dato fijo
+          </button>
+        </>
+      )}
       {hay ? (
         <button type="button" onClick={onTraer} className="min-h-10 text-left text-navy-600 underline underline-offset-2 hover:text-navy-900">
-          Traer {String(disponible).replace(".", ",")} de «{etiqueta}»
+          Traer {conComa(disponible)} de «{etiqueta}»
         </button>
       ) : (
         !origen && <p>Escríbelo, o calcula «{etiqueta}» y tráelo de allí.</p>
@@ -170,6 +177,8 @@ interface Origen {
   resultado: string;
   valor: string;
   entradas: Record<string, unknown>;
+  /** Cuándo eligió el usuario conservarlo aunque el módulo de origen hubiera cambiado. */
+  fijado?: string;
 }
 
 interface Calculado {
@@ -235,6 +244,14 @@ export default function PanelModulos({
     const c = calculados[id];
     return c && JSON.stringify(c.crudas) === JSON.stringify(formState[id]) ? c : null;
   };
+  /** El módulo de origen ya no tiene el cálculo del que salió el valor. Se comparan sus entradas: el mismo número puede salir de otros datos. */
+  const vencido = (o: Origen | undefined): boolean => {
+    if (!o || o.fijado) return false;
+    const c = vigente(o.modulo);
+    return !c || JSON.stringify(c.entradas) !== JSON.stringify(o.entradas) || String(c.datos[o.resultado]) !== o.valor;
+  };
+  const fijar = (key: string) =>
+    setOrigenes((prev) => ({ ...prev, [activeId]: { ...prev[activeId], [key]: { ...prev[activeId][key], fijado: new Date().toISOString() } } }));
   // Un guardado que termina tarde solo marca «Guardado» si su resultado sigue en pantalla.
   const enPantalla = useRef<Resultado | null>(null);
   enPantalla.current = resultado;
@@ -289,6 +306,12 @@ export default function PanelModulos({
       setError(e instanceof Error ? e.message : "Revisa los datos del formulario.");
       return;
     }
+    const viejos = modulo.fields.filter((f) => f.desde && campoVisible(f, values) && vencido(origenes[modulo.id]?.[f.key]));
+    if (viejos.length > 0) {
+      const de = (f: CampoSpec) => modulos.find((m) => m.id === f.desde!.modulo)?.label ?? f.desde!.modulo;
+      setError(`${viejos.map((f) => `«${f.label}» viene de «${de(f)}», que cambió`).join("; ")}. Tráelo otra vez o elige seguir con ese valor como dato fijo.`);
+      return;
+    }
     const visibles = datosVisibles(modulo, values);
     const deDonde = Object.fromEntries(modulo.fields.filter((f) => f.desde).map((f) => [f.key, origenes[modulo.id]?.[f.key] ?? ("manual" as const)]));
     setLoading(true);
@@ -311,6 +334,7 @@ export default function PanelModulos({
     setSaving(true);
     setSaveError(null);
     try {
+      const version = versionDe(resultado.datos, grupoMotor(tabla, modulo.id));
       const { data: session } = await supabase.auth.getSession();
       const userId = session.session?.user.id;
       if (!userId) throw new Error("Debes iniciar sesión para guardar en Proyectos.");
@@ -321,7 +345,7 @@ export default function PanelModulos({
         nombre_proyecto: nombreProyecto || `${prefijoNombre} · ${modulo.label}`,
         entradas: resultado.entradas,
         resultados: resultado.datos,
-        notas: { modulo: modulo.id, supuestos: supuestosDe(resultado.datos).lista, ...(Object.keys(resultado.origenes).length ? { origenes: resultado.origenes } : {}), ...(modulo.informe ? { datos: resultado.visibles } : {}) },
+        notas: { modulo: modulo.id, ...notasDeSupuestos(resultado.datos), ...(version ? { version_motor: version } : {}), ...(Object.keys(resultado.origenes).length ? { origenes: resultado.origenes } : {}), ...(modulo.informe ? { datos: resultado.visibles } : {}) },
         ...(columnasExtra ? columnasExtra(resultado.datos) : {}),
       });
       if (insertError) throw new Error(insertError.message);
@@ -397,6 +421,8 @@ export default function PanelModulos({
                 <TraerDeOtroModulo
                   etiqueta={modulos.find((m) => m.id === f.desde!.modulo)?.label ?? f.desde.modulo}
                   origen={origenes[activeId]?.[f.key]}
+                  vencido={vencido(origenes[activeId]?.[f.key])}
+                  onFijar={() => fijar(f.key)}
                   disponible={vigente(f.desde.modulo)?.datos[f.desde.resultado]}
                   onTraer={() => traer(f, vigente(f.desde!.modulo)!)}
                 />
@@ -428,9 +454,9 @@ export default function PanelModulos({
               Si lo guardas, se guardan los datos con que se calculó.
             </p>
           )}
-          <SupuestosDelMotor datos={resultadoVisible.datos} nombres={Object.fromEntries(active.fields.map((f) => [f.key, f.label]))} />
+          <SupuestosDelMotor datos={resultadoVisible.datos} nombres={nombresDe(active)} />
           {active.informe ? (
-            <VistaInforme informe={active.informe(resultadoVisible.datos, resultadoVisible.entradas)} titulo={active.label} proyecto={nombreProyecto || `${prefijoNombre} · ${active.label}`} datos={[...resultadoVisible.visibles, ...datosSupuestos(active, resultadoVisible.datos)]} />
+            <VistaInforme informe={active.informe(resultadoVisible.datos, resultadoVisible.entradas)} titulo={active.label} proyecto={nombreProyecto || `${prefijoNombre} · ${active.label}`} datos={[...resultadoVisible.visibles, ...filasDeSupuestos(resultadoVisible.datos, nombresDe(active))]} />
           ) : (
             <ResultView data={resultadoVisible.datos} />
           )}

@@ -4,6 +4,7 @@ Cálculos de Earned Value Management + análisis avanzado de trazabilidad.
 """
 from __future__ import annotations
 from typing import Dict, List, Optional, Tuple
+import math
 import statistics
 
 
@@ -77,15 +78,14 @@ KPI_META = {
 def classify_kpi(kpi: str, value: Optional[float]) -> str:
     """Retorna '🟢', '🟡' o '🔴' según el valor del KPI; '⚪' si no está definido."""
     meta = KPI_META.get(kpi)
-    if not meta or value is None:
+    if not meta or value is None or not math.isfinite(value):
         return "⚪"
-    g_lo, g_hi = meta["good"]
-    a_lo, a_hi = meta["alert"]
-    if g_lo <= value <= g_hi:
-        return "🟢"
-    elif a_lo <= value <= a_hi:
-        return "🟡"
-    return "🔴"
+    # Un solo corte entre bandas vecinas: con intervalos cerrados, un CPI de 0,9995 caía en el hueco y salía rojo (#773).
+    if meta["higher_better"]:
+        bien, alerta = value >= meta["good"][0], value >= meta["alert"][0]
+    else:
+        bien, alerta = value <= meta["good"][1], value <= meta["alert"][1]
+    return "🟢" if bien else "🟡" if alerta else "🔴"
 
 
 def composite_score(cpi: float, spi: float, qpi: float, ppi: Optional[float]) -> Optional[float]:
@@ -193,7 +193,9 @@ def cross_project_summary(projects) -> Dict:
         "best_spi": best("spi"),
         "worst_spi": worst("spi"),
         "total_bac": sum(p.latest.bac for p in projects if p.latest),
-        "total_eac": sum(r["eac"] for r in rows if r["eac"] is not None),
+        # Con un EAC sin definir, la suma de los demás parecería el costo final de toda la cartera (#773).
+        "total_eac": None if any(r["eac"] is None for r in rows) else sum(r["eac"] for r in rows),
+        "n_sin_eac": sum(1 for r in rows if r["eac"] is None),
         "total_cv":  sum(r["cv"]  for r in rows),
         "total_sv":  sum(r["sv"]  for r in rows),
     }
@@ -213,7 +215,7 @@ def cross_project_summary(projects) -> Dict:
                 "project": r["name"],
                 "message": f"SPI = {r['spi']:.2f} — Retraso severo en cronograma.",
             })
-        if r["tcpi"] > 1.1:
+        if r["tcpi"] is not None and r["tcpi"] > 1.1:
             alerts.append({
                 "level": "🟡 ALERTA",
                 "project": r["name"],

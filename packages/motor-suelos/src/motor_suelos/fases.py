@@ -58,8 +58,10 @@ class ResultadoFases(_Modelo):
 
 def resolver_fases(s: EntradaFases) -> ResultadoFases:
     Gs, e, w, gw = s.gravedad_especifica_solidos, s.indice_vacios, s.contenido_agua, s.peso_especifico_agua_kn_m3
+    if e == 0:
+        raise ValueError("Abstención: con e = 0 no hay vacíos y la saturación no está definida (0/0)")
     n = e / (1.0 + e)
-    S = w * Gs / e if e > 0 else 0.0
+    S = w * Gs / e
     gamma_d = Gs * gw / (1.0 + e)
     gamma = gamma_d * (1.0 + w)
     gamma_sat = (Gs + e) * gw / (1.0 + e)
@@ -74,7 +76,7 @@ def resolver_fases(s: EntradaFases) -> ResultadoFases:
         "w": (w, Ww / Ws),
         "e": (e, Vv / Vs),
         "n": (n, Vv / V),
-        "S": (S, Vw / Vv if Vv > 0 else 0.0),
+        "S": (S, Vw / Vv),
         "γd": (gamma_d, Ws / V),
         "γ": (gamma, (Ws + Ww) / V),
         "γsat": (gamma_sat, (Ws + Vv * gw) / V),

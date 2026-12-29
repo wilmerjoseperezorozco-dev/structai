@@ -2,7 +2,8 @@
 mano hecho aquí con aritmética independiente (no importa el código del motor).
 
 Uso (lo llama infra/aws/desplegar.sh): python infra/aws/llamadas_reales.py URL
-Lee el JWT de Supabase de la variable TOKEN_PRUEBA (nunca lo imprime). Código de salida 1 si algún motor falla.
+Lee el JWT de Supabase de la variable TOKEN_PRUEBA (nunca lo imprime). Código de salida: 0 todas coinciden, 1 alguna no
+coincide o no responde, 3 no se pudo verificar (sin token, o token rechazado con 401 o 403).
 """
 from __future__ import annotations
 
@@ -14,6 +15,11 @@ import urllib.error
 import urllib.request
 
 TOL = 1e-9
+SIN_VERIFICAR = 3
+
+
+class TokenRechazado(Exception):
+    """La API no aceptó TOKEN_PRUEBA: no dice nada del cálculo."""
 
 
 def _post(url: str, ruta: str, cuerpo: dict, token: str) -> dict:
@@ -23,6 +29,8 @@ def _post(url: str, ruta: str, cuerpo: dict, token: str) -> dict:
         with urllib.request.urlopen(req, timeout=90) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            raise TokenRechazado(f"HTTP {e.code}") from None
         raise AssertionError(f"HTTP {e.code}: {e.read()[:300]!r}") from None
 
 
@@ -92,22 +100,46 @@ def lagunas(url: str, token: str) -> str:
     return f"2 lagunas de maduración, CF = {n_final:.4f} NMP/100 mL (Marais, mezcla completa)"
 
 
-MOTORES = {"redes": redes, "geotecnia": geotecnia, "licuacion": licuacion, "lagunas": lagunas}
+def concreto(url: str, token: str) -> str:
+    # Losa maciza de un vano simple, ln = 3 m, h = 170 mm, D adicional 1,5 y L 1,8 kN/m², f'c 21, fy 420, barra No. 3.
+    v = _post(url, "/concreto/losa-una-direccion", dict(
+        luces_libres_m=[3.0], apoyo_extremo="simple", carga_muerta_adicional_kn_m2=1.5, carga_viva_kn_m2=1.8,
+        fc_mpa=21, fy_mpa=420), token)["valor"]
+    assert v["espesor_mm"] == 170.0, v["espesor_mm"]                    # ℓ/20 = 158,5 mm para h = 170 (Tabla C.9.5(a))
+    s = v["secciones"][0]
+    assert s["barra"] == "3" and s["separacion_mm"] == 230.0, (s["barra"], s["separacion_mm"])
+    wu = 1.2 * (2.4 * 9.8 * 0.17 + 1.5) + 1.6 * 1.8                    # B.2.4, con 2400 kg/m³
+    mu = wu * (3.0 + 0.17) ** 2 / 8                                    # C.8.9.1: ℓ = ℓn + h
+    d = 170 - 20 - 9.5 / 2                                             # recubrimiento 20 mm y media barra No. 3
+    area = s["as_provista_mm2_m"] * 230.0 / 1000                       # área de una barra: 71 mm² nominal
+    assert abs(area - 71.0) < 0.2, area
+    t = s["as_provista_mm2_m"] * 420                                   # N por metro
+    phi_mn = 0.9 * t * (d - t / (0.85 * 21 * 1000) / 2) / 1e6
+    _cerca(v["wu_kn_m2"], wu, "wu")
+    _cerca(s["mu_kn_m_por_m"], mu, "Mu")
+    _cerca(s["phi_mn_kn_m_por_m"], phi_mn, "φMn")
+    return f"losa: wu = {wu:.4f} kN/m², Mu = {mu:.4f} y φMn = {phi_mn:.4f} kN·m/m"
+
+
+MOTORES = {"concreto": concreto, "redes": redes, "geotecnia": geotecnia, "licuacion": licuacion, "lagunas": lagunas}
 
 
 def main() -> int:
     url, token = sys.argv[1], os.environ.get("TOKEN_PRUEBA", "")
     if not token:
         print("  AVISO: sin TOKEN_PRUEBA no se hicieron llamadas reales; la condición 4 NO queda verificada.")
-        return 0
-    fallos = 0
+        return SIN_VERIFICAR
+    fallos = rechazos = 0
     for nombre, f in MOTORES.items():
         try:
             print(f"  llamada real {nombre}: correcta contra el cálculo a mano · {f(url, token)}")
+        except TokenRechazado as e:
+            rechazos += 1
+            print(f"  AVISO llamada real {nombre}: TOKEN_PRUEBA rechazado ({e}); la condición 4 NO queda verificada.")
         except Exception as e:  # noqa: BLE001
             fallos += 1
             print(f"  X llamada real {nombre}: {e}")
-    return 1 if fallos else 0
+    return 1 if fallos else SIN_VERIFICAR if rechazos else 0
 
 
 if __name__ == "__main__":

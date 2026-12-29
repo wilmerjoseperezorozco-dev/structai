@@ -7,6 +7,9 @@ repite la integración con Runge–Kutta 4 de paso fino y se compara Sd; si no c
 
 El máximo se busca también entre muestras (#1357), en instantes separados a lo sumo T/100: con solo las muestras del
 registro, en periodos cortos se perdía hasta el 15 % del pico (registro a 0,02 s).
+
+El máximo puede llegar después de la última muestra (#1241): un pulso corto deja al sistema oscilando. Terminado el registro
+se toma ag = 0 y se incluye el primer extremo de la vibración libre, que con amortiguamiento es el mayor.
 """
 from __future__ import annotations
 
@@ -66,7 +69,16 @@ def sd_exacto(ag: List[float], dt: float, periodo: float, xi: float) -> float:
         A, B, C, D, *_ = _coeficientes(w, xi, dt * j / sub)
         pj = pa[:-1] + (pa[1:] - pa[:-1]) * (j / sub)
         umax = max(umax, float(np.max(np.abs(A * ua[:-1] + B * va[:-1] + C * pa[:-1] + D * pj))))
-    return umax
+    return max(umax, pico_libre(u, v, w, xi))
+
+
+def pico_libre(u: float, v: float, w: float, xi: float) -> float:
+    """|u| en el primer extremo de la vibración libre que arranca con (u, v)."""
+    wd = w * math.sqrt(1 - xi * xi)
+    t = math.atan2(v * wd, xi * w * v + w * w * u) / wd
+    if t < 0:
+        t += math.pi / wd
+    return abs(math.exp(-xi * w * t) * (u * math.cos(wd * t) + (v + xi * w * u) / wd * math.sin(wd * t)))
 
 
 def sd_rk4(ag: List[float], dt: float, periodo: float, xi: float) -> float:
@@ -78,7 +90,10 @@ def sd_rk4(ag: List[float], dt: float, periodo: float, xi: float) -> float:
         j = i // sub
         return -(ag[j] + (ag[j + 1] - ag[j]) * (t - j * dt) / dt)
     out, _ = rk4(1.0, 2 * xi * w, w * w, carga, ts, 0.0, 0.0, [0.0] * len(ts), periodo / PASOS_RK4_POR_PERIODO)
-    return max(abs(x[1]) for x in out)
+    # Un periodo de vibración libre, con cortes cada T/1000 para que el muestreo no recorte el pico.
+    cola = [i * periodo / 1000 for i in range(1001)]
+    libre, _ = rk4(1.0, 2 * xi * w, w * w, lambda t, i: 0.0, cola, out[-1][1], out[-1][2], [0.0] * len(cola), periodo)
+    return max(abs(x[1]) for x in [*out, *libre])
 
 
 def sa_nsr10(t: float, e: EspectroNSR10) -> float:
@@ -140,7 +155,7 @@ def espectro(s: SolicitudEspectro) -> ValorEspectro:
         f"Registro: {len(ag)} muestras cada {dt:g} s ({(len(ag) - 1) * dt:g} s), fuente «{ac.fuente}»; PGA = {pga:.4g} m/s² "
         f"= {pga / G_ESTANDAR:.4g} g",
         f"Para cada T: ωn = 2π/T, ü + 2ξωn·u̇ + ωn²·u = −ag(t) con ξ = {xi:g}, resuelto exacto entre muestras",
-        "Sd = max|u|, buscado también entre muestras cada T/100 o menos; PSv = ωn·Sd; PSa = ωn²·Sd",
+        "Sd = max|u|, buscado también entre muestras cada T/100 o menos y en la vibración libre tras el registro; PSv = ωn·Sd; PSa = ωn²·Sd",
         f"PSa máxima {puntos[jmax].psa_m_s2 / G_ESTANDAR:.4g} g en T = {puntos[jmax].periodo_s:g} s",
     ]
     if per:

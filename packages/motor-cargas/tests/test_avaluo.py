@@ -172,9 +172,17 @@ def test_validacion_de_entrada():
         SolicitudAvaluo(**{**CASO_A, "campo_nuevo": 1})
 
 
+def test_en_borde_cuenta_geometria_y_muros_1634():
+    base = avaluo(SolicitudAvaluo(**CASO_A))
+    sin = avaluo(SolicitudAvaluo(**{k: v for k, v in CASO_A.items() if k != "no_estructurales"}))
+    assert not base.en_borde_dominio and sin.en_borde_dominio
+    mala = avaluo(SolicitudAvaluo(**{**CASO_B, "losa": {**CASO_B["losa"], "loseta_superior_mm": 30}}))
+    assert mala.en_borde_dominio and any("geometría no cumple" in a for a in mala.advertencias)
+
+
 def test_avisos():
     r = avaluo(SolicitudAvaluo(losa=dict(tipo="maciza", espesor_mm=100), uso="oficinas.oficinas"))
-    assert any("B.3.4.2" in a for a in r.advertencias) and not r.en_borde_dominio
+    assert any("B.3.4.2" in a for a in r.advertencias) and r.en_borde_dominio      # sin muros el avalúo está incompleto (#1634)
     r = avaluo(SolicitudAvaluo(**{**CASO_A, "elementos": [dict(componente="piso.baldosa_mortero_25mm")]}))
     assert any("dos veces" in a for a in r.advertencias)
 

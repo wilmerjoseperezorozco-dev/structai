@@ -1,6 +1,8 @@
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(__file__))
 
 import vigencia_normas as vn
@@ -64,3 +66,22 @@ def test_codigos_de_vigilancia_completa_y_nula(monkeypatch):
     assert _dos_fuentes(monkeypatch, set())[0] == 0
     assert _dos_fuentes(monkeypatch, set(), b"<p>Decreto 2 de 2021</p>")[0] == 3
     assert _dos_fuentes(monkeypatch, {"a", "b"})[0] == 2
+
+
+@pytest.mark.parametrize("cuerpo", [b"", b"<h1>Access denied</h1>"])
+def test_bloqueo_o_pagina_vacia_no_reemplaza_la_foto(monkeypatch, cuerpo):
+    monkeypatch.setattr(vn, "descargar", lambda u: cuerpo)
+    estado = {"fuentes": {"a": ["decreto-945-2017"]}}
+    informe, nuevo, alguna_ok, _ = vn.vigilar({"fuentes": [{"id": "a", "norma": "N", "url": "u"}]}, estado)
+    assert not alguna_ok and nuevo["fuentes"] == estado["fuentes"] and informe[0].startswith("- [ERROR]")
+
+
+def test_una_pagina_mas_larga_que_el_limite_no_se_lee_cortada(monkeypatch):
+    import io
+    monkeypatch.setattr(vn, "MAX_BYTES", 10)
+    monkeypatch.setattr(vn.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"x" * cuantos))
+    cuantos = 10
+    assert len(vn.descargar("http://x")) == 10
+    cuantos = 11
+    with pytest.raises(ValueError, match="incompleta"):
+        vn.descargar("http://x")

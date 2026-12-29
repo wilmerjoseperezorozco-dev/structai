@@ -2988,6 +2988,24 @@
    "motor": null,
    "regla": null,
    "nota": "19 parejas de mercado, 12 ya vistas. 1,82 no se descarta. Tubería, accesorios y acabados sin comprobar. Falta muestra nueva de Barranquilla."
+  },
+ {
+   "id": "RVI-E3B-QWEN35-302",
+   "titulo": "qwen3.5:9b responde mejor que qwen2.5:7b en las 142 pruebas con modelo de StructAI",
+   "ciclo": "RVI",
+   "dominio": "evaluacion-llm",
+   "issue": 302,
+   "fuentes": [
+    "docs/evaluacion/RESULTADOS_E3B_QWEN35_9B.md",
+    "docs/evaluacion/PREREGISTRO_E3B_QWEN35_9B.md",
+    "scripts/evaluacion/e3b_comparar.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "136 de 142 frente a 138 de 142: −1,4 puntos, IC95 [−4,2; +1,4], McNemar p = 0,625",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Batería saturada: la mejora máxima posible (2,8 puntos) es menor que el efecto mínimo detectable (3,9). Una corrida por modelo, qwen3.5 sin razonamiento."
   }
  ],
  "fuentes_sin_hipotesis": {

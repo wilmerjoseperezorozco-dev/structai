@@ -1,6 +1,6 @@
 import { escaparHtml } from "@/lib/escapar-html";
 import { cantidadesCompletas, type Diseno, type LineaMemoria } from "@/lib/edificio-api";
-import { fraseDe, supuestosDe } from "@/lib/supuestos";
+import { filasDeSupuestos } from "@/lib/supuestos";
 
 /** Memoria de cálculo del motor como documento para imprimir o guardar en PDF (#210). Todo el texto se escapa: el nombre del
  * proyecto lo escribe el usuario. */
@@ -17,7 +17,7 @@ const lineas = (ls: LineaMemoria[]) =>
 const lista = (xs: string[]) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 
 export function memoriaHtml(nombre: string, lugar: string, d: Diseno, imagen: string | null): string {
-  const supuestos = supuestosDe(d).lista.map((s) => `${s.nombre}: ${fraseDe(s)}`);
+  const supuestos = filasDeSupuestos(d).map((s) => `${s.etiqueta}: ${s.valor.replace(/^Sin dato: /, "")}`);
   const { memoria: m, cantidades: q, deriva, cumple, fallas } = d.valor;
   const diseno = m.diseno.map((e) => `
     <h3>${esc(e.grupo)}: ${esc(e.seccion)}, ${e.cantidad} ${e.cantidad === 1 ? "elemento" : "elementos"}</h3>
@@ -32,7 +32,7 @@ export function memoriaHtml(nombre: string, lugar: string, d: Diseno, imagen: st
     tr{break-inside:avoid}li{margin:2pt 0}img{display:block;max-width:100%;max-height:85mm;margin:8pt auto}.aviso{border:1pt solid #B4530C;padding:6pt 8pt;margin:10pt 0}
   </style></head><body>
     <h1>Memoria de cálculo</h1><p><b>${esc(nombre)}</b>, ${esc(lugar)}</p>
-    <p>Generada por StructAI el ${esc(new Date(m.generado).toLocaleString("es-CO", { dateStyle: "long", timeStyle: "short" })).replace(/\.$/, "")}. Motor ${esc(m.motor)}.</p>
+    <p>Generada por StructAI el ${esc(new Date(m.generado).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "long", timeStyle: "short" })).replace(/\.$/, "")}. Motor ${esc(m.motor)}.</p>
     <div class="aviso">${esc(m.aviso)}</div>${imagen ? `<img src="${imagen}" alt="Vista del edificio">` : ""}
     <h2>Resultado</h2><p>${cumple ? "Vigas, columnas y deriva cumplen lo que el motor verifica." : "<b>El edificio no cumple.</b>"} Deriva: ${num(deriva.uso_max * 100)} % del límite.</p>
     ${fallas.length ? lista(fallas) : ""}

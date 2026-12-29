@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -61,7 +62,9 @@ class Artefacto:
                          d["hash_contenido"], tuple(d["entradas"]), d["resultado"], d["estado"])
 
 
-def _verificar(a: Artefacto) -> Artefacto:
+def _verificar(a: Artefacto, id_: str) -> Artefacto:
+    if a.id != id_:                              # #150: un archivo válido puesto en el lugar de otro
+        raise ValueError(f"Se pidió el artefacto {id_[:12]} y el almacén devolvió {a.id[:12]} ({a.nodo}).")
     if hash_canonico(a.resultado) != a.hash_contenido:
         raise ValueError(f"El hash de contenido del artefacto {a.id[:12]} ({a.nodo}) no coincide: "
                          "el resultado almacenado fue alterado.")
@@ -76,7 +79,7 @@ class Almacen:
 
     def obtener(self, id_: str) -> Artefacto | None:
         a = self._datos.get(id_)
-        return _verificar(a) if a is not None else None
+        return _verificar(a, id_) if a is not None else None
 
     def guardar(self, a: Artefacto) -> None:
         self._datos[a.id] = a
@@ -102,11 +105,14 @@ class AlmacenJSON(Almacen):
         ruta = self._ruta(id_)
         if not ruta.exists():
             return None
-        return _verificar(Artefacto.desde_dict(json.loads(ruta.read_text(encoding="utf-8"))))
+        return _verificar(Artefacto.desde_dict(json.loads(ruta.read_text(encoding="utf-8"))), id_)
 
     def guardar(self, a: Artefacto) -> None:
         texto = json.dumps(a.a_dict(), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-        self._ruta(a.id).write_text(texto, encoding="utf-8")
+        ruta = self._ruta(a.id)
+        temporal = ruta.with_name(f"{ruta.name}.{os.getpid()}.tmp")
+        temporal.write_text(texto, encoding="utf-8")
+        temporal.replace(ruta)
 
     def marcar_obsoleto(self, id_: str) -> None:
         a = self.obtener(id_)

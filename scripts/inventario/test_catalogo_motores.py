@@ -41,3 +41,11 @@ def test_el_catalogo_versionado_cubre_toda_la_api():
     catalogo = json.loads(cm.CATALOGO.read_text(encoding="utf-8"))
     spec = json.loads(cm.OPENAPI.read_text(encoding="utf-8"))
     assert cm.problemas_de_propiedad(spec, catalogo["motores"], catalogo["rutas_sin_motor"]) == []
+
+
+def test_el_estado_apagado_sale_de_las_rutas_y_no_de_un_texto_359():
+    ep = [{"ruta": "/x"}]
+    encendido = {"paquete": "x", "rutas": ["/x"], "limites": ["Habilitar con ENABLE_X=true"]}
+    assert cm._estado(encendido, ep, "sí") == "con endpoint, despliegue verificado"
+    assert cm._estado({"paquete": "x", "rutas": [], "rutas_apagadas": ["/x"], "limites": []}, [], "no") == "apagado en producción"
+    assert cm._estado({"paquete": "x", "rutas": [], "limites": []}, [], "no") == "sin endpoint"

@@ -33,8 +33,8 @@ def triangulo_contrato(s: SolicitudTriangulo) -> ResultadoTriangulo:
         ecuacion="a/sen A = b/sen B = c/sen C; a² = b² + c² − 2bc·cos A; A + B + C = 180°", referencia_normativa=_REF,
         supuestos=["Triángulo plano: sin curvatura terrestre ni reducción de distancias a la horizontal.",
                    "El lado a es opuesto al ángulo A, b al B y c al C.",
-                   "Los intervalos son la envolvente de 27 combinaciones de los datos en sus extremos y su centro: no son una "
-                   "probabilidad ni una cota garantizada."],
+                   "Cada intervalo es el mínimo y el máximo de esa salida con cada dato en cualquier valor de su incertidumbre, sin relación "
+                   "entre ellos. No es una probabilidad."],
         en_borde_dominio=mal, advertencias=adv)
 
 

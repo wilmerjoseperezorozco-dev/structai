@@ -29,7 +29,7 @@ CM_POR_PULGADA = 2.54
 #   como base de sus cartas (§8.2.3 del manual de altos volúmenes). Se pasa a cm y se redondea hacia arriba a 0,5 cm.
 #   Falta cotejarla con las cartas de diseño de INVIAS, que el corpus no trae.
 ESPESOR_MINIMO_RODADURA_ASFALTICA: Tuple[Tuple[float, float, str], ...] = (
-    (0.15, 5.0, "INVIAS bajos volúmenes, T1 (< 150 000 ejes): 50 mm"),
+    (math.nextafter(0.15, 0.0), 5.0, "INVIAS bajos volúmenes, T1 (< 150 000 ejes): 50 mm"),
     (0.50, 7.5, "INVIAS bajos volúmenes, T2 (150 000 a 500 000 ejes): 75 mm"),
     (2.00, 8.0, "AASHTO-93, 500 001 a 2 000 000 ESAL: 3,0 in (7,62 cm → 8,0 cm)"),
     (7.00, 9.0, "AASHTO-93, 2 000 001 a 7 000 000 ESAL: 3,5 in (8,89 cm → 9,0 cm)"),
@@ -461,8 +461,9 @@ class DisenadorPavimentos:
 
     def _calcular_sn(self, esals_millones: float, cbr: float) -> float:
         """Calcula el Número Estructural requerido (SN) por tabla (ábacos
-        AASHTO 93 adaptados), redondeando ESALs hacia arriba y CBR al más
-        cercano disponible."""
+        AASHTO 93 adaptados), redondeando ESALs hacia arriba e interpolando el SN en
+        CBR. Antes tomaba la fila más cercana: con CBR 6,6 usaba la de 8 y pedía menos estructura (#106). La tabla es convexa
+        en CBR, así que la recta entre filas queda del lado seguro. Fuera de la tabla rige la fila extrema."""
         if esals_millones > max(self.manual.sn_requerido):
             raise ValueError(
                 f"ESAL {esals_millones:g} millones sobre el máximo de la tabla SN "
@@ -473,15 +474,12 @@ class DisenadorPavimentos:
             default=max(self.manual.sn_requerido.keys())
         )
 
-        cbrs = sorted(self.manual.sn_requerido[esals_round].keys())
-        cbr_cercano = min(cbrs, key=lambda x: abs(x - cbr))
-
-        sn = self.manual.sn_requerido[esals_round][cbr_cercano]
-
-        if cbr != cbr_cercano and cbr in self.manual.sn_requerido[esals_round]:
-            sn = self.manual.sn_requerido[esals_round][cbr]
-
-        return sn
+        fila = self.manual.sn_requerido[esals_round]
+        cbrs = sorted(fila)
+        if cbr <= cbrs[0] or cbr >= cbrs[-1]:
+            return fila[cbrs[0] if cbr <= cbrs[0] else cbrs[-1]]
+        a, b = next((a, b) for a, b in zip(cbrs, cbrs[1:]) if a <= cbr <= b)
+        return fila[a] + (fila[b] - fila[a]) * (cbr - a) / (b - a)
 
     def _disenar_asfaltico(self, params: ParametrosPavimento, sn_requerido: float,
                             restricciones: List, sugerencias: List, errores: List, esals: float) -> Dict:
@@ -498,7 +496,8 @@ class DisenadorPavimentos:
         # Espesores mínimos: la rodadura depende del tránsito (#106)
         min_rodadura, fuente_rodadura = espesor_minimo_rodadura_asfaltica(esals)
         min_base = max(self.manual.espesores_minimos[TipoPavimento.ASFALTICO]["base"], ESPESOR_MINIMO_BASE_GRANULAR_CM)
-        min_subbase = self.manual.espesores_minimos[TipoPavimento.ASFALTICO]["subbase"]
+        # La subbase que fija el ingeniero manda si es mayor, igual que en rodadura, base y pavimento rígido (#106).
+        min_subbase = max(self.manual.espesores_minimos[TipoPavimento.ASFALTICO]["subbase"], params.espesor_subbase or 0.0)
         restricciones.append({
             "nombre": "Rodadura asfáltica mínima por tránsito",
             "valor": f"{min_rodadura} cm",

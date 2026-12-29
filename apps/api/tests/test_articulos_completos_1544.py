@@ -59,6 +59,12 @@ def test_sin_indice_o_fuera_de_la_nsr10_no_cambia(monkeypatch):
     assert r._articulos_completos([otra], 10) == [otra] and otra.contenido == "texto"
 
 
+def test_otro_corpus_con_el_mismo_id_no_recibe_el_texto_de_la_nsr10(monkeypatch):
+    monkeypatch.setattr(r, "_indice_local", _indice)
+    otra = r.ChunkResult("J_1", "NTC 673", "4.1", "texto propio", 1.0)          # #925: mismo id, otra norma
+    assert r._articulos_completos([otra], 10)[0].contenido == "texto propio"
+
+
 def test_un_articulo_fijo_no_se_repite(monkeypatch):
     monkeypatch.setattr(r, "_indice_local", _indice)
     fijo = r.ChunkResult("J_1", J, "J.2.5.1.3", "[Aplica a: iglesias] texto", 1.0)

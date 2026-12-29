@@ -143,6 +143,10 @@ def bootstrap_por_cluster(valores, clusters, *, nivel: float = NIVEL, n_remuestr
     # Una etiqueta faltante no es igual ni a sí misma: su clúster quedaba con cero observaciones y el IC podía salir NaN (#872).
     if any(e is None or e != e for e in lista):
         raise ValueError("hay etiquetas de clúster faltantes: asígnelas o descarte esas filas antes de remuestrear")
+    if len({isinstance(e, str) for e in lista}) > 1:       # 1 y '1' quedaban en el mismo clúster (#872)
+        raise ValueError("las etiquetas de clúster mezclan texto y números: use un solo tipo")
+    if len(set(lista)) != len({str(e) for e in lista}):    # (1, '1') y ('1', 1), o 1 y 1.0 (#95)
+        raise ValueError("hay etiquetas de clúster distintas que se escriben igual, o iguales que se escriben distinto: unifique su tipo")
     c = np.unique(np.array([str(e) for e in lista]), return_inverse=True)[1]
     ok = ~np.isnan(v)
     v, c = v[ok], c[ok]
@@ -159,10 +163,12 @@ def bootstrap_por_cluster(valores, clusters, *, nivel: float = NIVEL, n_remuestr
     medias = sumas[idx].sum(axis=1) / cuentas[idx].sum(axis=1)
     alfa = (1 - nivel) / 2
     lo, hi = np.quantile(medias, [alfa, 1 - alfa])
+    constante = bool(np.all(v == v[0]))                    # todos iguales: el IC [x, x] no mide incertidumbre (#872)
     return {"media": float(v.mean()), "ic_inf": float(lo), "ic_sup": float(hi),
             "n_clusters": k, "n_validos": len(v), "tamano_cluster_min_max": [int(cuentas.min()), int(cuentas.max())],
-            "medias_distintas": int(len(np.unique(np.round(medias, 12)))), "fiable": k >= MIN_CLUSTERS,
-            "advertencia": None if k >= MIN_CLUSTERS else
+            "medias_distintas": int(len(np.unique(np.round(medias, 12)))), "fiable": k >= MIN_CLUSTERS and not constante,
+            "advertencia": None if k >= MIN_CLUSTERS and not constante else
+            "Todos los valores son iguales: el remuestreo no puede estimar la incertidumbre." if constante else
             f"Solo {k} clústeres (< {MIN_CLUSTERS}): el intervalo cubre menos del {nivel:.0%} nominal; no lo use para decidir."}
 
 
@@ -179,6 +185,8 @@ def comparar_pareado(a, b, *, nivel: float = NIVEL, alfa_normalidad: float = ALF
     a, b = _a_float(a), _a_float(b)
     if a.shape != b.shape:
         raise ValueError("a y b deben tener la misma longitud (un valor por pregunta)")
+    if a.ndim != 1:                             # una matriz 3×10 pasaba por 30 preguntas independientes (#95)
+        raise ValueError("a y b deben ser vectores: un valor por pregunta. Si hay réplicas, promédielas antes por pregunta")
     ok = ~(np.isnan(a) | np.isnan(b))
     a, b = a[ok], b[ok]
     n = len(a)
@@ -279,7 +287,9 @@ def cuantiles_conformes(residuos, *, nivel: float = 0.90, pesos=None) -> tuple[f
 
     Deja (1 − nivel)/2 en cada cola y cuenta la observación nueva con peso 1, así que corrige por el tamaño de muestra: con 19
     residuos y nivel 0,90 usa el mínimo y el máximo. Si no alcanzan devuelve None: el límite sería infinito, no un número.
-    `pesos` (≥ 0) permite dar menos peso a residuos de otra población, p. ej. otras regiones (#1566)."""
+    `pesos` (≥ 0) permite dar menos peso a residuos de otra población, p. ej. otras regiones (#1566). Su escala importa: son
+    absolutos frente al peso 1 de la observación nueva, así que un residuo plenamente comparable lleva peso 1. Subirlos todos
+    aparenta más datos de los que hay, y con pesos arbitrarios no hay garantía de cobertura."""
     if not 0.0 < nivel < 1.0:
         raise ValueError("nivel debe estar entre 0 y 1")
     r = _a_float(residuos)

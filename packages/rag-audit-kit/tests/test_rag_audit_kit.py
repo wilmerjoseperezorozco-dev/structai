@@ -255,3 +255,13 @@ def test_validacion_real_titulo_i_reproduce_auditoria_manual():
             f"esté cubierto -- esto sí sería un hueco real sin explicación, "
             f"a diferencia del patrón de etiquetado en bloque ya conocido."
         )
+
+
+@pytest.mark.parametrize("n", [1, 199, 200, 900])
+def test_un_chunk_vacio_siempre_es_sospechoso_851(n):
+    """La excepción de sección breve dejaba pasar un fragmento sin texto."""
+    for vacio in ("", "  \n"):
+        r = evaluar_confianza("A.1", vacio, "x" * n)
+        assert r.sospechoso and r.ratio == 0 and "vacío" in r.motivo
+    assert not evaluar_confianza("A.1", "x" * n, "x" * n).sospechoso
+    assert evaluar_confianza("A.1", "x" * n, "").sospechoso

@@ -3,6 +3,7 @@ import os
 import sys
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "scripts", "hidro"))
 
@@ -25,11 +26,6 @@ def test_acumular_conserva_el_area_en_una_red_al_azar():
     d[:, 0], d[:, -1], d[-1] = 4, 4, 0
     a, = cn.acumular(d, np.ones(d.shape))
     assert a[-1].sum() == d.size
-
-
-def test_un_ciclo_no_cuelga():
-    a, = cn.acumular(np.array([[1, 16]], dtype=np.uint8), np.ones((1, 2)))
-    assert a.shape == (1, 2)
 
 
 def test_ubicar_prefiere_el_rio_grande_solo_si_esta_cerca():
@@ -122,3 +118,8 @@ def test_la_revision_a_ciegas_encuentra_las_nueve_de_la_primera():
     primera = [r["codigo"] for r in cn.leer(cn.AQUI / "revision_falta_agua.csv") if r["clase"] == "area_de_otro_rio"]
     assert len(clase) == 494 and len(primera) == 9 and {clase[k] for k in primera} == {"area_ajena"}
     assert (list(clase.values()).count("area_ajena"), list(clase.values()).count("dudosa")) == (12, 12)
+
+
+def test_un_ciclo_de_direcciones_se_rechaza():
+    with pytest.raises(ValueError, match="2 celdas no se pudieron acumular"):
+        cn.acumular(np.array([[1, 16]], dtype=np.uint8), np.ones((1, 2)))

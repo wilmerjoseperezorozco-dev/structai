@@ -2765,7 +2765,7 @@
       "type": "boolean"
      },
      "clase_presion_recomendada": {
-      "description": "Clase de presión mínima de la tubería según norma NTC",
+      "description": "PVC y HDPE: la menor PN del catálogo que cubre la presión máxima. En los demás materiales, o por encima de PN-25, no se asigna clase: se da la presión que debe garantizar el fabricante (#755)",
       "title": "Clase Presion Recomendada",
       "type": "string"
      },
@@ -3595,6 +3595,11 @@
    "BalanceEnergia": {
     "additionalProperties": false,
     "properties": {
+     "almacenada_endurecimiento_j": {
+      "description": "½·α·k/(1 − α)·(u − f/k)² al final; 0 si α = 0",
+      "title": "Almacenada Endurecimiento J",
+      "type": "number"
+     },
      "amortiguamiento_j": {
       "title": "Amortiguamiento J",
       "type": "number"
@@ -3604,7 +3609,7 @@
       "type": "number"
      },
      "deformacion_j": {
-      "description": "∫ fs du: recuperable + histerética",
+      "description": "∫ fs du: recuperable + almacenada por endurecimiento + histerética",
       "title": "Deformacion J",
       "type": "number"
      },
@@ -3613,6 +3618,7 @@
       "type": "number"
      },
      "histeretica_j": {
+      "description": "Disipada por fluencia",
       "title": "Histeretica J",
       "type": "number"
      },
@@ -3627,6 +3633,7 @@
      "amortiguamiento_j",
      "deformacion_j",
      "histeretica_j",
+     "almacenada_endurecimiento_j",
      "residuo_relativo"
     ],
     "title": "BalanceEnergia",
@@ -4186,7 +4193,7 @@
       "type": "string"
      },
      "consumo_kwh_mes": {
-      "description": "Estimado de consumo eléctrico (kWh/mes)",
+      "description": "Consumo eléctrico en el punto de operación, P_freno / η_motor, sin el margen del motor; supone 20 h/día y 30 días (#724)",
       "title": "Consumo Kwh Mes",
       "type": "number"
      },
@@ -4271,7 +4278,7 @@
       "type": "number"
      },
      "potencia_instalada_kw": {
-      "description": "Potencia del motor: P_freno / η_motor (kW)",
+      "description": "Potencia mínima del motor a instalar: 1,15·P_freno / η_motor (kW)",
       "title": "Potencia Instalada Kw",
       "type": "number"
      },
@@ -5020,6 +5027,7 @@
      },
      "descripcion": {
       "default": "",
+      "description": "Texto libre. En una columna, «momento» indica que la magnitud es un momento en N·m; las demás cargas son axiales de compresión simultáneas y se suman (#1622)",
       "title": "Descripcion",
       "type": "string"
      },
@@ -6446,6 +6454,20 @@
       "default": "",
       "title": "Observaciones",
       "type": "string"
+     },
+     "secuencia": {
+      "anyOf": [
+       {
+        "maximum": 10000.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Orden en que se tomó la muestra dentro del día de colada (1, 2, 3…). C.5.6.3.3(a) promedia ensayos consecutivos",
+      "title": "Secuencia"
      }
     },
     "required": [
@@ -6753,7 +6775,7 @@
    },
    "CoeficienteTipologia": {
     "additionalProperties": false,
-    "description": "Generación y composición de escombro por m² construido para una tipología.",
+    "description": "Generación y composición de escombro por m² construido para una tipología, sin contar el fibrocemento (va aparte).",
     "properties": {
      "fraccion_acero": {
       "maximum": 1.0,
@@ -6790,7 +6812,7 @@
       "type": "number"
      },
      "t_por_m2": {
-      "description": "Toneladas de escombro por m² construido demolido.",
+      "description": "Toneladas de escombro por m² construido demolido, sin el fibrocemento.",
       "exclusiveMinimum": 0.0,
       "maximum": 5.0,
       "title": "T Por M2",
@@ -7295,12 +7317,12 @@
       "type": "number"
      },
      "cargo_consumo_compl_m3": {
-      "description": "Cargo por consumo complementario ($/m³)",
+      "description": "Cargo por consumo complementario ($/m³): el mismo costo, sin subsidio",
       "title": "Cargo Consumo Compl M3",
       "type": "number"
      },
      "cargo_consumo_suntuario_m3": {
-      "description": "Cargo consumo suntuario ($/m³)",
+      "description": "Cargo por consumo suntuario ($/m³): el mismo costo, sin subsidio",
       "title": "Cargo Consumo Suntuario M3",
       "type": "number"
      },
@@ -7310,7 +7332,7 @@
       "type": "number"
      },
      "consumo_basico_limite_m3": {
-      "description": "Límite de consumo básico (m³/suscriptor/mes) por clima",
+      "description": "Límite de consumo básico (m³/suscriptor/mes) por altitud (Res. CRA 750/2016)",
       "title": "Consumo Basico Limite M3",
       "type": "number"
      },
@@ -7753,7 +7775,7 @@
         "type": "null"
        }
       ],
-      "description": "C.5.6.3.3(a); null si hay menos de 3 ensayos",
+      "description": "C.5.6.3.3(a); null si hay menos de 3 ensayos o si depende del orden de muestras del mismo día",
       "title": "Criterio 1 Ok"
      },
      "criterio_2_ok": {
@@ -7903,6 +7925,14 @@
     "additionalProperties": false,
     "description": "F4: mismos nombres que EstratoArcilla de geotecnia y EstratoCompresible de pilotes.",
     "properties": {
+     "advertencias": {
+      "description": "Reservas del ensayo que deben viajar con el dato (#447)",
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
      "cc": {
       "title": "Cc",
       "type": "number"
@@ -8851,6 +8881,69 @@
     "title": "CvEscalon",
     "type": "object"
    },
+   "DatosDeflexion": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_entrepiso_m": {
+      "description": "De losa a losa; da la rigidez de las columnas",
+      "maximum": 12.0,
+      "minimum": 2.0,
+      "title": "Altura Entrepiso M",
+      "type": "number"
+     },
+     "columnas_siguen_arriba": {
+      "description": "False en la cubierta: solo frena la columna de abajo",
+      "title": "Columnas Siguen Arriba",
+      "type": "boolean"
+     },
+     "elementos_apoyados": {
+      "description": "Tabiques, enchapes o vidrios ligados a la losa",
+      "enum": [
+       "ninguno",
+       "no_fragiles",
+       "fragiles"
+      ],
+      "title": "Elementos Apoyados",
+      "type": "string"
+     },
+     "fraccion_viva_permanente": {
+      "description": "Parte de la viva que siempre está: la decide el ingeniero",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Fraccion Viva Permanente",
+      "type": "number"
+     },
+     "meses_hasta_colocarlos": {
+      "description": "Desde el descimbrado; 0 si no hay o no se sabe",
+      "enum": [
+       0,
+       3,
+       6,
+       12
+      ],
+      "title": "Meses Hasta Colocarlos",
+      "type": "integer"
+     },
+     "uso": {
+      "enum": [
+       "cubierta",
+       "entrepiso"
+      ],
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "fraccion_viva_permanente",
+     "altura_entrepiso_m",
+     "columnas_siguen_arriba",
+     "uso",
+     "elementos_apoyados",
+     "meses_hasta_colocarlos"
+    ],
+    "title": "DatosDeflexion",
+    "type": "object"
+   },
    "DatosProyecto": {
     "additionalProperties": false,
     "properties": {
@@ -9022,6 +9115,106 @@
      "deflexion_permitida"
     ],
     "title": "DeflexionEvaluada",
+    "type": "object"
+   },
+   "DeflexionPanel": {
+    "additionalProperties": false,
+    "properties": {
+     "comprobaciones": {
+      "items": {
+       "$ref": "#/components/schemas/Comprobacion"
+      },
+      "title": "Comprobaciones",
+      "type": "array"
+     },
+     "diferida_mm": {
+      "description": "Flujo plástico y retracción, a 5 años o más",
+      "title": "Diferida Mm",
+      "type": "number"
+     },
+     "inmediata_muerta_mm": {
+      "description": "En el centro del panel",
+      "title": "Inmediata Muerta Mm",
+      "type": "number"
+     },
+     "inmediata_viva_mm": {
+      "title": "Inmediata Viva Mm",
+      "type": "number"
+     },
+     "luz_comparada_m": {
+      "description": "La luz menor del panel, entre ejes: criterio propio, del lado seguro",
+      "title": "Luz Comparada M",
+      "type": "number"
+     },
+     "panel_x": {
+      "title": "Panel X",
+      "type": "integer"
+     },
+     "panel_y": {
+      "title": "Panel Y",
+      "type": "integer"
+     },
+     "razon_inercia_minima": {
+      "description": "Menor Ie/Ig de los pórticos del panel con D + L; 1 = sin fisurar",
+      "title": "Razon Inercia Minima",
+      "type": "number"
+     },
+     "total_mm": {
+      "description": "Muerta + viva + diferida",
+      "title": "Total Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "panel_x",
+     "panel_y",
+     "luz_comparada_m",
+     "inmediata_muerta_mm",
+     "inmediata_viva_mm",
+     "diferida_mm",
+     "total_mm",
+     "razon_inercia_minima",
+     "comprobaciones"
+    ],
+    "title": "DeflexionPanel",
+    "type": "object"
+   },
+   "DeflexionPlacaPlana": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "cumple_con_fisuracion_temprana": {
+      "description": "El mismo cálculo con 2/3 del momento de fisuración (ACI 318-19): no es de la NSR-10, solo advierte",
+      "title": "Cumple Con Fisuracion Temprana",
+      "type": "boolean"
+     },
+     "panel_critico_x": {
+      "title": "Panel Critico X",
+      "type": "integer"
+     },
+     "panel_critico_y": {
+      "title": "Panel Critico Y",
+      "type": "integer"
+     },
+     "paneles": {
+      "items": {
+       "$ref": "#/components/schemas/DeflexionPanel"
+      },
+      "title": "Paneles",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cumple",
+     "cumple_con_fisuracion_temprana",
+     "panel_critico_x",
+     "panel_critico_y",
+     "paneles"
+    ],
+    "title": "DeflexionPlacaPlana",
     "type": "object"
    },
    "DeformRequest": {
@@ -11057,7 +11250,7 @@
      },
      "fibrocemento_m2": {
       "default": 0.0,
-      "description": "Área de fibrocemento inventariada (cubiertas, tanques, ductos).",
+      "description": "Área de fibrocemento inventariada (cubiertas, tanques, ductos). Es adicional a los coeficientes: no la incluya también en ellos.",
       "maximum": 1000000.0,
       "minimum": 0.0,
       "title": "Fibrocemento M2",
@@ -11734,6 +11927,18 @@
      "n_cilindros": {
       "title": "N Cilindros",
       "type": "integer"
+     },
+     "secuencia": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Orden de toma dentro del día; null si no se declaró",
+      "title": "Secuencia"
      }
     },
     "required": [
@@ -12567,7 +12772,18 @@
       "title": "Sensibilidad",
       "type": "object"
      },
+     "toneladas_asbesto": {
+      "description": "Fibrocemento sospechoso, a celda de seguridad.",
+      "title": "Toneladas Asbesto",
+      "type": "number"
+     },
+     "toneladas_rcd": {
+      "description": "Todo el RCD generado: toneladas_totales + toneladas_asbesto.",
+      "title": "Toneladas Rcd",
+      "type": "number"
+     },
      "toneladas_totales": {
+      "description": "Escombro sin asbesto.",
       "title": "Toneladas Totales",
       "type": "number"
      }
@@ -12575,6 +12791,8 @@
     "required": [
      "edificaciones",
      "toneladas_totales",
+     "toneladas_asbesto",
+     "toneladas_rcd",
      "convencional",
      "mina_urbana",
      "ahorro_mina_urbana",
@@ -13560,8 +13778,20 @@
         "type": "null"
        }
       ],
-      "description": "Fracción en peso de RCD aprovechado (agregado + acero).",
+      "description": "Fracción en peso de RCD aprovechado (agregado + acero) sobre todo el RCD generado, asbesto incluido. Con ella se mide la meta.",
       "title": "Aprovechamiento"
+     },
+     "aprovechamiento_sin_asbesto": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "La misma fracción sin el asbesto en el divisor; informativa.",
+      "title": "Aprovechamiento Sin Asbesto"
      },
      "costo_total": {
       "anyOf": [
@@ -14390,6 +14620,14 @@
       "minimum": 0.0,
       "title": "Gancho Desarrollo M",
       "type": "number"
+     },
+     "longitud_ganchos_m": {
+      "default": 0.0,
+      "description": "Longitud total de ganchos suplementarios (ramas interiores) de TODO el elemento (m), según el despiece",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Longitud Ganchos M",
+      "type": "number"
      }
     },
     "required": [
@@ -14768,6 +15006,88 @@
      "a_g"
     ],
     "title": "Factores",
+    "type": "object"
+   },
+   "FactoresMunicipales": {
+    "additionalProperties": false,
+    "description": "Subsidios y aportes que fijó el concejo municipal, dentro de los límites de la Ley 1450/2011, art. 125.",
+    "properties": {
+     "acuerdo": {
+      "description": "Acuerdo municipal que los fija, con número y año",
+      "maxLength": 160,
+      "minLength": 3,
+      "title": "Acuerdo",
+      "type": "string"
+     },
+     "aporte_comercial": {
+      "description": "Fracción; mínimo legal 0,50",
+      "maximum": 2.0,
+      "minimum": 0.5,
+      "title": "Aporte Comercial",
+      "type": "number"
+     },
+     "aporte_estrato_5": {
+      "description": "Fracción; mínimo legal 0,50",
+      "maximum": 2.0,
+      "minimum": 0.5,
+      "title": "Aporte Estrato 5",
+      "type": "number"
+     },
+     "aporte_estrato_6": {
+      "description": "Fracción; mínimo legal 0,60",
+      "maximum": 2.0,
+      "minimum": 0.6,
+      "title": "Aporte Estrato 6",
+      "type": "number"
+     },
+     "aporte_industrial": {
+      "description": "Fracción; mínimo legal 0,30",
+      "maximum": 2.0,
+      "minimum": 0.3,
+      "title": "Aporte Industrial",
+      "type": "number"
+     },
+     "subsidio_estrato_1": {
+      "description": "Fracción; tope legal 0,70",
+      "maximum": 0.7,
+      "minimum": 0.0,
+      "title": "Subsidio Estrato 1",
+      "type": "number"
+     },
+     "subsidio_estrato_2": {
+      "description": "Fracción; tope legal 0,40",
+      "maximum": 0.4,
+      "minimum": 0.0,
+      "title": "Subsidio Estrato 2",
+      "type": "number"
+     },
+     "subsidio_estrato_3": {
+      "description": "Fracción; tope legal 0,15",
+      "maximum": 0.15,
+      "minimum": 0.0,
+      "title": "Subsidio Estrato 3",
+      "type": "number"
+     },
+     "vigencia": {
+      "description": "Período en que rige el acuerdo",
+      "maxLength": 60,
+      "minLength": 4,
+      "title": "Vigencia",
+      "type": "string"
+     }
+    },
+    "required": [
+     "acuerdo",
+     "vigencia",
+     "subsidio_estrato_1",
+     "subsidio_estrato_2",
+     "subsidio_estrato_3",
+     "aporte_estrato_5",
+     "aporte_estrato_6",
+     "aporte_comercial",
+     "aporte_industrial"
+    ],
+    "title": "FactoresMunicipales",
     "type": "object"
    },
    "FallaFondoIn": {
@@ -15547,8 +15867,15 @@
       "type": "number"
      },
      "tcpi": {
-      "title": "Tcpi",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tcpi"
      },
      "type": {
       "title": "Type",
@@ -16890,12 +17217,18 @@
       "title": "Cota Estatica M"
      },
      "cota_inicio_m": {
-      "default": 0.0,
-      "description": "Cota piezométrica aguas arriba (m)",
-      "maximum": 9000.0,
-      "minimum": -500.0,
-      "title": "Cota Inicio M",
-      "type": "number"
+      "anyOf": [
+       {
+        "maximum": 9000.0,
+        "minimum": -500.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cota piezométrica aguas arriba (m), con el mismo datum que la cota del nodo. Sin ella no se calcula carga ni presión: cero es una cota, no la ausencia del dato (#842)",
+      "title": "Cota Inicio M"
      },
      "cota_nodo_salida_m": {
       "anyOf": [
@@ -17004,9 +17337,16 @@
       "type": "array"
      },
      "carga_piezometrica_salida_m": {
-      "description": "Cota piezométrica aguas arriba − pérdidas (m), #842",
-      "title": "Carga Piezometrica Salida M",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cota piezométrica aguas arriba − pérdidas (m); None sin cota_inicio_m (#842)",
+      "title": "Carga Piezometrica Salida M"
      },
      "coeficiente_C": {
       "title": "Coeficiente C",
@@ -17051,9 +17391,10 @@
       "type": "string"
      },
      "estado_presion": {
-      "description": "verificada: presión calculada y comparada; sin_cota_nodo: no hay presión, solo carga piezométrica; sin_minimo_normativo: distribución sin población ni criterio declarado",
+      "description": "verificada: presión calculada y comparada; sin_carga_inicial: falta cota_inicio_m; sin_cota_nodo: no hay presión, solo carga piezométrica; sin_minimo_normativo: distribución sin población ni criterio declarado",
       "enum": [
        "verificada",
+       "sin_carga_inicial",
        "sin_cota_nodo",
        "sin_minimo_normativo"
       ],
@@ -17112,7 +17453,7 @@
         "type": "null"
        }
       ],
-      "description": "Presión dinámica en la entrega = carga piezométrica − cota del nodo; None sin cota_nodo_salida_m (#842)",
+      "description": "Presión dinámica en la entrega = carga piezométrica − cota del nodo; None si falta cota_inicio_m o cota_nodo_salida_m (#842)",
       "title": "Presion Salida Mca"
      },
      "velocidad_ms": {
@@ -17261,7 +17602,7 @@
      },
      "conformidad_periodo_retorno": {
       "default": "no_evaluada",
-      "description": "Tabla 16 (Res. 0330 Art. 135): no_evaluada si no se dio tipo_tramo (#742)",
+      "description": "Tabla 16 (Res. 0330 Art. 135): no_evaluada si no se dio tipo_tramo o no corresponde al área (#742)",
       "enum": [
        "cumple",
        "no_cumple",
@@ -17293,6 +17634,16 @@
       ],
       "description": "Por qué Tc adoptado difiere del calculado (#1091)",
       "title": "Criterio Tc Adoptado"
+     },
+     "estado_diseno": {
+      "description": "Si el caudal sirve para diseñar (#1613). NO_APTO: curva ilustrativa, área fuera del método racional o período de retorno bajo el mínimo. INCOMPLETO: falta tipo_tramo o no corresponde al área. APTO_CONDICIONADO: pasa esas reglas, sujeto a comprobar la curva declarada",
+      "enum": [
+       "NO_APTO",
+       "INCOMPLETO",
+       "APTO_CONDICIONADO"
+      ],
+      "title": "Estado Diseno",
+      "type": "string"
      },
      "estado_idf": {
       "description": "NO_DIMENSIONABLE: curva ilustrativa sin fuente verificable; el caudal no sirve para diseñar. FUENTE_DECLARADA: curva de estación con procedencia completa, declarada por el usuario (#1198)",
@@ -17355,6 +17706,14 @@
       "description": "TR pedido por el usuario (#843)",
       "title": "Periodo Retorno Solicitado Anos"
      },
+     "razones_estado_diseno": {
+      "description": "Por qué el caudal quedó en ese estado",
+      "items": {
+       "type": "string"
+      },
+      "title": "Razones Estado Diseno",
+      "type": "array"
+     },
      "sensibilidad_tc": {
       "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
@@ -17403,6 +17762,8 @@
      "tiempo_concentracion_min",
      "intensidad_mm_h",
      "estado_idf",
+     "estado_diseno",
+     "razones_estado_diseno",
      "fuente_idf",
      "advertencias",
      "caudal_diseno_m3s",
@@ -18790,6 +19151,11 @@
       "title": "Error Porcentaje",
       "type": "number"
      },
+     "fiable": {
+      "description": "Su propio error no pasa de la tolerancia y no hubo inestabilidad",
+      "title": "Fiable",
+      "type": "boolean"
+     },
      "nombre": {
       "title": "Nombre",
       "type": "string"
@@ -18809,7 +19175,8 @@
      "unidad",
      "calculado",
      "referencia",
-     "error_porcentaje"
+     "error_porcentaje",
+     "fiable"
     ],
     "title": "Magnitud",
     "type": "object"
@@ -18822,6 +19189,19 @@
       "exclusiveMinimum": 0.0,
       "title": "Caudal Diseno Ls",
       "type": "number"
+     },
+     "diametro_interior_mm": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Diámetro interior real (mm) de la ficha técnica del tubo (producto y clase/SDR). El cálculo usa exactamente este valor. Requiere diametro_nominal_mm. Sin él, el interior se estima con un factor por material y el resultado es PRELIMINAR (#1143)",
+      "title": "Diametro Interior Mm"
      },
      "diametro_nominal_mm": {
       "anyOf": [
@@ -18861,6 +19241,20 @@
       "description": "Pendiente del terreno (m/m). Si supera 0.30, la Res. 0330/2017 Art. 142 permite velocidades > 5 m/s con disipación de energía.",
       "title": "Pendiente Terreno M M"
      },
+     "referencia_diametro_interior": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "De dónde sale diametro_interior_mm: fabricante, producto, norma, clase/SDR y edición de la ficha",
+      "title": "Referencia Diametro Interior"
+     },
      "relacion_tirante_max": {
       "default": 0.75,
       "description": "Relación máxima d/D de lámina, en (0, 1). Por defecto 0.75 para saneamiento (criterio de diseño heredado del RAS 2000 D.3.4 (Res. 1096/2000, derogada por la Res. 0330/2017 Art. 258), no norma vigente); un valor mayor queda advertido en la salida, no se acepta en silencio (#1022)",
@@ -18878,6 +19272,7 @@
     "type": "object"
    },
    "ManningResponse": {
+    "additionalProperties": false,
     "properties": {
      "advertencias": {
       "items": {
@@ -18911,12 +19306,22 @@
       "type": "boolean"
      },
      "diametro_interno_mm": {
+      "description": "Diámetro interior usado en el cálculo; vea estado_diametro",
       "title": "Diametro Interno Mm",
       "type": "number"
      },
      "diametro_nominal_mm": {
       "title": "Diametro Nominal Mm",
       "type": "number"
+     },
+     "estado_diametro": {
+      "description": "Si el interior lo dio el usuario o se estimó con un factor por material (#1143)",
+      "enum": [
+       "interior_declarado",
+       "preliminar_factor_material"
+      ],
+      "title": "Estado Diametro",
+      "type": "string"
      },
      "estado_seleccion": {
       "description": "Por qué se eligió el diámetro: cumple ambos; hay capacidad pero ningún diámetro evaluado cumple d/D ≤ relacion_tirante_max; o el caudal supera Qf del diámetro evaluado (#1022)",
@@ -18927,6 +19332,18 @@
       ],
       "title": "Estado Seleccion",
       "type": "string"
+     },
+     "factor_diametro_interior": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Factor interior/nominal supuesto por material; nulo si el interior fue declarado",
+      "title": "Factor Diametro Interior"
      },
      "normas_aplicadas": {
       "items": {
@@ -18940,6 +19357,18 @@
       "title": "Pendiente Minima M M",
       "type": "number"
      },
+     "referencia_diametro_interior": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Fuente declarada por el usuario; el motor no la comprueba",
+      "title": "Referencia Diametro Interior"
+     },
      "relacion_q_qf": {
       "description": "Q/Qf — fracción de la sección utilizada",
       "title": "Relacion Q Qf",
@@ -18949,6 +19378,14 @@
       "description": "d/D — relación de tirante real",
       "title": "Relacion Tirante D D",
       "type": "number"
+     },
+     "sensibilidad_diametro": {
+      "description": "El mismo tubo con el interior 5 % menor y 5 % mayor",
+      "items": {
+       "$ref": "#/components/schemas/SensibilidadDiametro"
+      },
+      "title": "Sensibilidad Diametro",
+      "type": "array"
      },
      "velocidad_llena_seccion_ms": {
       "description": "Vf a sección llena (m/s)",
@@ -18972,6 +19409,8 @@
     "required": [
      "diametro_nominal_mm",
      "diametro_interno_mm",
+     "estado_diametro",
+     "sensibilidad_diametro",
      "caudal_llena_seccion_ls",
      "velocidad_llena_seccion_ms",
      "relacion_q_qf",
@@ -19470,6 +19909,13 @@
       "default": "structai.memoria_calculo/0.2",
       "title": "Esquema",
       "type": "string"
+     },
+     "fallas_diseno": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas Diseno",
+      "type": "array"
      },
      "generado": {
       "title": "Generado",
@@ -27653,23 +28099,29 @@
      "muestras_no_conformes": {
       "anyOf": [
        {
+        "maximum": 20000000.0,
+        "minimum": 0.0,
         "type": "integer"
        },
        {
         "type": "null"
        }
       ],
+      "description": "No puede pasar de `muestras_tomadas`",
       "title": "Muestras No Conformes"
      },
      "muestras_tomadas": {
       "anyOf": [
        {
+        "maximum": 20000000.0,
+        "minimum": 0.0,
         "type": "integer"
        },
        {
         "type": "null"
        }
       ],
+      "description": "0 es que no se tomaron; sin el dato, no se reporta",
       "title": "Muestras Tomadas"
      },
      "municipio": {
@@ -27683,6 +28135,7 @@
      },
      "periodo": {
       "description": "Período de reporte: 'YYYY-MM' (ej. '2025-03')",
+      "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
       "title": "Periodo",
       "type": "string"
      },
@@ -27696,8 +28149,26 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
-      "additionalProperties": true,
-      "description": "{'1': 120, '2': 80, '3': 50, ...}",
+      "additionalProperties": {
+       "maximum": 20000000.0,
+       "minimum": 0.0,
+       "type": "integer"
+      },
+      "description": "{'1': 120, '2': 80, 'comercial': 5, ...}. Tiene que sumar `suscriptores_totales`",
+      "minProperties": 1,
+      "propertyNames": {
+       "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "comercial",
+        "industrial",
+        "oficial"
+       ]
+      },
       "title": "Suscriptores Por Estrato",
       "type": "object"
      },
@@ -27944,6 +28415,14 @@
     "additionalProperties": false,
     "description": "F4: los nombres de campo son los mismos de los esquemas de entrada de geotecnia y pilotes.",
     "properties": {
+     "advertencias": {
+      "description": "Reservas del ensayo que deben viajar con el dato (#447)",
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
      "c_kpa": {
       "title": "C Kpa",
       "type": "number"
@@ -35782,8 +36261,16 @@
       "type": "integer"
      },
      "exceso_carga_medio_prisma_m": {
-      "title": "Exceso Carga Medio Prisma M",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Prisma de ancho d/2 y alto d; null si aguas abajo se modeló menos de d/2 (#1243)",
+      "title": "Exceso Carga Medio Prisma M"
      },
      "factor_forma": {
       "description": "q/(k·ΔH) con k = √(kx·kz): equivale a Nf/Nd de una red dibujada",
@@ -35791,8 +36278,16 @@
       "type": "number"
      },
      "factor_seguridad_levantamiento": {
-      "title": "Factor Seguridad Levantamiento",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si el prisma no cabe en el modelo",
+      "title": "Factor Seguridad Levantamiento"
      },
      "factor_seguridad_sifonamiento": {
       "title": "Factor Seguridad Sifonamiento",
@@ -37895,6 +38390,17 @@
       ],
       "title": "N Projects"
      },
+     "n_sin_eac": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Sin Eac"
+     },
      "n_sin_ppi": {
       "anyOf": [
        {
@@ -39334,6 +39840,52 @@
     "title": "SecuenciaOut",
     "type": "object"
    },
+   "SensibilidadDiametro": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_llena_seccion_ls": {
+      "title": "Caudal Llena Seccion Ls",
+      "type": "number"
+     },
+     "cumple_capacidad_y_tirante": {
+      "title": "Cumple Capacidad Y Tirante",
+      "type": "boolean"
+     },
+     "diametro_interno_mm": {
+      "title": "Diametro Interno Mm",
+      "type": "number"
+     },
+     "relacion_q_qf": {
+      "title": "Relacion Q Qf",
+      "type": "number"
+     },
+     "relacion_tirante_d_D": {
+      "description": "1.0 si el caudal no cabe (tubo lleno)",
+      "title": "Relacion Tirante D D",
+      "type": "number"
+     },
+     "variacion_pct": {
+      "description": "Cambio supuesto del diámetro interior (%). No es una tolerancia de fábrica",
+      "title": "Variacion Pct",
+      "type": "number"
+     },
+     "velocidad_real_ms": {
+      "title": "Velocidad Real Ms",
+      "type": "number"
+     }
+    },
+    "required": [
+     "variacion_pct",
+     "diametro_interno_mm",
+     "caudal_llena_seccion_ls",
+     "relacion_q_qf",
+     "relacion_tirante_d_D",
+     "velocidad_real_ms",
+     "cumple_capacidad_y_tirante"
+    ],
+    "title": "SensibilidadDiametro",
+    "type": "object"
+   },
    "SensibilidadVariable": {
     "additionalProperties": false,
     "properties": {
@@ -40198,8 +40750,15 @@
       "type": "number"
      },
      "tcpi": {
-      "title": "Tcpi",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tcpi"
      }
     },
     "required": [
@@ -44607,7 +45166,7 @@
       "type": "string"
      },
      "carga_max_servicio_kn": {
-      "description": "Carga máxima de servicio (muerta + viva), Tabla H.3.1-1",
+      "description": "Carga máxima de servicio (muerta + viva) en UNA columna, no la suma del edificio: Tabla H.3.1-1",
       "exclusiveMinimum": 0.0,
       "maximum": 1000000.0,
       "title": "Carga Max Servicio Kn",
@@ -46126,6 +46685,17 @@
       "title": "Columna C2 Mm",
       "type": "number"
      },
+     "deflexiones": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DatosDeflexion"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Datos para calcular la flecha (C.9.5.3.4). Sin ellos, con un espesor bajo la tabla C.9.5(c) la flecha queda pendiente y la losa no sale factible"
+     },
      "espesor_mm": {
       "anyOf": [
        {
@@ -46862,6 +47432,20 @@
       "title": "Coeficiente Descarga",
       "type": "number"
      },
+     "desnivel_garganta_m": {
+      "anyOf": [
+       {
+        "maximum": 1000.0,
+        "minimum": -1000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "z₂ − z₁: positivo si la garganta queda más alta que la toma de entrada. Sin dato se supone horizontal",
+      "title": "Desnivel Garganta M"
+     },
      "diametro_garganta_m": {
       "exclusiveMinimum": 0.0,
       "maximum": 20.0,
@@ -46875,7 +47459,7 @@
       "type": "number"
      },
      "diferencia_presion_pa": {
-      "description": "p₁ − p₂ corregida por elevación",
+      "description": "Diferencia piezométrica: (p₁ + ρ·g·z₁) − (p₂ + ρ·g·z₂). En un equipo horizontal es p₁ − p₂",
       "exclusiveMinimum": 0.0,
       "maximum": 100000000.0,
       "title": "Diferencia Presion Pa",
@@ -52367,6 +52951,11 @@
       "title": "Cargo Consumo Basico Aplicado",
       "type": "number"
      },
+     "cargo_consumo_no_basico_aplicado": {
+      "description": "$/m³ por encima del consumo básico: sin subsidio y con aporte si lo hay",
+      "title": "Cargo Consumo No Basico Aplicado",
+      "type": "number"
+     },
      "cargo_fijo_aplicado": {
       "title": "Cargo Fijo Aplicado",
       "type": "number"
@@ -52392,6 +52981,7 @@
      "estrato",
      "cargo_fijo_aplicado",
      "cargo_consumo_basico_aplicado",
+     "cargo_consumo_no_basico_aplicado",
      "factor_subsidio_contribucion",
      "tipo",
      "norma_ref"
@@ -52402,6 +52992,20 @@
    "TarifaRequest": {
     "additionalProperties": false,
     "properties": {
+     "altitud_msnm": {
+      "anyOf": [
+       {
+        "maximum": 5000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Altitud promedio del municipio. Si se da, tiene que coincidir con el rango de `clima`",
+      "title": "Altitud Msnm"
+     },
      "anio_calculo": {
       "default": 2025,
       "description": "Año de los pesos en que se declaran los costos. No indexa por inflación ni elige la resolución",
@@ -52410,43 +53014,71 @@
       "title": "Anio Calculo",
       "type": "integer"
      },
+     "base_costos": {
+      "default": "m3_producido",
+      "description": "A qué volumen están referidos CMI y CMO. Con m3_facturado no se aplican las pérdidas: ya están adentro",
+      "enum": [
+       "m3_producido",
+       "m3_facturado"
+      ],
+      "title": "Base Costos",
+      "type": "string"
+     },
      "clima": {
-      "description": "frio | templado | calido — define consumo básico CRA",
+      "description": "Rango de altitud de la Res. CRA 750/2016: frio (más de 2.000 m s. n. m.), templado (1.000 a 2.000) o calido (menos de 1.000). Lo define la altitud promedio del municipio, no la temperatura",
       "title": "Clima",
       "type": "string"
      },
      "consumo_medio_facturado_m3": {
       "default": 15.0,
-      "description": "Consumo promedio facturado por suscriptor (m³/mes). Usado para distribuir CMA en el cargo por consumo.",
+      "description": "Consumo promedio facturado por suscriptor (m³/mes). Usado en la factura de ejemplo y en el costo medio total por m³.",
       "exclusiveMinimum": 0.0,
       "title": "Consumo Medio Facturado M3",
       "type": "number"
      },
      "costo_medio_administracion_cma": {
-      "description": "CMA en $/suscriptor/mes. Costos administrativos fijos.",
+      "description": "CMA en $/suscriptor/mes. Se cobra solo en el cargo fijo.",
       "minimum": 0.0,
       "title": "Costo Medio Administracion Cma",
       "type": "number"
      },
      "costo_medio_inversion_cmi": {
-      "description": "CMI en $/m³. Para pequeños prestadores puede estimarse con la tabla CRA 825.",
+      "description": "CMI en $/m³. Ver `base_costos`.",
       "minimum": 0.0,
       "title": "Costo Medio Inversion Cmi",
       "type": "number"
      },
      "costo_medio_operacion_cmo": {
-      "description": "CMO en $/m³. Incluye energía, químicos, personal operativo.",
+      "description": "CMO en $/m³. Incluye energía, químicos, personal operativo. Ver `base_costos`.",
       "minimum": 0.0,
       "title": "Costo Medio Operacion Cmo",
       "type": "number"
      },
+     "costo_medio_tasas_cmt": {
+      "default": 0.0,
+      "description": "CMT en $/m³ facturado: tasas ambientales. No se ajusta por pérdidas",
+      "minimum": 0.0,
+      "title": "Costo Medio Tasas Cmt",
+      "type": "number"
+     },
      "factor_perdidas": {
       "default": 0.25,
-      "description": "Fracción de agua no contabilizada (IANC). RAS recomienda ≤25% para sistema nuevo.",
+      "description": "Fracción de agua no contabilizada (IANC). Solo encarece CMI y CMO si `base_costos` es m3_producido",
       "maximum": 0.6,
       "minimum": 0.0,
       "title": "Factor Perdidas",
       "type": "number"
+     },
+     "factores_municipales": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FactoresMunicipales"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Subsidios y aportes del acuerdo municipal. Sin ellos se usan los límites legales y las tarifas por estrato son ilustrativas"
      },
      "servicio": {
       "$ref": "#/components/schemas/ServicioTarifario",
@@ -52475,16 +53107,42 @@
       "title": "Advertencias",
       "type": "array"
      },
+     "altitud_msnm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "La declarada, ya comprobada contra el rango de consumo. null: el rango no se comprobó",
+      "title": "Altitud Msnm"
+     },
      "cmlp_m3": {
-      "description": "Costo Medio de Largo Plazo total ($/m³)",
+      "description": "CMI + CMO + CMT por m³ facturado ($/m³): es el cargo por consumo, sin administración",
       "title": "Cmlp M3",
+      "type": "number"
+     },
+     "costo_medio_total_m3": {
+      "description": "Cargo por consumo más CMA repartido en el consumo medio ($/m³). Informativo: no se cobra así",
+      "title": "Costo Medio Total M3",
       "type": "number"
      },
      "ejemplo_factura": {
       "additionalProperties": true,
-      "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
+      "description": "Factura ejemplo para un suscriptor de estrato 4 (sin subsidio ni aporte) con el consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
+     },
+     "estado_factores": {
+      "description": "ILUSTRATIVO: subsidios y aportes en el límite legal, no los del municipio. ACUERDO_DECLARADO: los dio el usuario",
+      "enum": [
+       "ILUSTRATIVO",
+       "ACUERDO_DECLARADO"
+      ],
+      "title": "Estado Factores",
+      "type": "string"
      },
      "metodologia_aplicada": {
       "title": "Metodologia Aplicada",
@@ -52509,8 +53167,11 @@
      "tarifa_base",
      "tarifas_por_estrato",
      "cmlp_m3",
+     "costo_medio_total_m3",
+     "estado_factores",
      "metodologia_aplicada",
      "norma_ref",
+     "altitud_msnm",
      "advertencias",
      "ejemplo_factura"
     ],
@@ -52600,6 +53261,20 @@
     "additionalProperties": false,
     "description": "Métricas del lote ya calculadas por /sitio. El motor nunca recibe coordenadas.",
     "properties": {
+     "departamento": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Departamento del lote (lo da /sitio). Sin él, o fuera de donde se validó, la regla de relieve no emite alarma",
+      "title": "Departamento"
+     },
      "eventos_remocion_5km": {
       "anyOf": [
        {
@@ -57311,7 +57986,7 @@
         "type": "null"
        }
       ],
-      "description": "True/False frente a A.10.9.2; None si falta un índice (sin pisos o sin elementos críticos), si el nivel no está permitido o en patrimonio histórico. NUNCA significa que la edificación sea segura o habitable",
+      "description": "True/False frente a A.10.9.2; None si falta un índice (sin pisos, sin deflexiones o sin elementos críticos), si el nivel no está permitido o en patrimonio histórico. NUNCA significa que la edificación sea segura o habitable",
       "title": "Indices Dentro Del Limite"
      },
      "limite_flexibilidad_inclusivo": {
@@ -57407,7 +58082,7 @@
         "type": "null"
        }
       ],
-      "description": "null si algún Qi > 0,30: la deriva queda NO VERIFICADA",
+      "description": "null si algún Qi > 0,30: la deriva queda NO VERIFICADA, también en un piso exento por A.6.4.1.5",
       "title": "Cumple Deriva"
      },
      "derivas": {
@@ -57448,6 +58123,7 @@
       "type": "number"
      },
      "razon_torsional_max": {
+      "description": "δmax/δprom con la torsión accidental sin amplificar (Ax = 1, Tabla A.3-6)",
       "title": "Razon Torsional Max",
       "type": "number"
      },
@@ -58417,6 +59093,17 @@
       "title": "Carga Viva Kn M2",
       "type": "number"
      },
+     "deflexiones": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DeflexionPlacaPlana"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Presente si se dieron los datos de `deflexiones` y hay armado"
+     },
      "direccion_capa_exterior": {
       "enum": [
        "X",
@@ -58435,11 +59122,13 @@
      },
      "estado_deflexion": {
       "default": "no_evaluado",
-      "description": "cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)",
+      "description": "cumple_por_espesor_minimo = espesor ≥ tabla C.9.5(c); cumple/no_cumple_calculada = espesor menor y flecha calculada (C.9.5.3.4); pendiente = hay que calcularla y faltan los datos de `deflexiones` (#713)",
       "enum": [
        "cumple_por_espesor_minimo",
        "pendiente",
-       "no_evaluado"
+       "no_evaluado",
+       "cumple_calculada",
+       "no_cumple_calculada"
       ],
       "title": "Estado Deflexion",
       "type": "string"
@@ -59234,7 +59923,7 @@
       "type": "string"
      },
      "fiable": {
-      "description": "El error con la división más fina no pasa de la tolerancia y no hubo inestabilidad",
+      "description": "Ni el error de la división más fina ni el de ningún resultado pasa de la tolerancia, y no hubo inestabilidad",
       "title": "Fiable",
       "type": "boolean"
      },
@@ -63614,6 +64303,7 @@
     "type": "object"
    },
    "contrato_motor__memoria_calculo__Verificacion": {
+    "description": "`demanda` es lo pedido y `capacidad` lo disponible: cumple si demanda ≤ capacidad. En un mínimo, lo pedido es el mínimo.",
     "properties": {
      "capacidad": {
       "title": "Capacidad",
@@ -64731,11 +65421,15 @@
     "operationId": "admin_feedback_admin_feedback_get",
     "parameters": [
      {
+      "description": "Preguntas por página",
       "in": "query",
       "name": "limite",
       "required": false,
       "schema": {
        "default": 50,
+       "description": "Preguntas por página",
+       "maximum": 500,
+       "minimum": 1,
        "title": "Limite",
        "type": "integer"
       }
@@ -73315,11 +74009,15 @@
     "operationId": "admin_feedback_v1_admin_feedback_get",
     "parameters": [
      {
+      "description": "Preguntas por página",
       "in": "query",
       "name": "limite",
       "required": false,
       "schema": {
        "default": 50,
+       "description": "Preguntas por página",
+       "maximum": 500,
+       "minimum": 1,
        "title": "Limite",
        "type": "integer"
       }

@@ -21,7 +21,7 @@ Restricciones RAS D.3:
 """
 
 import math
-from .schemas_hidraulica_avanzada import ManningRequest, ManningResponse, MaterialTuberia
+from .schemas_hidraulica_avanzada import ManningRequest, ManningResponse, MaterialTuberia, SensibilidadDiametro
 from .verificador_res0330 import verificar_velocidad
 
 # ─── Coeficientes de Manning (n) ─────────────────────────────────────────────
@@ -54,8 +54,9 @@ DIAMETROS_SANEAMIENTO_MM = [
     800, 900, 1000, 1100, 1200, 1400, 1600, 1800, 2000,
 ]
 
-# Relación espesor pared / diámetro (factor SDR) para diámetro interno
-# Aproximación: D_int ≈ D_nom * 0.955 para PVC SDR-41 en alcantarillado
+# Interior/nominal supuesto por material cuando el usuario no da el interior de la ficha. No existe una razón universal: cambia
+# con el producto y la clase/SDR (hay líneas que se nombran por el interior y otras por el exterior). Por eso el resultado con
+# estos factores sale como preliminar y advertido (#1143). El 0.955 aproxima un PVC SDR-41.
 FACTOR_DIAMETRO_INTERNO = {
     MaterialTuberia.PVC:                0.955,
     MaterialTuberia.HDPE:               0.940,
@@ -123,6 +124,39 @@ def _relaciones_seccion_parcial(Q_m3s: float, Qf: float, Vf: float, D_int_m: flo
     return d_D, V_real
 
 
+SENSIBILIDAD_PCT = (-5.0, 5.0)   # variación del interior que se reporta; ilustra el efecto, no es tolerancia de fábrica
+
+
+def _diametro_interior_mm(req: ManningRequest, D_nom_mm: float) -> float:
+    if req.diametro_interior_mm is not None:
+        return req.diametro_interior_mm
+    return D_nom_mm * FACTOR_DIAMETRO_INTERNO[req.material]
+
+
+def _estado_hidraulico(Q_m3s: float, D_int_mm: float, S: float, n: float) -> tuple[float, float, float, float, float]:
+    """(Qf, Vf, Q/Qf, d/D, V) para un interior dado. Con Q > Qf se toma lleno: d/D = 1 y V = Q/A.
+
+    Criterio conservador (#139): una circular alcanza ~1,076·Qf con lámina libre cerca de d/D = 0,94, en un régimen inestable que no se usa para diseñar."""
+    D_int_m = D_int_mm / 1000.0
+    Qf, Vf = _hidraulica_seccion_llena(D_int_m, S, n)
+    q_qf = Q_m3s / Qf
+    d_D, V = _relaciones_seccion_parcial(Q_m3s, Qf, Vf, D_int_m)
+    return Qf, Vf, q_qf, d_D, (Vf * q_qf if q_qf > 1.0 else V)
+
+
+def sensibilidad_diametro(Q_m3s: float, D_int_mm: float, S: float, n: float, tirante_max: float) -> list[SensibilidadDiametro]:
+    """Qué pasa con el mismo tubo si el interior real difiere del usado."""
+    salida = []
+    for pct in SENSIBILIDAD_PCT:
+        d = D_int_mm * (1 + pct / 100.0)
+        Qf, _, q_qf, d_D, V = _estado_hidraulico(Q_m3s, d, S, n)
+        salida.append(SensibilidadDiametro(
+            variacion_pct=pct, diametro_interno_mm=round(d, 2), caudal_llena_seccion_ls=round(Qf * 1000, 3),
+            relacion_q_qf=round(q_qf, 4), relacion_tirante_d_D=round(d_D, 4), velocidad_real_ms=round(V, 3),
+            cumple_capacidad_y_tirante=q_qf <= 1.0 and d_D <= tirante_max))
+    return salida
+
+
 def _pendiente_minima(D_int_m: float, n: float) -> float:
     """Pendiente mínima para alcanzar V=0.45 m/s a sección llena."""
     R = D_int_m / 4.0
@@ -150,22 +184,23 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
             "(criterio de diseño heredado del RAS 2000 D.3.4 (Res. 1096/2000, derogada por la Res. 0330/2017 Art. 258), no norma vigente). Justifique el límite de diseño aplicable; el motor no lo valida como norma."
         )
 
+    primero = None                     # el menor que cumple capacidad y tirante, aunque su velocidad se pase
     for D_nom_mm in candidatos:
-        # Diámetro interno
-        f_int = FACTOR_DIAMETRO_INTERNO[req.material]
-        D_int_mm = D_nom_mm * f_int
-        D_int_m  = D_int_mm / 1000.0
-
-        Qf, Vf = _hidraulica_seccion_llena(D_int_m, S, n_mann)
-        q_qf   = Q_m3s / Qf
+        D_int_mm = _diametro_interior_mm(req, D_nom_mm)
+        Qf, Vf, q_qf, d_D, V_real = _estado_hidraulico(Q_m3s, D_int_mm, S, n_mann)
 
         if q_qf > 1.0:
             continue   # tubo insuficiente — probar el siguiente
 
-        d_D, V_real = _relaciones_seccion_parcial(Q_m3s, Qf, Vf, D_int_m)
-
         if d_D > req.relacion_tirante_max:
             continue   # tirante excedido
+
+        # #818: se elige el menor que además respeta la velocidad máxima. Si ninguno la respeta, vale el primero, con su aviso.
+        if not req.diametro_nominal_mm and (
+                V_real > V_MAX[req.material] or verificar_velocidad(
+                    V_real, req.pendiente_terreno_m_m, D_nom_mm, req.caudal_diseno_ls).estado == "no_cumple"):
+            primero = primero or (D_nom_mm, (D_int_mm, Qf, Vf, q_qf, d_D, V_real))
+            continue
 
         # Diámetro mínimo RAS D.3.3
         if D_nom_mm < 200:
@@ -178,19 +213,20 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
         resultado_elegido = (D_int_mm, Qf, Vf, q_qf, d_D, V_real)
         break
 
+    if primero and diametro_elegido is not None:
+        advertencias.append(
+            f"Con {primero[0]:g} mm alcanzan la capacidad y el tirante, pero la velocidad sería {primero[1][5]:.2f} m/s, sobre "
+            f"el máximo: se pasó a {diametro_elegido:g} mm. Con menos pendiente podría servir el menor.")
+    elif primero:
+        diametro_elegido, resultado_elegido = primero
+
     estado = "cumple_capacidad_y_tirante"
     if diametro_elegido is None:
         # Diámetro pedido por el usuario: se reporta ESE tubo, nunca otro. Sin diámetro pedido: el mayor del catálogo.
         D_nom_mm  = candidatos[-1]
-        f_int     = FACTOR_DIAMETRO_INTERNO[req.material]
-        D_int_mm  = D_nom_mm * f_int
-        D_int_m   = D_int_mm / 1000.0
-        Qf, Vf    = _hidraulica_seccion_llena(D_int_m, S, n_mann)
-        q_qf       = Q_m3s / Qf
-        # #818: d/D, V y Q/Qf salen del mismo caudal. Si no cabe, el tubo va lleno y a presión: d/D = 1 y V = Q/A.
-        d_D, V_real = _relaciones_seccion_parcial(Q_m3s, Qf, Vf, D_int_m)
-        if q_qf > 1.0:
-            V_real = Vf * q_qf
+        D_int_mm  = _diametro_interior_mm(req, D_nom_mm)
+        # #818: d/D, V y Q/Qf salen del mismo caudal.
+        Qf, Vf, q_qf, d_D, V_real = _estado_hidraulico(Q_m3s, D_int_mm, S, n_mann)
         diametro_elegido  = D_nom_mm
         resultado_elegido = (D_int_mm, Qf, Vf, q_qf, d_D, V_real)
         if q_qf > 1.0:
@@ -244,9 +280,33 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
             "incluyendo aguas de infiltración (criterio heredado del RAS 2000 D.3.4, derogado)."
         )
 
+    declarado = req.diametro_interior_mm is not None
+    sensibilidad = sensibilidad_diametro(Q_m3s, D_int_mm, S, n_mann, req.relacion_tirante_max)
+    if not declarado:
+        factor = FACTOR_DIAMETRO_INTERNO[req.material]
+        advertencias.append(
+            f"PRELIMINAR: el diámetro interior ({D_int_mm:.1f} mm) es una estimación: nominal × {factor:g}, supuesto para "
+            f"{req.material.value}. El real depende del producto y de la clase/SDR. Dé el nominal y diametro_interior_mm de "
+            "la ficha técnica para verificar (#1143)."
+        )
+        if estado == "cumple_capacidad_y_tirante" and not sensibilidad[0].cumple_capacidad_y_tirante:
+            advertencias.append(
+                "Con un interior 5 % menor este tubo ya no cumple la capacidad o el tirante: la elección depende del "
+                "diámetro interior real."
+            )
+    elif req.diametro_interior_mm > D_nom_mm_final:
+        advertencias.append(
+            f"El diámetro interior dado ({req.diametro_interior_mm:g} mm) supera el nominal ({D_nom_mm_final:g} mm). Solo es "
+            "posible en tubos que se nombran por su interior: compruébelo en la ficha."
+        )
+
     return ManningResponse(
         diametro_nominal_mm=diametro_elegido,
-        diametro_interno_mm=round(D_int_mm, 1),
+        diametro_interno_mm=round(D_int_mm, 2),
+        estado_diametro="interior_declarado" if declarado else "preliminar_factor_material",
+        factor_diametro_interior=None if declarado else FACTOR_DIAMETRO_INTERNO[req.material],
+        referencia_diametro_interior=req.referencia_diametro_interior,
+        sensibilidad_diametro=sensibilidad,
         caudal_llena_seccion_ls=round(Qf * 1000, 3),
         velocidad_llena_seccion_ms=round(Vf, 3),
         relacion_q_qf=round(q_qf, 4),

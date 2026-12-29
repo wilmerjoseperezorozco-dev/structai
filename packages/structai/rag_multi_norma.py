@@ -39,6 +39,7 @@ import pais_zonificacion
 import plugins_chat
 import politica_llm
 import alcance_territorial
+import calculo_chat
 import articulos_fijos
 import complementos_nsr10
 import formulas_texto
@@ -603,7 +604,7 @@ PESO_RERANKER = 0.7
 
 
 def _con_articulos_fijos(query: str, chunks: list["ChunkResult"], top_k: int) -> list["ChunkResult"]:
-    """Pone primero los artículos que responden una cuantía y conserva el resto (#1540). Sin índice local no cambia nada."""
+    """Pone primero los artículos que responden una cuantía o el f'c mínimo y conserva el resto (#1540). Sin índice local no cambia nada."""
     idx = _indice_local()
     numerales = articulos_fijos.numerales_para(query) if idx is not None else {}
     if not numerales:
@@ -613,6 +614,8 @@ def _con_articulos_fijos(query: str, chunks: list["ChunkResult"], top_k: int) ->
     for fila in idx.fragmentos_de_numerales(tuple(numerales)):
         c, num = _chunk_de_fila(fila), fila.metadata["numeral"]
         vistos.add(c.identidad)
+        if num in fijos and num in articulos_fijos.SIN_CONTINUACION:
+            continue
         if num in fijos:                       # la continuación va pegada: el corte caía entre «No.» y «5»
             fijos[num].contenido += f" {c.contenido}"
         else:
@@ -650,7 +653,7 @@ def _articulos_completos(chunks: list["ChunkResult"], top_k: int) -> list["Chunk
         clave = (c.norma, c.seccion)
         if clave in fijos:
             continue
-        art = None if c.contenido.startswith("[Aplica a: ") else idx.articulo_de(c.chunk_id)
+        art = None if c.contenido.startswith("[Aplica a: ") else idx.articulo_de(c.chunk_id, c.seccion)
         if clave in grupos and art:
             grupos[clave][2].add(art[0])
             continue
@@ -2070,6 +2073,9 @@ def _chunk_de_fila(r) -> "ChunkResult":
                        estado_vigencia=meta.get("estado_vigencia"), derogada_por=meta.get("derogada_por"),
                        alcance_derogacion=meta.get("alcance_derogacion"))
 
+MAX_FILAS_RPC = 200
+
+
 def search(query: str, norma_filter: Optional[str] = None, top_k: int = TOP_K_DEFAULT_RAG, motor_filter: Optional[str] = None) -> list[ChunkResult]:
     """Búsqueda híbrida RRF en Supabase. motor_filter restringe a motor_chunks.motor
     (ej. 'aquai') — deja fuera nsr10_chunks/ntc_chunks cuando se usa."""
@@ -2082,15 +2088,22 @@ def search(query: str, norma_filter: Optional[str] = None, top_k: int = TOP_K_DE
                                                                     excluir_normas=fuera)]
         except Exception as e:
             log.warning(f"Índice RAG local falló en search(); se usa la RPC: {e}")
-    result = sb.rpc("search_knowledge", {
-        "query_embedding": embedding,
-        "query_text": query,
-        "p_norma": norma_filter,
-        "match_count": top_k * 3 if fuera else top_k,      # la RPC no excluye normas: se piden más y se filtra aquí
-        "p_motor": motor_filter,
-    }).execute()
+    # La RPC no excluye normas: se piden más y se filtra aquí. Si la norma excluida llenó la lista, se amplía (#32).
+    pedir = top_k * 3 if fuera else top_k
+    while True:
+        filas = sb.rpc("search_knowledge", {
+            "query_embedding": embedding,
+            "query_text": query,
+            "p_norma": norma_filter,
+            "match_count": pedir,
+            "p_motor": motor_filter,
+        }).execute().data
+        validas = [x for x in filas if x["norma"] not in fuera]
+        if len(validas) >= top_k or len(filas) < pedir or pedir >= MAX_FILAS_RPC:
+            break
+        pedir = min(pedir * 4, MAX_FILAS_RPC)
     chunks = []
-    for r in [x for x in result.data if x["norma"] not in fuera][:top_k]:
+    for r in validas[:top_k]:
         meta = r.get("metadata") or {}
         chunks.append(ChunkResult(
             chunk_id=r["chunk_id"],
@@ -2882,7 +2895,7 @@ def ask(question: str, norma_hint: Optional[str] = None, top_k: int = TOP_K_DEFA
     # contenido desactualizado sin que nadie se entere. norma_hint entra en
     # la clave (vía `ruta`) porque la MISMA pregunta con un hint distinto
     # puede recuperar contexto distinto.
-    directo = _informe_sitio_directo(question)
+    directo = _informe_sitio_directo(question) or calculo_chat.respuesta_directa(question)
     if directo is not None:
         return directo
     usa_cache = not _quiere_actualidad(question)
@@ -3467,6 +3480,9 @@ def ask_delegado(question: str, top_k: int = TOP_K_DEFAULT_RAG) -> dict:
     if directo is not None:
         directo.setdefault("metodo_enrutamiento", "informe_sitio")
         return directo
+    calculo = calculo_chat.respuesta_directa(question)
+    if calculo is not None:
+        return {**calculo, "metodo_enrutamiento": "calculo_directo"}
     motores, metodo_enrutamiento, score_enrutamiento = _route_con_metodo(question)
     motores = plugins_chat.depurar_motores_extranjeros(question, motores, sgc_amenaza_sismica.detectar_municipio_en_texto)
     try:

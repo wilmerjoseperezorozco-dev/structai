@@ -54,9 +54,10 @@ def test_diseno_inverso_rechaza_en_des_y_no_cambia_sin_capacidad(cal):
 
 @pytest.mark.parametrize("cap", ["DMO", "DES"])
 def test_edificio_3d_rechaza_fc_17_5(cap):
+    a = 0.25 if cap == "DES" else 0.20
     with pytest.raises(ValueError, match=NORMA):
         de.ProyectoEdificio3D(luces_x_m=(6.0,), luces_y_m=(5.0,), alturas_piso_m=(3.0,), columnas_mm=(500,),
-                              vigas_mm=((300, 500),), carga_muerta_kpa=6.0, carga_viva_kpa=1.8, aa=0.25, av=0.25,
+                              vigas_mm=((300, 500),), carga_muerta_kpa=6.0, carga_viva_kpa=1.8, aa=a, av=a,
                               perfil_suelo="D", capacidad=cap, fc_mpa=17.5)
 
 

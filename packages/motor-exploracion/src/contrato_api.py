@@ -26,6 +26,8 @@ class TerrenoLote(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     ubicacion: Literal["lote", "municipio"] = Field(..., description="'municipio' si el usuario no dio el punto del lote")
+    departamento: Optional[str] = Field(None, min_length=1, max_length=80, description="Departamento del lote (lo da /sitio). Sin él, o fuera "
+                                        "de donde se validó, la regla de relieve no emite alarma")
     relieve_local_1km_m: Optional[float] = Field(None, ge=0, le=5000, allow_inf_nan=False,
                                                  description="Cota del lote − cota mínima a ≤ 1 km (DEM GLO-90)")
     fraccion_pendiente_suave_5km: Optional[float] = Field(None, ge=0, le=1, allow_inf_nan=False,
@@ -50,7 +52,8 @@ class SolicitudExploracion(BaseModel):
 
     niveles: int = Field(..., ge=1, le=200, description="Total de niveles, incluidos sótanos, terrazas y pisos técnicos")
     carga_max_servicio_kn: float = Field(..., gt=0, le=1e6, allow_inf_nan=False,
-                                         description="Carga máxima de servicio (muerta + viva), Tabla H.3.1-1")
+                                         description=(
+                                             "Carga máxima de servicio (muerta + viva) en UNA columna, no la suma del edificio: Tabla H.3.1-1"))
     planta_ancho_m: Optional[float] = Field(None, gt=0, le=1000, allow_inf_nan=False)
     planta_largo_m: Optional[float] = Field(None, gt=0, le=1000, allow_inf_nan=False)
     profundidad_excavacion_m: float = Field(..., ge=0, le=100, allow_inf_nan=False)
@@ -78,7 +81,7 @@ def pre_disenar_exploracion(s: SolicitudExploracion) -> dict[str, ResultadoMotor
     r_cat = ResultadoMotor(
         valor=c, unidad_si="adimensional", ecuacion="categoría = máx(categoría por niveles, categoría por carga)",
         referencia_normativa=cat_mod.REF,
-        supuestos=["La carga es la máxima de servicio (muerta + viva por uso) de la unidad de construcción.",
+        supuestos=["La carga es la máxima de servicio (muerta + viva por uso) en una columna, no el total del edificio.",
                    "Se evalúa una sola unidad de construcción."],
         en_borde_dominio=c["en_borde"], advertencias=adv_cat)
 
@@ -101,13 +104,13 @@ def pre_disenar_exploracion(s: SolicitudExploracion) -> dict[str, ResultadoMotor
 
     t = s.terreno
     nf = alertas.nivel_freatico(t.ubicacion, t.relieve_local_1km_m, t.fraccion_pendiente_suave_5km, t.relieve_5km_m,
-                                t.nivel_freatico_medido_m)
+                                t.nivel_freatico_medido_m, t.departamento)
     r_nf = ResultadoMotor(
-        valor=nf, unidad_si="m" if nf["estado"] == "medido" else "adimensional", ecuacion="alarma = llanura_Hammond(5 km) ∧ (cota − mín 1 km ≤ 6,5 m)",
+        valor=nf, unidad_si="m" if nf["estado"] == "medido" else "adimensional", ecuacion="alarma = departamento validado ∧ llanura_Hammond(5 km) ∧ (cota − mín 1 km ≤ 6,5 m)",
         referencia_normativa=alertas.REF_ALERTAS,
         supuestos=["Métricas del DEM Copernicus GLO-90 calculadas en el lote (no en la cabecera).",
-                   "Validado solo con niveles medidos en la Orinoquía; otras llanuras quedan sin validar."],
-        en_borde_dominio=nf["estado"] in ("alarma", "sin_alarma"),
+                   "Validado solo con niveles medidos en llanuras de Casanare, Guainía, Guaviare y Meta."],
+        en_borde_dominio=nf["estado"] in ("alarma", "sin_alarma", "sin_validar"),
         advertencias=["La alarma prioriza la medición; no la reemplaza."])
 
     rec = alertas.recomendaciones(s.cimentacion, s.suelo, s.amenaza_sismica, nf, t.eventos_remocion_5km)

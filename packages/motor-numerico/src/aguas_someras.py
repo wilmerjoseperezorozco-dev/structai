@@ -14,6 +14,11 @@ from scipy.optimize import brentq
 G = 9.80665
 
 
+def _salto_velocidad(hm: float, hr: float) -> float:
+    """Rankine–Hugoniot sin restar láminas: con hm → hr tiende a √(g·hr) en vez de dividir por cero (#1631)."""
+    return math.sqrt(G * hm * (hm + hr) / (2 * hr))
+
+
 def exacta(x, t, hl, hr):
     """(h, u) en x medido desde la presa. Ritter si hr = 0; Stoker si no."""
     x = np.asarray(x, float)
@@ -26,7 +31,7 @@ def exacta(x, t, hl, hr):
         return 2 * (cl - math.sqrt(G * h)) - (h - hr) * math.sqrt(G / 2 * (h + hr) / (h * hr))
     hm = brentq(salto, hr, hl, xtol=1e-14)
     um, cm = 2 * (cl - math.sqrt(G * hm)), math.sqrt(G * hm)
-    s = hm * um / (hm - hr)
+    s = _salto_velocidad(hm, hr)
     aban = (2 * cl - x / t) ** 2 / (9 * G)
     h = np.where(x <= -cl * t, hl, np.where(x <= (um - cm) * t, aban, np.where(x <= s * t, hm, hr)))
     u = np.where(x <= -cl * t, 0.0, np.where(x <= (um - cm) * t, 2 / 3 * (cl + x / t), np.where(x <= s * t, um, 0.0)))
@@ -38,7 +43,7 @@ def velocidad_frente(hl, hr) -> float:
         return 2 * math.sqrt(G * hl)
     cl = math.sqrt(G * hl)
     hm = brentq(lambda h: 2 * (cl - math.sqrt(G * h)) - (h - hr) * math.sqrt(G / 2 * (h + hr) / (h * hr)), hr, hl, xtol=1e-14)
-    return hm * 2 * (cl - math.sqrt(G * hm)) / (hm - hr)
+    return _salto_velocidad(hm, hr)
 
 
 def volumenes(hl, hr, L, t_fin, n):

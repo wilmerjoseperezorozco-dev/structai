@@ -82,7 +82,7 @@ class SolicitudTriaxial(_Entrada):
         for e in self.ensayos:
             if e.u_falla_kpa is not None and e.u_falla_kpa > e.sigma3_kpa:
                 raise ValueError("La presión de poros en la falla no puede superar la presión de cámara (σ'3 < 0).")
-        if self.tipo == "CU" and any(e.u_falla_kpa is None for e in self.ensayos) and \
+        if self.tipo in ("CU", "CD") and any(e.u_falla_kpa is None for e in self.ensayos) and \
                 any(e.u_falla_kpa is not None for e in self.ensayos):
             raise ValueError("En CU la presión de poros va en todos los ensayos o en ninguno.")
         return self
@@ -277,6 +277,7 @@ def triaxial(s: SolicitudTriaxial) -> sal.ResultadoTriaxial:
     dq = [e.desviador_falla_kpa for e in s.ensayos]
     totales = _circulos(s3, dq)
     avisos: List[str] = []
+    reservas: List[str] = []
     valor = dict(id_muestra=s.id_muestra, tipo=s.tipo, n_ensayos=len(s.ensayos), circulos_totales=totales)
     if s.tipo == "UU":
         qs = [c.radio_kpa for c in totales]
@@ -287,11 +288,12 @@ def triaxial(s: SolicitudTriaxial) -> sal.ResultadoTriaxial:
             if valor["su_desviacion_kpa"] > 0.15 * su:
                 avisos.append("Los ensayos UU difieren más de 15 % entre sí: la muestra puede no estar saturada o ser "
                               "heterogénea; su promedio no representa bien el estrato.")
+                reservas.append(avisos[-1])
         ecuacion = "φu = 0; su = (σ1 − σ3)/2 promedio"
         valor["para_motores"] = sal.ResistenciaParaMotores(
             condicion="no_drenada", c_kpa=su, phi_deg=0.0, su_kpa=su, se_c_kpa=None, se_phi_deg=None,
             origen=f"triaxial UU {s.id_muestra or '(sin id)'}; su promedio (c = su, φ = 0)",
-            motores_que_lo_aceptan=_aceptan("no_drenada", su, 0.0, su))
+            motores_que_lo_aceptan=_aceptan("no_drenada", su, 0.0, su), advertencias=reservas)
     else:
         if s.tipo == "CU":
             tot, tot_origen = _ajuste_pq(totales, s.cohesion_nula, "Totales")
@@ -305,6 +307,9 @@ def triaxial(s: SolicitudTriaxial) -> sal.ResultadoTriaxial:
             ef, ef_origen = _ajuste_pq(efectivos, s.cohesion_nula, "Efectivos")
             valor["envolvente_efectiva"], valor["envolvente_efectiva_por_origen"] = ef, ef_origen
             avisos += _avisos_envolvente(ef, "Efectivos")
+            if not tiene_u:
+                avisos.append("CD sin contrapresión declarada: se tomó u = 0, o sea que σ3 ya es efectivo. Si el ensayo usó "
+                              "contrapresión, declárela en `u_falla_kpa` de cada probeta: cambia c'.")
         else:
             avisos.append("CU sin presión de poros: solo hay envolvente en totales; para c' y φ' mida u en la falla.")
         if len(s.ensayos) < 3:

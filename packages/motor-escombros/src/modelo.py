@@ -5,7 +5,8 @@ Estrategias:
 - mina urbana: demolición selectiva; el acero se vende como chatarra; el pétreo va a escombrera o a una planta de
   trituración que el modelo decide abrir (localización de instalaciones con capacidad); el rechazo de la planta va a
   escombrera.
-En las dos, el fibrocemento sospechoso va aparte a celda de seguridad y nunca entra a una planta (Ley 1968 de 2019).
+En las dos, el fibrocemento sospechoso va aparte a celda de seguridad y nunca entra a una planta (Ley 1968 de 2019). Sale como
+un flujo propio y pesa en el total de RCD con el que se mide la meta (#707).
 
 Programa entero mixto (scipy.optimize.milp / HiGHS): y_p binaria (abrir planta p) y flujos continuos en toneladas.
 """
@@ -22,6 +23,7 @@ from scipy.sparse import coo_matrix
 from .schemas import AÑO_PROHIBICION_ASBESTO, EscombrosRequest
 
 TOL = 1e-6
+CELDA = "celda de seguridad"          # destino del asbesto en los flujos; no es una escombrera ni una planta de la solicitud
 
 
 @dataclass
@@ -51,6 +53,7 @@ class ResultadoEstrategia:
     costo_total: float | None = None
     desglose: dict[str, float] = field(default_factory=dict)
     aprovechamiento: float | None = None
+    aprovechamiento_sin_asbesto: float | None = None
     cumple_meta: bool | None = None
     plantas_abiertas: list[str] = field(default_factory=list)
     flujos: list[dict] = field(default_factory=list)
@@ -67,9 +70,13 @@ def estimar(req: EscombrosRequest, escala_generacion: float = 1.0) -> list[Masa]
         # repartidas sumen exactamente el escombro generado.
         fs = t / (c.fraccion_petreo + c.fraccion_acero + c.fraccion_resto)
         sospecha = e.anio_construccion is None or e.anio_construccion < AÑO_PROHIBICION_ASBESTO
-        out.append(Masa(e.id, e.zona, e.x_km, e.y_km, e.area_m2, t, c.m3_por_m2 * e.area_m2 * escala_generacion,
-                        fs * c.fraccion_petreo, fs * c.fraccion_acero, fs * c.fraccion_resto,
-                        e.fibrocemento_m2 * kg / 1000.0 if sospecha else 0.0, sospecha))
+        # #707: el fibrocemento es adicional a los coeficientes. Sin sospecha de asbesto va con el resto, a escombrera; antes
+        # esa masa desaparecía del balance.
+        fibro = e.fibrocemento_m2 * kg / 1000.0
+        comun = 0.0 if sospecha else fibro
+        out.append(Masa(e.id, e.zona, e.x_km, e.y_km, e.area_m2, t + comun, c.m3_por_m2 * e.area_m2 * escala_generacion,
+                        fs * c.fraccion_petreo, fs * c.fraccion_acero, fs * c.fraccion_resto + comun,
+                        fibro if sospecha else 0.0, sospecha))
     return out
 
 
@@ -135,7 +142,10 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
         if e.capacidad_t is not None:
             ks = {k: 1.0 for k, v in enumerate(var) if v[0] in ("f_e", "r", "g") and v[2] == j}
             fila(ks, -np.inf, e.capacidad_t)
-    total = sum(m.petreo_t + m.acero_t + m.resto_t for m in masas)
+    # Total de RCD generados (Res. 0472 de 2017, arts. 2 y 19): la definición incluye los no aprovechables contaminados con
+    # residuos peligrosos y la meta solo descuenta la excavación. El asbesto cuenta en el divisor (#707).
+    comunes = sum(m.petreo_t + m.acero_t + m.resto_t for m in masas)
+    total = comunes + sum(m.asbesto_t for m in masas)
     if mina and req.exigir_meta:
         acero = sum(m.acero_t for m in masas)
         ks = {k: P[v[2]].rendimiento for k, v in enumerate(var) if v[0] == "f_p"}
@@ -186,11 +196,16 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
             des["transporte"] += t * tau * _d(pp[i], pe[j]); des["disposicion"] += t * e.costo_disposicion_t
             clave = (P[i].id, e.id, "rechazo de planta")
         flujos[clave] += t
-    aprov = float((agregado + (acero if mina else 0.0)) / total) if total > 0 else 0.0
+    for m in masas:
+        if m.asbesto_t > TOL:
+            flujos[(m.id, CELDA, "asbesto a celda de seguridad")] += m.asbesto_t
+    util = agregado + (acero if mina else 0.0)
+    aprov = float(util / total) if total > 0 else 0.0
     meta = req.meta_aprovechamiento
     des = {k: float(v) for k, v in des.items()}
     return ResultadoEstrategia(
-        nombre, True, float(sum(des.values())), des, aprov, None if meta is None else bool(aprov + 1e-9 >= meta),
+        nombre, True, float(sum(des.values())), des, aprov, float(util / comunes) if comunes > 0 else 0.0,
+        None if meta is None else bool(aprov + 1e-9 >= meta),
         [P[i].id for i in y_abierta],
         [{"origen": a, "destino": b, "material": m_, "toneladas": float(t)} for (a, b, m_), t in sorted(flujos.items())])
 

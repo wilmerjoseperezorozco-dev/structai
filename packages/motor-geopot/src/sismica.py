@@ -30,9 +30,36 @@ def _municipios_de(departamento: str) -> list[dict]:
     return [f for f in a4._datos()["municipios"] if a4._norm(f["departamento"]).replace(" de ", " ") == n]
 
 
+def _letras(t: str) -> str:
+    return "".join(x for x in a4._norm(t) if x.isalnum())
+
+
+def contradiccion(departamento: Optional[str], municipio: Optional[str], codigo_dane: Optional[str]) -> Optional[str]:
+    """Motivo por el que el código DANE no es del municipio o departamento dados; None si concuerdan o el código no existe (#357).
+
+    Vale el nombre corto («Cartagena» por «Cartagena de Indias»)."""
+    f = next((x for x in a4._datos()["municipios"] if x["codigo"] == codigo_dane), None) if codigo_dane else None
+    if f is None:
+        return None
+    if municipio:
+        a, b = _letras(municipio), _letras(f["municipio"])
+        if not a or (a not in b and b not in a):
+            return f"El código DANE {codigo_dane} es de {f['municipio']} ({f['departamento']}), no de {municipio}: corrija uno de los dos."
+    if departamento:
+        a, b = _letras(departamento), _letras(f["departamento"])
+        # a Bogotá se la ubica con frecuencia en Cundinamarca; por compatibilidad el campo también admite el municipio
+        if not (a and (b.startswith(a) or a.startswith(b) or a in _letras(f["municipio"]))) and not (
+                codigo_dane == "11001" and a == "cundinamarca"):
+            return f"El código DANE {codigo_dane} es de {f['municipio']} ({f['departamento']}), no de {departamento}: corrija uno de los dos."
+    return None
+
+
 def zona_sismica(departamento: Optional[str] = None, municipio: Optional[str] = None,
                  codigo_dane: Optional[str] = None) -> dict:
     """Coeficientes A-4 del municipio, o el rango del departamento si no se da municipio."""
+    motivo = contradiccion(departamento, municipio, codigo_dane)
+    if motivo:
+        return {"error": motivo}
     try:
         if codigo_dane or municipio:
             codigo = codigo_dane or _ALIAS_CODIGO.get(a4._norm(municipio or ""))

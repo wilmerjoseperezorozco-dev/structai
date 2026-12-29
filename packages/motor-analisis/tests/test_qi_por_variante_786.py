@@ -49,6 +49,7 @@ def test_umbrales(v, estado):
         assert f["factor_fuerzas_p_delta"] is None and f["deriva_p_delta_m"] == 0.0
 
 
-def test_cortante_nulo_da_qi_cero():
-    f = combinar_variantes_piso(1000.0, 3.0, [("c", 0.01, 0.0, 0.01)])
+def test_cortante_nulo_sin_deriva_da_qi_cero():
+    """Con deriva y cortante cero, Qi no está definido: antes salía 0 y «no hace falta P-Delta» (test_sismo3d_1636)."""
+    f = combinar_variantes_piso(1000.0, 3.0, [("c", 0.0, 0.0, 0.0)])
     assert f["Qi"] == 0.0 and f["p_delta"] == "no"

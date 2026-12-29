@@ -5,12 +5,19 @@ Nada se extrapola: fuera de lo validado la salida dice "no aplica" o "sin dato",
 """
 from __future__ import annotations
 
+import unicodedata
+
 # ── nivel freático por relieve (H2, H2b, H2c, H8) ──────────────────────────────────────────────────────────────────
 UMBRAL_RELIEVE_M = 6.5          # H2: S = cota − mínima a ≤ 1 km; umbral de Youden en entrenamiento
 HAMMOND_FRAC_SUAVE = 0.80       # H2c: Hammond (1964): > 80 % de la vecindad (5 km) con pendiente < 8 %
 HAMMOND_RELIEVE_MAX_M = 90.0    #      y relieve local < 90 m
 EVID_ALARMA = ("AUC 0,77 [0,67; 0,85] dentro de llanura de Hammond; VPP 0,78; sensibilidad 0,76, "
                "especificidad 0,64 (H2c). Validada fuera de muestra en Casanare (H2b). Solo validada en la Orinoquía.")
+# Departamentos con niveles medidos que respaldan la alarma: H2 (Meta, Guaviare, Inírida), H2b (Casanare) y H2c. Arauca y
+# Vichada son Orinoquía, pero no aportaron puntos.
+DEPARTAMENTOS_VALIDADOS = ("casanare", "guainia", "guaviare", "meta")
+EVID_SIN_VALIDAR = ("La regla de relieve solo se midió en llanuras de Casanare, Guainía, Guaviare y Meta (H2b, H2c). En otras no se "
+                    "conoce cuánto acierta.")
 EVID_CABECERA = "Con la cabecera municipal la alarma queda por debajo del azar: AUC 0,42 [0,29; 0,56] (H8)."
 EVID_FUERA = "Fuera de llanura la alarma solo se activa en el 3 % de los puntos (sensibilidad 0,15, H2c)."
 
@@ -37,7 +44,12 @@ def es_llanura(frac_pendiente_suave: float, relieve_5km_m: float) -> bool:
     return frac_pendiente_suave > HAMMOND_FRAC_SUAVE and relieve_5km_m < HAMMOND_RELIEVE_MAX_M
 
 
-def nivel_freatico(ubicacion: str, relieve_1km_m, frac_suave_5km, relieve_5km_m, nivel_medido_m) -> dict:
+def en_dominio_validado(departamento: str | None) -> bool:
+    d = unicodedata.normalize("NFD", (departamento or "").strip().lower())
+    return "".join(c for c in d if not unicodedata.combining(c)) in DEPARTAMENTOS_VALIDADOS
+
+
+def nivel_freatico(ubicacion: str, relieve_1km_m, frac_suave_5km, relieve_5km_m, nivel_medido_m, departamento: str | None = None) -> dict:
     if nivel_medido_m is not None:
         return {"estado": "medido", "nivel_m": nivel_medido_m,
                 "mensaje": f"Nivel freático medido: {nivel_medido_m:g} m bajo la superficie del terreno. Use el medido y confirme su variación "
@@ -53,7 +65,14 @@ def nivel_freatico(ubicacion: str, relieve_1km_m, frac_suave_5km, relieve_5km_m,
         return {"estado": "no_aplica_terreno", "llanura": False,
                 "mensaje": "La alarma de relieve no aplica en este terreno (no es llanura): mida el nivel freático.",
                 "evidencia": EVID_FUERA}
-    if relieve_1km_m <= UMBRAL_RELIEVE_M:
+    bajo = relieve_1km_m <= UMBRAL_RELIEVE_M
+    if not en_dominio_validado(departamento):                    # #708: fuera de lo medido no hay probabilidad que ofrecer
+        donde = f"en {departamento.strip()}" if (departamento or "").strip() else "sin saber el departamento del lote"
+        return {"estado": "sin_validar", "llanura": True, "relieve_bajo": bajo,
+                "mensaje": f"La regla de relieve no está validada {donde}: no dice si el nivel freático es somero ni si es hondo. "
+                           + ("El relieve es bajo, así que mídalo primero, antes de diseñar." if bajo else "Mídalo antes de diseñar."),
+                "evidencia": EVID_SIN_VALIDAR}
+    if bajo:
         return {"estado": "alarma", "llanura": True,
                 "mensaje": "Alarma: el relieve del lote indica que es probable un nivel freático somero (≤ 2 m). "
                            "Mídalo antes de diseñar.",
@@ -66,6 +85,8 @@ def nivel_freatico(ubicacion: str, relieve_1km_m, frac_suave_5km, relieve_5km_m,
 def recomendaciones(cimentacion: str, suelo: str, amenaza_sismica: str, nf: dict,
                     n_eventos_remocion_5km: int | None) -> list[dict]:
     rec = []
+    # Pedir la medición no exige una regla validada: el relieve bajo conserva la prioridad alta fuera del dominio (#708).
+    posible_somero = nf["estado"] == "alarma" or nf.get("relieve_bajo") is True
     if nf["estado"] != "medido":
         if cimentacion == "pilote_excavado":
             rec.append({"medicion": "piezometro", "prioridad": "alta",
@@ -74,7 +95,7 @@ def recomendaciones(cimentacion: str, suelo: str, amenaza_sismica: str, nf: dict
         else:
             ev = EVID_H7_HINCADO if cimentacion == "pilote_hincado" else \
                 "NSR-10 H.10.2.1: debe determinarse el nivel freático y sus fluctuaciones estacionales."
-            rec.append({"medicion": "piezometro", "prioridad": "alta" if nf["estado"] == "alarma" else "media",
+            rec.append({"medicion": "piezometro", "prioridad": "alta" if posible_somero else "media",
                         "motivo": "Registre el nivel estabilizado en los sondeos o con piezómetro.", "evidencia": ev})
     if cimentacion in ("pilote_excavado", "pilote_hincado"):
         veredicto, ev = EVID_H1[suelo]
@@ -84,7 +105,7 @@ def recomendaciones(cimentacion: str, suelo: str, amenaza_sismica: str, nf: dict
                     "evidencia": ev})
     if suelo in ("granular", "mixto", "desconocido") and amenaza_sismica in ("intermedia", "alta"):
         rec.append({"medicion": "evaluacion_licuacion",
-                    "prioridad": "alta" if nf["estado"] in ("alarma", "medido") else "media",
+                    "prioridad": "alta" if posible_somero or nf["estado"] == "medido" else "media",
                     "motivo": "Suelo posiblemente granular en amenaza sísmica intermedia o alta: evalúe licuación "
                               "(SPT con finos y nivel freático; motor-licuacion). Un suelo licuable es perfil tipo F "
                               "(NSR-10 A.2.4).",

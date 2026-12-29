@@ -77,7 +77,8 @@
   {"altura_msnm": 500.0, "poblacion_diseno": 5000}
 ],
 "/aquai/hidraulica": [
-  {"caudal_ls": 10.0, "cota_inicio_m": 100.0, "cota_nodo_salida_m": 70.0, "diametro_mm": 160.0, "longitud_m": 500.0, "material": "PVC", "poblacion_diseno_hab": 5000}
+  {"caudal_ls": 10.0, "cota_inicio_m": 100.0, "cota_nodo_salida_m": 70.0, "diametro_mm": 160.0, "longitud_m": 500.0, "material": "PVC", "poblacion_diseno_hab": 5000},
+  {"caudal_ls": 10.0, "cota_nodo_salida_m": 70.0, "diametro_mm": 160.0, "longitud_m": 500.0, "material": "PVC", "poblacion_diseno_hab": 5000}
 ],
 "/aquai/hidraulica/ariete": [
   {"altitud_msnm": 100.0, "caudal_ls": 30.0, "diametro_interno_mm": 200.0, "espesor_pared_mm": 10.0, "longitud_m": 1000.0, "material": "PVC", "presion_estatica_m": 40.0, "velocidad_cierre_s": 5.0}
@@ -87,6 +88,7 @@
 ],
 "/aquai/hidraulica/manning": [
   {"caudal_diseno_ls": 20.0, "material": "PVC", "pendiente_m_m": 0.01, "pendiente_terreno_m_m": 0.01},
+  {"caudal_diseno_ls": 20.0, "diametro_interior_mm": 191.0, "diametro_nominal_mm": 200.0, "material": "PVC", "pendiente_m_m": 0.01, "referencia_diametro_interior": "Ficha del fabricante"},
   {"caudal_diseno_ls": 200.0, "material": "PVC", "pendiente_m_m": 0.3, "pendiente_terreno_m_m": 0.32}
 ],
 "/aquai/hidrologia": [
@@ -100,7 +102,8 @@
   {"anio_censo": 2018, "anio_diseno": 2050, "nivel_complejidad": "medio", "poblacion_censal": 5000, "tasa_crecimiento": null}
 ],
 "/aquai/reporte/memoria": [
-  {"ingeniero": {"nombre": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "meta": {"municipio": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "modulos": {"caudales": {"altura_msnm": 50, "poblacion_diseno": 13784}}}
+  {"ingeniero": {"nombre": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "meta": {"municipio": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "modulos": {"caudales": {"altura_msnm": 50, "poblacion_diseno": 13784}}},
+  {"modulos": {"tarifas": {"clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "tipo_prestador": "pequeno"}}}
 ],
 "/aquai/saneamiento/lagunas": [
   {"alta_turbulencia_atmosferica": false, "area_disponible_m2": null, "borde_libre_m": 0.4, "caudal_medio_m3_dia": 1000.0, "coliformes_afluente_nmp_100ml": 10000000.0, "coliformes_objetivo_nmp_100ml": 1000.0, "cuerpo_receptor": "rio", "dbo5_afluente_mg_l": 300.0, "incluir_anaerobia": true, "poblacion_equivalente": 5000, "profundidad_anaerobia_m": 3.0, "profundidad_facultativa_m": 1.5, "profundidad_maduracion_m": 1.0, "tasa_acumulacion_lodos_m3_hab_ano": 0.04, "temperatura_agua_c": 25.0}
@@ -115,10 +118,12 @@
   {"caudal_acueducto_ls": 50.0, "dbo5_cruda_mg_l": 250.0, "factor_retorno": 0.8, "poblacion_diseno": 5000, "profundidad_laguna_m": 2.0, "tecnologia": "laguna_facultativa", "temperatura_agua_c": 25.0, "tipo_cuerpo_receptor": "rio"}
 ],
 "/aquai/sui/reporte": [
-  {"departamento": "Prueba", "irca_promedio": 2.0, "muestras_no_conformes": 0, "muestras_tomadas": 10, "municipio": "Prueba", "nit_prestador": "900000000-1", "periodo": "2026-01", "recaudo_total_cop": 5000000.0, "servicio": "acueducto", "suscriptores_por_estrato": {"3": 100}, "suscriptores_totales": 100, "tarifa_cargo_consumo_basico_estrato3": 2000.0, "tarifa_cargo_fijo_estrato3": 8000.0, "volumen_facturado_m3": 1500.0, "volumen_producido_m3": 2000.0}
+  {"departamento": "Prueba", "irca_promedio": 2.0, "muestras_no_conformes": 0, "muestras_tomadas": 10, "municipio": "Prueba", "nit_prestador": "900000000-1", "periodo": "2026-01", "recaudo_total_cop": 5000000.0, "servicio": "acueducto", "suscriptores_por_estrato": {"3": 100}, "suscriptores_totales": 100, "tarifa_cargo_consumo_basico_estrato3": 2000.0, "tarifa_cargo_fijo_estrato3": 8000.0, "volumen_facturado_m3": 1500.0, "volumen_producido_m3": 2000.0},
+  {"departamento": "Prueba", "irca_promedio": 2.0, "muestras_tomadas": 10, "municipio": "Prueba", "nit_prestador": "900000000-1", "periodo": "2026-01", "recaudo_total_cop": 5000000.0, "servicio": "acueducto", "suscriptores_por_estrato": {"3": 100}, "suscriptores_totales": 100, "tarifa_cargo_consumo_basico_estrato3": 2000.0, "tarifa_cargo_fijo_estrato3": 8000.0, "volumen_facturado_m3": 1500.0, "volumen_producido_m3": 2000.0}
 ],
 "/aquai/tarifas/calcular": [
-  {"clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "tipo_prestador": "pequeno"}
+  {"clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "tipo_prestador": "pequeno"},
+  {"altitud_msnm": 100.0, "base_costos": "m3_producido", "clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "costo_medio_tasas_cmt": 50.0, "factor_perdidas": 0.2, "factores_municipales": {"acuerdo": "Acuerdo 1 de 2026", "aporte_comercial": 0.5, "aporte_estrato_5": 0.5, "aporte_estrato_6": 0.6, "aporte_industrial": 0.3, "subsidio_estrato_1": 0.5, "subsidio_estrato_2": 0.3, "subsidio_estrato_3": 0.1, "vigencia": "2026-2030"}, "tipo_prestador": "pequeno"}
 ],
 "/aquai/verificar/res0330": [
   {"desnivel_caida_m": 1.0, "diametro_entrada_mm": 300.0, "reduccion_pico_suds_pct": 30.0, "suds_viable": true}
@@ -189,6 +194,7 @@
   {"barra": "5", "fc_mpa": 21, "gancho": {"angulo_deg": 90, "extension_mm": 200}, "traslapo": {"longitud_mm": 1000}}
 ],
 "/concreto/losa-dos-direcciones": [
+  {"carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "columna_c1_mm": 600.0, "columna_c2_mm": 600.0, "deflexiones": {"altura_entrepiso_m": 3.0, "columnas_siguen_arriba": true, "elementos_apoyados": "fragiles", "fraccion_viva_permanente": 0.25, "meses_hasta_colocarlos": 3, "uso": "entrepiso"}, "espesor_mm": 170.0, "fc_mpa": 21, "fy_mpa": 420, "luces_x_m": [6.0, 6.0, 6.0], "luces_y_m": [6.0, 6.0, 6.0]},
   {"carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "columna_c1_mm": 400, "columna_c2_mm": 400, "fc_mpa": 21, "fy_mpa": 420, "luces_x_m": [6, 6], "luces_y_m": [6, 6, 6]},
   {"carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "columna_c1_mm": 400, "columna_c2_mm": 400, "fc_mpa": 21, "fy_mpa": 420, "luces_x_m": [6, 6, 6], "luces_y_m": [6, 6, 6]}
 ],
@@ -379,7 +385,7 @@
 ],
 "/geopot/laboratorio/concreto": [
   {"cilindros": [{"carga_kN": 455.0, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-01", "fecha_ensayo": "2026-06-29", "id_cilindro": "C1"}], "elemento": "E1", "fc_diseno_MPa": 21.0, "proyecto": "P1", "slumps": [{"hora_toma": "08:30", "id_muestra": "S1", "slump_mm": 95, "temperatura_C": 28}], "zona_sismica": "ALTA"},
-  {"capacidad_disipacion": "DMI", "cilindros": [{"carga_kN": 344.771, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-01", "fecha_ensayo": "2026-06-29", "id_cilindro": "M0-0", "muestra": "M0"}, {"carga_kN": 344.771, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-01", "fecha_ensayo": "2026-06-29", "id_cilindro": "M0-1", "muestra": "M0"}, {"carga_kN": 353.844, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-02", "fecha_ensayo": "2026-06-30", "id_cilindro": "M1-0", "muestra": "M1"}, {"carga_kN": 353.844, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-02", "fecha_ensayo": "2026-06-30", "id_cilindro": "M1-1", "muestra": "M1"}, {"carga_kN": 362.917, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-03", "fecha_ensayo": "2026-07-01", "id_cilindro": "M2-0", "muestra": "M2"}, {"carga_kN": 362.917, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-03", "fecha_ensayo": "2026-07-01", "id_cilindro": "M2-1", "muestra": "M2"}], "fc_diseno_MPa": 17.5, "zona_sismica": "BAJA"}
+  {"capacidad_disipacion": "DMI", "cilindros": [{"carga_kN": 344.771, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-01", "fecha_ensayo": "2026-06-29", "id_cilindro": "M0-0", "muestra": "M0"}, {"carga_kN": 344.771, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-01", "fecha_ensayo": "2026-06-29", "id_cilindro": "M0-1", "muestra": "M0"}, {"carga_kN": 353.844, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-02", "fecha_ensayo": "2026-06-30", "id_cilindro": "M1-0", "muestra": "M1"}, {"carga_kN": 353.844, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-02", "fecha_ensayo": "2026-06-30", "id_cilindro": "M1-1", "muestra": "M1"}, {"carga_kN": 362.917, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-03", "fecha_ensayo": "2026-07-01", "id_cilindro": "M2-0", "muestra": "M2", "secuencia": 1}, {"carga_kN": 362.917, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-03", "fecha_ensayo": "2026-07-01", "id_cilindro": "M2-1", "muestra": "M2", "secuencia": 1}], "fc_diseno_MPa": 17.5, "zona_sismica": "BAJA"}
 ],
 "/geopot/laboratorio/mezcla": [
   {"asentamiento_mm": 150, "fc_MPa": 35.0, "tamaño_max_agregado_mm": 37.5, "zona_sismica": "BAJA"}

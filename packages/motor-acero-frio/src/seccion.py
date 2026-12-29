@@ -120,6 +120,8 @@ class GeometriaC:
             raise ValueError("H y B deben exceder 2t para que existan anchos planos (NSR-10 F.4.2).")
         if 0 < self.D <= self.t:
             raise ValueError("D debe exceder t para que la pestaña tenga ancho plano (NSR-10 F.4.2.4).")
+        if 2 * self.D >= self.H:            # #81: las dos pestañas se tocan o se cruzan y el área se contaba dos veces
+            raise ValueError(f"Las pestañas (2·D = {2 * self.D:g} mm) no caben en la altura H = {self.H:g} mm: no es un perfil C.")
 
     @property
     def con_pestana(self) -> bool:

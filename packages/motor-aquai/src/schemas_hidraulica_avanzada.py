@@ -47,6 +47,16 @@ class ManningRequest(EntradaSinBooleanos):
         None, gt=0, strict=True, allow_inf_nan=False,
         description="Si se provee, verifica ese diámetro. Si no, el motor selecciona el mínimo."
     )
+    diametro_interior_mm: Optional[float] = Field(
+        None, gt=0, strict=True, allow_inf_nan=False,
+        description=("Diámetro interior real (mm) de la ficha técnica del tubo (producto y clase/SDR). El cálculo usa "
+                     "exactamente este valor. Requiere diametro_nominal_mm. Sin él, el interior se estima con un factor "
+                     "por material y el resultado es PRELIMINAR (#1143)")
+    )
+    referencia_diametro_interior: Optional[str] = Field(
+        None, min_length=1, max_length=200,
+        description="De dónde sale diametro_interior_mm: fabricante, producto, norma, clase/SDR y edición de la ficha"
+    )
     relacion_tirante_max: float = Field(
         default=0.75, gt=0, lt=1.0, strict=True, allow_inf_nan=False,
         description=("Relación máxima d/D de lámina, en (0, 1). Por defecto 0.75 para saneamiento ("
@@ -59,9 +69,43 @@ class ManningRequest(EntradaSinBooleanos):
     )
 
 
-class ManningResponse(BaseModel):
-    diametro_nominal_mm: float
+    @model_validator(mode="after")
+    def _interior_con_nominal(self):
+        if self.diametro_interior_mm is None:
+            if self.referencia_diametro_interior is not None:
+                raise ValueError("referencia_diametro_interior requiere diametro_interior_mm: es la fuente de ESE valor")
+            return self
+        if self.diametro_nominal_mm is None:
+            raise ValueError("diametro_interior_mm requiere diametro_nominal_mm: es el interior de ESE nominal")
+        # Hay tubos que se nombran por su interior (concreto, algunas líneas de PVC) y pueden pasarlo un poco. El 10 % es un
+        # criterio propio contra errores de digitación, no una tolerancia de norma.
+        if self.diametro_interior_mm > 1.10 * self.diametro_nominal_mm:
+            raise ValueError("diametro_interior_mm supera en más de 10 % el nominal: revise las unidades o el nominal")
+        return self
+
+
+class SensibilidadDiametro(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    variacion_pct: float                = Field(description="Cambio supuesto del diámetro interior (%). No es una tolerancia de fábrica")
     diametro_interno_mm: float
+    caudal_llena_seccion_ls: float
+    relacion_q_qf: float
+    relacion_tirante_d_D: float         = Field(description="1.0 si el caudal no cabe (tubo lleno)")
+    velocidad_real_ms: float
+    cumple_capacidad_y_tirante: bool
+
+
+class ManningResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    diametro_nominal_mm: float
+    diametro_interno_mm: float          = Field(description="Diámetro interior usado en el cálculo; vea estado_diametro")
+    estado_diametro: Literal["interior_declarado", "preliminar_factor_material"] = Field(
+        description="Si el interior lo dio el usuario o se estimó con un factor por material (#1143)")
+    factor_diametro_interior: Optional[float] = Field(
+        None, description="Factor interior/nominal supuesto por material; nulo si el interior fue declarado")
+    referencia_diametro_interior: Optional[str] = Field(None, description="Fuente declarada por el usuario; el motor no la comprueba")
+    sensibilidad_diametro: list[SensibilidadDiametro] = Field(
+        description="El mismo tubo con el interior 5 % menor y 5 % mayor")
     caudal_llena_seccion_ls: float      = Field(description="Qf — caudal a sección llena (L/s)")
     velocidad_llena_seccion_ms: float   = Field(description="Vf a sección llena (m/s)")
     relacion_q_qf: float                = Field(description="Q/Qf — fracción de la sección utilizada")
@@ -126,7 +170,7 @@ class ArieteResponse(BaseModel):
                     "No verifica colapso de la tubería por vacío: eso exige material, geometría y apoyo")
     riesgo_cavitacion: Optional[bool] = Field(
         description="True si p_abs,min ≤ p_vapor(T); null si no es evaluable (sin altitud)")
-    clase_presion_recomendada: str  = Field(description="Clase de presión mínima de la tubería según norma NTC")
+    clase_presion_recomendada: str  = Field(description="PVC y HDPE: la menor PN del catálogo que cubre la presión máxima. En los demás materiales, o por encima de PN-25, no se asigna clase: se da la presión que debe garantizar el fabricante (#755)")
     medidas_mitigacion: list[str]
     advertencias: list[str] = Field(description="Límites del cálculo que afectan este resultado")
     normas_aplicadas: list[str]
@@ -203,8 +247,8 @@ class BombeoResponse(BaseModel):
     # Potencia
     potencia_hidraulica_kw: float
     potencia_al_freno_kw: float = Field(description="Potencia en el eje de la bomba (kW)")
-    potencia_instalada_kw: float= Field(description="Potencia del motor: P_freno / η_motor (kW)")
-    consumo_kwh_mes: float      = Field(description="Estimado de consumo eléctrico (kWh/mes)")
+    potencia_instalada_kw: float= Field(description="Potencia mínima del motor a instalar: 1,15·P_freno / η_motor (kW)")
+    consumo_kwh_mes: float      = Field(description="Consumo eléctrico en el punto de operación, P_freno / η_motor, sin el margen del motor; supone 20 h/día y 30 días (#724)")
     caudal_succion_ls: float    = Field(description="Caudal con el que se calcularon las pérdidas de succión (L/s)")
     caudal_descarga_ls: float   = Field(description="Caudal con el que se calcularon las pérdidas de impulsión y accesorios (L/s)")
     # NPSH
