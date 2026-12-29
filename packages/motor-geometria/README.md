@@ -12,7 +12,7 @@ Base geométrica de los demás motores (#1282, fases G0 y G1): conversión exact
 | Normas y métodos | Geometría y trigonometría plana: ley de senos, ley de cosenos, ley de tangentes, Mollweide, Herón; 360° = 400 gon = 2π rad |
 | Endpoints | 4 (4 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 26 funciones en 1 archivos |
+| Pruebas del paquete | 29 funciones en 1 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -30,7 +30,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 ### Límites conocidos
 
 - Solo figuras planas: sin curvatura terrestre, declinación magnética, convergencia de meridianos ni reducción de distancias a la horizontal.
-- Los intervalos son el mínimo y el máximo de cada salida con los datos en cualquier valor de su incertidumbre (extremos más puntos críticos interiores, #1630): no son una probabilidad.
+- Los intervalos salen de 27 combinaciones de los datos medidos: no son una probabilidad ni una cota garantizada.
 - En el caso LLA con dos soluciones no elige cuál es la real. La semejanza de los triángulos la declara quien llama.
 - Polígonos y secciones, geometría analítica, curvas viales, topografía, Mohr y cerchas son las fases G2 a G7, sin hacer; los demás motores todavía usan su propia geometría (G8).
 
