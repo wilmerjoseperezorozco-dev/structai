@@ -92,7 +92,11 @@ def _corregir(g: GeometriaMuro, d: DisenoMuro | None) -> GeometriaMuro:
     txt = " ".join(d.motivos)
     out = g
     if any(k in txt for k in ("volcamiento", "deslizamiento", "excentricidad", "presión", "equilibrio", "resultante")):
-        if out.tiene_anclaje:
+        if out.tiene_anclaje and any(k in txt for k in ("hacia el relleno", "hacia el talón")):
+            # #765: el tirante sobra (resultante o fuerza neta hacia el relleno): se reduce, sin bajar del mínimo
+            out = replace(out, b_talon=out.b_talon + 0.1,
+                          anc_fuerza_kn_m=max(out.anc_fuerza_kn_m - 20.0, LIMITES["anc_fuerza_kn_m"][0]))
+        elif out.tiene_anclaje:
             out = replace(out, b_talon=out.b_talon + 0.1, anc_fuerza_kn_m=out.anc_fuerza_kn_m + 20.0)
         else:
             out = replace(out, b_talon=out.b_talon + 0.2)

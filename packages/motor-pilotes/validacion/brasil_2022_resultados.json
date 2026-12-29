@@ -1,0 +1,124 @@
+{
+ "principal_granular": {
+  "n": 22,
+  "lambda": 1.718,
+  "ic95": [
+   1.403,
+   2.164
+  ],
+  "cov": 0.648,
+  "error_medio_pct": -34.501,
+  "error_medio_abs_pct": 39.052,
+  "sobrestima_pct": 9.091,
+  "veredicto": "CONSERVADOR: IC95 de λ por encima de 1"
+ },
+ "rango_lambda": [
+  1.154,
+  4.376
+ ],
+ "veredictos_esquinas": {
+  "CONSERVADOR": 15,
+  "NO CONCLUYENTE": 1
+ },
+ "veredicto": "NO CONCLUYENTE: depende de datos que la base no trae",
+ "exploratorio_su_supuesto": {
+  "Su=4·N60": {
+   "n": 146,
+   "lambda": 1.904,
+   "ic95": [
+    1.767,
+    2.062
+   ],
+   "cov": 0.734,
+   "error_medio_pct": -41.584,
+   "error_medio_abs_pct": 45.823,
+   "sobrestima_pct": 7.534
+  },
+  "Su=5·N60": {
+   "n": 146,
+   "lambda": 1.73,
+   "ic95": [
+    1.613,
+    1.865
+   ],
+   "cov": 0.673,
+   "error_medio_pct": -36.447,
+   "error_medio_abs_pct": 41.624,
+   "sobrestima_pct": 8.904
+  },
+  "Su=6·N60": {
+   "n": 146,
+   "lambda": 1.61,
+   "ic95": [
+    1.502,
+    1.729
+   ],
+   "cov": 0.627,
+   "error_medio_pct": -32.214,
+   "error_medio_abs_pct": 38.267,
+   "sobrestima_pct": 10.274
+  }
+ },
+ "por_suelo": {
+  "fuste arena / punta arena": {
+   "n": 13,
+   "lambda": 1.307,
+   "ic95": [
+    1.088,
+    1.636
+   ],
+   "cov": 0.574,
+   "error_medio_pct": -18.516,
+   "error_medio_abs_pct": 26.216,
+   "sobrestima_pct": 15.385
+  },
+  "fuste arena / punta cohesivo": {
+   "n": 3
+  },
+  "fuste arena / punta limo_no_plastico": {
+   "n": 1
+  },
+  "fuste cohesivo / punta arena": {
+   "n": 26,
+   "lambda": 1.249,
+   "ic95": [
+    1.095,
+    1.422
+   ],
+   "cov": 0.326,
+   "error_medio_pct": -15.326,
+   "error_medio_abs_pct": 26.509,
+   "sobrestima_pct": 26.923
+  },
+  "fuste cohesivo / punta cohesivo": {
+   "n": 105,
+   "lambda": 1.914,
+   "ic95": [
+    1.768,
+    2.089
+   ],
+   "cov": 0.679,
+   "error_medio_pct": -43.143,
+   "error_medio_abs_pct": 45.781,
+   "sobrestima_pct": 2.857
+  },
+  "fuste cohesivo / punta limo_no_plastico": {
+   "n": 11,
+   "lambda": 1.263,
+   "ic95": [
+    1.004,
+    1.565
+   ],
+   "cov": 0.384,
+   "error_medio_pct": -14.582,
+   "error_medio_abs_pct": 31.672,
+   "sobrestima_pct": 27.273
+  },
+  "fuste limo_no_plastico / punta cohesivo": {
+   "n": 1
+  },
+  "fuste limo_no_plastico / punta limo_no_plastico": {
+   "n": 8
+  }
+ }
+}

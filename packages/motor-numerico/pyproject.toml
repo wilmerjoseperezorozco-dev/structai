@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motor-numerico"
+version = "0.1.0"
+description = "Siete familias de modelos numéricos (MEF, MVF, MDF, DEM, MEC, sin malla y lattice Boltzmann): tabla comparativa y un caso resuelto por familia con su error medido"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.9.2",
+    "numpy>=1.26",
+    "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.3"]

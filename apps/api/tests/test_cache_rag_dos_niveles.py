@@ -16,7 +16,7 @@ import pytest
 
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "structai"))
 for k, v in {"SUPABASE_URL": "http://localhost:54321", "SUPABASE_SERVICE_KEY": "clave-de-prueba-local",
              "SUPABASE_JWT_SECRET": "secreto-de-prueba-local", "GROQ_API_KEY": "clave-de-prueba-local"}.items():
     os.environ.setdefault(k, v)
@@ -99,7 +99,7 @@ def sb(monkeypatch):
 def test_guardar_y_repetir_no_vuelve_a_supabase(sb):
     rmn._guardar_en_cache("ask", "¿Qué es Aa?", {"respuesta": "aceleración pico efectiva"})
     assert sb.viajes == ["upsert"]
-    r = rmn._buscar_en_cache("ask", "  ¿qué es   AA? ")                     # misma pregunta normalizada
+    r = rmn._buscar_en_cache("ask", "  ¿qué es   Aa? ")                     # misma pregunta: espacios y primera palabra
     assert r == {"respuesta": "aceleración pico efectiva", "desde_cache": True}
     assert sb.viajes == ["upsert"]                                          # acierto de nivel 1: 0 viajes
 
@@ -124,6 +124,35 @@ def test_nunca_sirve_de_memoria_lo_que_ya_expiro(sb):
 def test_rutas_distintas_no_se_mezclan(sb):
     rmn._guardar_en_cache("ask", "p", {"r": "ask"})
     assert rmn._buscar_en_cache("ask_precios", "p") is None
+
+
+# --- #193: una respuesta guardada con otro corpus no se sirve ------------------------------------------------------------
+def _indice_con(hash_datos):
+    return type("Idx", (), {"manifiesto": {"hash_datos": hash_datos} if hash_datos else {}})()
+
+
+def test_cambio_de_corpus_invalida_la_cache(sb, monkeypatch):
+    monkeypatch.setattr(rmn, "_indice_local", lambda: _indice_con("a" * 64))
+    rmn._guardar_en_cache("ask", "viento San Andrés", {"r": "sin región 6"})
+    assert rmn._buscar_en_cache("ask", "viento San Andrés") == {"r": "sin región 6", "desde_cache": True}
+    monkeypatch.setattr(rmn, "_indice_local", lambda: _indice_con("b" * 64))      # se redesplegó con el corpus corregido
+    assert rmn._buscar_en_cache("ask", "viento San Andrés") is None
+    rmn._cache_l1.clear()
+    assert rmn._buscar_en_cache("ask", "viento San Andrés") is None                # tampoco desde Supabase
+
+
+def test_version_manual_invalida_sin_redesplegar(sb, monkeypatch):
+    monkeypatch.setattr(rmn, "_indice_local", lambda: _indice_con("a" * 64))
+    rmn._guardar_en_cache("ask", "Aa de Supía", {"r": 0.15})
+    monkeypatch.setattr(rmn, "RAG_CACHE_VERSION", "2")
+    assert rmn._buscar_en_cache("ask", "Aa de Supía") is None
+
+
+def test_version_sin_indice_local_es_estable(monkeypatch):
+    monkeypatch.setattr(rmn, "_indice_local", lambda: None)
+    assert rmn.version_datos_cache() == rmn.version_datos_cache() == f"k{rmn.VERSION_CLAVE}:m{rmn.RAG_CACHE_VERSION}:rpc"
+    monkeypatch.setattr(rmn, "_indice_local", lambda: _indice_con(None))           # manifiesto anterior a #1061
+    assert rmn.version_datos_cache().endswith(":rpc")
 
 
 # --- Estadísticas de caudal IDEAM en RAM: una carga por instancia, cero viajes por comparación ------------------------------

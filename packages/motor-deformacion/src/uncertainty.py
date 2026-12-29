@@ -23,6 +23,8 @@ independiente, porque físicamente están acopladas a la misma geometría real.
 """
 from __future__ import annotations
 import math
+from collections import Counter
+from typing import Optional
 from dataclasses import dataclass
 
 import numpy as np
@@ -69,7 +71,7 @@ def probabilidad_falla(beta: float) -> float:
     """Pf ≈ Φ(−β), aproximación normal estándar de la probabilidad de falla."""
     if math.isinf(beta):
         return 0.0 if beta > 0 else 1.0
-    return 0.5 * (1.0 - math.erf(beta / math.sqrt(2.0)))
+    return 0.5 * math.erfc(beta / math.sqrt(2.0))      # 1 − erf perdía precisión y daba 0 desde β ≈ 8,3 (#882)
 
 
 @dataclass
@@ -80,6 +82,7 @@ class ResultadoIncertidumbreFlexion:
     probabilidad_falla_esfuerzo: float
     indice_confiabilidad_deflexion: float
     probabilidad_falla_deflexion: float
+    supuesto_dependencia: str = ""
 
 
 @dataclass
@@ -90,6 +93,7 @@ class ContribucionCarga:
     M_det: float          # M_i(x*) — contribución al momento en x*
     carga_mean: float
     cov_carga: float
+    grupo: Optional[str] = None   # #783: mismo grupo → mismo factor normal estándar (ρ = 1)
 
 
 def propagar_flexion(
@@ -108,9 +112,11 @@ def propagar_flexion(
       · M(x) es independiente de E, I (equilibrio/compatibilidad puros)
       · v(x) ∝ carga / (E·I), y es lineal ⇒ superponible carga a carga
     Todas las cargas comparten la MISMA realización de E e I por simulación
-    (son propiedades del elemento, no de la carga); cada carga se muestrea
-    de forma independiente porque sus orígenes de incertidumbre son distintos
-    (carga viva vs. permanente vs. equipo, etc.).
+    (son propiedades del elemento, no de la carga). Las cargas sin `grupo` se
+    muestrean de forma independiente entre sí; las de un mismo `grupo`
+    comparten un factor normal estándar z (correlación perfecta, ρ = 1):
+    q_i = μ_i·(1 + COV_i·z), truncada en 0 (#783). La independencia es un
+    supuesto declarado en `supuesto_dependencia`, no una estimación calibrada.
     """
     rng = _rng()
     factor_dim = muestrear_normal(1.0, cov_dimension, N, rng)  # perturbación dimensional correlacionada
@@ -122,8 +128,14 @@ def propagar_flexion(
 
     v_s = np.zeros(N)
     M_s = np.zeros(N)
+    z_grupo: dict[str, np.ndarray] = {}
     for c in cargas:
-        carga_s = muestrear_normal(c.carga_mean, c.cov_carga, N, rng, piso_relativo=0.0)
+        if c.grupo:
+            if c.grupo not in z_grupo:
+                z_grupo[c.grupo] = rng.standard_normal(N)
+            carga_s = np.maximum(c.carga_mean * (1.0 + c.cov_carga * z_grupo[c.grupo]), 0.0)
+        else:
+            carga_s = muestrear_normal(c.carga_mean, c.cov_carga, N, rng, piso_relativo=0.0)
         razon = carga_s / c.carga_mean if c.carga_mean != 0 else np.ones(N)
         v_s += c.v_det * razon
         M_s += c.M_det * razon
@@ -142,7 +154,19 @@ def propagar_flexion(
         probabilidad_falla_esfuerzo=probabilidad_falla(indice_confiabilidad(margen_esfuerzo)),
         indice_confiabilidad_deflexion=indice_confiabilidad(margen_deflexion),
         probabilidad_falla_deflexion=probabilidad_falla(indice_confiabilidad(margen_deflexion)),
+        supuesto_dependencia=describir_dependencia(cargas),
     )
+
+
+def describir_dependencia(cargas: list[ContribucionCarga]) -> str:
+    """Texto del supuesto de dependencia entre cargas (#783)."""
+    grupos = Counter(c.grupo for c in cargas if c.grupo)
+    if not grupos:
+        return ("Cargas mutuamente independientes (supuesto, no dato): β y Pf son un escenario bajo independencia. "
+                "Si varias cargas vienen de la misma fuente, declárelas con el mismo grupo_correlacion.")
+    detalle = ", ".join(f"«{g}» ({n} cargas)" for g, n in sorted(grupos.items()))
+    return (f"Correlación perfecta (ρ = 1) dentro de cada grupo: {detalle}; el resto, independientes. "
+            "No se modela correlación parcial.")
 
 
 @dataclass
@@ -156,31 +180,38 @@ def propagar_pandeo(
     Pcr_det: float, esbeltez: float, regimen: str,
     E_mean: float, cov_E: float, fy_mean: float, cov_fy: float,
     A_mean: float, cov_dimension: float,
-    carga_aplicada_mean: float, cov_carga: float,
+    cargas: list[tuple[float, float, Optional[str]]],
     N: int = N_SIMULATIONS,
 ) -> ResultadoIncertidumbrePandeo:
     """
     Propaga incertidumbre a la carga crítica de pandeo.
-    Régimen Euler:   Pcr ∝ E · I ∝ E · dimensión³  (independiente de fy)
-    Régimen Johnson: Pcr = σcr·A y σcr depende de fy y E — se recalcula
-                     el esfuerzo crítico por muestra para no perder la
-                     no linealidad de la parábola de Johnson.
+    El régimen se decide en CADA muestra (#684) con λ_i = λ/d_i frente a λc_i = √(2π²E_i/fy_i): Euler σcr = π²E/λ² o
+    parábola de Johnson. Con el régimen nominal para todas, cerca de la transición una muestra podía quedar por encima
+    de su curva real. `regimen` es el nominal, solo se valida.
+    `cov_dimension` es el del canto con el ancho fijo (A ∝ d, r ∝ d, I ∝ d³), la misma hipótesis de la flexión (S ∝ d²).
+    `cargas`: (axial en N, COV, grupo) de TODAS las acciones simultáneas (#1622); las de un mismo grupo comparten el factor.
     """
     rng = _rng()
     factor_dim = muestrear_normal(1.0, cov_dimension, N, rng)
     E_s = muestrear_normal(E_mean, cov_E, N, rng)
     fy_s = muestrear_normal(fy_mean, cov_fy, N, rng)
-    carga_s = muestrear_normal(carga_aplicada_mean, cov_carga, N, rng)
+    carga_s = np.zeros(N)
+    z_grupo: dict[str, np.ndarray] = {}
+    for media, cov, grupo in cargas:
+        if grupo:
+            if grupo not in z_grupo:
+                z_grupo[grupo] = rng.standard_normal(N)
+            carga_s += media * np.maximum(1.0 + cov * z_grupo[grupo], PISO_RELATIVO)
+        else:
+            carga_s += media * muestrear_normal(1.0, cov, N, rng)
     A_s = A_mean * factor_dim
 
-    if regimen == "euler":
-        I_rel = factor_dim ** 3
-        Pcr_s = Pcr_det * (E_s / E_mean) * I_rel
-    else:  # johnson — no linealidad respecto a fy y esbeltez, se recalcula
-        lam_s = esbeltez / factor_dim  # r ∝ dimensión ⇒ λ=KL/r se reduce si la dimensión crece
-        sigma_cr_s = fy_s * (1 - (fy_s * lam_s ** 2) / (4 * math.pi ** 2 * E_s))
-        sigma_cr_s = np.maximum(sigma_cr_s, 0.0)
-        Pcr_s = sigma_cr_s * A_s
+    if regimen not in ("euler", "johnson"):
+        raise ValueError(f"régimen de pandeo {regimen!r} no reconocido")
+    lam_s = esbeltez / factor_dim            # r ∝ dimensión ⇒ λ = KL/r se reduce si la dimensión crece
+    euler = math.pi ** 2 * E_s / lam_s ** 2
+    johnson = fy_s * (1 - (fy_s * lam_s ** 2) / (4 * math.pi ** 2 * E_s))
+    Pcr_s = np.where(lam_s > np.sqrt(2 * math.pi ** 2 * E_s / fy_s), euler, johnson) * A_s
 
     margen = Pcr_s - carga_s
     beta = indice_confiabilidad(margen)

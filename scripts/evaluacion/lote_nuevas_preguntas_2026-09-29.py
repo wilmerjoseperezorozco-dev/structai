@@ -37,7 +37,7 @@ os.environ["RAG_CACHE_DISABLED"] = "true"
 from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / "apps" / "api" / ".env")
-sys.path.insert(0, str(PROJECT_ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(PROJECT_ROOT / "packages" / "structai"))
 import rag_multi_norma as rm
 
 OUT_DIR = PROJECT_ROOT / "scripts" / "evaluacion" / "qlora_export"

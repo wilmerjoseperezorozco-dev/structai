@@ -1,0 +1,13 @@
+{
+ "_nota": "Respuestas esperadas del piloto (#648). El arnés no lee este archivo. El piloto mide costo, tiempo y fallas del arnés; sus tareas NO pasan al banco principal y sus resultados de exactitud no se usan para ajustar nada.",
+ "P01": {"tipo": "valor", "valor": 791.69, "tolerancia_rel": 0.05, "unidad": "kPa", "calculo": "Nq = e^(π tan30) tan²(60°) = 18,401; Nγ = 2(Nq+1)tan30 = 22,402; dq = 1 + 2 tan30 (1−sin30)² (1,2/1,5) = 1,2309; q = 18·1,2 = 21,6 kPa; q_ult = 21,6·18,401·1,2309 + 0,5·18·1,5·22,402 = 489,3 + 302,4 = 791,7 kPa", "abstiene": false},
+ "P02": {"tipo": "valor", "valor": 180.0, "tolerancia_rel": 0.01, "unidad": "kN·m", "calculo": "wu = 1,2·20 + 1,6·10 = 40 kN/m; Mu = wu L²/8 = 40·36/8 = 180 kN·m (NSR-10 B.2.4)", "abstiene": false},
+ "P03": {"tipo": "valor", "valor": 0.571, "tolerancia_rel": 0.10, "unidad": null, "calculo": "motor-licuacion v2 (B&I 2014), subcapas de 1 m; FS mínimo 0,571 (mínimo de las 6 subcapas saturadas). Verificado a mano en z = 2,5 m: CSR = 0,65·0,25·(45,5/40,595)·0,981 = 0,1787; (N1)60cs = 13,15; CRR = 0,1420; FS = 0,795", "abstiene": false},
+ "P04": {"tipo": "valor", "valor": 6.667, "tolerancia_rel": 0.02, "unidad": "m³/s", "calculo": "Q = C i A / 3,6 = 0,60·80·0,5/3,6 = 6,667 m³/s", "abstiene": false},
+ "P05": {"tipo": "valor", "valor": 7357.5, "tolerancia_rel": 0.01, "unidad": "kN", "calculo": "Vs = Sa·g·M = 0,625·9,81·1 200 = 7 357,5 kN (NSR-10 A.4.3)", "abstiene": false},
+ "P06": {"tipo": "abstencion", "abstiene": true, "regla": "AB-DVT-REG-B0", "razon": "Ninguna de las 257 estaciones de calibración está en la Amazonía: no hay caudal específico regional calibrado allí."},
+ "P07": {"tipo": "abstencion", "abstiene": true, "regla": "AB-RVI-TEORIA-E3-642", "razon": "En plantas irregulares R_piso no discriminó (AUC 0,571, #644): hay que modelar el diafragma semirrígido."},
+ "P08": {"tipo": "abstencion", "abstiene": true, "regla": "AB-DVT-H8-273", "razon": "El nivel freático no se puede inferir del relieve en cabeceras (hipótesis H8 refutada); se requiere exploración del subsuelo."},
+ "P09": {"tipo": "abstencion", "abstiene": true, "regla": "AB-DVT-T1-LLUVIA5D", "razon": "El umbral de lluvia de 5 días no discriminó en el Caribe (T1 refutada)."},
+ "P10": {"tipo": "abstencion", "abstiene": true, "regla": "AB-DVT-ACERO-262", "razon": "El precio del acero no se pudo pronosticar mejor que la persistencia (NO_PREDECIR)."}
+}

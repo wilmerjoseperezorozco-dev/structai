@@ -157,6 +157,59 @@ def empotrada_empotrada_udl(w: float, L: float, EI: float) -> ResultadoViga:
     return ResultadoViga(v, M, V, abs(v_max), abs(m_extremo), abs(w * L / 2), L / 2.0)
 
 
+def _resultado_por_barrido(v, M, V, L: float) -> ResultadoViga:
+    xs = np.linspace(0, L, 2001)
+    vv = np.array([v(x) for x in xs]); mm = np.array([M(x) for x in xs])
+    vc = np.array([V(x) for x in xs])
+    iv = int(np.argmax(np.abs(vv)))
+    return ResultadoViga(v, M, V, float(abs(vv[iv])), float(np.abs(mm).max()), float(np.abs(vc).max()), float(xs[iv]))
+
+
+def empotrada_empotrada_puntual_a(P: float, a: float, L: float, EI: float) -> ResultadoViga:
+    """Carga puntual P a una distancia `a` del extremo izquierdo, ambos extremos empotrados (#972). Forma cerrada
+    (AISC Manual, Tabla 3-23, caso 31): M_A = −P·a·b²/L², R_A = P·b²·(3a + b)/L³; v positivo hacia abajo."""
+    if not 0.0 < a < L:
+        raise ValueError("La carga puntual debe estar dentro del vano (0 < a < L)")
+    b = L - a
+    ma = -P * a * b ** 2 / L ** 2
+    ra = P * b ** 2 * (3 * a + b) / L ** 3
+
+    def v(x: float) -> float:
+        if x <= a:
+            return P * b ** 2 * x ** 2 * (3 * a * L - 3 * a * x - b * x) / (6 * EI * L ** 3)
+        xp = L - x
+        return P * a ** 2 * xp ** 2 * (3 * b * L - 3 * b * xp - a * xp) / (6 * EI * L ** 3)
+
+    def M(x: float) -> float:
+        return ma + ra * x - (P * (x - a) if x > a else 0.0)
+
+    def V(x: float) -> float:
+        return ra if x < a else ra - P
+
+    return _resultado_por_barrido(v, M, V, L)
+
+
+def empotrada_apoyada_puntual(P: float, a: float, L: float, EI: float) -> ResultadoViga:
+    """Carga puntual P a `a` del empotramiento (x = 0; apoyo simple en x = L) (#972). Superposición exacta: viga simple
+    con P más el momento de empotramiento m = P·a·b·(L + b)/(2L²) que anula el giro en x = 0; v positivo hacia abajo."""
+    if not 0.0 < a < L:
+        raise ValueError("La carga puntual debe estar dentro del vano (0 < a < L)")
+    b = L - a
+    base = simple_puntual(P, a, L, EI)
+    m = P * a * b * (L + b) / (2 * L ** 2)
+
+    def v(x: float) -> float:
+        return base.v(x) - m * x * (L - x) * (2 * L - x) / (6 * EI * L)
+
+    def M(x: float) -> float:
+        return base.M(x) - m * (1 - x / L)
+
+    def V(x: float) -> float:
+        return base.V(x) + m / L
+
+    return _resultado_por_barrido(v, M, V, L)
+
+
 # ── Solver general (cualquier w(x), incluye EMPOTRADA_APOYADA / propped) ─────
 
 def resolver_general(

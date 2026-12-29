@@ -30,7 +30,7 @@ from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(PROJECT_ROOT / "apps" / "api" / ".env")
-sys.path.insert(0, str(PROJECT_ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(PROJECT_ROOT / "packages" / "structai"))
 import divipola  # noqa: E402
 
 SISBEN_VIVIENDA_URL = "https://www.datos.gov.co/resource/np8m-kdhq.json"

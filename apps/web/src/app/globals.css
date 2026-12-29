@@ -27,7 +27,7 @@
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #334155 transparent;
+    scrollbar-color: #C4CBD4 transparent;
   }
 }
 
@@ -111,4 +111,18 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* En pantallas táctiles: iOS amplía la página sola al tocar un campo con letra menor de 16 px, y el doble toque retrasa los
+   botones. Va con !important porque las clases de tamaño de cada campo ganarían. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+a, button, label, select {
+  touch-action: manipulation;
 }

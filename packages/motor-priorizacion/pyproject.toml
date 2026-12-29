@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motor-priorizacion"
+version = "0.1.0"
+description = "Priorización del mejoramiento de vivienda con presupuesto limitado: mochila entera con opciones excluyentes y equidad por zona (#378)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.9.2",
+    "numpy>=1.26",
+    "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.3"]

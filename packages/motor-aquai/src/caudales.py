@@ -27,14 +27,29 @@ _SEG_POR_DIA = 86_400
 
 def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
     # 1. Dotación neta (tope legal por altura, Art. 43 Tabla 1, o valor manual)
+    advertencias: list[str] = []
     if req.dotacion_manual is not None:
         dot_neta = req.dotacion_manual
+        origen = "dato_del_usuario"
         norma_ref = (
             "Res. 0330-2017 Art. 43 — Dotación ingresada manualmente por el "
             "usuario (debe sustentarse en datos históricos reales de consumo)"
         )
+        tope = dotacion_neta_maxima(req.altura_msnm)
+        if dot_neta > tope:
+            advertencias.append(
+                f"La dotación neta ingresada ({dot_neta:.0f} L/hab·día) supera el máximo del Art. 43, Tabla 1, para "
+                f"{req.altura_msnm:.0f} m s.n.m. ({tope:.0f} L/hab·día).")
     else:
         dot_neta = dotacion_neta_maxima(req.altura_msnm)
+        origen = "tope_normativo"
+        # Decisión de diseño (#435, 2026-12-09): sin consumo histórico se usa el tope, pero se dice explícitamente.
+        advertencias.append(
+            f"Se usó el TOPE de la Tabla 1 del Art. 43 ({dot_neta:.0f} L/hab·día) porque no se ingresó una dotación. "
+            "El Art. 43 de la Res. 0330 de 2017 pide determinar la dotación neta con consumos históricos consistentes "
+            "del prestador o del SUI: el tope es el máximo permitido, no el valor de diseño. Con el tope, los caudales "
+            "(Qp, Qmd, Qmh) y lo que se dimensiona con ellos quedan en el límite superior. Ingrese la dotación histórica "
+            "en `dotacion_manual` si la tiene.")
         norma_ref = (
             f"Res. 0330-2017 Art. 43, Tabla 1 — Altura {req.altura_msnm:.0f} "
             f"m s.n.m.: dotación neta máxima {dot_neta:.0f} L/hab/día "
@@ -50,7 +65,20 @@ def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
     Qp = (dot_bruta * req.poblacion_diseno) / _SEG_POR_DIA
 
     # 4. Factores de mayoración K1/K2 y caudales máximos (Art. 47, Parágrafo 2)
-    fmd, fmh = factores_consumo_maximos(req.poblacion_diseno)
+    tope_k1, tope_k2 = factores_consumo_maximos(req.poblacion_diseno)
+    if req.factor_k1 is None:
+        fmd, fmh, origen_k = tope_k1, tope_k2, "tope_normativo"
+        advertencias.append(
+            f"ESCENARIO PRELIMINAR: se usaron los TOPES K1 = {tope_k1:g} y K2 = {tope_k2:g} porque no se declararon factores. "
+            "El Art. 47 (parágrafo 2) de la Res. 0330 de 2017 pide calcularlos con registros de macromedición o, si no "
+            "existen, justificar el valor. Declárelos en `factor_k1` y `factor_k2` con su respaldo.")
+    else:
+        fmd, fmh, origen_k = req.factor_k1, req.factor_k2, req.origen_factores
+        for nombre, v, tope in (("K1", fmd, tope_k1), ("K2", fmh, tope_k2)):
+            if v > tope:
+                advertencias.append(
+                    f"{nombre} = {v:g} supera el máximo de {tope:g} del Art. 47 (parágrafo 2) para {req.poblacion_diseno} "
+                    "habitantes: revise la macromedición o el valor adoptado.")
     Qmd = Qp * fmd
     Qmh = Qmd * fmh
 
@@ -66,5 +94,9 @@ def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
         Qci_ls=Qci,
         fmd=fmd,
         fmh=fmh,
+        origen_factores=origen_k,
+        respaldo_factores=req.respaldo_factores,
         norma_ref=norma_ref,
+        origen_dotacion=origen,
+        advertencias=advertencias,
     )

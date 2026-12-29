@@ -80,6 +80,7 @@ def test_portico_pareto_calidad_invalida_y_sin_solucion_son_422(cliente):
 
 # --- Flujo atómico (#221, fase 2): la caché no cambia ni un byte de la respuesta ---------------------------------------------
 
+@pytest.mark.cuenta_llamadas
 def test_acierto_de_cache_devuelve_exactamente_la_misma_respuesta(cliente):
     import routers.orquestador_api as api
     from orquestador.contrato_api import disenar_integral_contrato, SolicitudDisenoIntegral

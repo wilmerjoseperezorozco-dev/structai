@@ -133,7 +133,7 @@ VELOCIDAD_MAX_MS = 5.00   # m/s — evitar erosión (PVC/HDPE), golpe de ariete
 
 # ─── Curvas IDF regionales Colombia ──────────────────────────────────────────
 # Fórmula: I = a / (t^n + b)   donde t = tiempo de concentración en minutos, I en mm/h
-# Coeficientes calibrados por región del IDEAM / estudios UNGRD
+# Coeficientes ILUSTRATIVOS, sin cita verificable a un estudio IDEAM/UNGRD (#1198)
 # Estructura: {region: {TR_años: {"a": float, "b": float, "n": float}}}
 CURVAS_IDF: Dict[str, Dict[int, Dict[str, float]]] = {
     "caribe": {
@@ -211,7 +211,7 @@ _ADVERTENCIA_IDF_NO_VERIFICADA = (
 )
 
 NOTAS_REGIONALES: Dict[str, str] = {
-    "caribe":       "Régimen bimodal (abr–jun / sep–nov). Zona seca en Guajira (TR corregido +15%)." + _ADVERTENCIA_IDF_NO_VERIFICADA,
+    "caribe":       "Régimen bimodal (abr–jun / sep–nov). Zona seca en La Guajira." + _ADVERTENCIA_IDF_NO_VERIFICADA,
     "andina_norte": "Cuencas Magdalena medio y bajo Cauca. Lluvias orográficas intensas." + _ADVERTENCIA_IDF_NO_VERIFICADA,
     "andina_sur":   "Macizo colombiano, alto Cauca y Patía. Alta variabilidad altitudinal." + _ADVERTENCIA_IDF_NO_VERIFICADA,
     "pacifico":     "Mayor precipitación media del mundo (Chocó)." + _ADVERTENCIA_IDF_NO_VERIFICADA,

@@ -1,6 +1,6 @@
 # Convenciones de este repositorio
 
-Documento vivo — refleja cómo se trabaja realmente en `construdata`/StructAI, no un ideal aspiracional. Si algo aquí deja de ser cierto, se corrige aquí primero.
+Documento vivo — refleja cómo se trabaja realmente en StructAI, no un ideal aspiracional. Si algo aquí deja de ser cierto, se corrige aquí primero.
 
 ## Commits
 
@@ -60,7 +60,7 @@ pytest tests/ --cov=src --cov-report=term-missing -v
 
 `motor-vulnerabilidad-vivienda` (2026-09-16, Fase 1 del issue #51) — motor nuevo, 99% de cobertura desde el primer commit. Encapsula el checklist ponderado real de 15 criterios de la AIS (Manual de Construcción, Evaluación y Rehabilitación Sismo Resistente de Viviendas de Mampostería, 2004, Capítulo II) — NO una adaptación de FEMA P-154 (ver la investigación de Fase 0 en el issue). Hallazgo real al escribir el test que reproduce el ejemplo resuelto del propio manual (pág. 2-23): el código inicial ponderaba el promedio CONTINUO de cada aspecto (ej. 2.67 para "estructurales") en vez de redondearlo primero al nivel entero más cercano (3) como hace el manual — daba 2.07 en vez de 2.1. El test contra el ejemplo real lo detectó antes de llegar a producción; corregido en `_redondear_a_nivel()`.
 
-`motor-estructural` (InfraCortex) pasó de 0% a 86% real (2026-07-21) — el motor más reciente, BIM (IFC) → topología del nudo → PINN → chequeo NSR-10 Títulos A/B/C. `tests/test_motor_estructural.py`, 7 tests, valores verificados contra una corrida end-to-end real vía `TestClient` de `/estructural/analizar-nudo` e `/estructural/inspeccion-estribos` antes de escribir las aserciones (no números supuestos). Un bug real encontrado y corregido antes de escribir los tests: `infracortex_core.py::extraer_topologia_nudo` calculaba la matriz de la columna pero nunca la asignaba (llamada sin guardar el resultado) — la función que por nombre extrae la topología del NUDO (viga + columna) en realidad descartaba la columna por completo, retornando solo 2 valores en vez de 3. Sin impacto en el veredicto NSR-10 actual (`chequeo_nsr10_nudo` solo usa propiedades escalares de la sección, no las matrices de rotación), pero sí en el campo `matriz_T12_columna_shape` de la respuesta y en cualquier feature futura que dependa de la rotación real de la columna. Sin cubrir deliberadamente: `MultidisciplinaryPINN` (entrenamiento, no ejercitado en estos tests) y `generar_imagen_anotada` (dibujo/side-effect, sin valor de regresión).
+`motor-estructural` (InfraCortex) pasó de 0% a 86% real (2026-07-21) — el motor más reciente, BIM (IFC) → topología del nudo → chequeo determinista de cargas NSR-10 Títulos A/B/C. `tests/test_motor_estructural.py`, 7 tests, valores verificados contra una corrida end-to-end real vía `TestClient` de `/estructural/analizar-nudo` e `/estructural/inspeccion-estribos` antes de escribir las aserciones (no números supuestos). Un bug real encontrado y corregido antes de escribir los tests: `infracortex_core.py::extraer_topologia_nudo` calculaba la matriz de la columna pero nunca la asignaba (llamada sin guardar el resultado) — la función que por nombre extrae la topología del NUDO (viga + columna) en realidad descartaba la columna por completo, retornando solo 2 valores en vez de 3. Sin impacto en el veredicto NSR-10 actual (`chequeo_nsr10_nudo` solo usa propiedades escalares de la sección, no las matrices de rotación), pero sí en el campo `matriz_T12_columna_shape` de la respuesta y en cualquier feature futura que dependa de la rotación real de la columna. La PINN del prototipo quedó fuera de estas pruebas de julio; fue eliminada en agosto al confirmar que no se ejecutaba. También quedó fuera `generar_imagen_anotada` (dibujo/side-effect, sin valor de regresión).
 
 **Actualización 2026-08-26**: `MultidisciplinaryPINN` se eliminó por completo (auditoría de higiene de ingeniería). No era solo "sin cubrir por estos tests" — se instanciaba en cada análisis real pero `.forward()`/`.loss_function()` nunca se llamaban desde ningún camino de código; el veredicto siempre salió 100% de `load_engine.py` (fórmulas clásicas, sin red neuronal). Los 7 tests de arriba siguen pasando sin cambios (nunca la importaban). Pipeline real hoy: BIM (IFC) → topología del nudo → chequeo NSR-10 A/B/C, sin PINN.
 
@@ -89,4 +89,25 @@ Para un cambio grande/riesgoso en el frontend:
 2. Abrir un PR hacia `master` — el preview aparece solo, sin config adicional.
 3. Revisar el preview, y recién ahí mergear.
 
-`apps/api` en Google Cloud Run (cutover real desde DigitalOcean el 2026-09-01) no tiene este flujo todavía — el deploy es manual (`gcloud run deploy`), sin trigger de CI/CD ni de staging. Un ambiente de staging real de backend requeriría un segundo servicio de Cloud Run (costo mensual real, aunque bajo) y, para no arriesgar datos de producción, un segundo proyecto de Supabase — evaluado, no implementado por costo/complejidad frente al beneficio en esta etapa del piloto.
+`apps/api` en AWS Lambda (desde el 2026-12-09; antes Cloud Run y DigitalOcean) no tiene previews ni staging. Se despliega a mano desde GitHub: **Actions → Desplegar → Run workflow** sobre `master`. El workflow (`.github/workflows/desplegar.yml`) exige el CI de ese commit en verde y la aprobación del responsable, y entra a AWS por OIDC, sin claves guardadas. Un push a `master` no despliega la API; la web sí se publica sola en Vercel. El procedimiento completo, la reversión y el respaldo desde la PC están en `infra/aws/README.md`, que es la única guía: aquí no se repiten los pasos. Un ambiente de staging real de backend requeriría una segunda función de Lambda y, para no arriesgar datos de producción, un segundo proyecto de Supabase — evaluado, no implementado por costo/complejidad frente al beneficio en esta etapa del piloto.
+
+## Secretos
+
+El CI corre `gitleaks` en cada PR y en cada push a `master` (`.github/workflows/secretos.yml`, reglas en `.gitleaks.toml`). Si marca una línea:
+
+1. **Rota la clave** en su servicio (Groq, Supabase, Google Cloud, etc.). Borrarla en otro commit no basta: sigue en el historial.
+2. Si es un falso positivo (un ejemplo o un valor ficticio), agrégalo a `.gitleaks.toml` con un comentario que explique por qué.
+
+El historial completo se revisa a mano desde Actions → Secretos → *Run workflow* con "historial" activado. Las reglas para agentes de código están en [`AGENTS.md`](AGENTS.md).
+
+## Contrato de la API
+
+`docs/api/openapi.json` y `docs/api/ENDPOINTS.md` se **generan** desde el código con `python scripts/inventario/contrato_api.py` (#356); no se editan a mano. Si cambias un router, el job de la API en el CI falla hasta que el contrato se regenere. Como el resultado depende de las versiones exactas de FastAPI y Pydantic, el CI deja el contrato regenerado como artefacto `contrato-api` en la corrida fallida: descárgalo, revisa el diff y commitéalo. Todo endpoint nuevo lleva `response_model`: el número de endpoints sin esquema de salida solo puede bajar.
+
+## Catálogo y README de cada motor
+
+La ficha de cada motor (el bloque entre las marcas `ficha-catalogo` de `packages/<motor>/README.md`) se **genera** con `python scripts/inventario/catalogo_motores.py` (#357). A mano solo se edita `docs/motores.json`: qué calcula, normas, rutas y límites conocidos, cada límite con su issue o archivo de origen. Endpoints, pruebas, contrato, CI y despliegue los calcula el script desde el código. Un motor nuevo en `packages/` sin entrada en el catálogo hace fallar el CI. Lo que escribas fuera de las marcas del README se conserva.
+
+## Protocolo de calidad
+
+Las reglas R1–R11 y los pasos por tipo de cambio (motor, tabla normativa, endpoint, página web, variable de entorno, dependencia, merge) están en [`docs/PROTOCOLO_CALIDAD.md`](docs/PROTOCOLO_CALIDAD.md). Cuatro chequeos las hacen cumplir en el CI: `apps/api/tests/test_robustez_entradas.py` (ningún 500, cuelgue ni centinela con entradas degeneradas en todos los endpoints de cálculo, y el trinquete de campos sin frontera), `scripts/inventario/variables_entorno.py --verificar`, `scripts/inventario/seo_web.py --verificar` y los `--verificar` de los archivos generados.

@@ -10,7 +10,7 @@ Objetivos, todos a minimizar:
   costo_directo_cop      APU Barranquilla (el mismo costo de `diseno_integral`)
   masa_acero_kg          barras longitudinales + estribos (hipótesis de cuantificación de motor_concreto.cantidades_costo)
   volumen_concreto_m3    vigas con luz libre + columnas con altura de entrepiso (sin doble conteo en el nudo)
-  co2e_kg                A1–A3: volumen × kgCO₂e/m³ de la mezcla + acero × 1,322 kgCO₂e/kg (economia_concreto)
+  co2e_kg                A1–A3: volumen × kgCO₂e/m³ de la mezcla + acero × factor del registro (economia_concreto)
   deriva_relativa        Δ/hp máxima con el factor de fisuración declarado del proyecto
   razon_dc_max           máximo demanda/capacidad de resistencia (flexión y cortante de viga, flexo-compresión y cortante de columna)
 
@@ -53,7 +53,7 @@ SUPUESTOS = _di.SUPUESTOS + (
     "otro refuerzo de la misma sección podría bajar CO₂e o D/C y no se explora.",
     "Cantidades con las hipótesis de motor_concreto.cantidades_costo (sin traslapos ni figurado): subestiman el acero real 5–15 %; "
     "sirven para comparar alternativas, no para presupuestar.",
-    "CO₂e solo A1–A3 (producto), factores de data/factores_emision/factores_emision_2026-11.json; sin transporte ni obra (A4–A5).",
+    "CO₂e solo A1–A3 (producto), factores del registro data/factores_emision (edición y nivel en `factores_co2`); sin transporte ni obra (A4–A5).",
 )
 
 
@@ -93,18 +93,22 @@ class InformePareto:
 # ---------------------------------------------------------------- Fase 1: cantidades, CO₂e y D/C de un candidato
 
 def cantidades_portico(p: _dp.ProyectoPortico, o) -> "_cc.Cantidades":
-    """Cantidades de todo el pórtico: una viga por vano y nivel (luz libre L − c) y nx columnas por entrepiso (altura hp)."""
+    """Cantidades de todo el pórtico: una viga por vano y nivel (luz libre L − c) y nx columnas por entrepiso (altura hp),
+    con los estribos del nudo DES de la cabeza de cada columna (C.21.7.3, #418)."""
     dv, dc = o.viga, o.columna
     total = _cc.Cantidades(0.0, 0.0, 0.0)
     for L in p.luces_m:
         ln_mm = L * 1000.0 - o.c
         n_est = max(2, _di._dv.contar_estribos(ln_mm, dv.h, dv.s_conf, dv.s_centro, dv.nivel != "DMI"))   # = _costo_nivel
-        q = _cc.cantidades_viga(dataclasses.replace(dv, n_estribos=n_est), ln_mm / 1000.0, p.recubrimiento_mm)
+        n_gan = dv.ganchos_por_estribo * _di._dv.contar_estribos_confinamiento(ln_mm, dv.h, dv.s_conf)   # #476
+        q = _cc.cantidades_viga(dataclasses.replace(dv, n_estribos=n_est, n_ganchos=n_gan), ln_mm / 1000.0, p.recubrimiento_mm)
         for _ in p.alturas_piso_m:
             total = total + q
     nx = len(p.luces_m) + 1
+    kg_nudo = getattr(o, "juegos_nudo", 0) * _cc.acero_juego_columna_kg(dc, p.recubrimiento_mm)   # C.21.7.3 (#418)
     for hp in p.alturas_piso_m:
         q = _cc.cantidades_columna(dc, hp, p.recubrimiento_mm)
+        q = _cc.Cantidades(q.volumen_m3, q.acero_kg + kg_nudo, q.encofrado_m2)
         for _ in range(nx):
             total = total + q
     return total
@@ -160,6 +164,18 @@ def puntos_nombrados(frontera: list[CandidatoPareto], objetivos=OBJETIVOS) -> di
     }
 
 
+def sensibilidad_min_co2e(factibles: list[CandidatoPareto]) -> dict:
+    """¿Cambia el diseño de menor CO₂e con el otro factor de cemento del registro? (#1381). Compara sobre todos los factibles."""
+    fe, por_factor = _cc.Economia().fe_cemento, {}
+    for c in factibles:
+        for k, v in _cc.sensibilidad_cemento(c.co2e_kg, c.volumen_concreto_m3, c.fc_mpa, fe).items():
+            por_factor.setdefault(k, []).append((v, c.costo_directo_cop, c))
+    elegido = {k: min(xs, key=lambda x: x[:2]) for k, xs in por_factor.items()}
+    puntos = {k: {"co2e_kg": v, "fc_mpa": c.fc_mpa, "c_mm": c.c_mm, "b_mm": c.b_mm, "h_mm": c.h_mm} for k, (v, _cop, c) in elegido.items()}
+    return {"min_co2e_por_factor_cemento": puntos,
+            "mismo_diseno": len({tuple(x[k] for k in ("fc_mpa", "c_mm", "b_mm", "h_mm")) for x in puntos.values()}) == 1}
+
+
 def optimizar_portico(p: _dp.ProyectoPortico, calidades: tuple[str, ...] = ("3000", "4000"), *, columnas_mm=_di.COLUMNAS_MM,
                       grilla: Optional[tuple] = None, verificar_escalar: bool = True) -> InformePareto:
     """Frontera de Pareto exacta de (costo, acero, concreto, CO₂e, deriva, D/C) sobre (c, b, h, f'c). Exige perfil_suelo o fuerzas."""
@@ -195,5 +211,6 @@ def optimizar_portico(p: _dp.ProyectoPortico, calidades: tuple[str, ...] = ("300
         po = dataclasses.replace(p, calidad_concreto=c.calidad_concreto, columna_mm=(c.c_mm, c.c_mm))
         paridad[nombre], _basal = _di._verificar_optimo(po, ctx, c.base, verificar_escalar)
     diag = {"evaluadas": evaluadas, "factibles": len(factibles), "en_frontera": len(frontera), "factibles_por_calidad": por_calidad,
+            "factores_co2": _cc.Economia().procedencia_co2(), "sensibilidad_co2e": sensibilidad_min_co2e(factibles),
             "objetivos": list(objetivos), "version_protocolo": VERSION_PROTOCOLO, "t_total_s": round(time.perf_counter() - t0, 3)}
     return InformePareto(capacidad, tuple(factibles), tuple(frontera), puntos, evaluadas, paridad, diag)

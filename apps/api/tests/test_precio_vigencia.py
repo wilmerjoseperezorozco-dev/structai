@@ -12,7 +12,7 @@ from pathlib import Path
 
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-PACKAGES_DIR = API_DIR.parents[1] / "packages" / "construdata"
+PACKAGES_DIR = API_DIR.parents[1] / "packages" / "structai"
 sys.path.insert(0, str(PACKAGES_DIR))
 
 import pytest
@@ -38,7 +38,20 @@ def test_otros_insumos_y_otras_unidades_no_se_tocan() -> None:
     assert pv.advertencia_plausibilidad("A.C.P.M.", "m3", 100.0) is None
 
 
-@pytest.mark.parametrize("tipo", ["catalogo_construdata", "contrato_real_triple_a_acometidas", None, ""])
+@pytest.mark.parametrize("tipo, anio", [("catalogo_structai", 2018), ("referencia_nacional", 2018),
+                                        ("contrato_real_triple_a_acometidas", 2017)])
+def test_un_precio_viejo_dice_su_anio_y_que_es_historico(tipo, anio) -> None:
+    """#528: 7.214 insumos de 2018 salían en el chat con «la fecha real NO esta registrada»."""
+    txt = pv.etiqueta_fecha(tipo, "2026-08-08")
+    assert f"precio de {anio}" in txt and "histórico" in txt and "2026" not in txt
+    assert pv.etiqueta_fecha(tipo, None) == txt
+
+
+def test_un_precio_reciente_dice_su_anio_sin_alarma() -> None:
+    assert pv.etiqueta_fecha("contrato_real_mano_obra_atlantico", "2026-08-08") == "precio de 2026"
+
+
+@pytest.mark.parametrize("tipo", ["contrato_real_infraestructura_aa", None, ""])
 def test_fecha_de_archivos_cargados_es_fecha_de_carga(tipo) -> None:
     txt = pv.etiqueta_fecha(tipo, "2026-08-08")
     assert "cargado en StructAI" in txt and "NO esta registrada" in txt
@@ -57,6 +70,7 @@ def test_precio_cero_no_es_precio() -> None:
     assert pv.precio_utilizable(None, 120000.0)   # solo mano de obra si es un dato
 
 
+@pytest.mark.servicio
 def test_contexto_real_acpm_barranquilla_advierte_y_sin_filas_en_cero() -> None:
     import rag_multi_norma as rm
 
@@ -68,4 +82,4 @@ def test_contexto_real_acpm_barranquilla_advierte_y_sin_filas_en_cero() -> None:
         if r.precio < pv.PISO_COMBUSTIBLE_COP_GL:
             ctx = rm._format_precio_context(r)
             assert "ADVERTENCIA" in ctx
-            assert "cargado en StructAI" in ctx
+            assert "precio de 2018, histórico" in ctx or "cargado en StructAI" in ctx

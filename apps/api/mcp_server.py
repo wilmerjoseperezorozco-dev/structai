@@ -1,7 +1,7 @@
 """
 Servidor MCP de StructAI -- issue #78.
 
-Expone `/consultar` (normativa NSR-10/NTC/RAS 2000 + precios APU con
+Expone `/consultar` (normativa NSR-10/NTC/Res. 0330 de 2017 + precios APU con
 trazabilidad, ver rag_multi_norma.ask_delegado()) como herramienta MCP
 para clientes de IA (Claude Desktop, Claude Code, cualquier cliente que
 hable el protocolo). Reusa el 100% del backend real -- mismo RAG, mismo
@@ -48,7 +48,7 @@ from fastapi import FastAPI
 from fastapi_mcp import FastApiMCP
 from fastapi_mcp.types import AuthConfig
 
-log = logging.getLogger("construdata.api")
+log = logging.getLogger("structai.api")
 
 
 def _auth_config_oauth() -> AuthConfig | None:
@@ -80,7 +80,7 @@ def montar_mcp(app: FastAPI) -> None:
         app,
         name="StructAI",
         description=(
-            "Normativa colombiana de construccion (NSR-10, NTC, RAS 2000) "
+            "Normativa colombiana de construccion (NSR-10, NTC, Res. 0330 de 2017) "
             "y precios reales de construccion con trazabilidad normativa, "
             "usando la cuenta de StructAI del usuario que hace la consulta."
         ),

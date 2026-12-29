@@ -28,12 +28,13 @@ def lote_para(p, b, h, ctx=None):
     if ctx is not None:
         pesos = sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b, h)
         par = sp.parametros_espectro(ctx, alt)
-        fuerzas = sp.fuerzas_vectorizadas(par, pesos, alt)
+        fuerzas = sp.fuerzas_vectorizadas(par, pesos, alt, sp.peso_base_kn(p.alturas_piso_m[0], nx, p.columna_mm))
         r_der = par["r"] * par["sa_deriva"] / par["sa"]
     return gv.analizar_lote(tpl, b_mm=b, h_mm=h, Ec=4700 * np.sqrt(21.0) * 1000, factor_i_viga=dp.FACTOR_I_VIGA,
                             carga_muerta=p.carga_muerta_kn_m, carga_viva=p.carga_viva_kn_m, peso_unit=dp.PESO_UNIT_KN_M3,
                             c1_m=p.columna_mm[0] / 1000, fuerzas_e=fuerzas, alturas_piso_m=p.alturas_piso_m,
-                            combinaciones=dp._cb.COMBINACIONES_NSR10, r_deriva=r_der, pesos=pesos), nid, nx, ny
+                            combinaciones=dp._cb.COMBINACIONES_NSR10, r_deriva=r_der, pesos=pesos,
+                            pesos_columna=sp.pesos_columna_kn(p.alturas_piso_m, [p.columna_mm] * len(p.alturas_piso_m))), nid, nx, ny
 
 
 CTX = sp.ContextoSismico(aa=0.25, av=0.25, perfil="D", grupo_uso="I", capacidad="DES")
@@ -43,9 +44,13 @@ SECCIONES = [(250.0, 500.0), (300.0, 650.0), (450.0, 800.0), (200.0, 350.0)]
 def test_pesos_por_nivel_calculados_a_mano():
     w = sp.pesos_nivel_kn((6.0, 6.0), (3.2, 3.0, 3.0), 3, 18.0, (450.0, 450.0), 300.0, 500.0)
     assert w.shape == (3,)
-    assert w[0] == pytest.approx(259.2 + 23.328 + 21.87)
-    assert w[1] == pytest.approx(259.2 + 21.87 + 21.87)
-    assert w[2] == pytest.approx(259.2 + 21.87)
+    # Con γc = 24: muerta 18·12 = 216 + vigas 43,2 (= 259,2), media columna de 3,2 m 23,328 y de 3,0 m 21,87. Todo lo de
+    # concreto escala con γc/24 (#463, γc = 23,52 de B.3.2).
+    f = dp.PESO_UNIT_KN_M3 / 24.0
+    vig, c32, c30 = 216.0 + 43.2 * f, 23.328 * f, 21.87 * f
+    assert w[0] == pytest.approx(vig + c32 + c30)
+    assert w[1] == pytest.approx(vig + c30 + c30)
+    assert w[2] == pytest.approx(vig + c30)
 
 
 def test_fuerzas_vectorizadas_igualan_las_del_modulo_escalar():
@@ -53,14 +58,25 @@ def test_fuerzas_vectorizadas_igualan_las_del_modulo_escalar():
     par = sp.parametros_espectro(CTX, alt)
     for b, h in SECCIONES:
         pesos = sp.pesos_nivel_kn(BASE["luces_m"], BASE["alturas_piso_m"], 3, 18.0, (450.0, 450.0), b, h)
-        vec = sp.fuerzas_vectorizadas(par, pesos[None, :], alt)[0]
-        esc = sp.fuerzas_escalar(CTX, tuple(float(x) for x in pesos), alt).fuerzas_diseno_kn
+        vec = sp.fuerzas_vectorizadas(par, pesos[None, :], alt, 30.0)[0]
+        esc = sp.fuerzas_escalar(CTX, tuple(float(x) for x in pesos), alt, 30.0).fuerzas_diseno_kn
         assert vec == pytest.approx(esc, rel=1e-12)
 
 
 def test_la_suma_de_E_es_sa_por_peso_sobre_r():
     cbz, pesos = dp._basal_escalar(proyecto(capacidad="DES"), CTX, 300.0, 600.0)
-    assert sum(cbz.fuerzas_diseno_kn) == pytest.approx(0.8125 * sum(pesos) / 7.0)
+    # #1352: más la mitad inferior de las 3 columnas de 450 × 450 del primer piso, de 3,2 m: 3·0,45²·1,6·γc
+    base = 3 * 0.45 ** 2 * 1.6 * dp.PESO_UNIT_KN_M3
+    assert sum(cbz.fuerzas_diseno_kn) == pytest.approx(0.8125 * (sum(pesos) + base) / 7.0)
+
+
+def test_peso_total_es_la_reaccion_de_la_carga_muerta_1352():
+    """W = vigas con su carga + columnas COMPLETAS de los tres pisos: lo que llega a la base."""
+    p = proyecto(capacidad="DES")
+    cbz, _ = dp._basal_escalar(p, CTX, 300.0, 500.0)
+    g = dp.PESO_UNIT_KN_M3
+    total = 3 * (18.0 + 0.3 * 0.5 * g) * sum(p.luces_m) + 3 * 0.45 ** 2 * sum(p.alturas_piso_m) * g
+    assert cbz.peso_total_kn == pytest.approx(total)
 
 
 @pytest.mark.parametrize("b,h", SECCIONES)
@@ -69,7 +85,8 @@ def test_paridad_vectorizada_vs_escalar_con_sismo_derivado(b, h):
     lote, nid, nx, ny = lote_para(p, [b], [h], CTX)
     cbz, _ = dp._basal_escalar(p, CTX, b, h)
     modelo, vigas, res, w_pp = dp._analizar(p, b, h, cbz.fuerzas_diseno_kn)
-    dem, _ = dp._demanda(p, modelo, vigas, res, w_pp, h)
+    q = max(dp._q_escalar(p, res, cbz.fuerzas_diseno_kn, nid, nx, ny))
+    dem, _ = dp._demanda(p, modelo, vigas, res, w_pp, h, dp._so.delta_s(q))        # δs también en las vigas (#559)
     assert lote.m_neg[0] == pytest.approx(dem.M_neg_apoyo, rel=1e-9)
     assert lote.m_pos_apoyo[0] == pytest.approx(dem.M_pos_apoyo, rel=1e-9, abs=1e-9)
     assert lote.m_pos_vano[0] == pytest.approx(dem.M_pos_vano, rel=1e-9)
@@ -102,7 +119,7 @@ def test_el_lote_no_depende_del_tamano_del_bloque():
     pesos = sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, 18.0, p.columna_mm, b, h)
     par = sp.parametros_espectro(CTX, alt)
     c = gv.analizar_lote(tpl, b_mm=b, h_mm=h, Ec=4700 * np.sqrt(21.0) * 1000, factor_i_viga=dp.FACTOR_I_VIGA, carga_muerta=18.0,
-                         carga_viva=8.0, peso_unit=24.0, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt),
+                         carga_viva=8.0, peso_unit=dp.PESO_UNIT_KN_M3, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt, sp.peso_base_kn(p.alturas_piso_m[0], nx, p.columna_mm)),
                          alturas_piso_m=p.alturas_piso_m, combinaciones=dp._cb.COMBINACIONES_NSR10,
                          r_deriva=par["r"], pesos=pesos, chunk=3)
     assert c.m_neg == pytest.approx(a.m_neg) and c.deriva_max == pytest.approx(a.deriva_max)
@@ -184,6 +201,6 @@ def test_grilla_de_cincuenta_mil_secciones_se_analiza_y_es_finita():
     pesos = sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, 18.0, p.columna_mm, b, h)
     par = sp.parametros_espectro(CTX, alt)
     r = gv.analizar_lote(tpl, b_mm=b, h_mm=h, Ec=4700 * np.sqrt(21.0) * 1000, factor_i_viga=dp.FACTOR_I_VIGA, carga_muerta=18.0,
-                         carga_viva=8.0, peso_unit=24.0, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt),
+                         carga_viva=8.0, peso_unit=dp.PESO_UNIT_KN_M3, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt, sp.peso_base_kn(p.alturas_piso_m[0], nx, p.columna_mm)),
                          alturas_piso_m=p.alturas_piso_m, combinaciones=dp._cb.COMBINACIONES_NSR10, r_deriva=par["r"], pesos=pesos)
     assert np.isfinite(r.m_neg).all() and np.isfinite(r.deriva_max).all() and r.m_neg.shape == (50_000,)

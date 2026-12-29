@@ -1,0 +1,375 @@
+{
+ "regla": "Un precio solo cambia si queda fuera del rango de las fuentes de 2026. Precios de referencia para Barranquilla; mezcla fuentes con y sin IVA, declarado en cada nota.",
+ "consulta": "2026-12-27",
+ "actualizados": {
+  "MOR_1_4": [
+   {
+    "fuente": "Suma de cemento y arena con los precios de este catálogo",
+    "precio_cop": 394120,
+    "fecha": "2026-12"
+   },
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 639916,
+    "fecha": "2026-1"
+   }
+  ],
+  "MOR_1_5": [
+   {
+    "fuente": "Suma de cemento y arena con los precios de este catálogo",
+    "precio_cop": 349560,
+    "fecha": "2026-12"
+   }
+  ],
+  "DESENC_LT": [
+   {
+    "fuente": "https://www.homecenter.com.co/homecenter-co/product/499775/desencofrante-biodegradable-desmoldex-ec-x-20-kg-proquimcol/499775/",
+    "precio_cop": 119920,
+    "fecha": "consultado 2026-12-27; la página no da fecha",
+    "nota": "149.900 por 20 kg"
+   },
+   {
+    "fuente": "https://elpalustre.com.co/index.php?route=product%2Fproduct&product_id=7997",
+    "precio_cop": 144840,
+    "fecha": "consultado 2026-12-27; la página no da fecha",
+    "nota": "181.050 por 20 kg"
+   },
+   {
+    "fuente": "https://aldiaferreteria.com/aditivos-para-construccion/458-desmoldatoc-green-20-kg-toxement",
+    "precio_cop": 161600,
+    "fecha": "consultado 2026-12-27; la página no da fecha",
+    "nota": "201.998 por 20 kg; visto en el buscador, la página no abrió"
+   },
+   {
+    "fuente": "https://www.homecenter.com.co/homecenter-co/product/378787/desmoldante-dma-1000-co-x-20-kilos/378787/",
+    "precio_cop": 295920,
+    "fecha": "2026-02",
+    "nota": "369.900 por 20 kg"
+   }
+  ],
+  "REPISA_4CM": [
+   {
+    "fuente": "https://www.loencuentras.com.co/maderas/380-tabla-burra-de-3-metros.html",
+    "precio_cop": 21420,
+    "fecha": "consultado 2026-12-27; la página no da fecha",
+    "nota": "18.000 más IVA, Bogotá"
+   }
+  ],
+  "DURMIENTE_4CM": [
+   {
+    "fuente": "https://www.loencuentras.com.co/maderas/380-tabla-burra-de-3-metros.html",
+    "precio_cop": 15470,
+    "fecha": "consultado 2026-12-27; la página no da fecha",
+    "nota": "13.000 más IVA, Bogotá"
+   }
+  ],
+  "PUNTILLA_2": [
+   {
+    "fuente": "https://www.homecenter.com.co/homecenter-co/product/102433/puntilla-con-cabeza-2pg-500g/102433/",
+    "precio_cop": 4800,
+    "fecha": "consultado 2026-12-27; la página no da fecha"
+   },
+   {
+    "fuente": "https://www.ferreteriabervar.com/products/puntilla-hierro-con-cabeza-2-x-libra",
+    "precio_cop": 5600,
+    "fecha": "consultado 2026-12-27; la página no da fecha"
+   },
+   {
+    "fuente": "https://ferropetrol.com/products/puntilla-c-cabeza-2-libra",
+    "precio_cop": 6200,
+    "fecha": "consultado 2026-12-27; la página no da fecha"
+   },
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 6691,
+    "fecha": "2026-1",
+    "nota": "13.383 por kg"
+   }
+  ],
+  "MALLA_XX159": [
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 158800,
+    "fecha": "2026-1",
+    "nota": "4.481 por kg × 35,44 kg"
+   },
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, otras territoriales",
+    "precio_cop": 184300,
+    "fecha": "2026-1",
+    "nota": "5.200 por kg × 35,44 kg"
+   },
+   {
+    "fuente": "https://www.acerosbonilla.com/shop/xx-159-malla-electrosoldada-5-5mm-x-6mts-panel-35-44kg-2236",
+    "precio_cop": 190790,
+    "fecha": "consultado 2026-12-27; la página no da fecha",
+    "nota": "con IVA; sin existencias"
+   }
+  ]
+ },
+ "confirmados": {
+  "CEM_50KG": [
+   {
+    "fuente": "https://presucosto.com/blog/precios-materiales-construccion-colombia-2026",
+    "precio_cop": 32600,
+    "fecha": "2026-11"
+   },
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 34500,
+    "fecha": "2026-1",
+    "nota": "690 por kg"
+   },
+   {
+    "fuente": "Catálogo IAD, Colombia Compra Eficiente (mediana, sin IVA)",
+    "precio_cop": 46594,
+    "fecha": "2026-08"
+   }
+  ],
+  "CEM_KG": [
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 690,
+    "fecha": "2026-1"
+   },
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 815,
+    "fecha": "2026-1",
+    "nota": "alta resistencia temprana"
+   }
+  ],
+  "ACE_G60_KG": [
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 4585,
+    "fecha": "2026-1"
+   },
+   {
+    "fuente": "Criterio de obra, costa Caribe",
+    "precio_cop": 5000,
+    "fecha": "2026-12"
+   },
+   {
+    "fuente": "Criterio de obra, costa Caribe",
+    "precio_cop": 6000,
+    "fecha": "2026-12"
+   }
+  ],
+  "ACE_FIG_KG": [
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 4585,
+    "fecha": "2026-1"
+   },
+   {
+    "fuente": "Criterio de obra, costa Caribe",
+    "precio_cop": 6000,
+    "fecha": "2026-12"
+   }
+  ],
+  "BARR_38_6M": [
+   {
+    "fuente": "https://www.homecenter.com.co/homecenter-co/product/84303/varilla-g-60-w-3-8-pulg-x-6m-336kg-aprox-corrugada/84303/",
+    "precio_cop": 13550,
+    "fecha": "consultado 2026-12-27; la página no da fecha"
+   },
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 15400,
+    "fecha": "2026-1",
+    "nota": "4.585 por kg × 3,36 kg"
+   },
+   {
+    "fuente": "https://presucosto.com/blog/precios-materiales-construccion-colombia-2026",
+    "precio_cop": 20664,
+    "fecha": "2026-11"
+   }
+  ],
+  "ALM_18_KG": [
+   {
+    "fuente": "https://www.comaderas.com/alambre-negro-calibre-18",
+    "precio_cop": 6900,
+    "fecha": "consultado 2026-12-27; la página no da fecha"
+   },
+   {
+    "fuente": "https://ferropetrol.com/products/alambre-negro-cal-18-kilo",
+    "precio_cop": 7600,
+    "fecha": "consultado 2026-12-27; la página no da fecha"
+   },
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 12213,
+    "fecha": "2026-1"
+   }
+  ],
+  "TABLA_CHAPA": [
+   {
+    "fuente": "https://www.loencuentras.com.co/maderas/380-tabla-burra-de-3-metros.html",
+    "precio_cop": 36295,
+    "fecha": "consultado 2026-12-27; la página no da fecha",
+    "nota": "30.500 más IVA"
+   },
+   {
+    "fuente": "https://grupobell.com.co/producto/tabla-chapa-ordinario-30-cms-x-2-cms-grueso-x-3-metros-cepillada/",
+    "precio_cop": 40857,
+    "fecha": "consultado 2026-12-27; la página no da fecha",
+    "nota": "con IVA"
+   }
+  ],
+  "MEM_CURA_KG": [
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 12898,
+    "fecha": "2026-1"
+   },
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, otras territoriales",
+    "precio_cop": 7476,
+    "fecha": "2026-1"
+   }
+  ],
+  "BLQ_15": [
+   {
+    "fuente": "https://presucosto.com/blog/precios-materiales-construccion-colombia-2026",
+    "precio_cop": 2208,
+    "fecha": "2026-11"
+   },
+   {
+    "fuente": "https://presucosto.com/blog/precios-materiales-construccion-colombia-2026",
+    "precio_cop": 4500,
+    "fecha": "2026-02",
+    "nota": "tope del rango publicado"
+   }
+  ],
+  "LAD_TOLETE": [
+   {
+    "fuente": "https://presucosto.com/blog/precios-materiales-construccion-colombia-2026",
+    "precio_cop": 1142,
+    "fecha": "2026-11"
+   },
+   {
+    "fuente": "Catálogo IAD, Colombia Compra Eficiente (mediana, sin IVA)",
+    "precio_cop": 2700,
+    "fecha": "2026-08"
+   }
+  ],
+  "GRAVA_12": [
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 68426,
+    "fecha": "2026-1"
+   },
+   {
+    "fuente": "https://presucosto.com/blog/precios-materiales-construccion-colombia-2026",
+    "precio_cop": 119000,
+    "fecha": "2026-11",
+    "nota": "sin flete"
+   }
+  ],
+  "ARENA_RIO": [
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 38149,
+    "fecha": "2026-1"
+   },
+   {
+    "fuente": "https://presucosto.com/blog/precios-materiales-construccion-colombia-2026",
+    "precio_cop": 110000,
+    "fecha": "2026-11",
+    "nota": "con el flete menor"
+   }
+  ],
+  "VIB_DIA": [
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 55336,
+    "fecha": "2026-1",
+    "nota": "6.917 por hora × 8 h"
+   }
+  ],
+  "CTO_3000": [
+   {
+    "fuente": "Criterio de obra, costa Caribe: concreto vaciado de una columna de 30 × 30 × 3 m, despejado a precio por m³",
+    "precio_cop": 438400,
+    "fecha": "2026-12"
+   },
+   {
+    "fuente": "Criterio de obra, costa Caribe: concreto vaciado de una columna de 30 × 30 × 3 m, despejado a precio por m³",
+    "precio_cop": 526600,
+    "fecha": "2026-12"
+   },
+   {
+    "fuente": "INVIAS, APU regionalizados 2026-1, territorial Norte",
+    "precio_cop": 510600,
+    "fecha": "2026-1",
+    "nota": "agregado de 3/4\"; el de 21 MPa sin esa nota vale 615.850"
+   },
+   {
+    "fuente": "https://presucosto.com/blog/precios-materiales-construccion-colombia-2026",
+    "precio_cop": 511400,
+    "fecha": "2026-11"
+   },
+   {
+    "fuente": "https://concretos-sas.com/precio-concreto-3000-psi-m3/",
+    "precio_cop": 641410,
+    "fecha": "2026-10",
+    "nota": "539.000 más IVA, Barranquilla"
+   }
+  ],
+  "CTO_2000": [
+   {
+    "fuente": "Escalado desde CTO_3000 con las razones entre resistencias de INVIAS 2026-1",
+    "precio_cop": 466736,
+    "fecha": "2026-1",
+    "nota": "razón, no cotización"
+   }
+  ],
+  "CTO_2500": [
+   {
+    "fuente": "Escalado desde CTO_3000 con las razones entre resistencias de INVIAS 2026-1",
+    "precio_cop": 466736,
+    "fecha": "2026-1",
+    "nota": "razón, no cotización"
+   }
+  ],
+  "CTO_4000": [
+   {
+    "fuente": "Escalado desde CTO_3000 con las razones entre resistencias de INVIAS 2026-1",
+    "precio_cop": 538762,
+    "fecha": "2026-1",
+    "nota": "razón, no cotización"
+   }
+  ]
+ },
+ "contrato_2025_2026": [
+  "CONO_REF",
+  "VALLA_MOV",
+  "EXC_MAN_M3",
+  "EXC_MAQ_M3",
+  "EXC_ROCA_M3",
+  "VOL_VIAJE",
+  "DEMOL_MUR_M2",
+  "DEMOL_CTO_M3"
+ ],
+ "pendientes": [
+  "ARENA_PEGA",
+  "RECEBO",
+  "BASE_GRAN",
+  "AGUA_M3",
+  "SIKAMENT_LT",
+  "SIKA2_KG",
+  "BLQ_10",
+  "BLQ_20",
+  "FORM_M2",
+  "PARAL_3M",
+  "DIST_58",
+  "DIST_14",
+  "MEZ_HR",
+  "AND_DIA",
+  "MAL_CERR_ML",
+  "TUB_GAL_1",
+  "SEN_KIT"
+ ],
+ "tolerancia": "Un precio se confirma si queda dentro del rango de sus fuentes con 10 % de holgura."
+}

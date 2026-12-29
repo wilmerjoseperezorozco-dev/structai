@@ -119,6 +119,14 @@ def test_cobertura_no_confunde_prefijo_con_numeral_distinto():
     assert [n.valor for n in reporte.faltantes] == ["A.3.3"]
 
 
+def test_un_numeral_hijo_no_cubre_al_padre_851():
+    fuente = extraer_numerales("A.1.1 Texto del padre.\nA.1.1.1 Texto del hijo.")
+    reporte = comparar_cobertura(fuente, valores_cubiertos=["A.1.1.1"])
+    assert [n.valor for n in reporte.faltantes] == ["A.1.1"]
+    for seccion in ("A.1.1.", "A.1.1. Alcance", "A.1.1-a", "A.1.1 (Tabla A.1.1.1)"):
+        assert comparar_cobertura(fuente[:1], valores_cubiertos=[seccion]).total_cubiertos == 1, seccion
+
+
 def test_cobertura_agrupa_por_capitulo():
     fuente = [
         Numeral("B.4.3", "ctx"), Numeral("B.4.6", "ctx"),
@@ -247,3 +255,13 @@ def test_validacion_real_titulo_i_reproduce_auditoria_manual():
             f"esté cubierto -- esto sí sería un hueco real sin explicación, "
             f"a diferencia del patrón de etiquetado en bloque ya conocido."
         )
+
+
+@pytest.mark.parametrize("n", [1, 199, 200, 900])
+def test_un_chunk_vacio_siempre_es_sospechoso_851(n):
+    """La excepción de sección breve dejaba pasar un fragmento sin texto."""
+    for vacio in ("", "  \n"):
+        r = evaluar_confianza("A.1", vacio, "x" * n)
+        assert r.sospechoso and r.ratio == 0 and "vacío" in r.motivo
+    assert not evaluar_confianza("A.1", "x" * n, "x" * n).sospechoso
+    assert evaluar_confianza("A.1", "x" * n, "").sospechoso

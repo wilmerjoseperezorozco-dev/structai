@@ -37,7 +37,7 @@ programaticamente al final con VERIFICACION REAL de tokens (no solo
 estimacion por caracteres) via
 _resplit_titulo_h_h33_h4_por_limite_tokens.py -- mismo metodo ya
 establecido para F.4.6/F.4.7 (el unico confiable, ver memoria privada
-project_construdata_limite_tokens_embeddings).
+project_limite_tokens_embeddings).
 
 Uso: python _ingest_titulo_h_h33_h4_verbatim.py
 """

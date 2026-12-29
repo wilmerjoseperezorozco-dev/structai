@@ -27,13 +27,16 @@ htmlcov
 
 # ── Secretos — nunca deben entrar a una imagen ───────────────────
 .env
+**/.env
+**/.env.*
+_privado
 .env.*
 !.env.example
 !.env.*.example
 
 # ── Assets pesados que no usa el backend en runtime ──────────────
 packages/motor-apu/APU_Master_2026_Colombia.xlsx
-packages/construdata/normativa_raw
+packages/structai/normativa_raw
 scripts/_*_raw_drive_dump
 
 # ── Documentación (no afecta el build, pero reduce contexto) ─────

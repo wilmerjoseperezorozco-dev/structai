@@ -44,6 +44,13 @@ def envolvente(modelo: Portico, resultados: dict[str, ResultadoCaso], idx: int,
                combinaciones: dict[str, dict[str, float]] = COMBINACIONES_NSR10, n: int = 41,
                posiciones_extra: tuple[float, ...] = ()) -> Envolvente:
     """Envolvente de M y V del elemento `idx` sobre todas las combinaciones que solo usan casos disponibles."""
+    usados = {c for factores in combinaciones.values() for c in factores}
+    ignorados = sorted(set(resultados) - usados)
+    if ignorados:
+        # L2c-08 (#559): un caso entregado que ninguna combinación usa (p. ej. W con las combinaciones D/L/E) se perdía en
+        # silencio y la envolvente subestimaba el momento (6,3 frente a 77,4 kN·m con B.2.4-4).
+        raise ValueError(f"Casos sin combinación que los use: {', '.join(ignorados)}. Pase las combinaciones que los "
+                         "incluyan (NSR-10 B.2.4) o retírelos de los resultados.")
     L = modelo.longitud(modelo.elementos[idx])
     xs = np.unique(np.concatenate([np.linspace(0.0, L, n), np.clip(np.array(posiciones_extra, dtype=float), 0.0, L)]))
     por_caso = {c: modelo.diagrama(r, idx, xs) for c, r in resultados.items()}

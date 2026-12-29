@@ -1,0 +1,76 @@
+{
+ "prerregistro": "docs/memoria_calculo/PRERREGISTRO_334_BUSQUEDA_EXTENDIDA.md",
+ "errores": [],
+ "P1_mas_caro_que_324": [],
+ "P2_sin_viento_igual_a_324": {
+  "k": 25,
+  "n": 25
+ },
+ "P3_1729_W36D": {
+  "secciones": [
+   700,
+   550,
+   600
+  ],
+  "costo_cop": 500738466.74479115
+ },
+ "P4_W36D_mas_baratos": {
+  "k": 2,
+  "ids": [
+   "898",
+   "1729"
+  ]
+ },
+ "P5_mayor_reduccion": -0.08329841195406062,
+ "R1_falla_encontrado": {
+  "k": 11,
+  "n": 11
+ },
+ "R2_sobrecosto_falla": {
+  "mediana": 0.0815224250870401,
+  "min": 0.014706357267507908,
+  "max": 0.11857717100598553
+ },
+ "R4_sube_columna_inferior": {
+  "k": 9,
+  "de": 11
+ },
+ "P6_evaluaciones": {
+  "324": 3467,
+  "334": 4518,
+  "razon": 1.3031439284684165
+ },
+ "P7_corridas_con_hd_incompleto": {
+  "k": 48,
+  "n": 50
+ },
+ "cambios_de_seccion": {
+  "898 W36D": {
+   "324": [
+    800,
+    650,
+    850
+   ],
+   "334": [
+    800,
+    650,
+    800
+   ],
+   "costo_rel": -0.0833
+  },
+  "1729 W36D": {
+   "324": [
+    600,
+    450,
+    650
+   ],
+   "334": [
+    700,
+    550,
+    600
+   ],
+   "costo_rel": -0.0072
+  }
+ },
+ "segundos": 2498.6
+}

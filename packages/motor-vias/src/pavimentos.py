@@ -1,17 +1,59 @@
 """
-Diseño estructural de pavimentos (AASHTO 93, adaptado - Manual INVIAS, método
-mecánico-empírico). ESALs de diseño, Número Estructural (SN) y espesores de
-capas para pavimentos asfálticos (flexibles) y de concreto (rígidos).
+Diseño estructural preliminar de pavimentos con el método AASHTO-93, que es el que adoptan los manuales de INVIAS.
+
+- Flexible: Número Estructural (SN) y espesores de capas. La rodadura mínima depende del tránsito (ver
+  `ESPESOR_MINIMO_RODADURA_ASFALTICA`) y la subbase es la capa variable que completa el SN, como en el Manual INVIAS de
+  bajos volúmenes.
+- Rígido: espesor de losa con la ecuación AASHTO-93 para pavimento rígido (`rigido_aashto93`, issue #106). Reemplaza
+  la conversión SN / 0,39, que no tenía fuente.
+
+No reproduce los catálogos de estructuras de INVIAS: sus tablas no están en el corpus. Antes de usarlo como herramienta
+de diseño debe validarlo un ingeniero de pavimentos (#106, punto 3).
 """
 
 import math
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
+
+from . import rigido_aashto93 as rig
 
 # Los coeficientes estructurales a_i de AASHTO-93 (0,44 / 0,14 / 0,11) están definidos POR PULGADA de espesor y las tablas de SN requerido también
 # vienen del método original en pulgadas. Los espesores de este módulo van en cm: hay que convertir (issue #103).
 CM_POR_PULGADA = 2.54
+
+# Rodadura asfáltica mínima por tránsito (ESAL de 80 kN en el carril de diseño, millones) → (cm, fuente).
+# - Hasta 0,5 millones: Manual INVIAS de diseño de pavimentos asfálticos para vías con bajos volúmenes de tránsito (2007),
+#   §5.1: T1 (< 150 000) 50 mm y T2 (150 000 a 500 000) 75 mm. INVIAS redondea los 2,5 in de AASHTO hacia arriba.
+# - Más de 0,5 millones: tabla de espesores mínimos de la Guía AASHTO-93, Parte II (3,0 / 3,5 / 4,0 in), que INVIAS cita
+#   como base de sus cartas (§8.2.3 del manual de altos volúmenes). Se pasa a cm y se redondea hacia arriba a 0,5 cm.
+#   Falta cotejarla con las cartas de diseño de INVIAS, que el corpus no trae.
+ESPESOR_MINIMO_RODADURA_ASFALTICA: Tuple[Tuple[float, float, str], ...] = (
+    (math.nextafter(0.15, 0.0), 5.0, "INVIAS bajos volúmenes, T1 (< 150 000 ejes): 50 mm"),
+    (0.50, 7.5, "INVIAS bajos volúmenes, T2 (150 000 a 500 000 ejes): 75 mm"),
+    (2.00, 8.0, "AASHTO-93, 500 001 a 2 000 000 ESAL: 3,0 in (7,62 cm → 8,0 cm)"),
+    (7.00, 9.0, "AASHTO-93, 2 000 001 a 7 000 000 ESAL: 3,5 in (8,89 cm → 9,0 cm)"),
+    (math.inf, 10.5, "AASHTO-93, más de 7 000 000 ESAL: 4,0 in (10,16 cm → 10,5 cm)"),
+)
+# Base granular: 150 mm mínimo constructivo (INVIAS bajos volúmenes, §5.1). Cubre los 4 in de AASHTO-93 y equivale en la
+# práctica métrica a sus 6 in (15,24 cm) para más de 0,5 millones de ESAL.
+ESPESOR_MINIMO_BASE_GRANULAR_CM = 15.0
+
+AVISO_VALIDACION = ("Diseño preliminar con AASHTO-93: no reemplaza el diseño firmado por un ingeniero de pavimentos ni el "
+                    "catálogo del Manual INVIAS correspondiente, con el que debe cotejarse (#106).")
+
+
+def espesor_minimo_rodadura_asfaltica(esals_millones: float) -> Tuple[float, str]:
+    """Rodadura asfáltica mínima (cm) y su fuente según el tránsito de diseño."""
+    for limite, cm, fuente in ESPESOR_MINIMO_RODADURA_ASFALTICA:
+        if esals_millones <= limite:
+            return cm, fuente
+    raise AssertionError("inalcanzable: la última banda es infinita")
+
+
+def _techo(valor: float, paso: float) -> float:
+    """Redondea hacia arriba a un múltiplo de `paso`. Hacia abajo podía dejar una capa bajo su mínimo."""
+    return math.ceil(round(valor / paso, 9)) * paso
 
 
 # ============================================================================
@@ -56,6 +98,9 @@ class ParametrosPavimento:
     tpd: int                                     # Tránsito Promedio Diario
     esals_millones: float                        # Ejes equivalentes de 8.2 t (millones)
     cbr_subrasante: float                         # CBR de la subrasante (%)
+    periodo_diseno_anios: Optional[int] = None    # n, años de diseño cuando se deriva desde TPD
+    tasa_crecimiento_anual: Optional[float] = None  # r, fracción anual
+    factor_proyeccion: Optional[float] = None     # alternativa explícita al par n/r
     modulo_subrasante: Optional[float] = None     # Módulo resiliente (MPa)
     ip_subrasante: Optional[float] = None         # Índice de plasticidad
     temperatura_media: Optional[float] = None     # Temperatura media anual (°C)
@@ -63,7 +108,53 @@ class ParametrosPavimento:
     espesor_base: Optional[float] = None          # Espesor de base (cm)
     modulo_subbase: Optional[float] = None        # Módulo resiliente subbase (MPa)
     modulo_base: Optional[float] = None           # Módulo resiliente base (MPa)
-    espesor_rodadura: Optional[float] = None      # Espesor de la capa asfáltica (cm); si no se da, se usa el mínimo del manual
+    espesor_rodadura: Optional[float] = None      # Espesor de la capa asfáltica (cm); si no se da, se usa el mínimo por tránsito
+    # ── Pavimento rígido (AASHTO-93). k y S'c los exige el método: el motor no los supone. ──
+    modulo_reaccion_k: Optional[float] = None     # k efectivo sobre el soporte de la losa (MPa/m), p. ej. ensayo de placa INV E-168
+    modulo_rotura_concreto: Optional[float] = None  # S'c, módulo de rotura a 28 días (MPa), INV E-414
+    modulo_elastico_concreto: Optional[float] = None  # Ec (MPa); por defecto 27 580 MPa (4·10⁶ psi)
+    coeficiente_transferencia_j: float = 3.2      # J: 3,2 con dovelas y berma no ligada; 3,8 sin dovelas; 2,7 con berma de concreto ligada
+    coeficiente_drenaje_cd: float = 1.0
+    confiabilidad: Optional[float] = None         # R (%); por defecto según el tipo de vía
+    serviciabilidad_final: float = 2.5            # pt; p0 = 4,5
+
+    def __post_init__(self):
+        """Rechaza entradas físicamente imposibles antes de diseñar."""
+        positivos = {
+            "tpd": self.tpd,
+            "cbr_subrasante": self.cbr_subrasante,
+        }
+        opcionales_positivos = {
+            "modulo_subrasante": self.modulo_subrasante,
+            "modulo_subbase": self.modulo_subbase,
+            "modulo_base": self.modulo_base,
+            "espesor_subbase": self.espesor_subbase,
+            "espesor_base": self.espesor_base,
+            "espesor_rodadura": self.espesor_rodadura,
+            "modulo_reaccion_k": self.modulo_reaccion_k,
+            "modulo_rotura_concreto": self.modulo_rotura_concreto,
+            "modulo_elastico_concreto": self.modulo_elastico_concreto,
+        }
+        invalid = [nombre for nombre, valor in positivos.items()
+                   if valor is None or not math.isfinite(valor) or valor <= 0]
+        invalid += [nombre for nombre, valor in opcionales_positivos.items()
+                    if valor is not None and (not math.isfinite(valor) or valor <= 0)]
+        if not math.isfinite(self.esals_millones) or self.esals_millones < 0:
+            invalid.append("esals_millones")
+        if self.periodo_diseno_anios is not None and self.periodo_diseno_anios <= 0:
+            invalid.append("periodo_diseno_anios")
+        if self.tasa_crecimiento_anual is not None and (not math.isfinite(self.tasa_crecimiento_anual) or self.tasa_crecimiento_anual < 0):
+            invalid.append("tasa_crecimiento_anual")
+        if self.factor_proyeccion is not None and (not math.isfinite(self.factor_proyeccion) or self.factor_proyeccion <= 0):
+            invalid.append("factor_proyeccion")
+        if invalid:
+            raise ValueError("Entradas inválidas (deben ser positivas): " + ", ".join(invalid))
+        if self.factor_proyeccion is not None and (self.periodo_diseno_anios is not None or self.tasa_crecimiento_anual is not None):
+            raise ValueError("factor_proyeccion y n/r son dos fuentes de la misma proyección: informe solo una (#1201)")
+        if self.esals_millones == 0:
+            tiene_nr = self.periodo_diseno_anios is not None and self.tasa_crecimiento_anual is not None
+            if not (tiene_nr or self.factor_proyeccion is not None):
+                raise ValueError("ESAL=0 exige n+r o factor_proyeccion para derivar tránsito desde TPD")
 
 
 @dataclass
@@ -80,6 +171,7 @@ class ResultadoDisenoPavimento:
     mensaje: str
     restricciones: List[Dict[str, Any]] = field(default_factory=list)
     sugerencias: List[str] = field(default_factory=list)
+    transito: Dict[str, Any] = field(default_factory=dict)      # modo, esals_millones, factor_acumulado (años), fraccion_camiones
 
 
 # ============================================================================
@@ -242,38 +334,69 @@ class DisenadorPavimentos:
         self._validar_entradas(params, errores, sugerencias)
 
         # 2. Determinar ESALs de diseño
-        esals = self._calcular_esals_diseno(params)
+        transito = self.derivar_transito(params)
+        esals = transito["esals_millones"]
+        if transito["modo"] == "esal_declarado" and (params.factor_proyeccion is not None or params.periodo_diseno_anios is not None):
+            sugerencias.append("El ESAL de diseño se declaró directamente: el TPD y la proyección (n, r o factor) no se usaron para calcularlo.")
+        esal_min, esal_max = min(self.manual.sn_requerido), max(self.manual.sn_requerido)
+        # Por encima de la última fila, usarla subdiseña (#969): es error. Por debajo de la primera, redondear
+        # hacia arriba a esa fila es conservador: se diseña con ella y se dice.
+        fuera_catalogo = esals > esal_max
+        if fuera_catalogo:
+            aviso = (
+                f"ESAL de diseño {esals:.6g} millones fuera de rango del catálogo "
+                f"(máximo {esal_max:g} millones); no se debe extrapolar ni truncar la tabla."
+            )
+            errores.append(aviso)
+            sugerencias.append(aviso)
+            restricciones.append({"nombre": "Rango del catálogo ESAL", "valor": esals,
+                                  "limite_inferior_millones": esal_min, "limite_superior_millones": esal_max,
+                                  "cumple": False})
+        elif esals < esal_min:
+            sugerencias.append(
+                f"ESAL de diseño {esals:.6g} millones por debajo de la primera fila de la tabla SN ({esal_min:g} "
+                "millones): se diseña con esa fila, del lado seguro. Para bajos volúmenes, considere el Manual de "
+                "Bajos Volúmenes de Tránsito.")
+        if params.esals_millones == 0:
+            sugerencias.append(
+                "ESAL estimado desde el TPD con una fracción de camiones por banda de TPD (0,05 a 0,20) y 1 eje "
+                "equivalente por camión, sin factores de distribución direccional ni por carril: es una estimación "
+                "preliminar. Para el diseño, use el ESAL de un estudio de tránsito.")
         restricciones.append({
             "nombre": "ESALs de diseño",
             "valor": f"{esals:.2f} millones",
             "cumple": True
         })
 
-        # 3. Calcular número estructural requerido (SN)
-        sn_requerido = self._calcular_sn(esals, params.cbr_subrasante)
-        restricciones.append({
-            "nombre": "Número Estructural Requerido (SN)",
-            "valor": f"{sn_requerido:.2f}",
-            "cumple": True
-        })
-
-        # 4. Diseñar según tipo de pavimento
+        # 3-4. Diseñar según tipo de pavimento (el SN solo aplica al flexible; el rígido usa su propia ecuación)
         if params.tipo_pavimento == TipoPavimento.ASFALTICO:
-            resultado = self._disenar_asfaltico(params, sn_requerido, restricciones, sugerencias, errores)
+            # No usar la última fila como extrapolación: fuera del catálogo
+            # se calcula la estructura mínima solo para devolver un resultado
+            # no aprobable, con la advertencia explícita ya registrada.
+            sn_requerido = 0.0 if fuera_catalogo else self._calcular_sn(esals, params.cbr_subrasante)
+            restricciones.append({
+                "nombre": "Número Estructural Requerido (SN)",
+                "valor": ("no disponible fuera del catálogo" if fuera_catalogo else f"{sn_requerido:.2f}"),
+                "cumple": not fuera_catalogo
+            })
+            resultado = self._disenar_asfaltico(params, sn_requerido, restricciones, sugerencias, errores, esals)
         else:
-            resultado = self._disenar_concreto(params, sn_requerido, restricciones, sugerencias, errores)
+            resultado = self._disenar_concreto(params, esals, restricciones, sugerencias, errores)
 
         # 5. Verificar espesores mínimos
-        self._verificar_espesores_minimos(resultado, params, errores)
+        self._verificar_espesores_minimos(resultado, params, errores, esals)
 
         # 6. Generar sugerencias de optimización
         self._generar_sugerencias_optimizacion(resultado, params, sugerencias)
 
         cumple = len(errores) == 0
-        mensaje = "Diseño válido según el Manual de Pavimentos INVIAS" if cumple else f"Se encontraron {len(errores)} errores"
+        sugerencias.append(AVISO_VALIDACION)
+        mensaje = ("Diseño preliminar AASHTO-93 que cumple las verificaciones del motor (pendiente de validación por un ingeniero de pavimentos)"
+                   if cumple else f"Se encontraron {len(errores)} errores: " + "; ".join(errores))
 
         return ResultadoDisenoPavimento(
             tipo_pavimento=params.tipo_pavimento.value,
+            transito=transito,
             espesor_total=resultado["espesor_total"],
             espesor_rodadura=resultado["espesor_rodadura"],
             espesor_base=resultado["espesor_base"],
@@ -288,6 +411,9 @@ class DisenadorPavimentos:
 
     def _validar_entradas(self, params: ParametrosPavimento, errores: List, sugerencias: List):
         """Valida los parámetros de entrada."""
+        # __post_init__ cubre la construcción directa; repetir aquí protege si
+        # llega un objeto mutado o un dataclass equivalente desde otro adaptador.
+        params.__post_init__()
         if params.cbr_subrasante < 3:
             errores.append(f"CBR de subrasante {params.cbr_subrasante}% es menor que el mínimo recomendado (3%)")
             sugerencias.append("Considere mejorar la subrasante con material de préstamo o estabilización")
@@ -300,10 +426,13 @@ class DisenadorPavimentos:
             sugerencias.append("Para tránsito muy bajo (<50 veh/día), considere el Manual de Bajos Volúmenes de Tránsito (2007)")
 
     def _calcular_esals_diseno(self, params: ParametrosPavimento) -> float:
-        """Calcula los ESALs de diseño a partir del TPD y factores de crecimiento."""
+        return self.derivar_transito(params)["esals_millones"]
+
+    def derivar_transito(self, params: ParametrosPavimento) -> Dict[str, Any]:
+        """ESAL acumulado y de dónde salió: declarado, o TPD × 365 × factor acumulado × fracción de camiones (#1201)."""
         # Si el usuario proporcionó ESALs directamente, usarlos
         if params.esals_millones > 0:
-            return params.esals_millones
+            return {"modo": "esal_declarado", "esals_millones": params.esals_millones, "factor_acumulado": None, "fraccion_camiones": None}
 
         # Estimación simplificada: ESALs = TPD * 365 * factor_crecimiento * factor_camiones
         tpd = params.tpd
@@ -316,32 +445,44 @@ class DisenadorPavimentos:
         else:
             factor_camiones = 0.20
 
-        # Período de diseño: 20 años
-        crecimiento = 1.5  # Factor de crecimiento acumulado (20 años al 2.5%)
-        esals = tpd * 365 * crecimiento * factor_camiones / 1_000_000
-        return max(esals, 0.01)  # Mínimo 0.01 millones
+        modo = "tpd_y_factor_proyeccion" if params.factor_proyeccion is not None else "tpd_con_n_y_r"
+        if params.factor_proyeccion is not None:
+            factor_acumulado = params.factor_proyeccion
+        elif params.periodo_diseno_anios is not None and params.tasa_crecimiento_anual is not None:
+            n = params.periodo_diseno_anios
+            r = params.tasa_crecimiento_anual
+            factor_acumulado = float(n) if r == 0 else ((1 + r) ** n - 1) / r
+        else:
+            raise ValueError("Para derivar ESAL desde TPD son obligatorios n+r o factor_proyeccion")
+        esals = tpd * 365 * factor_acumulado * factor_camiones / 1_000_000
+        if esals <= 0:
+            raise ValueError("El tránsito acumulado ESAL debe ser mayor que cero")
+        return {"modo": modo, "esals_millones": esals, "factor_acumulado": factor_acumulado, "fraccion_camiones": factor_camiones}
 
     def _calcular_sn(self, esals_millones: float, cbr: float) -> float:
         """Calcula el Número Estructural requerido (SN) por tabla (ábacos
-        AASHTO 93 adaptados), redondeando ESALs hacia arriba y CBR al más
-        cercano disponible."""
+        AASHTO 93 adaptados), redondeando ESALs hacia arriba e interpolando el SN en
+        CBR. Antes tomaba la fila más cercana: con CBR 6,6 usaba la de 8 y pedía menos estructura (#106). La tabla es convexa
+        en CBR, así que la recta entre filas queda del lado seguro. Fuera de la tabla rige la fila extrema."""
+        if esals_millones > max(self.manual.sn_requerido):
+            raise ValueError(
+                f"ESAL {esals_millones:g} millones sobre el máximo de la tabla SN "
+                f"({max(self.manual.sn_requerido):g}): no se extrapola"
+            )
         esals_round = min(
             [k for k in self.manual.sn_requerido.keys() if k >= esals_millones],
             default=max(self.manual.sn_requerido.keys())
         )
 
-        cbrs = sorted(self.manual.sn_requerido[esals_round].keys())
-        cbr_cercano = min(cbrs, key=lambda x: abs(x - cbr))
-
-        sn = self.manual.sn_requerido[esals_round][cbr_cercano]
-
-        if cbr != cbr_cercano and cbr in self.manual.sn_requerido[esals_round]:
-            sn = self.manual.sn_requerido[esals_round][cbr]
-
-        return sn
+        fila = self.manual.sn_requerido[esals_round]
+        cbrs = sorted(fila)
+        if cbr <= cbrs[0] or cbr >= cbrs[-1]:
+            return fila[cbrs[0] if cbr <= cbrs[0] else cbrs[-1]]
+        a, b = next((a, b) for a, b in zip(cbrs, cbrs[1:]) if a <= cbr <= b)
+        return fila[a] + (fila[b] - fila[a]) * (cbr - a) / (b - a)
 
     def _disenar_asfaltico(self, params: ParametrosPavimento, sn_requerido: float,
-                            restricciones: List, sugerencias: List, errores: List) -> Dict:
+                            restricciones: List, sugerencias: List, errores: List, esals: float) -> Dict:
         """Diseño de pavimento asfáltico (estructura flexible)."""
         # Coeficientes estructurales
         a1 = self.manual.coeficientes_estructurales["rodadura_asfaltica"]["a"]
@@ -352,16 +493,24 @@ class DisenadorPavimentos:
         m2 = self.manual.coeficientes_drenaje["bueno"]
         m3 = self.manual.coeficientes_drenaje["bueno"]
 
-        # Espesores mínimos
-        min_rodadura = self.manual.espesores_minimos[TipoPavimento.ASFALTICO]["rodadura"]
-        min_base = self.manual.espesores_minimos[TipoPavimento.ASFALTICO]["base"]
-        min_subbase = self.manual.espesores_minimos[TipoPavimento.ASFALTICO]["subbase"]
+        # Espesores mínimos: la rodadura depende del tránsito (#106)
+        min_rodadura, fuente_rodadura = espesor_minimo_rodadura_asfaltica(esals)
+        min_base = max(self.manual.espesores_minimos[TipoPavimento.ASFALTICO]["base"], ESPESOR_MINIMO_BASE_GRANULAR_CM)
+        # La subbase que fija el ingeniero manda si es mayor, igual que en rodadura, base y pavimento rígido (#106).
+        min_subbase = max(self.manual.espesores_minimos[TipoPavimento.ASFALTICO]["subbase"], params.espesor_subbase or 0.0)
+        restricciones.append({
+            "nombre": "Rodadura asfáltica mínima por tránsito",
+            "valor": f"{min_rodadura} cm",
+            "fuente": fuente_rodadura,
+            "cumple": True
+        })
 
-        # 1. Capa de rodadura (mínimo 5 cm; el ingeniero puede fijar un espesor mayor con `espesor_rodadura`)
-        d1 = max(min_rodadura, 5.0, params.espesor_rodadura or 0.0)
+        # 1. Capa de rodadura: el mínimo por tránsito, o el espesor mayor que fije el ingeniero con `espesor_rodadura`.
+        #    Se redondea hacia arriba a 0,5 cm: hacia abajo podía quedar bajo el mínimo.
+        d1 = _techo(max(min_rodadura, params.espesor_rodadura or 0.0), 0.5)
 
-        # 2. Capa base (mínimo 15 cm)
-        d2 = max(min_base, params.espesor_base if params.espesor_base else 15.0)
+        # 2. Capa base (mínimo 15 cm), hacia arriba a 2,5 cm
+        d2 = _techo(max(min_base, params.espesor_base or 0.0), 2.5)
 
         # 3. Calcular SN aportado. Los a_i son por PULGADA: los espesores (cm) se convierten antes de multiplicar (issue #103).
         sn1 = a1 * d1 / CM_POR_PULGADA
@@ -379,10 +528,8 @@ class DisenadorPavimentos:
             if sn1 + sn2 > sn_requerido:
                 sugerencias.append("El espesor de base puede reducirse para optimizar costos")
 
-        # Redondear a múltiplos de 2.5 cm (práctica común). La subbase se redondea HACIA ARRIBA: redondear al más cercano podía dejar el SN real por debajo del requerido.
-        d1 = round(d1 / 2.5) * 2.5
-        d2 = round(d2 / 2.5) * 2.5
-        d3 = math.ceil(d3 / 2.5) * 2.5
+        # La subbase (capa variable) se redondea HACIA ARRIBA a 2,5 cm: al más cercano podía dejar el SN real bajo el requerido.
+        d3 = _techo(d3, 2.5)
 
         # Verificar espesores máximos
         max_rodadura = self.manual.espesores_maximos[TipoPavimento.ASFALTICO]["rodadura"]
@@ -399,10 +546,11 @@ class DisenadorPavimentos:
         # Calcular SN real (con espesores convertidos a pulgadas)
         sn_real = (a1 * d1 + a2 * d2 * m2 + a3 * d3 * m3) / CM_POR_PULGADA
 
-        # Aviso honesto: este módulo solo ajusta la subbase; con tránsito medio o alto la rodadura y la base mínimas no son una estructura típica.
-        if params.esals_millones >= 1.0 and d1 <= min_rodadura and not params.espesor_rodadura:
-            sugerencias.append("Con tránsito de 1 millón de ESAL o más, la rodadura y la base mínimas no suelen ser la estructura óptima: este diseño solo ajusta la subbase. "
-                               "Fije `espesor_rodadura` y `espesor_base` según los mínimos por tránsito del Manual de Diseño de Pavimentos de INVIAS.")
+        # La subbase es la capa variable (como en el Manual INVIAS de bajos volúmenes); rodadura y base van en su mínimo por tránsito
+        # salvo que el ingeniero las fije. No se optimiza el costo entre alternativas.
+        if esals > 0.5 and not params.espesor_rodadura:
+            sugerencias.append(f"Rodadura en su mínimo por tránsito ({fuente_rodadura}); la subbase completa el SN. "
+                               "Para optimizar costos compare alternativas fijando `espesor_rodadura` y `espesor_base`.")
 
         restricciones.append({
             "nombre": "Número Estructural Real (SN)",
@@ -423,39 +571,16 @@ class DisenadorPavimentos:
             "espesor_concreto": 0
         }
 
-    def _disenar_concreto(self, params: ParametrosPavimento, sn_requerido: float,
+    def _disenar_concreto(self, params: ParametrosPavimento, esals: float,
                            restricciones: List, sugerencias: List, errores: List) -> Dict:
-        """Diseño de pavimento de concreto (estructura rígida)."""
-        # Espesor mínimo de losa de concreto
+        """Pavimento de concreto simple con juntas (JPCP): espesor de losa con la ecuación AASHTO-93 para rígidos (#106)."""
         min_rodadura = self.manual.espesores_minimos[TipoPavimento.CONCRETO]["rodadura"]
         min_base = self.manual.espesores_minimos[TipoPavimento.CONCRETO]["base"]
         min_subbase = self.manual.espesores_minimos[TipoPavimento.CONCRETO]["subbase"]
 
-        # Factor de conversión SN -> espesor de concreto (aproximado)
-        # D_concreto = SN / 0.39
-        # ADVERTENCIA (issue #103): esta conversión NO es de AASHTO-93 (el pavimento rígido se diseña con otra ecuación) y no se ha verificado contra el Manual INVIAS;
-        # su unidad y su origen no están documentados. No se modifica aquí para no sustituir un valor dudoso por otro sin fuente; se advierte al usuario.
-        sugerencias.append("ATENCIÓN: el espesor de losa se obtiene con una conversión aproximada (SN / 0,39) que no está verificada contra el Manual de Diseño de Pavimentos de Concreto de INVIAS. "
-                           "Úselo solo como orden de magnitud y confirme con el método oficial y un ingeniero de pavimentos.")
-        d_concreto = sn_requerido / 0.39
-        d_concreto = max(min_rodadura, d_concreto)
-
-        # Redondear a múltiplos de 2.5 cm
-        d_concreto = round(d_concreto / 2.5) * 2.5
-
-        # Verificar espesor máximo
-        max_rodadura = self.manual.espesores_maximos[TipoPavimento.CONCRETO]["rodadura"]
-        if d_concreto > max_rodadura:
-            errores.append(f"Espesor de losa {d_concreto} cm excede el máximo recomendado {max_rodadura} cm")
-            sugerencias.append("Considere losa con refuerzo continuo o diseño de espesor variable")
-
-        # Base y subbase bajo concreto (opcionales)
-        d2 = params.espesor_base if params.espesor_base else min_base
-        d2 = max(min_base, d2)
-        d3 = params.espesor_subbase if params.espesor_subbase else min_subbase
-        d3 = max(min_subbase, d3)
-
-        # Verificar máximos
+        # Base y subbase bajo concreto
+        d2 = max(min_base, params.espesor_base or 0.0)
+        d3 = max(min_subbase, params.espesor_subbase or 0.0)
         max_base = self.manual.espesores_maximos[TipoPavimento.CONCRETO]["base"]
         max_subbase = self.manual.espesores_maximos[TipoPavimento.CONCRETO]["subbase"]
         if d2 > max_base:
@@ -463,28 +588,83 @@ class DisenadorPavimentos:
         if d3 > max_subbase:
             errores.append(f"Espesor de subbase {d3} cm excede el máximo recomendado {max_subbase} cm")
 
-        restricciones.append({
-            "nombre": "Espesor de losa de concreto",
-            "valor": f"{d_concreto} cm",
-            "requerido_minimo": f"{min_rodadura} cm",
-            "cumple": d_concreto >= min_rodadura
-        })
+        faltan = [n for n, v in (("modulo_reaccion_k (k, MPa/m)", params.modulo_reaccion_k),
+                                 ("modulo_rotura_concreto (S'c, MPa)", params.modulo_rotura_concreto)) if v is None]
+        if faltan:
+            errores.append("La ecuación AASHTO-93 de pavimento rígido exige " + " y ".join(faltan) +
+                           ": el motor no los supone. k se obtiene del ensayo de placa (INV E-168) o de una correlación "
+                           "justificada por el ingeniero; S'c del ensayo de flexión en vigas (INV E-414).")
+            return {"espesor_total": d2 + d3, "espesor_rodadura": 0.0, "espesor_base": d2, "espesor_subbase": d3,
+                    "numero_estructural": 0.0, "espesor_concreto": 0.0}
 
-        # Sugerencia sobre juntas
-        sugerencias.append(f"Para losa de {d_concreto} cm, considerar juntas cada 4-5 m y barras de transferencia")
+        confiabilidad = params.confiabilidad
+        if confiabilidad is None:
+            confiabilidad = float(self.manual.parametros_referencia["confiabilidad"][params.tipo_via.value])
+        entradas = dict(
+            k_MPa_m=params.modulo_reaccion_k, Sc_MPa=params.modulo_rotura_concreto,
+            Ec_MPa=params.modulo_elastico_concreto or rig.EC_POR_DEFECTO_MPA,
+            J=params.coeficiente_transferencia_j, Cd=params.coeficiente_drenaje_cd, confiabilidad_pct=confiabilidad,
+            So=self.manual.parametros_referencia["desviacion_estandar"]["concreto"],
+            p0=4.5, pt=params.serviciabilidad_final,
+        )
+        try:
+            losa = rig.espesor_losa(esals, **entradas)
+        except ValueError as e:
+            errores.append(str(e))
+            return {"espesor_total": d2 + d3, "espesor_rodadura": 0.0, "espesor_base": d2, "espesor_subbase": d3,
+                    "numero_estructural": 0.0, "espesor_concreto": 0.0}
+
+        # Hacia arriba a 1 cm (el catálogo INVIAS da espesores en cm enteros); nunca por debajo del mínimo
+        d_concreto = _techo(max(min_rodadura, losa.D_cm), 1.0)
+        w18_adm = rig.w18_admisible_millones(d_concreto, **entradas)
+
+        restricciones.append({
+            "nombre": "Espesor de losa (ecuación AASHTO-93 de pavimento rígido)",
+            "valor": f"{d_concreto:g} cm",
+            "requerido": f"{losa.D_cm:.2f} cm",
+            "requerido_minimo": f"{min_rodadura} cm",
+            "cumple": d_concreto >= losa.D_cm and d_concreto >= min_rodadura
+        })
+        restricciones.append({
+            "nombre": "ESAL admisibles por la losa (AASHTO-93)",
+            "valor": f"{w18_adm:.2f} millones",
+            "requerido": f"{esals:.2f} millones",
+            "cumple": w18_adm >= esals * (1 - 1e-9)
+        })
+        sugerencias.extend(losa.supuestos)
+        if params.confiabilidad is None:
+            sugerencias.append(f"Confiabilidad R = {confiabilidad:g} % tomada por defecto para vía {params.tipo_via.value}; "
+                               "fíjela según la importancia de la vía (AASHTO-93, Parte I, cap. 4)")
+        if params.esals_millones <= 0:
+            sugerencias.append("Los ESAL se estimaron a partir del TPD con factores simplificados: para concreto deben "
+                               "calcularse con factores de equivalencia de pavimento rígido")
+
+        max_rodadura = self.manual.espesores_maximos[TipoPavimento.CONCRETO]["rodadura"]
+        if d_concreto > max_rodadura:
+            errores.append(f"Espesor de losa {d_concreto:g} cm excede el máximo recomendado {max_rodadura} cm")
+            sugerencias.append("Revise k, S'c y la transferencia de carga, o considere otra estructura")
+
+        sugerencias.append(f"Para losa de {d_concreto:g} cm: losas de 3,6 a 5,0 m de largo con relación largo/ancho "
+                           "entre 1 y 1,3 (Manual INVIAS de concreto §3.5); la transferencia de carga supuesta es J = "
+                           f"{params.coeficiente_transferencia_j:g}")
 
         return {
             "espesor_total": d_concreto + d2 + d3,
             "espesor_rodadura": d_concreto,
             "espesor_base": d2,
             "espesor_subbase": d3,
-            "numero_estructural": sn_requerido,
+            "numero_estructural": 0.0,
             "espesor_concreto": d_concreto
         }
 
-    def _verificar_espesores_minimos(self, resultado: Dict, params: ParametrosPavimento, errores: List):
-        """Verifica que todos los espesores cumplan los mínimos del manual."""
-        min_espesores = self.manual.espesores_minimos[params.tipo_pavimento]
+    def _verificar_espesores_minimos(self, resultado: Dict, params: ParametrosPavimento, errores: List, esals: float):
+        """Verifica que todos los espesores cumplan los mínimos (la rodadura asfáltica, según el tránsito)."""
+        min_espesores = dict(self.manual.espesores_minimos[params.tipo_pavimento])
+        if params.tipo_pavimento == TipoPavimento.ASFALTICO:
+            min_espesores["rodadura"] = espesor_minimo_rodadura_asfaltica(esals)[0]
+            min_espesores["base"] = max(min_espesores["base"], ESPESOR_MINIMO_BASE_GRANULAR_CM)
+        elif resultado["espesor_concreto"] == 0.0:
+            return                     # no se calculó la losa: el error ya está registrado
 
         for capa, minimo in min_espesores.items():
             clave = f"espesor_{capa}"
@@ -540,7 +720,9 @@ if __name__ == "__main__":
         cbr_subrasante=8,
         ip_subrasante=10,
         espesor_base=15,
-        espesor_subbase=15
+        espesor_subbase=15,
+        modulo_reaccion_k=60.0,
+        modulo_rotura_concreto=4.2,
     )
     resultado_concreto = disenador.disenar(params_concreto)
     print(f"\nResultado: {resultado_concreto.mensaje}")

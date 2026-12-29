@@ -21,7 +21,7 @@ RUTA = Path(__file__).resolve().parents[1] / "data" / "nsr10_a4_municipios.json"
 CAPACIDAD_MINIMA = {"Baja": "DMI", "Intermedia": "DMO", "Alta": "DES"}
 
 
-class MunicipioNoEncontrado(LookupError):
+class MunicipioNoEncontrado(LookupError, ValueError):   # ValueError: es un dato inválido de la solicitud, y así cada router responde 422
     pass
 
 
@@ -69,3 +69,29 @@ def _con_meta(f: dict) -> dict:
     d = _datos()
     zona = zona_por_coeficientes(f["aa"], f["av"])
     return {**f, "zona_calculada": zona, "capacidad_minima": CAPACIDAD_MINIMA[zona], "fuente": d["fuente"], "vigencia": d["vigencia"]}
+
+
+_PENDIENTE = "Reportada por fuente secundaria (#76); falta verificar el decreto"
+# Código DANE → (ciudad, estado, referencia). Fuente: verificación del issue #76 (2026-09-30).
+MICROZONIFICACION = {
+    "11001": ("Bogotá D. C.", "verificada", "Decreto Distrital 523 de 2010 (16 zonas de respuesta sísmica)"),
+    "05001": ("Medellín", "verificada", "Decreto municipal que reglamenta A.2.4 y A.2.6 (sustituye el Decreto 33 de 1998)"),
+    "76001": ("Cali", "reportada_sin_verificar", _PENDIENTE),
+    "17001": ("Manizales", "reportada_sin_verificar", _PENDIENTE),
+    "66001": ("Pereira", "reportada_sin_verificar", _PENDIENTE),
+    "63001": ("Armenia", "reportada_sin_verificar", _PENDIENTE),
+    "19001": ("Popayán", "reportada_sin_verificar", _PENDIENTE),
+    "68001": ("Bucaramanga", "reportada_sin_verificar", _PENDIENTE),
+}
+
+
+def aviso_microzonificacion(codigo: str | None) -> list[str]:
+    """A.2.9: donde hay microzonificación adoptada, el espectro nacional no es el exigido (#76)."""
+    mz = MICROZONIFICACION.get(codigo or "")
+    if mz is None:
+        return []
+    if mz[1] == "verificada":
+        return [f"{mz[0]} tiene microzonificación sísmica adoptada ({mz[2]}). Por A.2.9 REEMPLAZA a A.2.4 y A.2.6: este "
+                "espectro nacional NO es el exigido allí; use el de la zona de respuesta del predio."]
+    return [f"Para {mz[0]} se reporta una microzonificación sísmica que aún no está verificada en StructAI. Si está "
+            "adoptada por decreto, por A.2.9 reemplaza a este espectro: confírmela con la alcaldía antes de diseñar."]

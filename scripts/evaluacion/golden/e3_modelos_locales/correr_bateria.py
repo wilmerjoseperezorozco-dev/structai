@@ -46,7 +46,7 @@ RAIZ = Path(__file__).resolve().parents[4]
 API = RAIZ / "apps" / "api"
 sys.path.insert(0, str(API))
 sys.path.insert(0, str(API / "tests"))
-sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+sys.path.insert(0, str(RAIZ / "packages" / "structai"))
 load_dotenv(API / ".env")
 # El caché de respuestas vive en el Supabase de PRODUCCIÓN (rag_cache_respuestas):
 # sin esto, ask() escribiría ahí y, peor, leería respuestas viejas de Groq en vez

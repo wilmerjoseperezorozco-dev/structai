@@ -83,7 +83,9 @@ def main() -> None:
                 print(f"  {f}: {k + 1}/{len(dias)} ({time.time() - t0:.0f}s)", flush=True)
     ok = {c: s for c, s in serie.items() if all(v is not None for v in s)}
     out = {"fuente": "CHIRPS v3.0 sat final diario (mm/dia)", "dias": [d.isoformat() for d in dias], "municipios": ok}
-    (AQUI / "chirps_diario_colombia.json").write_text(json.dumps(out), encoding="utf-8")
+    # La serie por defecto (2019-2024) conserva su nombre; otros periodos van a un archivo propio para no pisarla (#603).
+    nombre = "chirps_diario_colombia.json" if (a0, a1) == (2019, 2024) else f"chirps_diario_colombia_{a0}_{a1}.json"
+    (AQUI / nombre).write_text(json.dumps(out), encoding="utf-8")
     print(f"{len(ok)} municipios con serie diaria completa de {len(pols)}", flush=True)
 
 

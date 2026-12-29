@@ -95,6 +95,9 @@ def calcular_ptap_detalle(req: PTAPRequest) -> tuple[PTAPResponse, list[str], li
     unidades: list[UnidadPTAP] = []
     borde: list[str] = []
 
+    advertencias.append(
+        f"El nivel de complejidad declarado ({req.nivel_complejidad}) no interviene en este dimensionamiento.")
+
     # ── 1. COAGULACIÓN ────────────────────────────────────────────────────────
     d_min, d_max, dosis = _dosis_coagulante(req.turbidez_cruda_ntu, req.coagulante)
     consumo_kg_dia = dosis * Q_m3dia / 1000.0   # mg/L × m³/día ÷ 1000 = kg/día

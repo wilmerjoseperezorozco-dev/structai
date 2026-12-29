@@ -1,0 +1,58 @@
+{
+ "470": {
+  "calibracion": {
+   "n": 245,
+   "dentro": 221
+  },
+  "aparte": {
+   "n": 136,
+   "dentro": 124
+  },
+  "nueva": {
+   "n": 89,
+   "dentro": 79
+  },
+  "andinas_nuevas": {
+   "n": 40,
+   "dentro": 34
+  },
+  "poca_agua": {
+   "n": 20,
+   "dentro": 6
+  },
+  "resto": {
+   "n": 450,
+   "dentro": 418
+  },
+  "fallan_por_debajo": 23,
+  "fallan_por_encima": 23
+ },
+ "494": {
+  "calibracion": {
+   "n": 254,
+   "dentro": 230
+  },
+  "aparte": {
+   "n": 144,
+   "dentro": 133
+  },
+  "nueva": {
+   "n": 96,
+   "dentro": 83
+  },
+  "andinas_nuevas": {
+   "n": 46,
+   "dentro": 37
+  },
+  "poca_agua": {
+   "n": 32,
+   "dentro": 13
+  },
+  "resto": {
+   "n": 462,
+   "dentro": 433
+  },
+  "fallan_por_debajo": 25,
+  "fallan_por_encima": 23
+ }
+}

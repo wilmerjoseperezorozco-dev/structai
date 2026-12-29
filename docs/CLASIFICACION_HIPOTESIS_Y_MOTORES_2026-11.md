@@ -1,5 +1,7 @@
 # Clasificación de hipótesis, protocolos y enmiendas del 7 al 9 de noviembre de 2026
 
+> **Reemplazado (2026-12-07)** por el registro central [`hipotesis/REGISTRO_HIPOTESIS.md`](hipotesis/REGISTRO_HIPOTESIS.md), que cubre todas las fechas y el CI mantiene completo. Este archivo se conserva como registro histórico.
+
 Una hipótesis, un protocolo o una enmienda **no es un motor**. Es evidencia sobre si una relación se sostiene. Un motor es una función determinista y reutilizable (entradas → salida con contrato `ResultadoMotor`), verificada contra una referencia independiente. Un resultado de investigación puede dar origen a un motor solo si su criterio preregistrado se cumplió **y** produce algo que alguien pueda calcular con entradas propias. Los criterios que debe cumplir un motor están en [`REGLAS_MOTORES_DE_CALCULO.md`](REGLAS_MOTORES_DE_CALCULO.md) (sección «Criterio de motor medido a producción»).
 
 Lectura hecha sobre el veredicto de cada archivo `RESULTADOS_*.md` (no se re-ejecutó ningún análisis).
