@@ -256,16 +256,16 @@ def calcular_volumenes(
         s2 = secciones_ord[i + 1]
         dist = s2.abscisa - s1.abscisa
 
-        # Convertir puntos a cotas relativas a rasante
+        # Cotas relativas a la rasante. La ausencia es None: una rasante de 0 m o negativa es una cota válida (#443)
         puntos_1 = [
             (d, s1.cota_eje_terreno + c - s1.cota_eje_rasante)
             for d, c in s1.puntos
-        ] if s1.cota_eje_rasante > 0 else s1.puntos
+        ] if s1.cota_eje_rasante is not None else s1.puntos
 
         puntos_2 = [
             (d, s2.cota_eje_terreno + c - s2.cota_eje_rasante)
             for d, c in s2.puntos
-        ] if s2.cota_eje_rasante > 0 else s2.puntos
+        ] if s2.cota_eje_rasante is not None else s2.puntos
 
         ac1, ar1 = area_seccion(puntos_1, ancho_corona)
         ac2, ar2 = area_seccion(puntos_2, ancho_corona)
@@ -430,6 +430,11 @@ def calcular_sn_flexible(
     po: float = 4.2,
     pt: float = 2.0,
 ) -> float:
+    """SN requerido con dos decimales, para mostrar. Para decidir si una sección cumple se usa `_sn_flexible` (#443)."""
+    return round(_sn_flexible(w18, mr_psi, confiabilidad, so, po, pt), 2)
+
+
+def _sn_flexible(w18: float, mr_psi: float, confiabilidad: float, so: float = 0.45, po: float = 4.2, pt: float = 2.0) -> float:
     """
     SN requerido con la ecuación AASHTO 93 (pavimento flexible), resuelta por raíz exacta (Brent).
 
@@ -455,10 +460,10 @@ def calcular_sn_flexible(
                 + termino_psi / (0.40 + 1094.0 / (sn + 1.0) ** 5.19)) - log_w18
 
     if residuo(SN_MIN) >= 0:
-        return round(SN_MIN, 2)
+        return SN_MIN
     if residuo(SN_MAX) < 0:
         raise ValueError(f"W18={w18:.3g} no se alcanza con SN <= {SN_MAX}: revisar tránsito o subrasante")
-    return round(brentq(residuo, SN_MIN, SN_MAX, xtol=1e-6), 2)
+    return brentq(residuo, SN_MIN, SN_MAX, xtol=1e-9)
 
 
 def disenar_pavimento_flexible(
@@ -485,7 +490,7 @@ def disenar_pavimento_flexible(
         ResultadoPavimento con espesores y validación
     """
     mr = cbr_a_mr(cbr)
-    sn_req = calcular_sn_flexible(w18, mr, confiabilidad)
+    sn_req = _sn_flexible(w18, mr, confiabilidad)            # sin redondear: 2,001 no cumple un requerido de 2,004
 
     # Espesores mínimos según tránsito (INVÍAS)
     if w18 < 50_000:
@@ -518,7 +523,7 @@ def disenar_pavimento_flexible(
         sn_prov = a1 * d1_in + a2 * m2 * d2_in + a3 * m3 * d3_in
 
     return ResultadoPavimento(
-        sn_requerido=sn_req,
+        sn_requerido=round(sn_req, 2),
         espesor_carpeta_cm=d1_min,
         espesor_base_cm=d2_min,
         espesor_subbase_cm=d3_min,

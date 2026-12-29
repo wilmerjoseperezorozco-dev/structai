@@ -23,8 +23,9 @@ def rango_normal_anual(historico: Sequence[int], exposicion: float, cola: float 
     if any(x < 0 for x in historico) or sum(historico) == 0:
         raise ValueError("la historia no puede tener conteos negativos ni ser toda ceros")
     media = sum(historico) / n
-    var = sum((x - media) ** 2 for x in historico) / (n - 1) * exposicion**2
     mu = media * exposicion
+    # Contar solo una parte del año añade su propio azar: e²·V + e·(1 − e)·m, no solo e²·V (#1525)
+    var = sum((x - media) ** 2 for x in historico) / (n - 1) * exposicion**2 + exposicion * (1 - exposicion) * media
     var = max(var, mu * 1.0001)                      # nunca más regular que el azar puro
     r = mu**2 / (var - mu)
     log_p, log_q = math.log(r / (r + mu)), math.log(mu / (r + mu))
@@ -39,7 +40,10 @@ def rango_normal_anual(historico: Sequence[int], exposicion: float, cola: float 
 
 
 def fraccion_capturada(actividad: Sequence[float], celdas_de_eventos: Sequence[int], fraccion_area: float) -> float:
-    """Parte de los eventos que cae en la `fraccion_area` de celdas (de igual área) con más actividad pasada."""
+    """Parte de los eventos que cae en la `fraccion_area` de celdas (de igual área) con más actividad pasada.
+
+    Si el corte cae entre celdas empatadas, cada una cuenta en la proporción que le toca: el resultado no depende de su orden (#1525).
+    """
     if not 0 < fraccion_area <= 1:
         raise ValueError("la fracción de área debe estar entre 0 y 1")
     if not len(celdas_de_eventos):
@@ -47,6 +51,6 @@ def fraccion_capturada(actividad: Sequence[float], celdas_de_eventos: Sequence[i
     n = int(fraccion_area * len(actividad))
     if n < 1:
         raise ValueError("la fracción de área no alcanza una celda")
-    orden = sorted(range(len(actividad)), key=lambda i: -actividad[i])
-    zona = set(orden[:n])
-    return sum(int(c) in zona for c in celdas_de_eventos) / len(celdas_de_eventos)
+    corte = sorted(actividad, reverse=True)[n - 1]
+    parte = (n - sum(a > corte for a in actividad)) / sum(a == corte for a in actividad)
+    return sum(1.0 if actividad[c] > corte else parte if actividad[c] == corte else 0.0 for c in map(int, celdas_de_eventos)) / len(celdas_de_eventos)

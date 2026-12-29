@@ -64,3 +64,7 @@ Entre 5° S y 14° N, y 83° y 66° O, hubo **cuatro sismos de magnitud 7 o más
 - Quitar réplicas con ventanas fijas (Gardner y Knopoff) es una convención.
 - 98 % suena a predicción, pero el 10 % de la Tierra son 51 millones de km². Dice **dónde es habitual**, no cuándo.
 - M ≥ 5,5 no mide daño.
+
+## Enmienda del 2026-12-28
+
+La auditoría de Codex señaló dos defectos de las funciones, y los dos eran ciertos: al rango de un año incompleto le faltaba el azar de contar solo una parte (`e·(1 − e)·m`), y con celdas empatadas la fracción capturada dependía del orden. Se corrigieron y se repitió el cálculo con los mismos datos: **todas las cifras salen iguales**. En 2026 faltaba solo el 2 % del año, y ningún corte cayó entre celdas empatadas. Ningún veredicto cambia.

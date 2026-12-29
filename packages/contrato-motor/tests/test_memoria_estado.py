@@ -87,3 +87,13 @@ def test_json_y_html_conservan_no_evaluable():
 
 def test_esquema_sube_de_version():
     assert _memoria([_elemento([_verif()])]).esquema == "structai.memoria_calculo/0.2"
+
+
+def test_cumple_no_contradice_los_numeros_826():
+    base = dict(nombre="Flexión", unidad="kN·m", referencia="C.9.3")
+    for d, c in ((100, 10), (1, 0), (float("nan"), 1), (1, float("inf"))):
+        with pytest.raises(ValueError):
+            mc.Verificacion(demanda=d, capacidad=c, cumple=True, **base)
+    assert mc.Verificacion(demanda=300, capacidad=350, cumple=True, **base).cumple             # un mínimo: 300 pedidos, 350 dispuestos
+    assert mc.Verificacion(demanda=100 + 1e-7, capacidad=100, cumple=True, **base).cumple      # redondeo
+    assert not mc.Verificacion(demanda=1, capacidad=2, cumple=False, **base).cumple

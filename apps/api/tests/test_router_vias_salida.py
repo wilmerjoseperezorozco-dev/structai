@@ -27,7 +27,7 @@ AGREGADO = dict(nombre="AGL-01", tipo="arcilla_expandida", densidad_aparente_kg_
 # (ruta, función del motor, clase de la solicitud, [entradas que cumplen, entradas que no cumplen])
 CASOS = [
     ("geometrico", mv.validar_diseno_geometrico, mv.DisenoGeometricoRequest, [
-        dict(tipo_via="primaria", velocidad_diseno=80, topografia="montanoso", volumen_transito=5000, radio_curva=250, peralte=6.0),
+        dict(tipo_via="primaria", velocidad_diseno=80, topografia="montanoso", volumen_transito=5000, radio_curva=260, peralte=6.0),
         dict(tipo_via="primaria", velocidad_diseno=85, topografia="plano", volumen_transito=5000, radio_curva=20, pendiente_longitudinal=15.0),
     ]),
     ("pavimentos", mv.disenar_pavimento, mv.PavimentosRequest, [
