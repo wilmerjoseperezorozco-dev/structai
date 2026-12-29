@@ -1,7 +1,7 @@
 """
 AquaAI — Módulo hidrología: caudal de diseño
 Referencia vigente: Resolución 0330/2017 (Art. 135). El RAS 2000 (Res. 1096/2000) fue derogado por la
-Res. 0330/2017 (Art. 255); aquí se conserva solo como referencia metodológica histórica.
+Res. 0330/2017 (Art. 258); aquí se conserva solo como referencia metodológica histórica.
 
 Implementa:
   1. Tiempo de concentración (Tc):

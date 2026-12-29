@@ -30,6 +30,17 @@ Estado = Literal["ENTRADA", "NSR-10 (leído)", "CALCULADO", "HIPÓTESIS"]
 EstadoCumplimiento = Literal["CUMPLE", "NO CUMPLE", "NO EVALUABLE"]
 
 
+def _exigir_finito(v: Any) -> None:
+    """Un NaN o un infinito, aunque vaya dentro de una lista, no es un valor de memoria y daría un JSON inválido (#826)."""
+    if isinstance(v, dict):
+        v = list(v.values())
+    if isinstance(v, (list, tuple)):
+        for x in v:
+            _exigir_finito(x)
+    elif isinstance(v, float) and not math.isfinite(v):
+        raise ValueError("el valor debe ser finito; si el dato falta, use null y dígalo")
+
+
 class Linea(BaseModel):
     concepto: str
     valor: Any
@@ -38,10 +49,16 @@ class Linea(BaseModel):
     estado: Estado
     ecuacion: str = ""
 
+    @field_validator("valor")
+    @classmethod
+    def _finito(cls, v: Any) -> Any:
+        _exigir_finito(v)
+        return v
+
 
 class Verificacion(BaseModel):
     """`demanda` es lo pedido y `capacidad` lo disponible: cumple si demanda ≤ capacidad. En un mínimo, lo pedido es el mínimo."""
-    model_config = ConfigDict(validate_assignment=True)      # cambiar la demanda después vuelve a comprobar «cumple» (#826)
+    model_config = ConfigDict(frozen=True)      # para cambiar un dato se crea otra: así «cumple» se comprueba siempre (#826, #559)
 
     nombre: str
     demanda: float
@@ -79,6 +96,26 @@ class ElementoDisenado(BaseModel):
         return all(v.cumple for v in self.verificaciones)
 
 
+class FactorCO2(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    rol: str
+    valor: float
+    material: Optional[str]
+    nivel: Optional[str]
+    fuente: str
+
+
+class ProcedenciaCO2(BaseModel):
+    """De qué edición del registro salieron los factores de emisión (#1381). La produce `factores_emision.procedencia`."""
+    model_config = ConfigDict(extra="forbid")
+    edicion: str = Field(min_length=1)
+    huella: str = Field(pattern=r"^[0-9a-f]{16,64}$")
+    unidad: str
+    frontera: str
+    factores: list[FactorCO2] = Field(min_length=1)
+    advertencias: list[str]
+
+
 class Cantidades(BaseModel):
     """#1002: sin dominio, un área 0 rompía el informe y una negativa daba indicadores por m² sin sentido."""
     model_config = ConfigDict(allow_inf_nan=False)
@@ -91,7 +128,7 @@ class Cantidades(BaseModel):
     area_construida_m2: float = Field(gt=0)
     fuente_precios: str
     fecha_precios: Optional[str] = None
-    factores_co2: Optional[dict[str, Any]] = None                       # #1381: edición, huella y nivel de cada factor usado
+    factores_co2: Optional[ProcedenciaCO2] = None                       # #1381: edición, huella y nivel de cada factor usado
     co2_kg_segun_factor_cemento: Optional[dict[str, float]] = None
 
     @property
@@ -177,7 +214,7 @@ class MemoriaCalculo(BaseModel):
         d["pendientes"] = self.pendientes
         if self.cantidades is not None:
             d["cantidades"]["por_m2"] = self.cantidades.por_m2
-        return json.dumps(d, ensure_ascii=False, indent=1)
+        return json.dumps(d, ensure_ascii=False, indent=1, allow_nan=False)
 
     def a_html(self) -> str:
         """Vista legible para imprimir. Todo el texto se escapa (los nombres vienen del usuario)."""
@@ -200,7 +237,7 @@ class MemoriaCalculo(BaseModel):
                   tabla_lineas("3. Modelación y análisis", self.modelacion)]
         partes.append("<h2>4. Diseño de elementos</h2>")
         for el in self.diseno:
-            filas = "".join(f"<tr><td>{e(v.nombre)}</td><td>{v.demanda:.4g}</td><td>{v.capacidad:.4g}</td><td>{e(v.unidad)}</td>"
+            filas = "".join(f"<tr><td>{e(v.nombre)}</td><td>{'</td><td>'.join(_par(v.demanda, v.capacidad))}</td><td>{e(v.unidad)}</td>"
                             f"<td>{'sí' if v.cumple else '<b>NO</b>'}</td><td>{e(v.referencia)}</td><td>{e(v.nota)}</td></tr>"
                             for v in el.verificaciones)
             partes.append(f"<h3>{e(el.grupo)} ({el.cantidad} × {e(el.seccion)})</h3><p>Refuerzo: {e(_fmt(el.refuerzo))}</p>"
@@ -215,9 +252,9 @@ class MemoriaCalculo(BaseModel):
                           f"Precios: {e(c.fuente_precios)}</p>")
             if c.factores_co2 is not None:
                 f = c.factores_co2
-                partes.append(f"<p>Factores de emisión {e(f['frontera'])}, registro {e(f['edicion'])}, huella {e(f['huella'][:16])}: "
-                              + "; ".join(f"{e(x['rol'])} {x['valor']:g} ({e(x['nivel'] or 'declarado por quien llama')})" for x in f["factores"])
-                              + ".</p>" + "".join(f"<p>{e(a)}</p>" for a in f["advertencias"]))
+                partes.append(f"<p>Factores de emisión {e(f.frontera)}, registro {e(f.edicion)}, huella {e(f.huella[:16])}: "
+                              + "; ".join(f"{e(x.rol)} {x.valor:g} ({e(x.nivel or 'declarado por quien llama')})" for x in f.factores)
+                              + ".</p>" + "".join(f"<p>{e(a)}</p>" for a in f.advertencias))
             if c.co2_kg_segun_factor_cemento:
                 partes.append("<p>kg CO₂e según el factor de cemento: " + "; ".join(
                     f"{e(k)} → {v:,.0f}" for k, v in c.co2_kg_segun_factor_cemento.items()) + ".</p>")
@@ -230,6 +267,15 @@ class MemoriaCalculo(BaseModel):
                   ".aviso{background:#fff4d6;padding:8px;border-left:4px solid #c90}.est{white-space:nowrap}")
         return (f"<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Memoria de cálculo</title>"
                 f"<style>{estilo}</style></head><body>{''.join(partes)}</body></html>")
+
+
+def _par(a: float, b: float) -> tuple[str, str]:
+    """Cuatro cifras, o las que hagan falta para que dos valores distintos no se lean iguales: 1,0001 contra 1 no es «1 y 1» (#826)."""
+    for n in range(4, 18):
+        x, y = f"{a:.{n}g}", f"{b:.{n}g}"
+        if x != y or a == b:
+            break
+    return x, y
 
 
 def _fmt(v: Any) -> str:

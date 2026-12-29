@@ -2,7 +2,7 @@
 AquaAI — Schemas Pydantic: Módulo Saneamiento PTAP/PTAR
 Referencia normativa:
   - Resolución 0330/2017 Título C — Potabilización (reemplaza RAS 2000 Tít. C)
-  - Resolución 0330/2017 arts. 164-200 — Tratamiento de aguas residuales (reemplazó al RAS 2000 Título E)
+  - Resolución 0330/2017 arts. 166-202 — Tratamiento de aguas residuales (reemplazó al RAS 2000 Título E)
   - Resolución 0631/2015 MADS  — Valores máximos permisibles vertimientos a cuerpos de agua
   - Decreto 1076/2015          — DUR sector ambiente (vertimientos)
   - Resolución 2115/2007       — Parámetros calidad agua potable (IRCA)
@@ -88,9 +88,9 @@ class PTARRequest(EntradaSinBooleanos):
     temperatura_agua_c: Optional[float] = Field(None, ge=0, le=40,
         description="Temperatura del agua residual (°C). Obligatoria para UASB (Res. 0330 tabla 31) y laguna.")
     profundidad_laguna_m: Optional[float] = Field(None, gt=0, le=10,
-        description="Obligatoria para laguna facultativa (Res. 0330 art. 197: 1,5 a 2,5 m).")
+        description="Obligatoria para laguna facultativa (Res. 0330 art. 199: 1,5 a 2,5 m).")
     factor_pico: Optional[float] = Field(None, ge=1.0, le=5.0,
-        description="Factor pico Qmax/Qmed (Res. 0330 art. 164). Si se da, se verifica la velocidad UASB a caudal máximo.")
+        description="Factor pico Qmax/Qmed (Res. 0330 art. 166). Si se da, se verifica la velocidad UASB a caudal máximo.")
     eficiencia_requerida_dbo_pct: Optional[float] = Field(
         None, ge=0, le=100,
         description="Eficiencia mínima de remoción DBO requerida por la autoridad ambiental (%). "

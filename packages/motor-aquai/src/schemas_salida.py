@@ -197,6 +197,10 @@ class DimLodosActivados(_DimPTAR):
     tecnologia: Literal["Lodos activados — aireación extendida"]
     volumen_reactor_m3: float
     trh_h: float
+    f_m_d: float
+    carga_volumetrica_kg_m3_d: float
+    cumple_tabla36: bool
+    volumen_minimo_tabla36_m3: float
     SRT_dias: float
     MLSS_mg_l: float
     produccion_lodos_kg_sst_dia: float
