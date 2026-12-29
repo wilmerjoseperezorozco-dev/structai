@@ -384,20 +384,29 @@ class EnsayoCBR:
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
                 raise ValueError(f"{nombre} debe ser un número finito > 0 (kN, carga corregida); se recibió {v!r}")
 
+    # Los valores sin redondear deciden; los redondeados a 0,1 son para el informe (#791)
+    @property
+    def _exacto_254(self) -> float:
+        return self.carga_254_kN / self.PATRON_254 * 100
+
+    @property
+    def _exacto_508(self) -> float:
+        return self.carga_508_kN / self.PATRON_508 * 100
+
     @property
     def cbr_254(self) -> float:
-        return round(self.carga_254_kN / self.PATRON_254 * 100, 1)
+        return round(self._exacto_254, 1)
 
     @property
     def cbr_508(self) -> float:
-        return round(self.carga_508_kN / self.PATRON_508 * 100, 1)
+        return round(self._exacto_508, 1)
 
     @property
     def criterio_cbr(self) -> str:
         """#791, INV E-148-13 §9.2: se reporta el CBR a 2,54 mm; si el de 5,08 mm es mayor se REPITE el ensayo y solo si
         la repetición da un resultado similar se adopta el de 5,08 mm. La norma no fija una tolerancia numérica: aquí
         «similar» se toma como que la repetición vuelve a dar CBR(5,08) > CBR(2,54) (la misma conclusión), sin inventar un %."""
-        if self.cbr_508 <= self.cbr_254:
+        if self._exacto_508 <= self._exacto_254 + 1e-9:
             return "2.54mm"
         if self.carga_254_repeticion_kN is None:
             return "2.54mm_requiere_repeticion"
@@ -413,7 +422,8 @@ class EnsayoCBR:
 
     @property
     def clasificacion_subrasante(self) -> str:
-        cbr = self.cbr_diseno
+        cbr = self._exacto_508 if self.criterio_cbr == "5.08mm_confirmado_por_repeticion" else self._exacto_254
+        cbr += 1e-9
         if cbr < 3:   return "S0 — SUBRASANTE MUY MALA (reemplazar material)"
         if cbr < 6:   return "S1 — SUBRASANTE MALA"
         if cbr < 10:  return "S2 — SUBRASANTE REGULAR"

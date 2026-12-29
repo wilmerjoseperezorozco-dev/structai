@@ -384,6 +384,9 @@ class CapaMulticapa(BaseModel):
     delta_sigma_kpa: MagnitudFinita = Field(..., le=10_000, ge=0, allow_inf_nan=False)
 
 
+_DIF_RELATIVA_MALLA = 0.05
+
+
 class SolicitudMulticapa(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     capas: list[CapaMulticapa] = Field(..., min_length=1, max_length=20)
@@ -406,10 +409,16 @@ def multicapa_contrato(s: SolicitudMulticapa) -> ResultadoMotor:
     capas = [c.model_dump() for c in s.capas]
     kw = dict(tiempos_dias=s.tiempos_dias, drenaje_superior=s.drenaje_superior, drenaje_inferior=s.drenaje_inferior)
     r = consolidacion_multicapa(capas, nodos_por_capa=s.nodos_por_capa, **kw)
+    avisos: list[str] = []
     # #757: control de error espacial medido, no declarado: misma corrida con la mitad de celdas por capa
     if s.nodos_por_capa >= 8:
         gruesa = consolidacion_multicapa(capas, nodos_por_capa=s.nodos_por_capa // 2, **kw)
         dif = max(abs(a - b) for a, b in zip(r["grado"], gruesa["grado"]))
+        # #136: en tiempos muy cortos los dos grados son diminutos y su diferencia también; ahí manda la relativa
+        cortos = [t for t, a, b in zip(r["tiempos_dias"], r["grado"], gruesa["grado"]) if abs(a - b) > _DIF_RELATIVA_MALLA * a]
+        if cortos:
+            avisos.append(f"La malla no resuelve los tiempos de hasta {max(cortos):g} días: al afinarla el grado cambia más de "
+                          f"{_DIF_RELATIVA_MALLA:.0%}, y puede ser mayor que el informado. Suba nodos_por_capa o use tiempos mayores.")
         nota_error = (f"Malla de {r['celdas_totales']} celdas ({s.nodos_por_capa} por capa). Diferencia máxima de grado "
                       f"contra la malla de {s.nodos_por_capa // 2} por capa: {dif:.4f} (estimación del error espacial; "
                       "el tiempo es exacto).")
@@ -429,7 +438,7 @@ def multicapa_contrato(s: SolicitudMulticapa) -> ResultadoMotor:
                    f"Bordes: superior {'drenado' if s.drenaje_superior else 'impermeable'}, "
                    f"inferior {'drenado' if s.drenaje_inferior else 'impermeable'}.",
                    nota_error],
-        en_borde_dominio=dif is not None and dif > 0.01,
+        en_borde_dominio=dif is not None and (dif > 0.01 or bool(avisos)), advertencias=avisos,
     )
 
 

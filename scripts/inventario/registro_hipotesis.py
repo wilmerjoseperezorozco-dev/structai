@@ -86,6 +86,8 @@ def validar(reg: dict) -> list[str]:
             err.append(f"{i}: 'endpoints' debe ser una lista como ['POST /ruta'] (la existencia la verifica integridad.py)")
         if h["destino"] == "MOTOR" and not h.get("motor"):
             err.append(f"{i}: destino MOTOR sin ruta de motor")
+        if h["destino"] == "MOTOR" and h["veredicto"] not in ("CONFIRMADA", "VALIDACION"):          # #933
+            err.append(f"{i}: destino MOTOR con veredicto {h['veredicto']}: a un motor solo llega lo confirmado o validado")
         if h["destino"] == "ABSTENCION" and not h.get("regla"):
             err.append(f"{i}: destino ABSTENCION sin regla")
         r = h.get("regla")

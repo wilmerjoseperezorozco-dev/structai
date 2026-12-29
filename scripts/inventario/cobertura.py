@@ -55,7 +55,10 @@ def main(argv: List[str]) -> int:
     datos = {"_nota": "Cobertura de líneas medida con scripts/inventario/cobertura.py. Mide qué líneas ejecutan las pruebas, no si el cálculo es correcto.",
              "medido_el": date.today().isoformat(), "paquetes": dict(sorted(paquetes.items()))}
     SALIDA.write_text(json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    return 0
+    rojos = [p for p in elegidos if not paquetes[p]["pruebas_pasan"]]          # #933
+    if rojos:
+        print("Con pruebas en rojo:", ", ".join(rojos))
+    return 1 if rojos else 0
 
 
 if __name__ == "__main__":

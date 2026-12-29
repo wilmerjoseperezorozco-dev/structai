@@ -167,7 +167,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 33,
+   "pruebas": 34,
    "despliegue_verificado": false,
    "limites": [
     "H.3.2.5 puede incluir criterios adicionales de profundidad que no están transcritos en el corpus (src/contrato_api.py)."
@@ -187,7 +187,7 @@
    "endpoints": 17,
    "endpoints_con_salida_declarada": 17,
    "contrato_uniforme": true,
-   "pruebas": 172,
+   "pruebas": 185,
    "despliegue_verificado": false,
    "limites": [
     "USCS (ASTM D2487) y AASHTO M145 responden 422 si falta un dato que la norma pide (límites de Atterberg, D10–D60, tamices N.º 10 y 40); la condición de orgánico solo se evalúa con el LL secado al horno (src/lab_suelos.py).",
@@ -208,7 +208,7 @@
    "endpoints": 8,
    "endpoints_con_salida_declarada": 8,
    "contrato_uniforme": true,
-   "pruebas": 173,
+   "pruebas": 175,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -224,7 +224,7 @@
    "endpoints": 17,
    "endpoints_con_salida_declarada": 17,
    "contrato_uniforme": true,
-   "pruebas": 79,
+   "pruebas": 82,
    "despliegue_verificado": false,
    "limites": [
     "QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).",
@@ -299,7 +299,7 @@
    "endpoints": 4,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 122,
+   "pruebas": 124,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -394,7 +394,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 49,
+   "pruebas": 50,
    "despliegue_verificado": false,
    "limites": [
     "El índice de riesgo por vivienda lo declara el usuario. La calculadora de fragilidad (riesgo.py) está verificada solo analíticamente: ningún caso colombiano publicado fue reproducible (#379).",
@@ -518,7 +518,7 @@
    "endpoints": 10,
    "endpoints_con_salida_declarada": 10,
    "contrato_uniforme": true,
-   "pruebas": 47,
+   "pruebas": 49,
    "despliegue_verificado": false,
    "limites": [
     "Tres fases sin aire ocluido; Gs, e, w y los pesos unitarios los declara el usuario con su fuente (no reemplaza ensayos).",
@@ -613,7 +613,7 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": false,
-   "pruebas": 60,
+   "pruebas": 61,
    "despliegue_verificado": false,
    "limites": [
     "Solo 2D en esfuerzo plano, elástico lineal, espesor constante y una condición de carga (docs/investigacion/TOPOLOGIA_PUNTAL_TENSOR_F0_2026-12.md §7).",

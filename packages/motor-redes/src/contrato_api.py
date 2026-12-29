@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -68,6 +68,13 @@ class SolicitudRed(BaseModel):
                                            description="Presión mínima de servicio exigida (m.c.a.); null = no se verifica")
     presion_max_m: Optional[float] = Field(default=None, gt=0, le=500, allow_inf_nan=False)
     velocidad_max_ms: Optional[float] = Field(default=None, gt=0, le=20, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def _limites_de_presion(self):
+        if self.presion_min_m is not None and self.presion_max_m is not None and self.presion_min_m > self.presion_max_m:
+            raise ValueError(f"presion_min_m ({self.presion_min_m:g}) es mayor que presion_max_m ({self.presion_max_m:g}): "
+                             "ningún nudo puede cumplir los dos (#1086)")
+        return self
 
 
 def limites_evaluados(s: SolicitudRed) -> tuple[bool, list[str]]:
@@ -171,7 +178,7 @@ def red_permanente_contrato(s: SolicitudRed) -> ResultadoMotor:
         "Los nudos con carga fija son embalses o tanques de nivel constante: el caudal que entregan sale de la solución, no es dato.",
         "El caudal es positivo de «desde» hacia «hasta»; el signo no es un error si el sentido real es inverso.",
         "Las presiones son carga de presión (carga total − cota); presión negativa indica nudo por encima de la línea piezométrica.",
-        "Límites de presión y velocidad: los fija quien consulta; el motor no asume valores de norma (verificar en RAS 2000 Título B).",
+        "Límites de presión y velocidad: los fija quien consulta; el motor no asume valores de norma (verificar en la Res. 0330/2017, arts. 61 y 62, y sus modificaciones; derogó el RAS 2000).",
         "Las bombas se modelan con la curva parabólica H = h0 − a·Q² (Q ≥ 0), sin curva de eficiencia, NPSH, velocidad variable ni válvula "
         "de retención: la curva real del fabricante puede diferir lejos del punto de ajuste.",
         "Las válvulas son de pérdida local (h = K·v²/2g, K constante): no se modelan reductoras de presión, de retención ni de control "
@@ -187,7 +194,7 @@ def red_permanente_contrato(s: SolicitudRed) -> ResultadoMotor:
                "cumple": (not incumple) if (hay_limites or incumple) else None},
         unidad_si="Caudal en m³/s; carga y presión en m; velocidad en m/s",
         ecuacion="h = r·Q·|Q|^0,852, r = 10,67·L/(C^1,852·D^4,871); continuidad ΣQ = demanda en cada nudo libre; Σh = 0 en cada malla",
-        referencia_normativa="Todini y Pilati (1988) · Hazen-Williams · RAS 2000 Título B (límites a cargo del usuario)",
+        referencia_normativa="Todini y Pilati (1988) · Hazen-Williams · Res. 0330/2017 (límites a cargo del usuario)",
         supuestos=supuestos,
         advertencias=sin_medir,
         en_borde_dominio=bool(borde),

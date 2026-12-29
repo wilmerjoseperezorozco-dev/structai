@@ -37,9 +37,9 @@ export function cifras(texto: string): string[] {
   return Array.from(new Set(texto.match(CIFRA) ?? []));
 }
 
-export const hoy = () => new Date().toLocaleDateString("sv-SE"); // AAAA-MM-DD en la hora del equipo
+export const hoy = () => new Date().toLocaleDateString("sv-SE", { timeZone: "America/Bogota" }); // AAAA-MM-DD en la hora de Colombia
 export const fechaLarga = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const hora = (x: string) => new Date(x).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" });
+const hora = (x: string) => new Date(x).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "short", timeStyle: "short" });
 
 export function porFecha(notas: Nota[]): [string, Nota[]][] {
   const m = new Map<string, Nota[]>();

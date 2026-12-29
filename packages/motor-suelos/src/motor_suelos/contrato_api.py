@@ -229,6 +229,8 @@ def envolvente_contrato(s: SolicitudEnvolvente) -> ResultadoEnvolventeMotor:
     elif len(s.ensayos) == 2:
         adv.append("Con dos ensayos la recta pasa exactamente por ambos: no hay grado de libertad para detectar un "
                    "ensayo anómalo (lo usual son tres).")
+    if len(s.ensayos) >= 3 and v.coeficiente_determinacion is None:
+        adv.append("R² no definido: el radio de los círculos no cambia entre ensayos. Mire los residuos de tangencia.")
     if v.coeficiente_determinacion is not None and v.coeficiente_determinacion < 0.95:
         adv.append(f"R² = {v.coeficiente_determinacion:.3f}: los ensayos se apartan de una envolvente recta.")
     return ResultadoEnvolventeMotor(

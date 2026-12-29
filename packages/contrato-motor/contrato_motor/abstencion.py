@@ -44,6 +44,8 @@ class ReglaAbstencion(BaseModel):
 
 
 def _norm(v: Any) -> Any:
+    if isinstance(v, bool):
+        return ("bool", v)          # en Python 1 == True, y una regla para True se aplicaba a un 1 (#593)
     if isinstance(v, str):
         sin_tildes = unicodedata.normalize("NFKD", v).encode("ascii", "ignore").decode("ascii")
         return sin_tildes.strip().lower()

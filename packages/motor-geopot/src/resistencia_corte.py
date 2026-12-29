@@ -277,6 +277,7 @@ def triaxial(s: SolicitudTriaxial) -> sal.ResultadoTriaxial:
     dq = [e.desviador_falla_kpa for e in s.ensayos]
     totales = _circulos(s3, dq)
     avisos: List[str] = []
+    reservas: List[str] = []
     valor = dict(id_muestra=s.id_muestra, tipo=s.tipo, n_ensayos=len(s.ensayos), circulos_totales=totales)
     if s.tipo == "UU":
         qs = [c.radio_kpa for c in totales]
@@ -287,11 +288,12 @@ def triaxial(s: SolicitudTriaxial) -> sal.ResultadoTriaxial:
             if valor["su_desviacion_kpa"] > 0.15 * su:
                 avisos.append("Los ensayos UU difieren más de 15 % entre sí: la muestra puede no estar saturada o ser "
                               "heterogénea; su promedio no representa bien el estrato.")
+                reservas.append(avisos[-1])
         ecuacion = "φu = 0; su = (σ1 − σ3)/2 promedio"
         valor["para_motores"] = sal.ResistenciaParaMotores(
             condicion="no_drenada", c_kpa=su, phi_deg=0.0, su_kpa=su, se_c_kpa=None, se_phi_deg=None,
             origen=f"triaxial UU {s.id_muestra or '(sin id)'}; su promedio (c = su, φ = 0)",
-            motores_que_lo_aceptan=_aceptan("no_drenada", su, 0.0, su))
+            motores_que_lo_aceptan=_aceptan("no_drenada", su, 0.0, su), advertencias=reservas)
     else:
         if s.tipo == "CU":
             tot, tot_origen = _ajuste_pq(totales, s.cohesion_nula, "Totales")

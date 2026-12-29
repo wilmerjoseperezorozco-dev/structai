@@ -136,6 +136,7 @@ class EnsayoResistencia(BaseModel):
     fecha_colada: str
     n_cilindros: int
     formato: Literal["150x300", "100x200"]
+    secuencia: Optional[int] = Field(None, description="Orden de toma dentro del día; null si no se declaró")
     fc_MPa: float
 
 
@@ -160,7 +161,7 @@ class Conformidad(BaseModel):
     zona_sismica: str
     cilindros_28d: int
     ensayos: List[EnsayoResistencia] = Field(default_factory=list)
-    criterio_1_ok: Optional[bool] = Field(description="C.5.6.3.3(a); null si hay menos de 3 ensayos")
+    criterio_1_ok: Optional[bool] = Field(description="C.5.6.3.3(a); null si hay menos de 3 ensayos o si depende del orden de muestras del mismo día")
     criterio_2_ok: Optional[bool] = Field(description="C.5.6.3.3(b); null si no hay ensayos")
     fallas: List[str]
     notas: List[str] = Field(default_factory=list)
@@ -361,6 +362,7 @@ class ResistenciaParaMotores(_ValorCorte):
     se_phi_deg: Optional[float] = None
     origen: str = Field(description="Ensayo, muestra, envolvente y método: trazabilidad al laboratorio")
     motores_que_lo_aceptan: List[str] = Field(description="Rutas cuyos rangos de entrada admiten estos valores")
+    advertencias: List[str] = Field(default_factory=list, description="Reservas del ensayo que deben viajar con el dato (#447)")
 
 
 class ValorCorteDirecto(_ValorCorte):
@@ -438,6 +440,7 @@ class ConsolidacionParaMotores(_ValorCorte):
     sigma_p_rango_kpa: List[float] = Field(description="σ'p de cada método disponible")
     origen: str
     motores_que_lo_aceptan: List[str]
+    advertencias: List[str] = Field(default_factory=list, description="Reservas del ensayo que deben viajar con el dato (#447)")
 
 
 class ValorConsolidacion(_ValorCorte):
