@@ -12592,6 +12592,15 @@
       "title": "Descripcion",
       "type": "string"
      },
+     "estado": {
+      "enum": [
+       "factible",
+       "inviable",
+       "no_determinado"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
      "factible": {
       "title": "Factible",
       "type": "boolean"
@@ -12610,7 +12619,8 @@
     },
     "required": [
      "descripcion",
-     "factible"
+     "factible",
+     "estado"
     ],
     "title": "EscenarioSensibilidad",
     "type": "object"
@@ -25798,6 +25808,15 @@
       ],
       "title": "Costo"
      },
+     "estado": {
+      "enum": [
+       "factible",
+       "inviable",
+       "no_determinado"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
      "factible": {
       "title": "Factible",
       "type": "boolean"
@@ -25820,7 +25839,8 @@
     },
     "required": [
      "presupuesto",
-     "factible"
+     "factible",
+     "estado"
     ],
     "title": "PuntoCurva",
     "type": "object"
