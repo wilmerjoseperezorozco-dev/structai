@@ -2,7 +2,7 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1199,
- "funciones": 6166,
+ "funciones": 6180,
  "resolucion": {
   "externo": 1520,
   "import": 579,
@@ -2470,6 +2470,36 @@
      "norma": true
     },
     {
+     "paso": "packages/orquestador/src/constructibilidad.py::tamano_poco_usual",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/constructibilidad.py:71",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/constructibilidad.py::congestion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/constructibilidad.py:72",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/constructibilidad.py::cambios_de_seccion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/constructibilidad.py:72",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/contrato_edificio_3d.py::_verifs",
      "tipo": "motor",
      "tipos": [
@@ -2617,36 +2647,6 @@
      ],
      "via": "local",
      "linea": "packages/orquestador/src/diseno_edificio_3d.py:503",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/constructibilidad.py::tamano_poco_usual",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/constructibilidad.py:71",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/constructibilidad.py::congestion",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/constructibilidad.py:72",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/constructibilidad.py::cambios_de_seccion",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/constructibilidad.py:72",
      "norma": true
     }
    ]
@@ -17713,6 +17713,36 @@
      "norma": true
     },
     {
+     "paso": "packages/orquestador/src/constructibilidad.py::tamano_poco_usual",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/constructibilidad.py:71",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/constructibilidad.py::congestion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/constructibilidad.py:72",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/constructibilidad.py::cambios_de_seccion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/constructibilidad.py:72",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/contrato_edificio_3d.py::_verifs",
      "tipo": "motor",
      "tipos": [
@@ -17769,37 +17799,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/contrato_edificio_3d.py:425",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/constructibilidad.py::tamano_poco_usual",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/constructibilidad.py:71",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/constructibilidad.py::congestion",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/constructibilidad.py:72",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/constructibilidad.py::cambios_de_seccion",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/constructibilidad.py:72",
+     "linea": "packages/orquestador/src/contrato_edificio_3d.py:434",
      "norma": true
     },
     {
