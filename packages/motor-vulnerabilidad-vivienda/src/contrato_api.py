@@ -27,14 +27,14 @@ def resultados_con_contrato(r: ResultadoVulnerabilidad) -> dict[str, ResultadoMo
            "estructural (NSR-10 A.10).",
            "Versión 0 determinística; no es una adaptación de FEMA P-154 (#51)."]
     # La global se redondea a nivel con «mitad hacia arriba»: 1,5 y 2,5 son los quiebres de clase.
-    borde = any(abs(r.calificacion_global - q) <= 0.1 for q in (1.5, 2.5))
+    borde = any(abs(r.calificacion_global - q) <= 0.1 + 1e-9 for q in (1.5, 2.5))
     return {
         "calificacion_global": ResultadoMotor(
             valor={"calificacion": r.calificacion_global, "clasificacion": r.clasificacion},
             unidad_si="adimensional (escala 1 a 3)",
             ecuacion="V = Σ peso_aspecto · nivel_aspecto; BAJA < 1,5 ≤ MEDIA < 2,5 ≤ ALTA",
             referencia_normativa=_REF, supuestos=base, en_borde_dominio=borde,
-            advertencias=adv + (["La calificación está a menos de 0,1 de un cambio de clase: revise los criterios "
+            advertencias=adv + (["La calificación está a 0,1 o menos de un cambio de clase: revise los criterios "
                                  "dudosos."] if borde else [])),
         "aspectos": ResultadoMotor(
             valor=[{"aspecto": a.aspecto, "nombre": ASPECTO_LABEL[a.aspecto], "promedio": a.calificacion_promedio,

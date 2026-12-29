@@ -117,3 +117,18 @@ def test_similitud_efectos_viscosos_y_weber_1339():
     for mal in (dict(reynolds_minimo_modelo=1e5), dict(tension_superficial_modelo_n_m=0.07)):
         with pytest.raises(ValidationError):
             _sim(**mal)
+
+
+def test_buckingham_con_factores_intermedios_enormes_1242():
+    """π = c·a^−54·b^66 = 10^−72: a^−54 = 10^324 no cabe en doble precisión, pero el producto sí."""
+    def var(n, m, l, v):
+        return VariableDimensional(nombre=n, masa=m, longitud=l, tiempo=0, temperatura=0, valor=v)
+
+    def pi(va, vb):
+        return buckingham_contrato(SolicitudBuckingham(variables=(var("a", 6, 5, va), var("b", 5, 4, vb), var("c", -6, 6, 1)),
+                                                       variable_dependiente="c", variables_repetidas=("a", "b"))).valor.grupos[0]
+    g = pi(1e-6, 1e-6)
+    assert {e.variable: e.exponente for e in g.exponentes} == {"c": 1, "a": -54, "b": 66}
+    assert g.valor == pytest.approx(1e-72, rel=1e-9)
+    with pytest.raises(ValueError, match="Abstención"):
+        pi(1e-10, 1)

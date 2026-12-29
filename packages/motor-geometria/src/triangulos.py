@@ -16,7 +16,7 @@ from .schemas import (Abstencion, CasoAAL, CasoALA, CasoLAL, CasoLLA, CasoLLL, I
                       Triangulo, ValorTriangulo)
 
 T = tuple[float, float, float, float, float, float]   # a, b, c, A, B, C (ángulos en radianes)
-_TANGENTE = 1e-12     # |a − b·sen A|/b por debajo de esto es el triángulo rectángulo único
+_TANGENTE = 4 * 2.220446049250313e-16   # |b·sen A/a − 1| que ya es redondeo; de ahí a 5e-13 el motor se abstiene (#1284)
 
 
 def _inverso(x: float) -> float:
@@ -187,15 +187,47 @@ def _tipo(t: T) -> str:
     return "rectangulo" if abs(mayor - math.pi / 2) < 1e-9 else "acutangulo" if mayor < math.pi / 2 else "obtusangulo"
 
 
+def _criticos(d, ejes: list[tuple[float, ...]]) -> list[tuple[float, float, float]]:
+    """Puntos interiores donde un lado, un ángulo o el área deja de crecer (#1630).
+
+    Salen de anular cada derivada parcial. Ninguna salida anula dos parciales a la vez en un triángulo real, así que basta con
+    un dato crítico y los otros dos en sus extremos.
+    """
+    puntos = []
+    for i, eje in enumerate(ejes):
+        j, k = (n for n in range(3) if n != i)
+        for p, q in itertools.product((ejes[j][0], ejes[j][-1]), (ejes[k][0], ejes[k][-1])):
+            if isinstance(d, CasoLLL):                       # ángulo opuesto a otro lado máximo, y área máxima
+                xs = [math.sqrt(abs(p * p - q * q)), math.hypot(p, q)]
+            elif isinstance(d, CasoLAL):                     # c mínimo si es perpendicular al lado; A, B y área al variar C
+                xs = [p * math.cos(q)] if i < 2 else [math.acos(min(p, q) / max(p, q)), math.pi / 2]
+            elif isinstance(d, CasoALA):                     # A + B = 90°: lado mínimo
+                xs = [math.pi / 2 - p] if i < 2 else []
+            elif isinstance(d, CasoAAL):                     # seno máximo, A + B = 90° y área máxima
+                xs = [math.pi / 2, math.pi / 2 - p, (math.pi - p) / 2] if i < 2 else []
+            elif i == 0:
+                xs = []
+            elif i == 1:                                     # LLA, b con (p, q) = (a, A): C = 90° y C = B
+                xs = [p / math.tan(q), p * math.cos(q / 2) / math.sin(q)]
+            else:                                            # LLA, A con (p, q) = (a, b): B máximo y C = 90°
+                xs = [math.pi / 2, math.atan2(p, q)]
+            for x in xs:
+                if eje[0] < x < eje[-1]:
+                    v = [0.0, 0.0, 0.0]
+                    v[i], v[j], v[k] = x, p, q
+                    puntos.append((v[0], v[1], v[2]))
+    return puntos
+
+
 def _intervalos(campos: tuple[str, ...], base: list[float], d, n: int) -> tuple[Optional[list[IntervalosTriangulo]], str]:
-    """Envolvente sobre las 27 combinaciones de cada dato en su mínimo, su valor y su máximo."""
+    """Mínimo y máximo de cada salida: extremos y centro de los datos más los puntos críticos interiores (#1630)."""
     mallas = []
     for campo, v in zip(campos, base):
         u = d.incertidumbre_angulo_grados if campo.endswith("grados") else d.incertidumbre_lado_m
         u = math.radians(u) if u is not None and campo.endswith("grados") else (u or 0.0)
         mallas.append((v - u, v, v + u) if u else (v,))
     casos = []
-    for combo in itertools.product(*mallas):
+    for combo in [*itertools.product(*mallas), *_criticos(d, mallas)]:
         if any(x <= 0 or (campo.endswith("grados") and x >= math.pi) for x, campo in zip(combo, campos)):
             return None, "La incertidumbre declarada llega a un lado o un ángulo nulo: no hay intervalo."
         try:

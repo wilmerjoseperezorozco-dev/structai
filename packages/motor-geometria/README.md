@@ -30,7 +30,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 ### Límites conocidos
 
 - Solo figuras planas: sin curvatura terrestre, declinación magnética, convergencia de meridianos ni reducción de distancias a la horizontal.
-- Los intervalos salen de 27 combinaciones de los datos medidos: no son una probabilidad ni una cota garantizada.
+- Los intervalos son el mínimo y el máximo de cada salida con los datos en cualquier valor de su incertidumbre (extremos más puntos críticos interiores, #1630): no son una probabilidad.
 - En el caso LLA con dos soluciones no elige cuál es la real. La semejanza de los triángulos la declara quien llama.
 - Polígonos y secciones, geometría analítica, curvas viales, topografía, Mohr y cerchas son las fases G2 a G7, sin hacer; los demás motores todavía usan su propia geometría (G8).
 
