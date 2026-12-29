@@ -1,0 +1,354 @@
+{
+ "solo_las_10_utiles": {
+  "15": {
+   "previa_menos_siempre": 3.2913919166422776
+  },
+  "25": {
+   "previa_menos_siempre": 0.0
+  },
+  "50": {
+   "previa_menos_siempre": 0.0
+  },
+  "75": {
+   "previa_menos_siempre": 0.0
+  }
+ },
+ "error": [
+  {
+   "n": 15,
+   "error": "suelto",
+   "lambda": 0.0,
+   "ganancia": -11.089118242843233
+  },
+  {
+   "n": 15,
+   "error": "suelto",
+   "lambda": 0.05,
+   "ganancia": -5.432973043875851
+  },
+  {
+   "n": 15,
+   "error": "suelto",
+   "lambda": 0.1,
+   "ganancia": -2.6840923815004394
+  },
+  {
+   "n": 15,
+   "error": "suelto",
+   "lambda": 0.2,
+   "ganancia": 7.61424207600118
+  },
+  {
+   "n": 15,
+   "error": "suelto",
+   "lambda": 0.3,
+   "ganancia": 12.40942481448908
+  },
+  {
+   "n": 15,
+   "error": "suelto",
+   "lambda": 0.4,
+   "ganancia": 16.191686971359562
+  },
+  {
+   "n": 15,
+   "error": "suelto",
+   "lambda": 0.6,
+   "ganancia": 37.35832740696735
+  },
+  {
+   "n": 15,
+   "error": "vecinos",
+   "lambda": 0.0,
+   "ganancia": -14.345927986394747
+  },
+  {
+   "n": 15,
+   "error": "vecinos",
+   "lambda": 0.05,
+   "ganancia": -6.639433462198915
+  },
+  {
+   "n": 15,
+   "error": "vecinos",
+   "lambda": 0.1,
+   "ganancia": -2.950084886685657
+  },
+  {
+   "n": 15,
+   "error": "vecinos",
+   "lambda": 0.2,
+   "ganancia": -5.346735558136917
+  },
+  {
+   "n": 15,
+   "error": "vecinos",
+   "lambda": 0.3,
+   "ganancia": 7.3335120250878205
+  },
+  {
+   "n": 15,
+   "error": "vecinos",
+   "lambda": 0.4,
+   "ganancia": 12.560604026433131
+  },
+  {
+   "n": 15,
+   "error": "vecinos",
+   "lambda": 0.6,
+   "ganancia": 36.956112027521165
+  },
+  {
+   "n": 25,
+   "error": "suelto",
+   "lambda": 0.0,
+   "ganancia": -5.1264015415131325
+  },
+  {
+   "n": 25,
+   "error": "suelto",
+   "lambda": 0.05,
+   "ganancia": -1.7669953339799187
+  },
+  {
+   "n": 25,
+   "error": "suelto",
+   "lambda": 0.1,
+   "ganancia": 0.7908515273804447
+  },
+  {
+   "n": 25,
+   "error": "suelto",
+   "lambda": 0.2,
+   "ganancia": 10.659207027905252
+  },
+  {
+   "n": 25,
+   "error": "suelto",
+   "lambda": 0.3,
+   "ganancia": 16.34686546214083
+  },
+  {
+   "n": 25,
+   "error": "suelto",
+   "lambda": 0.4,
+   "ganancia": 20.278351779664586
+  },
+  {
+   "n": 25,
+   "error": "suelto",
+   "lambda": 0.6,
+   "ganancia": 41.615537052657544
+  },
+  {
+   "n": 25,
+   "error": "vecinos",
+   "lambda": 0.0,
+   "ganancia": -6.928495868231395
+  },
+  {
+   "n": 25,
+   "error": "vecinos",
+   "lambda": 0.05,
+   "ganancia": -0.6877518053943481
+  },
+  {
+   "n": 25,
+   "error": "vecinos",
+   "lambda": 0.1,
+   "ganancia": 3.6423877571204373
+  },
+  {
+   "n": 25,
+   "error": "vecinos",
+   "lambda": 0.2,
+   "ganancia": 0.702069409993431
+  },
+  {
+   "n": 25,
+   "error": "vecinos",
+   "lambda": 0.3,
+   "ganancia": 11.795954258541324
+  },
+  {
+   "n": 25,
+   "error": "vecinos",
+   "lambda": 0.4,
+   "ganancia": 17.158869486665697
+  },
+  {
+   "n": 25,
+   "error": "vecinos",
+   "lambda": 0.6,
+   "ganancia": 41.78285826648088
+  },
+  {
+   "n": 50,
+   "error": "suelto",
+   "lambda": 0.0,
+   "ganancia": -2.9340341250464252
+  },
+  {
+   "n": 50,
+   "error": "suelto",
+   "lambda": 0.05,
+   "ganancia": 0.4648981480451027
+  },
+  {
+   "n": 50,
+   "error": "suelto",
+   "lambda": 0.1,
+   "ganancia": 3.636121171822735
+  },
+  {
+   "n": 50,
+   "error": "suelto",
+   "lambda": 0.2,
+   "ganancia": 13.70974386095343
+  },
+  {
+   "n": 50,
+   "error": "suelto",
+   "lambda": 0.3,
+   "ganancia": 18.554266310513785
+  },
+  {
+   "n": 50,
+   "error": "suelto",
+   "lambda": 0.4,
+   "ganancia": 22.60553975303608
+  },
+  {
+   "n": 50,
+   "error": "suelto",
+   "lambda": 0.6,
+   "ganancia": 42.91238664901581
+  },
+  {
+   "n": 50,
+   "error": "vecinos",
+   "lambda": 0.0,
+   "ganancia": -2.5964356039424343
+  },
+  {
+   "n": 50,
+   "error": "vecinos",
+   "lambda": 0.05,
+   "ganancia": 2.319345765064771
+  },
+  {
+   "n": 50,
+   "error": "vecinos",
+   "lambda": 0.1,
+   "ganancia": 4.738027786794295
+  },
+  {
+   "n": 50,
+   "error": "vecinos",
+   "lambda": 0.2,
+   "ganancia": 2.0466961992391206
+  },
+  {
+   "n": 50,
+   "error": "vecinos",
+   "lambda": 0.3,
+   "ganancia": 14.379755666798891
+  },
+  {
+   "n": 50,
+   "error": "vecinos",
+   "lambda": 0.4,
+   "ganancia": 19.706032116378356
+  },
+  {
+   "n": 50,
+   "error": "vecinos",
+   "lambda": 0.6,
+   "ganancia": 43.55792571545416
+  },
+  {
+   "n": 75,
+   "error": "suelto",
+   "lambda": 0.0,
+   "ganancia": -1.8875896006891175
+  },
+  {
+   "n": 75,
+   "error": "suelto",
+   "lambda": 0.05,
+   "ganancia": 0.8881634031018808
+  },
+  {
+   "n": 75,
+   "error": "suelto",
+   "lambda": 0.1,
+   "ganancia": 3.9199942804592713
+  },
+  {
+   "n": 75,
+   "error": "suelto",
+   "lambda": 0.2,
+   "ganancia": 14.139547579933904
+  },
+  {
+   "n": 75,
+   "error": "suelto",
+   "lambda": 0.3,
+   "ganancia": 17.957267574943018
+  },
+  {
+   "n": 75,
+   "error": "suelto",
+   "lambda": 0.4,
+   "ganancia": 21.908523105331174
+  },
+  {
+   "n": 75,
+   "error": "suelto",
+   "lambda": 0.6,
+   "ganancia": 42.44410091845469
+  },
+  {
+   "n": 75,
+   "error": "vecinos",
+   "lambda": 0.0,
+   "ganancia": -3.9301060429625743
+  },
+  {
+   "n": 75,
+   "error": "vecinos",
+   "lambda": 0.05,
+   "ganancia": 1.059833960235281
+  },
+  {
+   "n": 75,
+   "error": "vecinos",
+   "lambda": 0.1,
+   "ganancia": 6.4479030718184225
+  },
+  {
+   "n": 75,
+   "error": "vecinos",
+   "lambda": 0.2,
+   "ganancia": 3.0370880959506095
+  },
+  {
+   "n": 75,
+   "error": "vecinos",
+   "lambda": 0.3,
+   "ganancia": 12.956995578369117
+  },
+  {
+   "n": 75,
+   "error": "vecinos",
+   "lambda": 0.4,
+   "ganancia": 21.00696614993088
+  },
+  {
+   "n": 75,
+   "error": "vecinos",
+   "lambda": 0.6,
+   "ganancia": 42.329501388447774
+  }
+ ]
+}

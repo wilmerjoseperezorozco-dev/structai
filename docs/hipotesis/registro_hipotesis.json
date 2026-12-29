@@ -3037,6 +3037,60 @@
    "motor": null,
    "regla": null,
    "nota": "Datos ya usados: no confirma. DVT-REG-B0 deja de apoyar la teoría A, que sigue archivada."
+  },
+ {
+   "id": "DVT-CHILE-H1",
+   "titulo": "La cuenta entre R² parcial, confiabilidad y número de casos acierta la ganancia de agregar una variable",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_CHILE.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_CHILE_2026-12.md",
+    "scripts/hidro/chile_confiabilidad.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Desvío medio de 5,0 a 6,3 puntos en 14 versiones de la lluvia y 158 cuencas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El R² parcial de referencia sale de las mismas cuencas de Chile."
+  },
+ {
+   "id": "DVT-CHILE-H2",
+   "titulo": "Con 15 y 25 casos, decidir por una confiabilidad fijada antes da menos error que siete reglas usuales",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_CHILE.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_CHILE_2026-12.md",
+    "scripts/hidro/chile_confiabilidad.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2,0 puntos [0,8; 3,3] con n = 15 y 2,7 [1,8; 4,0] con n = 25 frente a la mejor rival",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La ventaja sale de descartar versiones inútiles que escogimos nosotros; el umbral exacto no quedó probado. Calificación 2 de 5."
+  },
+ {
+   "id": "DVT-CHILE-H3",
+   "titulo": "Con 75 casos ninguna variable empeora de forma demostrada más de 5 puntos",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_CHILE.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_CHILE_2026-12.md",
+    "scripts/hidro/chile_confiabilidad.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "La lluvia tomada a 1.000 km empeora 11,2 % [6,4; 16,4]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Exploratorio: su relación con la creciente cambia de signo entre norte y sur; apunta a una condición de estabilidad."
   }
  ],
  "fuentes_sin_hipotesis": {

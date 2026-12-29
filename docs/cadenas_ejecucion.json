@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1200,
- "funciones": 6190,
+ "modulos": 1202,
+ "funciones": 6209,
  "resolucion": {
-  "externo": 1521,
+  "externo": 1523,
   "import": 579,
   "local": 959,
   "por_nombre": 203
@@ -42561,6 +42561,56 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/censo_curvas.py:118",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/chile_confiabilidad.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/chile_confiabilidad.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/chile_confiabilidad.py:247",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/chile_exploratorio.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/chile_exploratorio.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/chile_exploratorio.py:50",
      "norma": false
     }
    ]

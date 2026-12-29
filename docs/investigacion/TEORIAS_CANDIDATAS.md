@@ -125,6 +125,9 @@ La teoría A sigue archivada. [`RESULTADOS_BALANCE_INFORMACION.md`](RESULTADOS_B
 - `DVT-REG-B0` **ya no cuenta como apoyo**: la lluvia sí mejoraba, pero la muestra no alcanzaba para verlo (explicación rival 1).
 - La condición 3 no explica `DVT-H2-ED-ONI`, que empeoró con miles de eventos.
 
+**Prueba con datos no vistos (Chile, 158 cuencas), 2026-12-29:** la cuenta acierta (H1) y fijar antes la confiabilidad decide mejor con 15 y 25 casos (H2), por 2 a 3 puntos. Falla que agregar sea barato con
+muchos casos (H3): una lluvia de otro lugar, cuya relación cambia de signo entre zonas, empeora 11 % con 75. Ver [`RESULTADOS_CONFIABILIDAD_CHILE.md`](RESULTADOS_CONFIABILIDAD_CHILE.md). La teoría A sigue archivada.
+
 ### Teoría A-v2: saturación de mecanismos físicos (enmienda exploratoria, 2026-12-09)
 
 **Qué no cambia:**
