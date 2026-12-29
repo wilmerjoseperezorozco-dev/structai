@@ -86,3 +86,19 @@ pregunta, la batería, el análisis y las reglas de decisión no cambian.
 - **Primer intento y reintento.** El análisis principal es el éxito por caso con hasta un reintento, como ya estaba. El
   informe añade, por caso y modelo, el resultado del primer intento, si hubo reintento y si el fallo fue de infraestructura.
   Esa tabla es descriptiva y no decide nada.
+
+## Enmienda 2 (2026-12-28), antes de generar ninguna respuesta con qwen3.5:9b
+
+La pregunta, la batería (142 pruebas), el análisis y las reglas de decisión no cambian.
+
+- **Commit de los dos brazos:** `dfa0e949` de master. **Índice:** el mismo archivo para los dos, SHA-256 `844804d641ca…`, 31.680 fragmentos, rehecho hoy desde la base de producción.
+- **Horario y orden:** de día, primero qwen2.5:7b y después qwen3.5:9b, sin correr a la vez. El equipo se está usando, así que **los tiempos son solo descriptivos**.
+- **Registro añadido:** un complemento de pytest guarda cada llamada (tokens, motivo de fin, mensajes, respuesta) y cada intento. No toca prompts, recuperación ni calificación. Permite ver si la ventana recortó el contexto y leer las respuestas.
+- **Claves de Groq y OpenAI anuladas** en las corridas: ninguna pregunta puede salir a otro modelo.
+- **Parámetros que no son iguales:** la temperatura es 0,1 en ambos, pero cada modelo conserva los demás valores de su ficha de Ollama. qwen3.5:9b trae `presence_penalty` 1,5, `top_k` 20 y `top_p` 0,95; la ficha de qwen2.5:7b no los fija. Se compara cada modelo como lo entrega Ollama.
+- **Prueba previa:** una llamada por modelo con un texto inventado, ajeno a la batería, para medir velocidad (lectura ≈33 tokens/s y escritura ≈5 tokens/s en los dos).
+
+## Enmienda 3 (2026-12-28), todavía sin ninguna respuesta de qwen3.5:9b
+
+- **Se descarta el primer arranque de la línea base** (8 minutos, un caso). Ollama se actualizó solo a las 08:04 y cortó la primera pregunta. La línea base empieza de nuevo, completa, con la versión ya actualizada. Se anota la versión de Ollama al empezar y al terminar cada brazo; si cambia, se informa.
+- **`num_predict`: 1.600 y no 700.** El preregistro decía 700, pero el tope del chat en master es 1.600 desde el 2026-12-11 (`MAX_TOKENS_RESPUESTA`), y la prueba usa el del código. Se deja 1.600 en los dos brazos, que es lo que usa producción. El paso que separa preguntas compuestas usa 250.
