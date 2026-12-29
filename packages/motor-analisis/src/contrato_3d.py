@@ -14,7 +14,7 @@ if _RUTA not in sys.path:
 from contrato_motor import ResultadoMotor  # noqa: E402
 
 from .portico3d import Diafragma, Elemento3D, Nodo3D, Portico3D  # noqa: E402
-from .sismo3d import Piso, analizar_fhe  # noqa: E402
+from .sismo3d import Piso, analizar_fhe, ejes_sin_revisar  # noqa: E402
 
 _COND_BORDE = 1e10
 NODOS_MAX = 1000       # la rigidez se ensambla densa: 6 GDL por nodo → 6000² y el costo crece con el cubo
@@ -85,6 +85,13 @@ def _advertencias_p_delta(estado: str) -> list[str]:
                 "de C.10.11.6.2(b) para concreto reforzado NO se evalúa, así que la deriva queda NO VERIFICADA."]
     return []
 
+
+def _aviso_ejes(modelo: Portico3D, pisos: list[Piso]) -> list[str]:
+    fuera = ejes_sin_revisar(modelo, pisos)
+    return [f"Pisos {fuera}: hay ejes en voladizo sobre el piso de abajo. Su deriva de punto no se revisa (A.6.3.1.2 compara el "
+            "mismo eje vertical)."] if fuera else []
+
+
 def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
     modelo = Portico3D([Nodo3D(*n) for n in s.nodos],
                        [Elemento3D(e.i, e.j, e.E, e.G, e.A, e.Iy, e.Iz, e.J, e.eje_ref) for e in s.elementos],
@@ -99,7 +106,7 @@ def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
         adv.append(f"Irregularidad torsional {r['irregularidad_torsional']} (Tabla A.3-6): se amplificó la torsión "
                    "accidental con Ax (A.3.6-2) y la deriva se evaluó en los ejes de columna (A.6.3-1). "
                    "Revise si A.3.4.2 exige análisis dinámico (F2, próximamente).")
-    adv += _advertencias_p_delta(r["estado_p_delta"])
+    adv += _advertencias_p_delta(r["estado_p_delta"]) + _aviso_ejes(modelo, pisos)
     if r["sin_limite_un_piso"]:
         adv.append("Edificación de un piso: sin límite de deriva porque se declaró que muros, particiones y cielorrasos "
                    "la acomodan (A.6.4.1.5); esa condición la verifica y firma el ingeniero.")
@@ -210,7 +217,7 @@ def edificio_3d_espectral_contrato(s: SolicitudEspectral3D) -> dict[str, Resulta
         adv.append(f"Pisos {corridos}: el centro de masa declarado se aparta más del 5 % del centro de sus nudos, así que la masa "
                    "no es uniforme en la planta y la inercia rotacional m·(a² + b²)/12 no la representa (A.5.2.2). Los periodos "
                    "y las derivas con torsión son aproximados.")
-    adv += _advertencias_p_delta(din["estado_p_delta"])
+    adv += _advertencias_p_delta(din["estado_p_delta"]) + _aviso_ejes(modelo, pisos)
     cumple_din = None if din["estado_p_delta"] == "inestable_no_verificado" else uso <= 1.0
     r_mod = ResultadoMotor(
         valor={"periodos_s": din["periodos_s"], "masa_participante": din["masa_participante"], "periodo_por_direccion": T_dir,

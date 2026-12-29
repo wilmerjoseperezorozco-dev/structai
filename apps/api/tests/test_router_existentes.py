@@ -30,6 +30,7 @@ CASO = dict(
     elementos=[dict(id="C1", efecto="cortante", unidad="kN", demanda_no_sismica=60.0, fuerza_sismica_fs=200.0,
                     resistencia_existente=150.0, critico_estabilidad=True)],
     pisos=[dict(piso="1", deriva_calculada=1.2, deriva_permitida=1.0)],
+    deflexiones=[dict(id="L1", deflexion_calculada=8.0, deflexion_permitida=12.5)],
 )
 
 
@@ -38,7 +39,7 @@ def test_evaluacion_contrato_y_cuenta(cliente):
     assert r.status_code == 200, r.text
     j = r.json()
     assert j["valor"]["indice_sobreesfuerzo_estructura"] == pytest.approx(110 / 120)
-    assert j["valor"]["indices_dentro_del_limite"] is True          # IS 0,917 < 1; IF 1,2 ≤ 1,5 (A.10.9.2.3 a)
+    assert j["valor"]["indices_dentro_del_limite"] is True          # IS 0,917 ≤ 1; IF 1,2 ≤ 1,5 (A.10.9.2.3 a)
     assert j["aviso_responsabilidad_profesional"] and j["supuestos"]
 
 

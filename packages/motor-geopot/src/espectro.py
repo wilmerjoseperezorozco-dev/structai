@@ -129,7 +129,7 @@ def espectro_diseno(req: EspectroRequest) -> EspectroResponse:
     I = COEF_IMPORTANCIA[req.grupo_uso]
     tc, tl = periodos_espectro(aa, av, fa, fv)
     t0 = 0.1 * av * fv / (aa * fa)
-    t_max = max(4.0, 1.25 * tl)
+    t_max = min(max(4.0, 1.25 * tl), 10.0)      # #1629: el mismo tope de los periodos que se pueden consultar
     malla = {0.0, t0, tc, tl} | {round(0.1 * k, 1) for k in range(1, int(t_max * 10) + 1)}
     curva = [_punto(T, aa, av, fa, fv, I, tl) for T in sorted(malla)]
     consultados = [_punto(T, aa, av, fa, fv, I, tl) for T in req.periodos_s]
