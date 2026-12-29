@@ -57879,7 +57879,7 @@
         "type": "null"
        }
       ],
-      "description": "True/False frente a A.10.9.2; None si falta un índice (sin pisos o sin elementos críticos), si el nivel no está permitido o en patrimonio histórico. NUNCA significa que la edificación sea segura o habitable",
+      "description": "True/False frente a A.10.9.2; None si falta un índice (sin pisos, sin deflexiones o sin elementos críticos), si el nivel no está permitido o en patrimonio histórico. NUNCA significa que la edificación sea segura o habitable",
       "title": "Indices Dentro Del Limite"
      },
      "limite_flexibilidad_inclusivo": {
@@ -57975,7 +57975,7 @@
         "type": "null"
        }
       ],
-      "description": "null si algún Qi > 0,30: la deriva queda NO VERIFICADA",
+      "description": "null si algún Qi > 0,30: la deriva queda NO VERIFICADA, también en un piso exento por A.6.4.1.5",
       "title": "Cumple Deriva"
      },
      "derivas": {
@@ -58016,6 +58016,7 @@
       "type": "number"
      },
      "razon_torsional_max": {
+      "description": "δmax/δprom con la torsión accidental sin amplificar (Ax = 1, Tabla A.3-6)",
       "title": "Razon Torsional Max",
       "type": "number"
      },
