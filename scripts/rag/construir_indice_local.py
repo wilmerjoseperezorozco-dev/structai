@@ -110,10 +110,10 @@ def _leer(cli, url, tabla, columnas) -> list[dict]:
                                                       "limit": str(PAGINA)})
         r.raise_for_status()
         p = r.json()
-        filas += p
-        if len(p) < PAGINA:
+        if not p:                       # el servidor puede dar páginas más cortas que las pedidas (#1061)
             return filas
-        ini += PAGINA
+        filas += p
+        ini += len(p)
 
 
 def hash_datos(filas: list[dict], normas: dict) -> str:
@@ -152,10 +152,15 @@ def construir(archivo_env: Path, destino: Path, si_cambio: bool) -> dict | None:
         print(f"  {tabla}: {len(datos):,} filas", flush=True)
     normas = {n["id"]: {k: n.get(k) for k in ("nombre_completo", "estado_vigencia", "derogada_por", "alcance_derogacion")}
               for n in _leer(cli, url, "normas_registro", "id,nombre_completo,estado_vigencia,derogada_por,alcance_derogacion")}
+    if len(normas) != h["normas_registro"]["filas"]:
+        raise SystemExit(f"normas_registro: se leyeron {len(normas)} filas y la base tiene {h['normas_registro']['filas']}")
     hd = hash_datos(filas, normas)
     # Solo se guarda si nada cambió mientras se leía: si no, la próxima vez se daría por bueno un índice a medias.
     extra = {"huella_supabase": h, "hash_datos": hd, "version_huella": VERSION_HUELLA, "codigo": codigo()}
-    if hb and huella_bd(cli, url) == hb:
+    despues = huella_bd(cli, url) if hb else None
+    if despues and despues != hb:
+        raise SystemExit("La base cambió mientras se leía: no se guardó el índice y queda el anterior. Vuelva a ejecutarlo.")
+    if despues:
         extra["huella_bd"] = hb
     if previo.get("hash_datos") == hd and previo.get("codigo") == extra["codigo"]:
         destino.with_suffix(".manifiesto.json").write_text(json.dumps({**previo, **extra}, indent=2, ensure_ascii=False),

@@ -205,3 +205,9 @@ def test_calidad_concreto_invalida_falla_explicito():
     )
     with pytest.raises(ValueError):
         calcular_apu_dinamico(geo, calidad_concreto="9999")
+
+
+def test_el_desencofrante_se_cobra_por_kilo_y_no_por_caneca():
+    """#528: 0,04 kg/m² (fichas de Pintuco y Sika) sobre una caneca de 16 kg. Antes se cobraban 0,04 canecas: 0,64 kg/m²."""
+    from src.catalogue import DESENC_KG, P
+    assert DESENC_KG * 16 == P["DESENC_LT"] and 9_000 < DESENC_KG < 11_000

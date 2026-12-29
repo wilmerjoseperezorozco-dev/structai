@@ -9,14 +9,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from src.aligerante import Icopor, Madera, PlasticoAlquilado, cobro, volumen_concreto_m3_m2  # noqa: E402
 from src.catalogue import P, apu_placa_aligerada, get_apu  # noqa: E402
 
-SIN_CASETON = 290862.65          # costo_materiales del catálogo sin el renglón del casetón
+SIN_CASETON = 286090.40          # costo_materiales del catálogo sin el renglón del casetón
 
 
 def test_el_icopor_se_cobra_entero_en_una_losa():
     """0,40 × 1,05 × 111.300 = 46.746 COP/m². El precio unitario es el del catálogo con los precios de 2026 y el salario de 2027."""
     mat, eq = cobro(Icopor(), 0.40)
     assert eq == [] and mat[0].subtotal == pytest.approx(46_746)
-    assert get_apu("C.PLA.ALIG").precio_unitario == pytest.approx(455236.98, abs=0.01)
+    assert get_apu("C.PLA.ALIG").precio_unitario == pytest.approx(449367.11, abs=0.01)
 
 
 @pytest.mark.parametrize("madera, esperado", [

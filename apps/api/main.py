@@ -1251,6 +1251,7 @@ class EstribosRequest(BaseModel):
     diametro_pulg: str = Field(..., description="Clave del diámetro del estribo")
     espaciamiento_m: float = Field(..., gt=0, description="Separación entre estribos (m)")
     gancho_desarrollo_m: float = Field(0.10, ge=0, description="Longitud extra por los 2 ganchos a 135°")
+    longitud_ganchos_m: float = Field(0.0, ge=0, le=10_000, description="Longitud total de ganchos suplementarios (ramas interiores) de TODO el elemento (m), según el despiece")
 
 class APUCantidadesRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -2541,6 +2542,7 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
             diametro_pulg=body.estribos.diametro_pulg,
             espaciamiento_m=body.estribos.espaciamiento_m,
             gancho_desarrollo_m=body.estribos.gancho_desarrollo_m,
+            longitud_ganchos_m=body.estribos.longitud_ganchos_m,
         )
 
     try:

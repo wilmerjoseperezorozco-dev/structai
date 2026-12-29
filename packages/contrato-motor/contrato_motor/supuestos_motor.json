@@ -54,6 +54,16 @@
    }
   },
   "/aquai/hidraulica": {
+   "cota_inicio_m": {
+    "nombre": "Cota piezométrica aguas arriba",
+    "tipo": "no_revisa",
+    "texto": "la presión en la entrega, que depende de la carga con que llega el agua al tramo"
+   },
+   "cota_nodo_salida_m": {
+    "nombre": "Cota de la tubería en la entrega",
+    "tipo": "no_revisa",
+    "texto": "la presión en la entrega; solo informa la carga piezométrica"
+   },
    "presion_maxima_mca": {
     "nombre": "Presión máxima del proyecto",
     "tipo": "no_revisa",

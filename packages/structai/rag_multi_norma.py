@@ -651,7 +651,7 @@ def _articulos_completos(chunks: list["ChunkResult"], top_k: int) -> list["Chunk
         clave = (c.norma, c.seccion)
         if clave in fijos:
             continue
-        art = None if c.contenido.startswith("[Aplica a: ") else idx.articulo_de(c.chunk_id)
+        art = None if c.contenido.startswith("[Aplica a: ") else idx.articulo_de(c.chunk_id, c.seccion)
         if clave in grupos and art:
             grupos[clave][2].add(art[0])
             continue
