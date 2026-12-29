@@ -627,9 +627,9 @@ class IndiceLocal:
                                 contenido=self.contenidos[i], score=1.0, metadata={**self._metadata(i), "numeral": num}))
         return out
 
-    def articulo_de(self, chunk_id: str) -> Optional[tuple[int, list[str]]]:
+    def articulo_de(self, chunk_id: str, seccion: Optional[str]) -> Optional[tuple[int, list[str]]]:
         """Posición del fragmento y todos los de su artículo (misma norma y sección) en el orden del documento, o None si
-        no es de la NSR-10. El orden sale del número final del id: el alfabético pone r10 antes que r2 (#1544)."""
+        no es de la NSR-10. La sección confirma la identidad: otro corpus puede repetir el id (#925). El orden sale del número final del id: el alfabético pone r10 antes que r2 (#1544)."""
         if self._articulos is None:
             grupos: dict[tuple, list[int]] = defaultdict(list)
             for i in np.flatnonzero(self.corpus == CORPUS.index("nsr10")):
@@ -639,7 +639,8 @@ class IndiceLocal:
                 g.sort(key=lambda i: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", str(self.ids[i]))])
                 for n, i in enumerate(g):
                     self._articulos[str(self.ids[i])] = (n, g)
-        if (hallado := self._articulos.get(str(chunk_id))) is None:
+        hallado = self._articulos.get(str(chunk_id))
+        if hallado is None or self.secciones[hallado[1][hallado[0]]] != seccion:
             return None
         return hallado[0], [self.contenidos[i] or "" for i in hallado[1]]
 
@@ -708,10 +709,19 @@ def construir_archivo(filas: list[dict], normas_registro: dict, ruta: Path, extr
         textos_json_gz=np.frombuffer(gzip.compress(json.dumps(textos, ensure_ascii=False).encode("utf-8"), 9), dtype=np.uint8))
     datos = buf.getvalue()
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    ruta.write_bytes(datos)
     man = {"construido_en": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
            "filas_por_corpus": dict(Counter(f["corpus"] for f in filas)), "dim": dim, "lexemas": len(vocab),
            "postings": len(docs), "bytes": len(datos), "sha256": hashlib.sha256(datos).hexdigest(),
            "snowballstemmer": _version_snowball(), **extra_manifiesto}
-    ruta.with_suffix(".manifiesto.json").write_text(json.dumps(man, indent=2, ensure_ascii=False), encoding="utf-8")
+    # #1061: los dos archivos se escriben completos aparte y solo entonces reemplazan a los anteriores
+    finales = {ruta: datos, ruta.with_suffix(".manifiesto.json"): json.dumps(man, indent=2, ensure_ascii=False).encode("utf-8")}
+    temporales = {f: f.with_name(f.name + ".tmp") for f in finales}
+    try:
+        for f, contenido in finales.items():
+            temporales[f].write_bytes(contenido)
+        for f, t in temporales.items():
+            t.replace(f)
+    finally:
+        for t in temporales.values():
+            t.unlink(missing_ok=True)
     return man

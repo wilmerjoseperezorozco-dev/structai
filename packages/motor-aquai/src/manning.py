@@ -134,7 +134,9 @@ def _diametro_interior_mm(req: ManningRequest, D_nom_mm: float) -> float:
 
 
 def _estado_hidraulico(Q_m3s: float, D_int_mm: float, S: float, n: float) -> tuple[float, float, float, float, float]:
-    """(Qf, Vf, Q/Qf, d/D, V) para un interior dado. Si el caudal no cabe, el tubo va lleno y a presión: d/D = 1 y V = Q/A."""
+    """(Qf, Vf, Q/Qf, d/D, V) para un interior dado. Con Q > Qf se toma lleno: d/D = 1 y V = Q/A.
+
+    Criterio conservador (#139): una circular alcanza ~1,076·Qf con lámina libre cerca de d/D = 0,94, en un régimen inestable que no se usa para diseñar."""
     D_int_m = D_int_mm / 1000.0
     Qf, Vf = _hidraulica_seccion_llena(D_int_m, S, n)
     q_qf = Q_m3s / Qf

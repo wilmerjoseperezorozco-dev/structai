@@ -60,6 +60,8 @@ def acumular(dirs, *pesos):
         np.subtract.at(grado, sig, 1)
         sig = np.unique(sig)
         frente = sig[grado[sig] == 0]
+    if (grado > 0).any():                  # cada celda de un ciclo espera a la otra y su área queda sin sumar (#1568)
+        raise ValueError(f"La dirección de flujo tiene ciclos: {int((grado > 0).sum())} celdas no se pudieron acumular")
     return [t.reshape(nr, nc) for t in total]
 
 

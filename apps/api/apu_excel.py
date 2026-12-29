@@ -39,7 +39,7 @@ COLUMNAS_ENTRADA = [
     "modo", "actividad_id", "cantidad", "tipo", "base_m", "altura_m",
     "longitud_m", "recubrimiento_m", "calidad_concreto", "num_barras",
     "diametro_barra_pulg", "diametro_estribo_pulg", "espaciamiento_estribos_m",
-    "gancho_desarrollo_m", "incluye_cara_superior_formaleta", "nota",
+    "gancho_desarrollo_m", "incluye_cara_superior_formaleta", "nota", "longitud_ganchos_m",
 ]
 
 COLUMNAS_SALIDA = [
@@ -72,6 +72,12 @@ def _num_desde_celda(valor: Any) -> Optional[float]:
     if not math.isfinite(numero):
         raise ValueError("Las celdas numéricas deben tener un valor finito")
     return numero
+
+
+def _num_o(valor: Any, si_vacia: float) -> float:
+    """El valor por defecto es solo para la celda vacía: un 0 escrito se respeta (con `or` una cantidad 0 se cobraba como 1)."""
+    numero = _num_desde_celda(valor)
+    return si_vacia if numero is None else numero
 
 
 # ── Generar plantilla ─────────────────────────────────────────────────────────
@@ -208,7 +214,8 @@ def leer_filas(file_bytes: bytes) -> list[dict]:
                          "sobrantes o use una plantilla nueva.")
     n_col = len(COLUMNAS_ENTRADA)
     header = [c.value for c in next(ws.iter_rows(min_row=1, max_row=1, max_col=n_col))]
-    if header != COLUMNAS_ENTRADA:
+    # Las plantillas descargadas antes de longitud_ganchos_m (última columna) siguen sirviendo
+    if header != COLUMNAS_ENTRADA and not (header[:-1] == COLUMNAS_ENTRADA[:-1] and header[-1] in (None, "")):
         raise ValueError("Los encabezados de la hoja 'Calculo' no coinciden con la plantilla — descargue una plantilla nueva.")
 
     filas: list[dict] = []
@@ -231,13 +238,13 @@ def leer_filas(file_bytes: bytes) -> list[dict]:
         }
         if modo == "catalogo":
             fila["actividad_id"] = str(d.get("actividad_id") or "").strip()
-            fila["cantidad"] = _num_desde_celda(d.get("cantidad")) or 1.0
+            fila["cantidad"] = _num_o(d.get("cantidad"), 1.0)
         else:
             fila["tipo"] = str(d.get("tipo") or "").strip().lower()
             fila["base_m"] = _num_desde_celda(d.get("base_m"))
             fila["altura_m"] = _num_desde_celda(d.get("altura_m"))
             fila["longitud_m"] = _num_desde_celda(d.get("longitud_m"))
-            fila["recubrimiento_m"] = _num_desde_celda(d.get("recubrimiento_m")) or 0.04
+            fila["recubrimiento_m"] = _num_o(d.get("recubrimiento_m"), 0.04)
             fila["calidad_concreto"] = str(d.get("calidad_concreto") or "3000").strip()
             num_barras = _num_desde_celda(d.get("num_barras"))
             diam_barra = d.get("diametro_barra_pulg")
@@ -251,12 +258,13 @@ def leer_filas(file_bytes: bytes) -> list[dict]:
                 {
                     "diametro_pulg": str(diam_estribo).strip(),
                     "espaciamiento_m": espac_estribo,
-                    "gancho_desarrollo_m": _num_desde_celda(d.get("gancho_desarrollo_m")) or 0.10,
+                    "gancho_desarrollo_m": _num_o(d.get("gancho_desarrollo_m"), 0.10),
+                    "longitud_ganchos_m": _num_o(d.get("longitud_ganchos_m"), 0.0),
                 }
                 if diam_estribo and espac_estribo else None
             )
             fila["incluye_cara_superior_formaleta"] = _bool_desde_celda(d.get("incluye_cara_superior_formaleta"))
-            fila["cantidad"] = _num_desde_celda(d.get("cantidad")) or 1.0
+            fila["cantidad"] = _num_o(d.get("cantidad"), 1.0)
         filas.append(fila)
 
     if not filas:

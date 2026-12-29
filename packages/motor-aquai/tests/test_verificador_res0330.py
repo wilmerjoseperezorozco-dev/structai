@@ -81,12 +81,13 @@ def test_tabla_16_transcrita_completa():
 @pytest.mark.parametrize("tr,tramo,estado", [(3, "residencial_inicial_menor_2ha", "cumple"), (2, "residencial_inicial_menor_2ha", "no_cumple"),
                                               (25, "canal_menor_1000ha", "no_cumple"), (100, "canal_montanoso_mayor_1000ha", "cumple")])
 def test_periodo_de_retorno_minimo_tabla_16(tr, tramo, estado):
-    assert verificar_periodo_retorno(tr, tramo).estado == estado
+    area = {"residencial_inicial_menor_2ha": 1.0, "canal_menor_1000ha": 500.0, "canal_montanoso_mayor_1000ha": 2000.0}[tramo]
+    assert verificar_periodo_retorno(tr, tramo, area).estado == estado
 
 
 def test_periodo_de_retorno_tipo_de_tramo_desconocido_falla_claro():
     with pytest.raises(ValueError):
-        verificar_periodo_retorno(10, "marte")
+        verificar_periodo_retorno(10, "marte", 1.0)
 
 
 def test_hidrologia_agrega_verificacion_y_sensibilidad_sin_cambiar_el_caudal():

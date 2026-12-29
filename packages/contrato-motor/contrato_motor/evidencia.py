@@ -90,4 +90,6 @@ class PaqueteEvidencia(_Base):
             raise ValueError("un paquete RETIRADA dice qué lo sustituye o por qué se retiró")
         if self.estado == "RETIRADA" and not self.git_ref:
             raise ValueError("un paquete RETIRADA congela su evidencia en un commit (git_ref)")
+        if self.git_ref and self.estado != "RETIRADA":          # se compararía un commit viejo y no el código publicado (#613)
+            raise ValueError(f"git_ref es solo para RETIRADA: un paquete {self.estado} se verifica contra los archivos actuales")
         return self

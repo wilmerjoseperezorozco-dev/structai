@@ -89,6 +89,14 @@ def test_esquema_sube_de_version():
     assert _memoria([_elemento([_verif()])]).esquema == "structai.memoria_calculo/0.2"
 
 
+def test_una_memoria_con_elementos_sin_disenar_no_aprueba():
+    """#815: los elementos que fallan no tienen fila en `diseno`; con el resto aprobado la memoria decía CUMPLE."""
+    m = _memoria([_elemento([_verif()])])
+    assert m.estado == "CUMPLE"
+    con = m.model_copy(update={"fallas_diseno": ["Columnas del piso 1 (250 mm): ningún refuerzo cumple"]})
+    assert con.estado == "NO CUMPLE" and con.cumple is False and json.loads(con.a_json())["cumple"] is False
+
+
 def test_cumple_no_contradice_los_numeros_826():
     base = dict(nombre="Flexión", unidad="kN·m", referencia="C.9.3")
     for d, c in ((100, 10), (1, 0), (float("nan"), 1), (1, float("inf"))):

@@ -219,7 +219,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "longitud_m", label: "Longitud del tramo (m)", type: "number", default: 500 },
       { key: "diametro_mm", label: "Diámetro nominal (mm)", type: "number", required: false, help: "Si se omite, el motor calcula el mínimo que cumple." },
       { key: "diametro_interior_mm", label: "Diámetro interior real (mm)", type: "number", required: false, help: "Del fabricante, según material y clase/SDR. Sin él el resultado es preliminar (se usa el nominal como interior)." },
-      { key: "cota_inicio_m", label: "Cota piezométrica aguas arriba (m)", type: "number", default: 0 },
+      { key: "cota_inicio_m", label: "Cota piezométrica aguas arriba (m)", type: "number", required: false, help: "Con el mismo cero que la cota de la entrega. Sin ella no se calcula ni se verifica la presión." },
       { key: "cota_nodo_salida_m", label: "Cota de la tubería en la entrega (m)", type: "number", required: false, help: "Sin ella solo se reporta la carga piezométrica; la presión es carga piezométrica menos esta cota." },
       { key: "cota_estatica_m", label: "Nivel sin flujo, p. ej. lámina del tanque (m)", type: "number", required: false, help: "Permite verificar la presión estática máxima de 50 m.c.a. (Res. 0330/2017 Art. 62)." },
       {

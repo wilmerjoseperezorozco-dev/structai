@@ -2,6 +2,8 @@
 import json
 import os
 import sys
+
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -84,3 +86,11 @@ def test_reglas_de_rios_mojana():
         assert [(r.hipotesis, r.accion) for r in rs] == [(hipotesis, accion)], contexto
     assert debe_abstenerse({"tema": "caudal_desde_nivel", "curva": "vigente"}) is None
     assert debe_abstenerse({"tema": "caudal_por_boquete", "profundidad": "medida"}) is None
+
+
+@pytest.mark.parametrize("malo", [{"a": 1}, [["x"]], [{"a": 1}]])
+def test_un_contexto_anidado_se_rechaza_con_mensaje(malo):
+    from contrato_motor.abstencion import cargar_reglas, reglas_aplicables
+    clave = next(iter(cargar_reglas()[0].cuando))
+    with pytest.raises(ValueError, match="Contexto no válido"):
+        reglas_aplicables({clave: malo})
