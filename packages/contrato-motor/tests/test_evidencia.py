@@ -58,3 +58,20 @@ def test_los_paquetes_del_repositorio_verifican_y_un_hash_alterado_se_detecta():
     p = next(p for p in m.paquetes().values() if p.estado == "VIGENTE")      # tampoco una versión revisada puede cambiar en silencio
     alterado = p.model_copy(update={"codigo": [p.codigo[0].model_copy(update={"sha256": H})]})
     assert any("cambió" in e for e in m.errores_de_hash(alterado))
+
+
+@pytest.mark.parametrize("cambio", [{"revisor": ""}, {"alcance": "  "}, {"fecha": "2026-12-99"}])
+def test_una_revision_humana_en_blanco_no_vale_613(cambio):
+    rev = {"revisor": "Quien revisa", "fecha": "2026-12-07", "enlace": "https://github.com/x/y", "alcance": "ecuaciones"}
+    assert PaqueteEvidencia(**_base(estado="VIGENTE", revision_humana=rev)).revision_humana
+    with pytest.raises(ValidationError):
+        PaqueteEvidencia(**_base(estado="VIGENTE", revision_humana={**rev, **cambio}))
+    with pytest.raises(ValidationError):
+        PaqueteEvidencia(**_base(ambito={"region": ""}))
+
+
+def test_dos_archivos_con_la_misma_clave_se_detectan_613(monkeypatch):
+    m = _script()
+    p = next(iter(m.paquetes().values()))
+    monkeypatch.setattr(m, "paquetes", lambda: {m.DIR / "a.json": p, m.DIR / "b.json": p})
+    assert any("está en dos archivos" in e for e in m.verificar())

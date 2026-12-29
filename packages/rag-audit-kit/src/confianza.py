@@ -43,6 +43,14 @@ def evaluar_confianza(
     len_chunk = len(texto_chunk)
     len_fuente = len(texto_fuente_seccion)
 
+    # #851: sin texto no hay nada que comparar, por breve que sea la sección
+    if not texto_chunk.strip() or not texto_fuente_seccion.strip():
+        vacio = "El chunk está vacío" if not texto_chunk.strip() else "La sección fuente está vacía"
+        return ConfianzaChunk(
+            numeral=numeral, longitud_chunk=len_chunk, longitud_fuente=len_fuente, ratio=0.0, sospechoso=True,
+            motivo=f"{vacio}: no se puede evaluar la cobertura. Revisar la ingesta de este numeral.",
+        )
+
     if len_fuente < longitud_fuente_minima:
         return ConfianzaChunk(
             numeral=numeral, longitud_chunk=len_chunk, longitud_fuente=len_fuente,

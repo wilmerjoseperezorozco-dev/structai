@@ -184,3 +184,10 @@ def test_estribos_confinamiento_2h_primero_a_50_mm():
         d = _d(600, x.dia, x.estribo_dia, 40.0)
         assert x.s_conf <= min(d / 4, 8 * DIAMETRO_MM[x.dia], 24 * DIAMETRO_MM[x.estribo_dia], 300) + 1e-9
         assert x.s_centro <= d / 2 + 1e-9
+
+
+def test_lo_pedido_no_supera_lo_dispuesto_826():
+    for nivel in ("DMI", "DMO", "DES"):
+        for x in disenar(300, 600, DEM, nivel, M, columna_c1=500, columna_c2=500):
+            for v in x.verificaciones:
+                assert v.demanda <= v.capacidad * (1 + 1e-9), (nivel, v.nombre, v.demanda, v.capacidad)

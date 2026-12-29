@@ -138,7 +138,7 @@ def test_radio_curva_suficiente_cumple():
     motor = _motor_geometrico()
     params = ParametrosDiseno(
         tipo_via=TipoViaG.PRIMARIA, velocidad_diseno=80, topografia=TopografiaG.MONTANOSO,
-        volumen_transito=5000, radio_curva=250, peralte=6.0,
+        volumen_transito=5000, radio_curva=260, peralte=6.0,
     )
     r = motor.validar(params)
     assert r.cumple is True
@@ -604,7 +604,7 @@ def test_ntc6008_busqueda_termino_encontrado_y_no_encontrado():
 def test_wrapper_validar_diseno_geometrico():
     req = DisenoGeometricoRequest(
         tipo_via="primaria", velocidad_diseno=80, topografia="montanoso",
-        volumen_transito=5000, radio_curva=250, peralte=6.0,
+        volumen_transito=5000, radio_curva=260, peralte=6.0,
     )
     r = validar_diseno_geometrico(req)
     assert r["cumple"] is True
@@ -939,3 +939,27 @@ def test_subbase_declarada_se_respeta_106():
                                         esals_millones=1.0, cbr_subrasante=8, **k)
     e = lambda x: d._disenar_asfaltico(x, 2.4, [], [], [], 1.0)["espesor_subbase"]  # noqa: E731
     assert e(p()) == 15 and e(p(espesor_subbase=40)) == 40
+
+
+@pytest.mark.parametrize("e,r,cumple", [(0, 229, False), (0, 359, False), (0, 361, True), (2, 316, True), (2, 300, False), (8, 229, True)])
+def test_radio_y_peralte_se_revisan_juntos_443(e, r, cumple):
+    """V = 80 km/h, fT = 0,14: con e = 0 hacen falta 6400/(127·0,14) = 360 m; el radio de 229 m es para e = 8 %."""
+    p = ParametrosDiseno(tipo_via=TipoViaG.PRIMARIA, topografia=TopografiaG.PLANO, velocidad_diseno=80, volumen_transito=1000, radio_curva=r, peralte=e)
+    res = _motor_geometrico().validar(p)
+    assert res.cumple is cumple, res.mensaje
+    f = next(x for x in res.restricciones_aplicadas if "Fricción" in x["nombre"])
+    assert f["cumple"] is cumple and f["maximo"] == 0.14
+
+
+def test_radios_tabulados_cumplen_con_su_peralte_443():
+    for via, emax in ((TipoViaG.PRIMARIA, 8), (TipoViaG.TERCIARIA, 6)):
+        for v, r in ManualINVIAS2008().radios_minimos_tabulados[emax].items():
+            p = ParametrosDiseno(tipo_via=via, topografia=TopografiaG.PLANO, velocidad_diseno=v, volumen_transito=1000, radio_curva=r, peralte=emax)
+            f = next(x for x in _motor_geometrico().validar(p).restricciones_aplicadas if "Fricción" in x["nombre"])
+            assert f["cumple"], (v, r)
+
+
+@pytest.mark.parametrize("error,km", [(float("inf"), float("inf")), (1.0, float("inf")), (float("nan"), 1.0)])
+def test_cierre_no_finito_se_rechaza_443(error, km):
+    with pytest.raises(ValueError, match="finit"):
+        verificar_cierre_nivelacion(error, km)

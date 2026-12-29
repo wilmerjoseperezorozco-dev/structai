@@ -126,6 +126,11 @@ def verificar() -> list[str]:
     todos = paquetes()
     por_clave = {_clave(p): p for p in todos.values()}
     errs: list[str] = []
+    rutas: dict[str, Path] = {}
+    for ruta, p in todos.items():                             # una clave repetida ocultaría un paquete en el índice (#613)
+        if _clave(p) in rutas:
+            errs.append(f"{_clave(p)} está en dos archivos: {rutas[_clave(p)].name} y {ruta.relative_to(RAIZ).as_posix()}")
+        rutas.setdefault(_clave(p), ruta)
     vigentes: dict[str, str] = {}
     for ruta, p in todos.items():
         rel = ruta.relative_to(RAIZ).as_posix()

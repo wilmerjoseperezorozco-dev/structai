@@ -152,13 +152,18 @@ def _celda(s: str) -> str:
     return s.replace("|", "\\|") if s else "—"
 
 
+def _apagado(m: dict) -> bool:
+    """Todas sus rutas están en `rutas_apagadas` de docs/motores.json. No se deduce del texto de un límite (#359, #1196)."""
+    return bool(m.get("rutas_apagadas")) and not m["rutas"]
+
+
 def ficha(m: dict, spec: dict, registro: dict) -> str:
     p = m["paquete"]
     eps = endpoints_por_ruta(spec, m["rutas"])
     tipados = sum(1 for e in eps if e["salida"])
     n_arch, n_func = pruebas(p)
     desp = despliegue(p, registro)
-    if any("ENABLE_" in x for x in m["limites"]):
+    if _apagado(m):
         estado = "apagado en producción"
     elif not eps:
         estado = "sin endpoint"
@@ -191,7 +196,7 @@ def ficha(m: dict, spec: dict, registro: dict) -> str:
 
 
 def _estado(m: dict, eps: list, desp: str) -> str:
-    if any("ENABLE_" in x for x in m["limites"]):
+    if _apagado(m):
         return "apagado en producción"
     if not eps:
         return "sin endpoint"
