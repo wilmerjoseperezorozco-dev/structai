@@ -22,6 +22,8 @@ def resistencia(largo_m: float, c: float, diametro_m: float) -> float:
 
 def perdida_m(caudal_m3s: float, largo_m: float, c: float, diametro_m: float) -> float:
     """Pérdida de carga por fricción (m)."""
+    if not (caudal_m3s >= 0 and largo_m >= 0 and c > 0 and diametro_m > 0):     # un caudal negativo daba un número complejo (#559)
+        raise ValueError("Hazen-Williams: caudal y longitud no negativos, C y diámetro positivos")
     return resistencia(largo_m, c, diametro_m) * caudal_m3s ** N_CAUDAL
 
 

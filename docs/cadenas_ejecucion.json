@@ -2,7 +2,7 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1197,
- "funciones": 6101,
+ "funciones": 6112,
  "resolucion": {
   "externo": 1528,
   "import": 564,
@@ -21825,7 +21825,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/registro_hipotesis.py:201",
+     "linea": "scripts/inventario/registro_hipotesis.py:203",
      "norma": false
     }
    ]
@@ -42160,7 +42160,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/hidro/cuencas_nacionales.py:144",
+     "linea": "scripts/hidro/cuencas_nacionales.py:149",
      "norma": false
     }
    ]

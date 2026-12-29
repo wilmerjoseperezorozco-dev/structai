@@ -44,6 +44,7 @@ export function comparar(v: number, limite: number, sentido: "minimo" | "maximo"
     a = f(v);
     b = f(limite);
   }
+  if (a === b && v !== limite) [a, b] = [v, limite].map((x) => x.toLocaleString("es-CO", { maximumSignificantDigits: 17 }));
   return { valor: a + u, limite: `${sentido === "minimo" ? "≥" : "≤"} ${b}${u}` };
 }
 

@@ -125,7 +125,7 @@ def ariete_contrato(s: SolicitudAriete) -> ResultadoMotor:
         valor={**{k: v for k, v in r.items() if k != "tiempos_s"}, "tiempos_s": r["tiempos_s"], "celeridad_ms": a, "malla": malla},
         unidad_si="Tiempo en s; carga en m; caudal en m³/s; celeridad en m/s",
         ecuacion="ΔH = a·V0/g (Joukowsky); C+: H_P = C_P − B·Q_P, C−: H_P = C_M + B·Q_P, B = a/(g·A); a = √(K/ρ)/√(1 + K·D/(E·e))",
-        referencia_normativa="Joukowsky (1898) · Wylie y Streeter (1993) · Chaudhry (2014) · RAS 2000 Título B (verificación de transitorios)",
+        referencia_normativa="Joukowsky (1898) · Wylie y Streeter (1993) · Chaudhry (2014); sin artículo de norma citado: el límite de presión lo fija quien consulta",
         supuestos=supuestos,
         en_borde_dominio=bool(borde),
     )

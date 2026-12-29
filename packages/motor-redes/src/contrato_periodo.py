@@ -99,7 +99,7 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
         "estática, la simulación se detiene y se reporta el evento: no se simula el cierre de tuberías ni la inversión de flujo posterior.",
         "El patrón de demanda multiplica todas las demandas y se repite cíclicamente cada paso; no hay patrones por nudo.",
         "Las bombas se modelan con la parábola H = h0 − a·Q²; las válvulas son de pérdida local (K constante). Sin pérdidas menores en tuberías.",
-        "Los límites de presión y velocidad los fija quien consulta; el motor no asume valores de norma (verificar en RAS 2000 Título B). "
+        "Los límites de presión y velocidad los fija quien consulta; el motor no asume valores de norma (verificar en la Res. 0330/2017, arts. 61 y 62, y sus modificaciones; derogó el RAS 2000). "
         "Se reporta el peor paso de cada incumplimiento.",
     ] + notas_validez
     advertencias = list(sin_medir)
@@ -116,7 +116,7 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
                "cumple": cumple, "cumple_tramo_simulado": cumple_tramo},
         unidad_si="Tiempo en s; nivel, carga y presión en m; caudal en m³/s; velocidad en m/s",
         ecuacion="Σ Q_nudo = demanda·patrón en cada paso (gradiente, Hazen-Williams); A·dh/dt = Q_entrada del tanque (Euler explícito)",
-        referencia_normativa="Todini y Pilati (1988) · Rossman (EPANET) · RAS 2000 Título B (límites a cargo del usuario)",
+        referencia_normativa="Todini y Pilati (1988) · Rossman (EPANET) · Res. 0330/2017 (límites a cargo del usuario)",
         supuestos=supuestos,
         advertencias=advertencias,
         en_borde_dominio=bool(borde),

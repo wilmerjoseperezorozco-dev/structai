@@ -319,6 +319,13 @@
     "texto": "la meta de aprovechamiento de la Res. 0472"
    }
   },
+  "/geopot/laboratorio/concreto": {
+   "cilindros[].secuencia": {
+    "nombre": "Orden de toma de la muestra en el día",
+    "tipo": "no_revisa",
+    "texto": "el orden entre muestras del mismo día: si cambia el resultado de C.5.6.3.3(a), se deja sin evaluar"
+   }
+  },
   "/geopot/laboratorio/agregados/grueso": {
    "perdida_LA_pct": {
     "nombre": "Desgaste Los Ángeles",

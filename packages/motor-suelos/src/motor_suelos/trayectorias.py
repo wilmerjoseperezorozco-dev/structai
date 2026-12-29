@@ -172,7 +172,8 @@ def resolver_envolvente(s: SolicitudEnvolvente) -> ResultadoEnvolvente:
         my = sum(ys) / n
         sst = sum((y - my) ** 2 for y in ys)
         sse = sum((y - (a + b * x)) ** 2 for x, y in zip(xs, ys))
-        r2 = 1 - sse / sst if sst > 0 else 1.0
+        # #1243: si t casi no varía, R² no está definido; darlo por 1 lo mostraba como ajuste perfecto
+        r2 = 1 - sse / sst if sst > 1e-12 * sum(y * y for y in ys) else None
     pasos = (f"Línea Kf ajustada por mínimos cuadrados en {n} ensayos: t = {a:.4g} + {b:.5f}·s′",
              f"φ′ = asin(tan α) = {math.degrees(phi):.3f}°; c′ = a/cos φ′ = {c:.4g} kPa",
              "Residuo de tangencia de cada círculo: " + ", ".join(f"{r:+.3g}" for r in res)

@@ -101,6 +101,14 @@ class CilindroConcreto:
     fecha_ensayo:  date
     observaciones: str = ""
     muestra:       Optional[str] = None   # muestra de concreto (C.5.6.2.4); None = se agrupa por fecha_colada
+    secuencia:     Optional[int] = None   # orden de toma de la muestra dentro del día (#524)
+
+    def __post_init__(self) -> None:
+        # #1007: con solo fechas, un día de más o de menos cubre la tolerancia en horas del ensayo; más no
+        dias = (self.fecha_ensayo - self.fecha_colada).days
+        if abs(dias - self.edad_dias) > 1:
+            raise ValueError(f"cilindro {self.id_cilindro}: la edad declarada es {self.edad_dias} días, pero entre la colada "
+                             f"({self.fecha_colada}) y el ensayo ({self.fecha_ensayo}) hay {dias}. Corrija la edad o las fechas.")
 
     @property
     def area_mm2(self) -> float:
@@ -197,6 +205,10 @@ class AnalisisConcreto:
         self.slumps: list[EnsayoSlump] = []
 
     def agregar_cilindro(self, cilindro: CilindroConcreto):
+        # #524: un cilindro repetido contaba dos veces y completaba un ensayo que no existe
+        clave = (cilindro.id_cilindro, cilindro.muestra, cilindro.fecha_colada)
+        if any((c.id_cilindro, c.muestra, c.fecha_colada) == clave for c in self.cilindros):
+            raise ValueError(f"cilindro {cilindro.id_cilindro} repetido en la misma muestra: cada cilindro se ensaya una sola vez")
         self.cilindros.append(cilindro)
 
     def agregar_slump(self, slump: EnsayoSlump):
@@ -270,7 +282,10 @@ class AnalisisConcreto:
         ensayos, notas = [], []
         if sin_muestra:
             notas.append("Cilindros sin 'muestra': se agruparon por fecha de colada (C.5.6.2.4 pide la misma muestra).")
-        for clave, cils in sorted(grupos.items(), key=lambda kv: (min(c.fecha_colada for c in kv[1]), kv[0])):
+        def puesto(cils):
+            dadas = [c.secuencia for c in cils if c.secuencia is not None]
+            return (min(c.fecha_colada for c in cils), min(dadas) if dadas else math.inf)
+        for clave, cils in sorted(grupos.items(), key=lambda kv: puesto(kv[1])):
             formatos = {self._formato(c.diametro_mm) for c in cils}
             minimo = {"150x300": 2, "100x200": 3}.get(next(iter(formatos))) if len(formatos) == 1 else None
             if minimo is None or len(cils) < minimo:
@@ -279,8 +294,30 @@ class AnalisisConcreto:
                 continue
             ensayos.append({"muestra": clave, "fecha_colada": min(c.fecha_colada for c in cils).isoformat(),
                             "n_cilindros": len(cils), "formato": next(iter(formatos)),
-                            "fc_MPa": round(sum(c.resistencia_MPa for c in cils) / len(cils), 2)})
+                            "secuencia": min((c.secuencia for c in cils if c.secuencia is not None), default=None),
+                            "fc_MPa": sum(c.resistencia_MPa for c in cils) / len(cils)})
         return ensayos, notas
+
+    @staticmethod
+    def _extremos_ventanas(ensayos: list[dict]) -> list[tuple[float, float]]:
+        """Menor y mayor promedio posible de cada terna consecutiva, si no se sabe el orden entre ensayos empatados (#524)."""
+        turnos: dict[tuple, list[float]] = {}
+        de = []
+        incompletos = {e["fecha_colada"] for e in ensayos if e["secuencia"] is None}    # basta una sin orden para no saber el del día
+        for e in ensayos:
+            t = (e["fecha_colada"], None if e["fecha_colada"] in incompletos else e["secuencia"])
+            turnos.setdefault(t, []).append(e["fc_MPa"])
+            de.append(t)
+        salida = []
+        for i in range(len(ensayos) - 2):
+            ventana = de[i:i + 3]
+            bajo = alto = 0.0
+            for t in dict.fromkeys(ventana):
+                orden, k = sorted(turnos[t]), ventana.count(t)
+                bajo += sum(orden[:k])
+                alto += sum(orden[-k:])
+            salida.append((bajo / 3, alto / 3))
+        return salida
 
     def limite_ensayo_individual(self) -> float:
         """C.5.6.3.3(b): f'c − 3,5 MPa si f'c ≤ 35 MPa; 0,90·f'c si f'c > 35 MPa."""
@@ -331,19 +368,29 @@ class AnalisisConcreto:
             return resultado
 
         ensayos, notas = self.ensayos_resistencia(28)
-        resultado["ensayos"] = ensayos
+        resultado["ensayos"] = [{**e, "fc_MPa": round(e["fc_MPa"], 2)} for e in ensayos]
         resultado["notas"] = notas
         fc = [e["fc_MPa"] for e in ensayos]
 
         # (a) promedios de 3 ensayos consecutivos (C.5.6.3.3(a))
         if len(fc) >= 3:
             resultado["criterio_1_ok"] = True
-            for i in range(len(fc) - 2):
-                prom = sum(fc[i:i + 3]) / 3
-                if prom < self.fc_diseno:
+            exigido = self.fc_diseno - 1e-9
+            dudosas = []
+            for i, (bajo, alto) in enumerate(self._extremos_ventanas(ensayos)):
+                if alto < exigido:                       # falla en cualquier orden
                     resultado["criterio_1_ok"] = False
+                    rango = f"{alto:.3f}" if alto - bajo < 1e-9 else f"entre {bajo:.3f} y {alto:.3f}"
                     resultado["fallas"].append(
-                        f"C.5.6.3.3(a): promedio de los ensayos {i+1}-{i+3} = {prom:.2f} MPa < f'c {self.fc_diseno} MPa")
+                        f"C.5.6.3.3(a): promedio de los ensayos {i+1}-{i+3} = {rango} MPa < f'c {self.fc_diseno} MPa")
+                elif bajo < exigido:
+                    dudosas.append(f"{i+1}-{i+3}")
+            if dudosas:
+                if resultado["criterio_1_ok"]:
+                    resultado["criterio_1_ok"] = None
+                resultado["notas"].append(
+                    f"C.5.6.3.3(a): hay varias muestras del mismo día sin orden conocido, y según cuál fue primero la terna "
+                    f"{', '.join(dudosas[:5])} cumple o no. Dé 'secuencia' (orden de toma en el día) en cada cilindro.")
         else:
             resultado["notas"].append(f"C.5.6.3.3(a) no evaluable: {len(fc)} ensayo(s); se necesitan 3 consecutivos.")
         if len(fc) < 5:
@@ -354,10 +401,10 @@ class AnalisisConcreto:
         if not fc:
             resultado["criterio_2_ok"] = None
         for e in ensayos:
-            if e["fc_MPa"] < limite:
+            if e["fc_MPa"] < limite - 1e-9:
                 resultado["criterio_2_ok"] = False
                 resultado["fallas"].append(
-                    f"C.5.6.3.3(b): ensayo {e['muestra']} = {e['fc_MPa']:.2f} MPa < {limite:.2f} MPa (ver C.5.6.5: núcleos)")
+                    f"C.5.6.3.3(b): ensayo {e['muestra']} = {e['fc_MPa']:.3f} MPa < {limite:.2f} MPa (ver C.5.6.5: núcleos)")
 
         # Aceptación de ENSAYOS (C.5.6.3.3) aparte del mínimo normativo de f'c (C.5.1.1 / C.21.1.4.2) (#1162)
         resultado["aceptacion_ensayos_c5633"] = (

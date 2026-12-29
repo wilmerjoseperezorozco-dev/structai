@@ -102,10 +102,11 @@ def predict_completion_date(
         "planned_duration": total_months,
         "revised_duration": round(revised_duration, 1),
         "months_elapsed": n_done,
-        "months_remaining_revised": round(months_remaining, 1),
+        "months_remaining_revised": round(max(0.0, months_remaining), 1),
         "delay_months": round(delay_months, 1),
         "indice_spi_pct": round(min(100, max(0, spi * 100)), 1),
-        "nota_indice_spi": NOTA_INDICE_SPI,
+        "nota_indice_spi": NOTA_INDICE_SPI if months_remaining >= 0 else NOTA_INDICE_SPI + (
+            f" Con este SPI la obra debió terminar en el mes {revised_duration:.1f} y ya van {n_done}: revise el valor planeado o la duración."),
         "spi_definido": True,
     }
 
@@ -191,7 +192,8 @@ def forecast_kpis(snapshots, n_ahead: int = 3) -> Dict[str, List[float]]:
         slope, intercept, r2 = linear_regression(x, series)
         preds = predict_values(slope, intercept, x_future)
         # Clamp to reasonable bounds
-        preds = [round(max(0.5, min(1.5, p)), 3) for p in preds]
+        # #886: el QPI es calidad / 100 y no pasa de 1; un piso de 0,5 mostraba mejor de lo previsto un deterioro fuerte
+        preds = [round(max(0.0, min(1.0 if kpi == "qpi" else 1.5, p)), 3) for p in preds]
         forecasts[kpi] = preds
         forecasts[f"{kpi}_r2"] = round(r2, 3)
 

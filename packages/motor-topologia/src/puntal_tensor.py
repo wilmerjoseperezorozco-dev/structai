@@ -169,6 +169,12 @@ class ModeloPuntalTensor:
                 raise ValueError("espesor, f'c, fy y λ deben ser finitos y positivos")
         if not 0.75 <= self.lambda_concreto <= 1.0:
             raise ValueError("λ entre 0,75 y 1,0 (C.8.6.1)")
+        # #1195: un ancho o un área infinitos daban VERIFICADO
+        numeros = [x for p in (*self.nodos.values(), *self.cargas.values()) for x in p]
+        numeros += [x for b in self.barras for x in (b.ancho_i_mm, b.ancho_j_mm, b.area_acero_mm2 or 0.0)]
+        numeros += [a.ancho_mm for a in self.apoyos.values()] + list(self.anchos_carga_mm.values())
+        if not all(math.isfinite(x) for x in numeros):
+            raise ValueError("coordenadas, cargas, anchos, áreas y placas deben ser números finitos")
         for b in self.barras:
             if b.i not in self.nodos or b.j not in self.nodos or b.i == b.j:
                 raise ValueError(f"barra {b.i}-{b.j}: nodos inexistentes o repetidos")

@@ -6434,6 +6434,20 @@
       "default": "",
       "title": "Observaciones",
       "type": "string"
+     },
+     "secuencia": {
+      "anyOf": [
+       {
+        "maximum": 10000.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Orden en que se tomó la muestra dentro del día de colada (1, 2, 3…). C.5.6.3.3(a) promedia ensayos consecutivos",
+      "title": "Secuencia"
      }
     },
     "required": [
@@ -7741,7 +7755,7 @@
         "type": "null"
        }
       ],
-      "description": "C.5.6.3.3(a); null si hay menos de 3 ensayos",
+      "description": "C.5.6.3.3(a); null si hay menos de 3 ensayos o si depende del orden de muestras del mismo día",
       "title": "Criterio 1 Ok"
      },
      "criterio_2_ok": {
@@ -7891,6 +7905,14 @@
     "additionalProperties": false,
     "description": "F4: mismos nombres que EstratoArcilla de geotecnia y EstratoCompresible de pilotes.",
     "properties": {
+     "advertencias": {
+      "description": "Reservas del ensayo que deben viajar con el dato (#447)",
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
      "cc": {
       "title": "Cc",
       "type": "number"
@@ -11885,6 +11907,18 @@
      "n_cilindros": {
       "title": "N Cilindros",
       "type": "integer"
+     },
+     "secuencia": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Orden de toma dentro del día; null si no se declaró",
+      "title": "Secuencia"
      }
     },
     "required": [
@@ -28326,6 +28360,14 @@
     "additionalProperties": false,
     "description": "F4: los nombres de campo son los mismos de los esquemas de entrada de geotecnia y pilotes.",
     "properties": {
+     "advertencias": {
+      "description": "Reservas del ensayo que deben viajar con el dato (#447)",
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
      "c_kpa": {
       "title": "C Kpa",
       "type": "number"
@@ -45031,7 +45073,7 @@
       "type": "string"
      },
      "carga_max_servicio_kn": {
-      "description": "Carga máxima de servicio (muerta + viva), Tabla H.3.1-1",
+      "description": "Carga máxima de servicio (muerta + viva) en UNA columna, no la suma del edificio: Tabla H.3.1-1",
       "exclusiveMinimum": 0.0,
       "maximum": 1000000.0,
       "title": "Carga Max Servicio Kn",

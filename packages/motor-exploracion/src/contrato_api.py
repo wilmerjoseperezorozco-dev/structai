@@ -52,7 +52,8 @@ class SolicitudExploracion(BaseModel):
 
     niveles: int = Field(..., ge=1, le=200, description="Total de niveles, incluidos sótanos, terrazas y pisos técnicos")
     carga_max_servicio_kn: float = Field(..., gt=0, le=1e6, allow_inf_nan=False,
-                                         description="Carga máxima de servicio (muerta + viva), Tabla H.3.1-1")
+                                         description=(
+                                             "Carga máxima de servicio (muerta + viva) en UNA columna, no la suma del edificio: Tabla H.3.1-1"))
     planta_ancho_m: Optional[float] = Field(None, gt=0, le=1000, allow_inf_nan=False)
     planta_largo_m: Optional[float] = Field(None, gt=0, le=1000, allow_inf_nan=False)
     profundidad_excavacion_m: float = Field(..., ge=0, le=100, allow_inf_nan=False)
@@ -80,7 +81,7 @@ def pre_disenar_exploracion(s: SolicitudExploracion) -> dict[str, ResultadoMotor
     r_cat = ResultadoMotor(
         valor=c, unidad_si="adimensional", ecuacion="categoría = máx(categoría por niveles, categoría por carga)",
         referencia_normativa=cat_mod.REF,
-        supuestos=["La carga es la máxima de servicio (muerta + viva por uso) de la unidad de construcción.",
+        supuestos=["La carga es la máxima de servicio (muerta + viva por uso) en una columna, no el total del edificio.",
                    "Se evalúa una sola unidad de construcción."],
         en_borde_dominio=c["en_borde"], advertencias=adv_cat)
 

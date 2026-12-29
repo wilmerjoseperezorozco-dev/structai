@@ -27,7 +27,7 @@ def _requerir(condicion: bool, mensaje: str) -> None:
 
 
 def _lognormal(mediana: float, cv: float, z: np.ndarray) -> np.ndarray:
-    sigma = math.sqrt(math.log(1.0 + cv * cv))
+    sigma = math.sqrt(math.log1p(cv * cv))
     return mediana * np.exp(sigma * z)
 
 
@@ -38,7 +38,7 @@ def correlacion_fisica_inducida(rho_latente: float, cv_a: float, cv_b: float) ->
     """
     if cv_a == 0.0 or cv_b == 0.0:
         return None
-    sa, sb = math.sqrt(math.log(1.0 + cv_a * cv_a)), math.sqrt(math.log(1.0 + cv_b * cv_b))
+    sa, sb = math.sqrt(math.log1p(cv_a * cv_a)), math.sqrt(math.log1p(cv_b * cv_b))
     return math.expm1(rho_latente * sa * sb) / (cv_a * cv_b)
 
 
