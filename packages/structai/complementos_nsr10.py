@@ -18,6 +18,17 @@ _NUMERAL = re.compile(r"(?<![\w.\-])([A-K](?:-[A-G])?(?:\.\d+)+)(?=\s*(?:—|–
 _SUPERVISION = ("[Vigencia: el artículo 4 de la Ley 1796 de 2016 cambió el artículo 18 de la Ley 400 de 1997. Hoy la supervisión técnica es "
                 "obligatoria desde más de 2000 m² de área construida, no 3000 m². Responde con el valor vigente y cita esa ley.]")
 VIGENCIA = {"A.1.3.9": _SUPERVISION, "D.1.3.1": _SUPERVISION, "I.1.2.1": _SUPERVISION}
+# Resúmenes propios guardados en la base con datos que la norma no dice (#1653). Por sección; el texto guardado no cambia.
+CORRECCIONES = {
+    "NSR-10 / ACI 318 — Resistencia mínima y conformidad del concreto":
+        "[Corrección: el f'c mínimo no depende de la zona sísmica. Es 17 MPa para todo concreto estructural (C.1.1.1) y 21 MPa en pórticos y muros "
+        "especiales de estructuras DMO y DES (C.21.1.4.2). Aceptación según C.5.6.3.3: cada promedio de TRES ensayos consecutivos ≥ f'c, y ningún "
+        "ensayo por debajo de f'c en más de 3.5 MPa (f'c hasta 35 MPa) o de 0.10·f'c (f'c mayor). Valen estos valores y no los del resumen.]",
+    "NSR-10 — Zonificación sísmica por departamento":
+        "[Corrección: zona BAJA es Aa y Av hasta 0.10; INTERMEDIA, alguno mayor de 0.10 y ninguno mayor de 0.20; ALTA, alguno mayor de 0.20 (A.2.3). "
+        "El f'c mínimo no depende de la zona: 17 MPa para todo concreto estructural (C.1.1.1) y 21 MPa en pórticos y muros especiales de estructuras "
+        "DMO y DES (C.21.1.4.2). Las demás «medidas por zona» de este resumen no son texto de la norma: no las cites como exigencia.]",
+}
 
 # numeral → (norma, palabras que deben estar todas en la pregunta, texto)
 AUSENTES: dict[str, tuple[str, tuple[str, ...], str]] = {
@@ -76,6 +87,8 @@ def _sin_espacios(t: str) -> str:
 
 def notas(norma: str | None, seccion: str | None, texto: str, cupo: int) -> str:
     """Lo que hay que agregar a un fragmento: fórmulas oficiales de los artículos que contiene y avisos de vigencia."""
+    if (seccion or "") in CORRECCIONES:
+        return f"\n{CORRECCIONES[seccion]}"
     if not es_nsr10(norma):
         return ""
     numerales = dict.fromkeys(_NUMERAL.findall(texto))

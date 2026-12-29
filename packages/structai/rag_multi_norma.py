@@ -604,7 +604,7 @@ PESO_RERANKER = 0.7
 
 
 def _con_articulos_fijos(query: str, chunks: list["ChunkResult"], top_k: int) -> list["ChunkResult"]:
-    """Pone primero los artículos que responden una cuantía y conserva el resto (#1540). Sin índice local no cambia nada."""
+    """Pone primero los artículos que responden una cuantía o el f'c mínimo y conserva el resto (#1540). Sin índice local no cambia nada."""
     idx = _indice_local()
     numerales = articulos_fijos.numerales_para(query) if idx is not None else {}
     if not numerales:
@@ -614,6 +614,8 @@ def _con_articulos_fijos(query: str, chunks: list["ChunkResult"], top_k: int) ->
     for fila in idx.fragmentos_de_numerales(tuple(numerales)):
         c, num = _chunk_de_fila(fila), fila.metadata["numeral"]
         vistos.add(c.identidad)
+        if num in fijos and num in articulos_fijos.SIN_CONTINUACION:
+            continue
         if num in fijos:                       # la continuación va pegada: el corte caía entre «No.» y «5»
             fijos[num].contenido += f" {c.contenido}"
         else:
