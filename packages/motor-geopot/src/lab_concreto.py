@@ -226,17 +226,18 @@ class AnalisisConcreto:
         resistencias = [c.resistencia_MPa for c in cils]
         n = len(resistencias)
         prom = sum(resistencias) / n
-        desv = math.sqrt(sum((r - prom) ** 2 for r in resistencias) / max(n - 1, 1))
-        cv = (desv / prom * 100) if prom > 0 else 0
+        # #524: un solo cilindro no tiene dispersión; antes daba CV 0 y calidad «EXCELENTE»
+        desv = math.sqrt(sum((r - prom) ** 2 for r in resistencias) / (n - 1)) if n > 1 else None
+        cv = desv / prom * 100 if desv is not None and prom > 0 else None
         return {
             "edad_dias": edad,
             "n": n,
             "fc_promedio_MPa": round(prom, 2),
             "fc_min_MPa": round(min(resistencias), 2),
             "fc_max_MPa": round(max(resistencias), 2),
-            "desv_std_MPa": round(desv, 2),
-            "cv_pct": round(cv, 1),
-            "calidad_control": self._calidad_cv(cv),
+            "desv_std_MPa": None if desv is None else round(desv, 2),
+            "cv_pct": None if cv is None else round(cv, 1),
+            "calidad_control": "NO EVALUABLE — hace falta más de un cilindro" if cv is None else self._calidad_cv(cv),
         }
 
     @staticmethod
@@ -274,9 +275,14 @@ class AnalisisConcreto:
         """Ensayos de resistencia de C.5.6.2.4: promedio de al menos 2 cilindros de 150×300 o 3 de 100×200 de la misma
         muestra, en orden de colada. Devuelve (ensayos válidos, notas sobre grupos que no cuentan como ensayo)."""
         grupos: dict[str, list[CilindroConcreto]] = {}
+        fechas: dict[str, set[date]] = {}
+        for c in self._cilindros_edad(edad):
+            fechas.setdefault(c.muestra or "", set()).add(c.fecha_colada)
         sin_muestra = False
         for c in self._cilindros_edad(edad):
             clave = c.muestra if c.muestra else f"colada {c.fecha_colada.isoformat()}"
+            if c.muestra and len(fechas[c.muestra]) > 1:       # #524: «M1» de enero y «M1» de febrero son concretos distintos
+                clave = f"{c.muestra} ({c.fecha_colada.isoformat()})"
             sin_muestra |= not c.muestra
             grupos.setdefault(clave, []).append(c)
         ensayos, notas = [], []

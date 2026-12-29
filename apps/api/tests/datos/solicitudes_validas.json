@@ -414,7 +414,7 @@
   {"ensayos": [{"desviador_falla_kpa": 150, "sigma3_kpa": 100, "u_falla_kpa": 40}, {"desviador_falla_kpa": 260, "sigma3_kpa": 200, "u_falla_kpa": 90}, {"desviador_falla_kpa": 370, "sigma3_kpa": 300, "u_falla_kpa": 140}], "tipo": "CU"}
 ],
 "/geopot/laboratorio/suelos/uscs": [
-  {"d10": 0.05, "d30": 0.3, "d60": 0.9, "ip": 10, "ll": 30, "pasa_200_pct": 8, "pasa_4_pct": 90},
+  {"d10": 0.09, "d30": 0.3, "d60": 0.9, "ip": 10, "ll": 30, "pasa_200_pct": 8, "pasa_4_pct": 90},
   {"ip": 18, "ll": 42, "ll_secado_horno": 25, "pasa_200_pct": 65, "pasa_4_pct": 95}
 ],
 "/geopot/sismica": [
