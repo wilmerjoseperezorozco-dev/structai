@@ -167,6 +167,10 @@ def punto_base_desde(e: Sequence[float], n: Sequence[float], h: Sequence[float] 
     if e.size == 0 or e.shape != n.shape:
         raise ValueError("Se necesitan coordenadas E y N del mismo tamaño")
     r = float(redondeo)
+    if not (math.isfinite(r) and r > 0):
+        raise ValueError("El redondeo del punto base debe ser un número positivo de metros")
+    if not all(np.all(np.isfinite(np.asarray(a, dtype=np.float64))) for a in (e, n, () if h is None else h)):
+        raise ValueError("Las coordenadas deben ser finitas")
     e0 = round((e.min() + e.max()) / 2 / r) * r
     n0 = round((n.min() + n.max()) / 2 / r) * r
     h0 = 0.0
@@ -179,11 +183,14 @@ def proyectar_a_local(puntos: Iterable[Sequence[float]], origen: int | str = "WG
                       punto_base: PuntoBase | None = None, *, redondeo: float = 1.0):
     """Lista de (x, y[, z]) en el sistema de origen → (arreglo N×3 local, PuntoBase).
 
-    Si no se da punto base, se calcula con `punto_base_desde`. Las coordenadas geográficas van (lon, lat[, h])."""
+    Si no se da punto base, se calcula con `punto_base_desde`. Las coordenadas geográficas van (lon, lat[, h]).
+    Un punto sin cota queda en z local = 0: no se le inventa una altura oficial."""
     p = np.asarray(list(puntos), dtype=np.float64)
     if p.ndim != 2 or p.shape[1] not in (2, 3):
         raise ValueError("Cada punto debe ser (x, y) o (x, y, z)")
-    z = p[:, 2] if p.shape[1] == 3 else np.zeros(len(p))
+    if not np.all(np.isfinite(p)):
+        raise ValueError("Cada coordenada, incluida la cota, debe ser finita")
+    con_cota = p.shape[1] == 3
     if CRS.from_epsg(_epsg(origen)).is_geographic:
         fuera = [i for i, (lo, la) in enumerate(p[:, :2]) if not dentro_de_colombia(lo, la)]
         if fuera:
@@ -193,6 +200,6 @@ def proyectar_a_local(puntos: Iterable[Sequence[float]], origen: int | str = "WG
     e, n = np.asarray(e), np.asarray(n)
     if not np.all(np.isfinite(e)) or not np.all(np.isfinite(n)):
         raise ValueError("La proyección produjo valores no finitos: ¿lon/lat invertidos o sistema de origen errado?")
-    pb = punto_base or punto_base_desde(e, n, z, redondeo=redondeo)
-    x, y, zl = pb.a_local(e, n, z)
+    pb = punto_base or punto_base_desde(e, n, p[:, 2] if con_cota else None, redondeo=redondeo)
+    x, y, zl = pb.a_local(e, n, p[:, 2] if con_cota else np.full(len(p), pb.h0))      # sin cota: z local 0, no H = 0 (#211)
     return np.column_stack([x, y, zl]), pb

@@ -37,7 +37,7 @@ class DisenoGeometricoRequest(BaseModel):
     tipo_via: TipoViaGeometrico
     velocidad_diseno: float = Field(..., description="km/h, múltiplo de 10 entre 30 y 120")
     topografia: TopografiaGeometrico
-    volumen_transito: int = Field(..., description="TPD")
+    volumen_transito: int = Field(..., ge=0, le=500_000, description="TPD; no interviene en estas verificaciones")
     radio_curva: Optional[float] = Field(None, le=50_000, gt=0, description="metros")
     pendiente_longitudinal: Optional[float] = Field(None, ge=-100, le=100, description="%")
     peralte: Optional[float] = Field(None, ge=0, description="%; máximo 8 en primarias y secundarias y 6 en terciarias")

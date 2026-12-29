@@ -23,6 +23,7 @@ from scipy.sparse import coo_matrix
 from .schemas import AÑO_PROHIBICION_ASBESTO, EscombrosRequest
 
 TOL = 1e-6
+MASA_MINIMA_T = 1e-4                  # 100 g por edificación
 CELDA = "celda de seguridad"          # destino del asbesto en los flujos; no es una escombrera ni una planta de la solicitud
 
 
@@ -74,6 +75,8 @@ def estimar(req: EscombrosRequest, escala_generacion: float = 1.0) -> list[Masa]
         # esa masa desaparecía del balance.
         fibro = e.fibrocemento_m2 * kg / 1000.0
         comun = 0.0 if sospecha else fibro
+        if t < MASA_MINIMA_T:                                       # por debajo, el optimizador la perdería del balance (#391)
+            raise ValueError(f"{e.id}: genera {t:.2g} t de escombro, menos de {MASA_MINIMA_T:g} t. Revise el área y el coeficiente.")
         out.append(Masa(e.id, e.zona, e.x_km, e.y_km, e.area_m2, t + comun, c.m3_por_m2 * e.area_m2 * escala_generacion,
                         fs * c.fraccion_petreo, fs * c.fraccion_acero, fs * c.fraccion_resto + comun,
                         fibro if sospecha else 0.0, sospecha))
@@ -111,6 +114,8 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
         var.append(("y", i, 0)); costo.append(p.costo_fijo)
 
     n = len(var)
+    if n == 0:                         # todo es acero o asbesto y no hay plantas: nada que asignar a una escombrera
+        var.append(("nulo", 0, 0)); costo.append(0.0); n = 1
     idx = {v: k for k, v in enumerate(var)}
     filas, cols, vals, lo, hi = [], [], [], [], []
 
