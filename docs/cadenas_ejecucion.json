@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1199,
- "funciones": 6182,
+ "modulos": 1200,
+ "funciones": 6190,
  "resolucion": {
-  "externo": 1520,
+  "externo": 1521,
   "import": 579,
   "local": 959,
   "por_nombre": 203
@@ -42486,6 +42486,31 @@
      ],
      "via": "externo",
      "linea": "scripts/evaluacion/indice_local/filtro_contexto.py:157",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/balance_informacion.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/balance_informacion.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/balance_informacion.py:131",
      "norma": false
     }
    ]

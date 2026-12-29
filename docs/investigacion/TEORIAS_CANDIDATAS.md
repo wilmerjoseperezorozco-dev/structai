@@ -119,6 +119,12 @@ En susceptibilidad a deslizamientos, la literatura suele señalar la pendiente c
 - Se publica el negativo. Una versión reformulada (condiciones 1 y 3) necesita una predicción **nueva**, preregistrada antes de ver datos. Ninguna de las dos pruebas se reinterpreta.
 - Nada pasa a motores ni a reglas.
 
+### Revisión exploratoria del 2026-12-29: balance de información
+
+La teoría A sigue archivada. [`RESULTADOS_BALANCE_INFORMACION.md`](RESULTADOS_BALANCE_INFORMACION.md) reescribe las tres condiciones como una sola cuenta y revisa la tabla de apoyos:
+- `DVT-REG-B0` **ya no cuenta como apoyo**: la lluvia sí mejoraba, pero la muestra no alcanzaba para verlo (explicación rival 1).
+- La condición 3 no explica `DVT-H2-ED-ONI`, que empeoró con miles de eventos.
+
 ### Teoría A-v2: saturación de mecanismos físicos (enmienda exploratoria, 2026-12-09)
 
 **Qué no cambia:**

@@ -1,7 +1,7 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 151,
+ "total": 152,
  "confirmadas": 66,
  "adversas": 51,
  "por_veredicto": {
@@ -11,10 +11,18 @@
   "DESCRIPTIVA": 8,
   "NO_EVALUABLE": 8,
   "EN_CONTRA": 7,
-  "EXPLORATORIA": 6,
+  "EXPLORATORIA": 7,
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "DVT-BALANCE-INFO-631",
+   "titulo": "La ganancia de agregar una variable sigue una cuenta entre su R² parcial medido y el número de casos (revisión de la teoría A)",
+   "veredicto": "EXPLORATORIA",
+   "dominio": "metodo",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
+  },
   {
    "id": "RVI-E3B-QWEN35-302",
    "titulo": "qwen3.5:9b responde mejor que qwen2.5:7b en las 142 pruebas con modelo de StructAI",
@@ -53,14 +61,6 @@
    "veredicto": "NO_CONFIRMADA",
    "dominio": "hidrologia",
    "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-M1LLUVIA-H1-1568",
-   "titulo": "El modelo de área y lluvia (M1) se equivoca menos que el caudal específico constante (B0) en estaciones que no se usaron para ajustarlo (T = 10)",
-   "veredicto": "CONFIRMADA",
-   "dominio": "hidrologia",
-   "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
   }
  ]
