@@ -394,7 +394,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 50,
+   "pruebas": 52,
    "despliegue_verificado": false,
    "limites": [
     "El índice de riesgo por vivienda lo declara el usuario. La calculadora de fragilidad (riesgo.py) está verificada solo analíticamente: ningún caso colombiano publicado fue reproducible (#379).",
@@ -471,7 +471,7 @@
    "endpoints": 7,
    "endpoints_con_salida_declarada": 7,
    "contrato_uniforme": true,
-   "pruebas": 47,
+   "pruebas": 48,
    "despliegue_verificado": false,
    "limites": [
     "Sistema lineal elástico de 1 GDL con amortiguamiento viscoso; m, k y ξ los declara quien llama.",

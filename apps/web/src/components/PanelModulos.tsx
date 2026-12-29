@@ -467,13 +467,16 @@ export default function PanelModulos({
                 type="text"
                 aria-label="Nombre del proyecto"
                 value={nombreProyecto}
-                onChange={(e) => setNombreProyecto(e.target.value)}
+                onChange={(e) => {
+                  setNombreProyecto(e.target.value);
+                  setSaved(false); // con otro nombre sí es otro guardado
+                }}
                 placeholder={`${prefijoNombre} · ${active.label}`}
                 className="flex-1 bg-concrete-800 border border-concrete-700 rounded-lg px-2 py-1.5 text-xs text-concrete-100 outline-none focus:border-brand-600"
               />
               <button
                 onClick={handleGuardar}
-                disabled={saving}
+                disabled={saving || saved}
                 className="flex items-center gap-1.5 text-xs bg-concrete-800 hover:bg-concrete-700 disabled:opacity-50 border border-concrete-700 rounded-lg px-3 py-1.5 text-concrete-200 transition"
               >
                 {saving ? <Loader2 size={12} className="animate-spin" /> : saved ? <Check size={12} className="text-green-800" /> : <Save size={12} />}
