@@ -20,7 +20,7 @@ def _plano(texto: str) -> str:
 
 
 # «En Soledad, no en Barranquilla»: el lugar se nombra para descartarlo (#32)
-_DESCARTADO = re.compile(r"\b(?:no\s+(?:en|de|para)|fuera\s+de|excepto(?:\s+en)?|salvo(?:\s+en)?)\s+barranquilla\b")
+_DESCARTADO = re.compile(r"\b(?:no\s+(?:en|de|para|(?:el|la|los|las)(?:\s+(?:de|en))?|aplica(?:n)?(?:\s+(?:a|en|para))?)|fuera\s+de|excepto(?:\s+en)?|salvo(?:\s+en)?)\s+barranquilla\b")
 
 
 def normas_fuera_de_alcance(pregunta: str) -> tuple[str, ...]:

@@ -76,6 +76,9 @@ def rk4(m: float, c: float, k: float, carga: Callable[[float, int], float], cort
 
 
 # ───────── vibración libre ─────────
+MAX_PERIODOS_DECREMENTO = 50.0       # Td/Tn = 50 corresponde a ξ = 0,9998
+
+
 def _libre_cerrada(w: float, xi: float, u0: float, v0: float, t: float) -> float:
     if xi == 0:
         return u0 * math.cos(w * t) + v0 / w * math.sin(w * t)
@@ -106,6 +109,8 @@ def vibracion_libre(s: SolicitudVibracionLibre) -> ValorVibracionLibre:
     if 0 < xi < 1:
         td = pr.periodo_amortiguado_s
         delta = 2 * math.pi * xi / math.sqrt(1 - xi * xi)
+    # Cerca del crítico Td → ∞: comprobar el decremento costaría miles de millones de pasos (#1241). La respuesta sí se comprueba arriba.
+    if 0 < xi < 1 and td <= MAX_PERIODOS_DECREMENTO * tn:
         un, _ = rk4(sis.masa_kg, pr.amortiguamiento_n_s_m, sis.rigidez_n_m, lambda t, i: 0.0, [0.0, td], u0, v0, [0.0, 0.0],
                     tn / PASOS_POR_PERIODO)
         (_, ua, va), (_, ub, vb) = un
@@ -207,12 +212,28 @@ def _definicion(s: SolicitudCargaGeneral) -> Tuple[List[Tuple[float, float]], bo
     return [(p.t_s, p.p_n) for p in s.carga_tabulada], False, None
 
 
+X_SERIE, TERMINOS_SERIE = 0.1, 14
+
+
+def _serie(xi: float, x: float, orden: int) -> float:
+    """Solución de ü + 2ξu̇ + u = x^orden (reposo, tiempo adimensional x = ωτ) por su serie de potencias. Cerca de cero la fórmula
+    cerrada resta números casi iguales y daba 0 (#1241)."""
+    c = [0.0, 0.0]
+    for n in range(TERMINOS_SERIE):
+        c.append(((1.0 if n == orden else 0.0) - 2 * xi * (n + 1) * c[n + 1] - c[n]) / ((n + 2) * (n + 1)))
+    return sum(a * x**n for n, a in enumerate(c))
+
+
 def _escalon_unit(k, w, xi, tau):
+    if w * tau < X_SERIE:
+        return _serie(xi, w * tau, 0) / k
     wd = w * math.sqrt(1 - xi * xi)
     return (1 - math.exp(-xi * w * tau) * (math.cos(wd * tau) + xi / math.sqrt(1 - xi * xi) * math.sin(wd * tau))) / k
 
 
 def _rampa_unit(k, w, xi, tau):
+    if w * tau < X_SERIE:
+        return _serie(xi, w * tau, 1) / (k * w)
     wd = w * math.sqrt(1 - xi * xi)
     return (tau - 2 * xi / w + math.exp(-xi * w * tau) * (2 * xi / w * math.cos(wd * tau)
                                                           + (2 * xi * xi - 1) / wd * math.sin(wd * tau))) / k

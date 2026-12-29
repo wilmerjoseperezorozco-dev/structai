@@ -147,3 +147,10 @@ def test_respaldo_por_rpc_amplia_si_la_norma_excluida_lleno_la_lista(monkeypatch
     monkeypatch.setattr(rmn, "_indice_local", lambda: None)
     assert [c.chunk_id for c in rmn.search("cesiones de suelo", top_k=2)] == ["6", "7"]
     assert pedidos == [6, 24]
+
+
+@pytest.mark.parametrize("q", ["POT de Soledad, no aplica Barranquilla", "POT de Soledad y no el de Barranquilla",
+                               "usos del suelo en Soledad, no los de Barranquilla"])
+def test_otras_formas_de_descartar_un_municipio_32(q):
+    assert at.normas_fuera_de_alcance(q)
+    assert not at.normas_fuera_de_alcance(q.replace("no ", "y también "))

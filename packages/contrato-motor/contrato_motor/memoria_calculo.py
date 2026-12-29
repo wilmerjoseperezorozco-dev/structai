@@ -41,6 +41,8 @@ class Linea(BaseModel):
 
 class Verificacion(BaseModel):
     """`demanda` es lo pedido y `capacidad` lo disponible: cumple si demanda ≤ capacidad. En un mínimo, lo pedido es el mínimo."""
+    model_config = ConfigDict(validate_assignment=True)      # cambiar la demanda después vuelve a comprobar «cumple» (#826)
+
     nombre: str
     demanda: float
     capacidad: float
@@ -54,7 +56,7 @@ class Verificacion(BaseModel):
         """#826: «cumple» no puede contradecir los números. Un «no cumple» con holgura sí se admite: puede fallar por otra condición."""
         if not (math.isfinite(self.demanda) and math.isfinite(self.capacidad)):
             raise ValueError(f"{self.nombre}: demanda y capacidad deben ser finitas")
-        if self.cumple and self.demanda > self.capacidad + 1e-6 * max(1.0, abs(self.capacidad)):
+        if self.cumple and self.demanda > self.capacidad + 1e-6 * abs(self.capacidad) + 1e-12:   # relativa: no depende de la unidad
             raise ValueError(f"{self.nombre}: marcada como cumple con demanda {self.demanda:g} mayor que capacidad {self.capacidad:g} {self.unidad}")
         return self
 

@@ -37,6 +37,7 @@ from . import diseno_integral as _di
 from . import diseno_portico as _dp
 from . import cartilla_portico as _cart
 from . import grilla_vectorizada as _gv
+from . import segundo_orden as _so
 from . import sismo_portico as _sp
 from .diseno_inverso import FC_MPA_POR_CALIDAD
 
@@ -265,6 +266,15 @@ def _demanda_columna_piso(p, asign, f, fe, ux, nx, j: int, mat, con_sismo: bool)
     return dem, q
 
 
+def q_pisos(p, asign, a) -> list[float]:
+    """Q de cada entrepiso de una asignación ya analizada (`_analizar_asignacion`)."""
+    n, nx, f = len(asign), a["nx"], a["f"]
+    if a["fe"] is None:
+        return [0.0] * n
+    grav = [float((1.2 * f[j * nx:(j + 1) * nx, 0, 0] + f[j * nx:(j + 1) * nx, 0, 1]).sum()) for j in range(n)]
+    return list(_so.q_entrepisos(grav, a["fe"], a["ux"], p.alturas_piso_m))
+
+
 def _costo_col_piso(p, d, c: float, nx: int, j: int, juegos_nudo: int = 0) -> float:
     return nx * (_di._costo_col_cache(d.h, d.n_barras, d.dia, d.estribo, d.n_estribos + juegos_nudo, p.alturas_piso_m[j] * 1000,
                                       p.calidad_concreto, p.recubrimiento_mm, p.mano_obra_acero, p.items_obra)
@@ -327,6 +337,7 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
                              motivo="deriva") for j in range(n)]
         return Evaluacion(tuple(vac), False, None)
     resultados: dict[int, ResultadoPiso] = {}
+    q_todos = q_pisos(p, asign, a)
     cv_sup, c_sup = None, None
     dc_sup = None            # diseño de la columna de arriba (para el traslapo de C.21.6.3.2)
     for j in range(n - 1, -1, -1):
@@ -336,7 +347,13 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
                     deriva=derivas[j], cortante_diseno_kn=v_dis, q=0.0, razon_scwb=math.nan)
         c_eff = min(s.c, asign[j + 1].c) if j + 1 < n else s.c
         pj = dataclasses.replace(p, columna_mm=(c_eff, c_eff))
-        dem_v, _gob = _dp._demanda(pj, modelo, vigas_p[j], res, w_pp[j], s.h)
+        ds = _so.delta_nudo(q_todos, j + 1)
+        if not math.isfinite(ds):                                  # Q > 1/3 en un entrepiso del nudo
+            base["q"] = q_todos[j]
+            resultados[j] = ResultadoPiso(**base, motivo="Q > 1/3 (requiere segundo orden)")
+            cv_sup = dc_sup = None
+            continue
+        dem_v, _gob = _dp._demanda(pj, modelo, vigas_p[j], res, w_pp[j], s.h, ds)
         disenos = _dv.disenar(s.b, s.h, dem_v, cap, mat, recubrimiento=p.recubrimiento_mm, columna_c1=c_eff, columna_c2=c_eff)
         if not disenos:
             resultados[j] = ResultadoPiso(**base, motivo="sin diseño de viga")

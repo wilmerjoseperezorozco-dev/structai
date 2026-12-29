@@ -33,7 +33,8 @@ def lote_para(p, b, h, ctx=None):
     return gv.analizar_lote(tpl, b_mm=b, h_mm=h, Ec=4700 * np.sqrt(21.0) * 1000, factor_i_viga=dp.FACTOR_I_VIGA,
                             carga_muerta=p.carga_muerta_kn_m, carga_viva=p.carga_viva_kn_m, peso_unit=dp.PESO_UNIT_KN_M3,
                             c1_m=p.columna_mm[0] / 1000, fuerzas_e=fuerzas, alturas_piso_m=p.alturas_piso_m,
-                            combinaciones=dp._cb.COMBINACIONES_NSR10, r_deriva=r_der, pesos=pesos), nid, nx, ny
+                            combinaciones=dp._cb.COMBINACIONES_NSR10, r_deriva=r_der, pesos=pesos,
+                            pesos_columna=sp.pesos_columna_kn(p.alturas_piso_m, [p.columna_mm] * len(p.alturas_piso_m))), nid, nx, ny
 
 
 CTX = sp.ContextoSismico(aa=0.25, av=0.25, perfil="D", grupo_uso="I", capacidad="DES")
@@ -84,7 +85,8 @@ def test_paridad_vectorizada_vs_escalar_con_sismo_derivado(b, h):
     lote, nid, nx, ny = lote_para(p, [b], [h], CTX)
     cbz, _ = dp._basal_escalar(p, CTX, b, h)
     modelo, vigas, res, w_pp = dp._analizar(p, b, h, cbz.fuerzas_diseno_kn)
-    dem, _ = dp._demanda(p, modelo, vigas, res, w_pp, h)
+    q = max(dp._q_escalar(p, res, cbz.fuerzas_diseno_kn, nid, nx, ny))
+    dem, _ = dp._demanda(p, modelo, vigas, res, w_pp, h, dp._so.delta_s(q))        # δs también en las vigas (#559)
     assert lote.m_neg[0] == pytest.approx(dem.M_neg_apoyo, rel=1e-9)
     assert lote.m_pos_apoyo[0] == pytest.approx(dem.M_pos_apoyo, rel=1e-9, abs=1e-9)
     assert lote.m_pos_vano[0] == pytest.approx(dem.M_pos_vano, rel=1e-9)

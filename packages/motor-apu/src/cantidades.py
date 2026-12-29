@@ -174,7 +174,8 @@ def calcular_cantidades(geo: GeometriaElementoConcreto) -> CantidadesConcreto:
         razon_estribos = geo.longitud_m / est.espaciamiento_m
         if not math.isfinite(razon_estribos):
             raise ValueError("La razón longitud/espaciamiento de estribos debe ser finita")
-        numero_estribos = math.floor(razon_estribos) + 1
+        # 0,3/0,1 = 2,9999999999999996 en coma flotante: sin la holgura se perdía el último estribo (#528)
+        numero_estribos = math.floor(razon_estribos * (1 + 1e-9)) + 1
         perimetro_estribo = 2 * (
             (geo.base_m - 2 * geo.recubrimiento_m) + (geo.altura_m - 2 * geo.recubrimiento_m)
         )

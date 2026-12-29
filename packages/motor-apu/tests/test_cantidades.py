@@ -211,3 +211,12 @@ def test_el_desencofrante_se_cobra_por_kilo_y_no_por_caneca():
     """#528: 0,04 kg/m² (fichas de Pintuco y Sika) sobre una caneca de 16 kg. Antes se cobraban 0,04 canecas: 0,64 kg/m²."""
     from src.catalogue import DESENC_KG, P
     assert DESENC_KG * 16 == P["DESENC_LT"] and 9_000 < DESENC_KG < 11_000
+
+
+def test_estribos_en_multiplos_exactos_528():
+    """0,3/0,1 da 2,9999999999999996: se contaban 3 estribos en vez de 4."""
+    def n(longitud, s):
+        geo = GeometriaElementoConcreto(tipo=TipoElementoConcreto.VIGA, base_m=0.3, altura_m=0.3, longitud_m=longitud, recubrimiento_m=0.04,
+                                   estribos=Estribos(diametro_pulg="3", espaciamiento_m=s))
+        return calcular_cantidades(geo).numero_estribos
+    assert (n(0.3, 0.1), n(3.0, 0.1), n(0.29, 0.1), n(2.99, 0.2)) == (4, 31, 3, 15)
