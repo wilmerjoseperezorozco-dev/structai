@@ -2,7 +2,7 @@
 
 Caso base (CASO): calidad regular (φc = 0,8), estado bueno (φe = 1,0), pórtico de concreto DMO con R de A.3 = 5,0 e
 información buena; el ingeniero asigna R′ = 4,0 (≤ 5,0). Construida en 1990 (Decreto 1400), grupo II, nivel
-equivalente a nueva → A.10.9.2.3 (a): IS < 1 e IF ≤ 1,5.
+equivalente a nueva → A.10.9.2.3 (a): IS ≤ 1 e IF ≤ 1,5.
 - Columna C1, cortante: Su = 60 + 200/4 = 110 kN; Nef = 0,8·1,0·150 = 120 kN; IS = 110/120 = 0,9167.
 - Viga V1, flexión (no crítica): Su = 80 + 120/4 = 110 kN·m; Nef = 0,8·100 = 80; IS = 1,375 (no gobierna la estructura).
 - Pisos: 1,8/1,0 % → IF 1,8 > 1,5 en el piso 2; 1,2/1,0 → 1,2 en el piso 1.
@@ -33,6 +33,9 @@ CASO = dict(
 )
 
 
+DEFL = [dict(id="L1", deflexion_calculada=8.0, deflexion_permitida=12.5)]
+
+
 def _r(**cambios):
     return evaluacion_contrato(SolicitudEvaluacionExistente(**{**CASO, **cambios}))
 
@@ -51,7 +54,7 @@ def test_caso_a_mano():
 
 
 def test_decreto_1400_if_exactamente_1_5_esta_dentro():
-    r = _r(pisos=[dict(piso="1", deriva_calculada=1.5, deriva_permitida=1.0)])
+    r = _r(pisos=[dict(piso="1", deriva_calculada=1.5, deriva_permitida=1.0)], deflexiones=DEFL)
     assert r.valor.indices_dentro_del_limite is True
 
 
@@ -158,3 +161,24 @@ def test_entradas_invalidas(campo, valor):
     el = dict(CASO["elementos"][0], **{campo: valor})
     with pytest.raises(ValidationError):
         SolicitudEvaluacionExistente(**{**CASO, "elementos": [el]})
+
+
+def test_sobreesfuerzo_igual_a_uno_segun_el_numeral_1645():
+    """A.10.9.2.3 (a): «no puede exceder la unidad»; en .1, .2, .3 (b) y .4 debe ser menor que la unidad."""
+    pisos = [dict(piso="1", deriva_calculada=0.5, deriva_permitida=1.0)]
+
+    def dentro(resistencia, **k):       # Su = 60 + 200/4 = 110; Nef = 0,8·R
+        el = [{**CASO["elementos"][0], "resistencia_existente": resistencia}]
+        return _r(elementos=el, pisos=pisos, deflexiones=DEFL, **k).valor.indices_dentro_del_limite
+
+    assert dentro(137.5) is True and dentro(137.0) is False and dentro(138.0) is True
+    assert dentro(137.5, fecha_diseno_construccion="2001-03-01") is False
+    assert dentro(138.0, fecha_diseno_construccion="2001-03-01") is True
+
+
+def test_sin_deflexiones_no_se_da_por_dentro_1646():
+    pisos = [dict(piso="1", deriva_calculada=0.5, deriva_permitida=1.0)]
+    r = _r(pisos=pisos)
+    assert r.valor.indices_dentro_del_limite is None and any("Sin deflexiones verticales" in a for a in r.advertencias)
+    assert _r(pisos=pisos, deflexiones=DEFL).valor.indices_dentro_del_limite is True
+    assert _r().valor.indices_dentro_del_limite is False      # la deriva ya se pasa: no hace falta la deflexión para saberlo

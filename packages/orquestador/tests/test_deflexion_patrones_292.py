@@ -121,7 +121,7 @@ def test_margen_de_gravedad_escala_solo_la_demanda_de_gravedad():
 
 def test_u_max_recomendado_solo_en_zona_baja():
     assert de.u_max_recomendado(proyecto()) == de.U_MAX_ZONA_BAJA
-    assert de.u_max_recomendado(proyecto(aa=0.25, av=0.25)) == 1.0
+    assert de.u_max_recomendado(proyecto(aa=0.25, av=0.25, capacidad="DES")) == 1.0
     with pytest.raises(ValueError):
         proyecto(u_max_gravedad=1.2)
 

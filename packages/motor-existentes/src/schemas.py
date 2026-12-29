@@ -135,7 +135,7 @@ class ValorEvaluacionExistente(_Valor):
     deflexiones: List[IndiceDeflexion]
     indice_flexibilidad_deflexiones: Optional[float]
     indices_dentro_del_limite: Optional[bool] = Field(description=(
-        "True/False frente a A.10.9.2; None si falta un índice (sin pisos o sin elementos críticos), si el nivel no "
+        "True/False frente a A.10.9.2; None si falta un índice (sin pisos, sin deflexiones o sin elementos críticos), si el nivel no "
         "está permitido o en patrimonio histórico. NUNCA significa que la edificación sea segura o habitable"))
 
 
