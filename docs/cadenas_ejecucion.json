@@ -1,13 +1,13 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1220,
- "funciones": 6288,
+ "modulos": 1221,
+ "funciones": 6299,
  "resolucion": {
-  "externo": 1562,
-  "import": 618,
-  "local": 1040,
-  "por_nombre": 214
+  "externo": 1564,
+  "import": 621,
+  "local": 1043,
+  "por_nombre": 216
  },
  "cadenas": [
   {
@@ -23068,6 +23068,127 @@
      ],
      "via": "externo",
      "linea": "scripts/evaluacion/fase2b_geologia_cauces.py:202",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/evaluacion/golden/e3_modelos_locales/inyeccion.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/golden/e3_modelos_locales/inyeccion.py::main",
+   "pasos": 10,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_norma",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": true,
+   "secuencia": [
+    {
+     "paso": "packages/structai/rag_multi_norma.py::embed_query",
+     "tipo": "cache",
+     "tipos": [
+      "cache"
+     ],
+     "via": "local",
+     "linea": "packages/structai/rag_multi_norma.py:2082",
+     "norma": false
+    },
+    {
+     "paso": "packages/structai/alcance_territorial.py::normas_fuera_de_alcance",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "import",
+     "linea": "packages/structai/rag_multi_norma.py:2083",
+     "norma": true
+    },
+    {
+     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/structai/rag_multi_norma.py:2087",
+     "norma": true
+    },
+    {
+     "paso": "sb.rpc().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "packages/structai/rag_multi_norma.py:2094",
+     "norma": false
+    },
+    {
+     "paso": "packages/structai/rag_multi_norma.py::embed_query",
+     "tipo": "cache",
+     "tipos": [
+      "cache"
+     ],
+     "via": "local",
+     "linea": "packages/structai/rag_multi_norma.py:2082",
+     "norma": false
+    },
+    {
+     "paso": "packages/structai/alcance_territorial.py::normas_fuera_de_alcance",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "import",
+     "linea": "packages/structai/rag_multi_norma.py:2083",
+     "norma": true
+    },
+    {
+     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/structai/rag_multi_norma.py:2087",
+     "norma": true
+    },
+    {
+     "paso": "sb.rpc().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "packages/structai/rag_multi_norma.py:2094",
+     "norma": false
+    },
+    {
+     "paso": "scripts/evaluacion/golden/e3_modelos_locales/correr_bateria.py::esperar_ollama",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "import",
+     "linea": "scripts/evaluacion/golden/e3_modelos_locales/inyeccion.py:141",
+     "norma": false
+    },
+    {
+     "paso": "scripts/evaluacion/golden/e3_modelos_locales/inyeccion.py::resumen",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/evaluacion/golden/e3_modelos_locales/inyeccion.py:218",
      "norma": false
     }
    ]

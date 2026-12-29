@@ -2,24 +2,24 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,220 módulos, 6,288 funciones (sin pruebas).
-- Puntos de entrada: 246 endpoints y 538 pipelines fuera de línea.
-- **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 160** (19 endpoints, 141 pipelines).
+- Código analizado: 1,221 módulos, 6,299 funciones (sin pruebas).
+- Puntos de entrada: 246 endpoints y 539 pipelines fuera de línea.
+- **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 161** (19 endpoints, 142 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1562, import 618, local 1040, por_nombre 214 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1564, import 621, local 1043, por_nombre 216 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
 | Etiqueta | Candidatas | Qué permite |
 |---|---|---|
-| `con_efectos` | 142 | llave de idempotencia (no caché) |
+| `con_efectos` | 143 | llave de idempotencia (no caché) |
 | `con_LLM` | 10 | caché por hash de prompt + modelo + contexto, con aviso |
-| `dependiente_de_norma` | 57 | caché con la versión de la norma en la llave (#193) |
-| `dependiente_de_datos` | 144 | caché con la versión/fecha del dato (catálogo, tabla) en la llave |
+| `dependiente_de_norma` | 58 | caché con la versión de la norma en la llave (#193) |
+| `dependiente_de_datos` | 145 | caché con la versión/fecha del dato (catálogo, tabla) en la llave |
 | `pura` | 1 | caché directa |
 | `sin_clasificar` | 0 | revisar a mano |
 
-Con caché ya existente en la secuencia: 43 de 160.
+Con caché ya existente en la secuencia: 44 de 161.
 
 ## Por familia
 
@@ -28,7 +28,7 @@ Con caché ya existente en la secuencia: 43 de 160.
 | scripts/ingesta | 243 | 49 | 0 | 236 |
 | motor | 224 | 6 | 0 | 2 |
 | scripts/satelite | 73 | 25 | 0 | 69 |
-| scripts/evaluacion | 58 | 25 | 12 | 44 |
+| scripts/evaluacion | 59 | 26 | 12 | 45 |
 | scripts/hidro | 40 | 9 | 0 | 37 |
 | scripts/memorias_sinteticas | 19 | 2 | 0 | 19 |
 | scripts/precios | 19 | 5 | 0 | 18 |
@@ -87,7 +87,7 @@ Con caché ya existente en la secuencia: 43 de 160.
 
 ## Pipelines recurrentes candidatos (fuera de línea)
 
-141 pipelines recurrentes llegan al umbral; 166 scripts puntuales (prefijo `_`, fecha en el nombre, fix/parche/reintento) no cuentan como candidatos. Los 25 más largos:
+142 pipelines recurrentes llegan al umbral; 166 scripts puntuales (prefijo `_`, fecha en el nombre, fix/parche/reintento) no cuentan como candidatos. Los 25 más largos:
 
 | Entrada | Pasos | Etiquetas | Secuencia |
 |---|---|---|---|
@@ -115,12 +115,12 @@ Con caché ya existente en la secuencia: 43 de 160.
 | `scripts/rag/construir_indice_local.py` | 12 | con_efectos, dependiente_de_datos | rehacer_sin_red[efecto] → _cliente[red] → huella_bd[red] → rehacer_sin_red[efecto] → _conteo[red] → _ultimo[red] → _conteo[red] → … (+5) |
 | `scripts/incendios/ejemplo_presupuesto.py` | 11 | con_efectos, dependiente_de_norma | desde_porticos[motor] → panos_entre_vigas[motor] → distribuir[motor] → trazar[motor] → optimizar[motor] → disenar[motor] → dimensionar_tanque[motor] → … (+4) |
 | `scripts/evaluacion/fase2b_geologia_cauces.py` | 10 | con_efectos, dependiente_de_datos | reconstruir_grupos[bd] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → … (+3) |
-| `scripts/secop/extraer_obras_secop.py` | 10 | con_efectos, dependiente_de_datos | urllib.request.Request[red] → urllib.request.urlopen[red] → f.write_text[efecto] → urllib.request.Request[red] → urllib.request.urlopen[red] → urllib.request.Request[red] → urllib.request.urlopen[red] → … (+3) |
+| `scripts/evaluacion/golden/e3_modelos_locales/inyeccion.py` | 10 | con_efectos, dependiente_de_norma, dependiente_de_datos | embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → … (+3) |
 
 | Carpeta | Pipelines candidatos | Con efectos | Con LLM |
 |---|---|---|---|
 | `scripts/ingesta` | 49 | 47 | 0 |
-| `scripts/evaluacion` | 25 | 23 | 8 |
+| `scripts/evaluacion` | 26 | 24 | 8 |
 | `scripts/satelite` | 25 | 25 | 0 |
 | `scripts/hidro` | 9 | 8 | 0 |
 | `scripts/precios` | 5 | 5 | 0 |
