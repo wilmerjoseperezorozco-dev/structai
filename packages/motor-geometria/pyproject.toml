@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motor-geometria"
+version = "0.1.0"
+description = "Geometría y trigonometría plana verificadas por dos caminos: ángulos, triángulos, semejanza y componentes (#1282)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.9.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.3"]

@@ -1,0 +1,22 @@
+{
+ "nuevas": 95,
+ "ruido_parte_de_la_varianza": 0.05063206864152618,
+ "ruido_mediano_ln": 0.10634397342716184,
+ "contraste_con_camels_col": {
+  "comparables": 337,
+  "infladas": 18,
+  "infladas_detectadas": 7,
+  "buenas": 305,
+  "falsas_alarmas": 4,
+  "coeficiente_mediano_buenas": 0.5766575086515974
+ },
+ "fallas_andinas": 10,
+ "fallas_andinas_por_debajo": 8,
+ "fallas_andinas_con_coef_menor_0.2": 8,
+ "aciertos_andinos_con_coef_menor_0.2": 0,
+ "falta_agua_en_uso": {
+  "calibracion": 8,
+  "aparte": 1,
+  "nuevas": 6
+ }
+}

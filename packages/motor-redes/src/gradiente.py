@@ -10,14 +10,20 @@ Cada paso resuelve el sistema reducido (A12ᵀ D⁻¹ A12)·dH = f2 − A12ᵀ D
 Si no converge en el máximo de iteraciones se lanza ValueError (nunca se devuelve un resultado a medio converger).
 """
 import math
+import sys
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 
-N_HW = 1.852
-_COEF_HW = 10.67
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+from contrato_motor import hazen_williams as _hw  # noqa: E402
+
+N_HW = _hw.N_CAUDAL
 _Q_MIN = 1e-14           # m³/s, piso del caudal en la derivada para evitar D = 0 (más alto estanca Newton cerca de q = 0)
 _TOL_ENERGIA_M = 1e-9
 _TOL_CONTINUIDAD = 1e-12
@@ -107,7 +113,7 @@ class BombaNoVence(ValueError):
 
 def _resistencias_tuberias(tramos: List[dict]):
     try:
-        r = [_COEF_HW * t["longitud_m"] / (t["c_hw"] ** N_HW * t["diametro_m"] ** 4.871) for t in tramos]
+        r = [_hw.resistencia(t["longitud_m"], t["c_hw"], t["diametro_m"]) for t in tramos]
     except (ZeroDivisionError, OverflowError) as e:
         raise ValueError("longitud, diámetro o coeficiente C fuera del rango numérico representable") from e
     if not all(math.isfinite(x) and x > 1e-20 for x in r):     # resistencia ínfima: la matriz queda mal condicionada

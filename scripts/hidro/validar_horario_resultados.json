@@ -1,0 +1,96 @@
+{
+ "H4": {
+  "anos_revisables": 97,
+  "falsos": 41,
+  "proporcion": 0.4227,
+  "ic97_5": [
+   0.3168,
+   0.5362
+  ],
+  "veredicto": "CONFIRMADA"
+ },
+ "H5": {
+  "respuesta_conocida": 116,
+  "antiguas_conocidas": 44,
+  "nuevas_conocidas": 72,
+  "clasificadas_a_ciegas": 116,
+  "acierto": 0.9569,
+  "nuevas_dadas_por_antiguas": 0.0278,
+  "tabla": {
+   "horas ANTIGUA / a ciegas ANTIGUA": 41,
+   "horas ANTIGUA / a ciegas NUEVA": 3,
+   "horas NUEVA / a ciegas ANTIGUA": 2,
+   "horas NUEVA / a ciegas NUEVA": 70
+  },
+  "veredicto": "CONFIRMADA"
+ },
+ "H5_en_las_162_sin_veredicto": {
+  "respuesta_conocida": 129,
+  "antiguas_conocidas": 24,
+  "nuevas_conocidas": 105,
+  "clasificadas_a_ciegas": 96,
+  "acierto": 0.8958,
+  "nuevas_dadas_por_antiguas": 0.0127,
+  "tabla": {
+   "horas ANTIGUA / a ciegas ANTIGUA": 8,
+   "horas ANTIGUA / a ciegas NUEVA": 9,
+   "horas ANTIGUA / a ciegas SIN_ANOS": 7,
+   "horas NUEVA / a ciegas ANTIGUA": 1,
+   "horas NUEVA / a ciegas NUEVA": 78,
+   "horas NUEVA / a ciegas SIN_ANOS": 26
+  },
+  "veredicto": "SIN_VEREDICTO: ya se habían abierto"
+ },
+ "estimacion_descriptiva": {
+  "las_162": {
+   "activas": 162,
+   "evaluadas": 146,
+   "antiguas": 31,
+   "proporcion": 0.2123,
+   "ic95": [
+    0.1538,
+    0.2856
+   ],
+   "peor_caso_todas_las_activas": 0.1914,
+   "clases": {
+    "SIN_ANOS": 13,
+    "NUEVA": 115,
+    "ANTIGUA": 31,
+    "NO_EVALUABLE": 3
+   }
+  },
+  "las_209_del_censo": {
+   "activas": 209,
+   "evaluadas": 201,
+   "antiguas": 77,
+   "proporcion": 0.3831,
+   "ic95": [
+    0.3187,
+    0.4519
+   ],
+   "peor_caso_todas_las_activas": 0.3684,
+   "clases": {
+    "ANTIGUA": 77,
+    "NUEVA": 124,
+    "SIN_ANOS": 8
+   }
+  },
+  "pais_371": {
+   "activas": 371,
+   "evaluadas": 347,
+   "antiguas": 108,
+   "proporcion": 0.3112,
+   "ic95": [
+    0.2648,
+    0.3618
+   ],
+   "peor_caso_todas_las_activas": 0.2911,
+   "clases": {
+    "ANTIGUA": 108,
+    "NUEVA": 239,
+    "SIN_ANOS": 21,
+    "NO_EVALUABLE": 3
+   }
+  }
+ }
+}

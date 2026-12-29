@@ -33,8 +33,13 @@ def test_resumen_es_reproducible_y_el_ic_contiene_la_media() -> None:
     assert r1["ic_inf"] < r1["media"] < r1["ic_sup"]
 
 
-def test_ic_de_datos_constantes_es_degenerado_no_nan() -> None:
-    assert e.ic_bootstrap_media([0.7, 0.7, 0.7]) == (pytest.approx(0.7), pytest.approx(0.7))
+def test_ic_de_datos_constantes_no_es_estimable() -> None:
+    """Ancho cero se leía como precisión perfecta (#960)."""
+    for datos in ([0.7], [0.7, 0.7], [0.7] * 20):
+        r = e.resumen(datos)
+        assert math.isnan(r["ic_inf"]) and math.isnan(r["ic_sup"]) and r["ic_metodo"] == "no_estimable"
+        assert r["media"] == pytest.approx(0.7)
+    assert e.resumen([0.1, 0.5, 0.9, 0.4])["ic_metodo"] in ("BCa", "percentil")
 
 
 def test_banda_de_sensibilidad_acota_la_media_con_faltantes() -> None:
@@ -54,7 +59,8 @@ def test_wilson_0_de_10_cota_superior_conocida() -> None:
 def test_holm_valores_calculados_a_mano() -> None:
     # ordenados: 0.01*3=0.03, 0.03*2=0.06, 0.04*1=0.04 -> monótono: 0.03, 0.06, 0.06
     assert e.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
-    assert e.holm([0.01, None, 0.04]) == [pytest.approx(0.02), None, pytest.approx(0.04)]
+    # la hipótesis sin p sigue contando: m = 3 (#988) -> 0.01*3, 0.04*2
+    assert e.holm([0.01, None, 0.04]) == [pytest.approx(0.03), None, pytest.approx(0.08)]
     assert e.holm([0.6, 0.9]) == pytest.approx([1.0, 1.0])  # tope en 1
 
 
@@ -126,3 +132,17 @@ def test_bootstrap_por_cluster_reproducible_y_mas_ancho_que_por_pregunta() -> No
     assert r1 == r2 and r1["n_clusters"] == 3 and r1["media"] == pytest.approx(0.5)
     ic_plano = e.ic_bootstrap_media(valores)
     assert (r1["ic_sup"] - r1["ic_inf"]) > (ic_plano[1] - ic_plano[0])
+
+
+def test_pareado_no_toma_replicas_por_preguntas_independientes() -> None:
+    a, b = np.zeros((3, 10)), np.repeat([[0.2], [0.4], [0.6]], 10, axis=1)
+    with pytest.raises(ValueError, match="un valor por pregunta"):
+        e.comparar_pareado(a, b)
+    assert e.comparar_pareado(a.mean(axis=1), b.mean(axis=1))["n_pares"] == 3
+
+
+@pytest.mark.parametrize("etiquetas", [
+    [x for i in range(30) for x in ((i, "k"), f"({i}, 'k')")], [x for i in range(30) for x in (i, float(i))]])
+def test_etiquetas_de_cluster_ambiguas_se_rechazan(etiquetas) -> None:
+    with pytest.raises(ValueError, match="etiquetas de clúster"):
+        e.bootstrap_por_cluster([0.0, 1.0] * 30, etiquetas)

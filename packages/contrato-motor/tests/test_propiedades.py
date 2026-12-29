@@ -24,10 +24,10 @@ def test_monotonia_decreciente_y_estricta():
 
 
 def test_homogeneidad_de_una_ley_de_potencia():
-    verificar_homogeneidad(lambda q, d: q ** 1.852 / d ** 4.87, dict(q=2.0, d=0.2), "q", 1.852)
-    verificar_homogeneidad(lambda q, d: q ** 1.852 / d ** 4.87, dict(q=2.0, d=0.2), "d", -4.87)
+    verificar_homogeneidad(lambda q, d: q ** 1.852 / d ** 4.871, dict(q=2.0, d=0.2), "q", 1.852)
+    verificar_homogeneidad(lambda q, d: q ** 1.852 / d ** 4.871, dict(q=2.0, d=0.2), "d", -4.871)
 
 
 def test_homogeneidad_detecta_exponente_equivocado():
     with pytest.raises(AssertionError):
-        verificar_homogeneidad(lambda q, d: q ** 1.852 / d ** 4.87, dict(q=2.0, d=0.2), "q", 2.0)
+        verificar_homogeneidad(lambda q, d: q ** 1.852 / d ** 4.871, dict(q=2.0, d=0.2), "q", 2.0)

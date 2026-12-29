@@ -1,0 +1,16 @@
+# Configuración de gitleaks para StructAI (#355).
+# Usa las reglas por defecto de gitleaks. Cada excepción que se agregue
+# abajo debe llevar un comentario con el porqué y quién la revisó.
+# Nunca se agregan aquí secretos reales "para que pase": esos se rotan.
+
+title = "StructAI"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Archivos que no pueden contener secretos reales"
+paths = [
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)\.env\.example$''',
+]

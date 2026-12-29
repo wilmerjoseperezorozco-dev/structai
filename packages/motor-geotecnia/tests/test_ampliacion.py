@@ -21,6 +21,32 @@ def test_inmediato_centro_cuadrado_flexible_usa_iw_1_122():
     assert s == pytest.approx(100.0 * 2.0 * (1 - 0.09) / 10000.0 * 1.1222, rel=2e-3)
 
 
+# Factores de influencia Iw de una zapata flexible, tabulados en Bowles (Foundation Analysis and Design, tabla 5-2)
+# y Das (Principles of Foundation Engineering): centro y esquina para L/B > 1, donde el error de #798 aparecía.
+@pytest.mark.parametrize("l_sobre_b, iw_centro", [(1.5, 1.358), (2.0, 1.532), (3.0, 1.783), (5.0, 2.105), (10.0, 2.544)])
+def test_inmediato_rectangular_coincide_con_iw_tabulado(l_sobre_b, iw_centro):
+    k = 100.0 * 2.0 * (1 - 0.09) / 10000.0
+    c = asentamiento_inmediato_flexible(q_kpa=100.0, B_m=2.0, L_m=2.0 * l_sobre_b, es_kpa=10000.0, nu=0.3, ubicacion="centro")
+    e = asentamiento_inmediato_flexible(q_kpa=100.0, B_m=2.0, L_m=2.0 * l_sobre_b, es_kpa=10000.0, nu=0.3, ubicacion="esquina")
+    assert c == pytest.approx(k * iw_centro, rel=2e-3)
+    assert e == pytest.approx(k * iw_centro / 2.0, rel=2e-3)
+
+
+def test_inmediato_rectangular_l_sobre_b_2_no_sobrestima():
+    # Contraejemplo de #798: con los logaritmos intercambiados el factor de esquina daba 1,072 en vez de 0,766.
+    k = 100.0 * 2.0 * (1 - 0.09) / 10000.0
+    e = asentamiento_inmediato_flexible(q_kpa=100.0, B_m=2.0, L_m=4.0, es_kpa=10000.0, nu=0.3, ubicacion="esquina")
+    assert e / k == pytest.approx(0.7659, abs=5e-4)
+
+
+def test_inmediato_factor_crece_como_logaritmo_para_franjas_largas():
+    # La integral crece como (1/π)[ln(2m) + 1]; el error crecía como m·ln(2m)/π (≈ 168 para m = 100).
+    k = 100.0 * 1.0 * (1 - 0.09) / 10000.0
+    for m in (20.0, 100.0, 1000.0):
+        e = asentamiento_inmediato_flexible(q_kpa=100.0, B_m=1.0, L_m=m, es_kpa=10000.0, nu=0.3, ubicacion="esquina")
+        assert e / k == pytest.approx((math.log(2 * m) + 1.0) / math.pi, rel=2e-3)
+
+
 def test_inmediato_esquina_es_la_mitad_del_centro():
     c = asentamiento_inmediato_flexible(q_kpa=100.0, B_m=2.0, L_m=3.0, es_kpa=8000.0, nu=0.3, ubicacion="centro")
     e = asentamiento_inmediato_flexible(q_kpa=100.0, B_m=2.0, L_m=3.0, es_kpa=8000.0, nu=0.3, ubicacion="esquina")
@@ -186,3 +212,37 @@ def test_mc_correlacion_positiva_cc_e0_reduce_la_dispersion():
 def test_mc_rechaza_parametros_invalidos(kw):
     with pytest.raises(ValueError):
         _mc(**kw)
+
+
+# ── #1019: ρ latente vs correlación física inducida ────────────────────────────────────────────────────────────────
+def test_mc_correlacion_inducida_coincide_con_la_muestral_con_cv_distintos():
+    from src.montecarlo import correlacion_fisica_inducida
+    r = _mc(cc_cv=0.6, e0_cv=0.1, rho_cc_e0=0.8, n=200_000)
+    assert r["rho_latente"] == 0.8
+    teorica = correlacion_fisica_inducida(0.8, 0.6, 0.1)
+    assert teorica == pytest.approx(r["correlacion_pearson_inducida"])
+    assert r["correlacion_pearson_muestral"] == pytest.approx(teorica, abs=0.01)
+    assert teorica < 0.8  # con CV distintos la correlación física es menor que la latente
+
+
+@pytest.mark.parametrize("rho", [1.0, -1.0])
+def test_mc_correlacion_inducida_en_los_extremos(rho):
+    from src.montecarlo import correlacion_fisica_inducida
+    assert abs(correlacion_fisica_inducida(rho, 0.6, 0.1)) < 1.0  # no alcanza ±1 con CV distintos
+    assert correlacion_fisica_inducida(rho, 0.3, 0.3) == pytest.approx(1.0 if rho > 0 else
+                                                                      math.expm1(-math.log(1.09)) / 0.09)
+
+
+def test_mc_correlacion_no_definida_si_un_cv_es_cero():
+    r = _mc(e0_cv=0.0, rho_cc_e0=0.5)
+    assert r["correlacion_pearson_inducida"] is None and r["correlacion_pearson_muestral"] is None
+
+
+def test_nc_es_continuo_cuando_phi_tiende_a_cero_136():
+    import math
+
+    from src.portante import factores_capacidad
+    for phi in (1e-16, 1e-14, 1e-9, 1e-4):
+        nc, nq, _ = factores_capacidad(phi)
+        assert abs(nc - (math.pi + 2)) < 1e-3 and nq >= 1
+    assert abs(factores_capacidad(30)[0] - 30.1396) < 1e-3 and abs(factores_capacidad(30)[1] - 18.4011) < 1e-3

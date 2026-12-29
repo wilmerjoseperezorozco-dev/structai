@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -42,15 +43,27 @@ RE_ENCABEZADO = re.compile(
 RE_SECCION = re.compile(r"^\s*((?:[A-K]\.|[A-K]-)\d+(?:\.\d+)*)")
 
 
-def main():
+def leer_filas() -> list[dict]:
+    """De la instantánea local del índice (RAG_INDICE_LOCAL_RUTA) si está; si no, de Supabase, que descarga la tabla completa."""
+    ruta = os.environ.get("RAG_INDICE_LOCAL_RUTA")
+    if ruta:
+        sys.path.insert(0, str(RAIZ / "packages" / "structai"))
+        import indice_local as il
+        ix = il.IndiceLocal.cargar(Path(ruta))
+        return [{"id": i, "seccion": s, "texto": c} for i, s, c, k in zip(ix.ids, ix.secciones, ix.contenidos, ix.corpus)
+                if il.CORPUS[k] == "nsr10" and str(i).startswith("NSR10-")]
     sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
     filas, off = [], 0
     while True:
-        d = sb.table("nsr10_chunks").select("id,seccion,texto").like("id", "NSR10-%").range(off, off + 999).execute().data
+        d = sb.table("nsr10_chunks").select("id,seccion,texto").like("id", "NSR10-%").order("id").range(off, off + 499).execute().data
+        if not d:
+            return filas
         filas += d
-        off += 1000
-        if len(d) < 1000:
-            break
+        off += len(d)
+
+
+def main():
+    filas = leer_filas()
     indice: dict[str, set[str]] = defaultdict(set)
     for f in filas:
         s = RE_SECCION.match(f.get("seccion") or "")

@@ -20,6 +20,7 @@ from statsmodels.stats.contingency_tables import StratifiedTable
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import _datos_caribe as dc  # noqa: E402
+import linaje  # noqa: E402
 
 warnings.filterwarnings("ignore")
 if sys.stdout.encoding.lower() != "utf-8":
@@ -34,6 +35,7 @@ KM_MIN_TIPO = 2.0
 RHO_MIN = 0.15
 N_BOOT = 4000
 RNG = np.random.default_rng(20261108)
+LINAJE: dict = {}  # #1018: lo llena construir_panel y se guarda en v1_resultados.json
 FLOOD = ["INUNDACION", "INUNDACIÓN", "INUNDACIoN", "CRECIENTE SUBITA", "Creciente Subita", "AVENIDA TORRENCIAL"]
 
 
@@ -42,8 +44,14 @@ def num(s):
 
 
 def construir_panel() -> pd.DataFrame:
-    m = pd.DataFrame(json.loads((AQUI / "v1_municipal.json").read_text(encoding="utf-8"))["municipios"])
+    artefacto = json.loads((AQUI / "v1_municipal.json").read_text(encoding="utf-8"))
+    m = pd.DataFrame(artefacto["municipios"])
     m = m[m["depto"].isin(DESCUBRIMIENTO + CONFIRMACION)].copy()
+    LINAJE["sin_manifiesto"] = linaje.faltantes(artefacto.get("manifiesto"), m["depto"])
+    LINAJE["reproducible"] = not LINAJE["sin_manifiesto"]
+    if LINAJE["sin_manifiesto"]:
+        print(f"AVISO #1018: sin linaje de OSM/DEM para los departamentos {LINAJE['sin_manifiesto']}: "
+              "el resultado NO es reproducible temporalmente (OSM cambia).")
     codigos = list(m["codigo"])
     pols = dc.poligonos(sorted(set(m["depto"])))
     pob = dc.poblacion_dane(codigos)
@@ -57,6 +65,18 @@ def construir_panel() -> pd.DataFrame:
     for c in ("personas", "viviendas_destruidas", "viviendas_averiadas"):
         ung[c] = num(ung[c])
     ung["viv"] = ung["viviendas_destruidas"] + ung["viviendas_averiadas"]
+    fechas = pd.to_datetime(ung["fecha"], errors="coerce")
+    LINAJE["desenlace"] = {  # #1017: unidad exacta del resultado primario, sin cambiar el estimando preregistrado
+        "nombre": "viv_danadas_x100k",
+        "unidad": ("suma de viviendas destruidas + averiadas en los registros UNGRD del periodo, por 100.000 habitantes "
+                   "de la proyeccion DANE 2020; conteo ACUMULADO de afectaciones reportadas, no tasa anual ni persona-tiempo"),
+        "viviendas_unicas": False,
+        "nota_viviendas": "una misma vivienda afectada en dos eventos se cuenta dos veces: la fuente no trae identificador",
+        "periodo_fecha_reporte": [str(fechas.min().date()) if fechas.notna().any() else None,
+                                  str(fechas.max().date()) if fechas.notna().any() else None],
+        "nota_fecha": "fecha = fecha del reporte, no necesariamente de la ocurrencia",
+        "denominador": "poblacion DANE proyectada 2020 (CNPV 2018, serie 2018-2042)",
+    }
     g_all = ung.groupby("codigo_municipio")["viv"].sum()
     g_flood = ung[ung["evento"].isin(FLOOD)].groupby("codigo_municipio")
     n_flood = g_flood.size()
@@ -261,6 +281,7 @@ def main():
     R["R6"] = {"captura_media": {k: float(np.mean([M[k][d] for d in deps])) for k in conjuntos}, "dif_C_menos_B": float(dif.mean()),
                "ic95": [float(x) for x in np.percentile(bs, [2.5, 97.5])], "n_deptos": len(deps), "por_depto": {k: M[k] for k in M}}
     print(f"  C - B = {100 * dif.mean():+.1f} puntos porcentuales, IC95 por departamentos [{100 * R['R6']['ic95'][0]:+.1f}, {100 * R['R6']['ic95'][1]:+.1f}]")
+    R["linaje"] = LINAJE
     (AQUI / "v1_resultados.json").write_text(json.dumps(R, indent=1, default=lambda o: None if o is None else str(o)), encoding="utf-8")
 
 

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motor-escombros"
+version = "0.1.0"
+description = "Escombros por edificación y localización de plantas de trituración: costo convencional contra mina urbana y meta de la Res. 1257 (#391)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.9.2",
+    "numpy>=1.26",
+    "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.3"]

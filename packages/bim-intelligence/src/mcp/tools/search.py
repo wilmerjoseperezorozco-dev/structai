@@ -7,6 +7,7 @@ from typing import Optional
 
 from qdrant_client.models import Filter, FieldCondition, MatchValue
 
+from ...normativa import estado_normativo
 from ...qdrant.client import get_client
 from ...qdrant.embedder import embed_single
 
@@ -93,6 +94,7 @@ def search_knowledge(
             "title": r.payload.get("title"),
             "norm_type": r.payload.get("norm_type"),
             "section": r.payload.get("section"),
+            **estado_normativo(r.payload),
             "content": r.payload.get("content", "")[:500],
         }
         for r in results

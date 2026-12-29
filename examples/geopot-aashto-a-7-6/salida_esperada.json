@@ -1,0 +1,16 @@
+{
+  "fuente": "AASHTO M145, clasificación por eliminación e índice de grupo IG = (F − 35)[0,2 + 0,005(LL − 40)] + 0,01(F − 15)(IP − 10), calculado a mano",
+  "tolerancia_relativa": 0,
+  "valores": [
+    {
+      "ruta": "grupo",
+      "esperado": "A-7-6",
+      "calculo": "F = 95 > 35; LL = 60 > 40; IP = 40 > 10; IP 40 > LL − 30 = 30 → A-7-6"
+    },
+    {
+      "ruta": "indice_grupo",
+      "esperado": 42,
+      "calculo": "60 × (0,2 + 0,1) + 0,01 × 80 × 30 = 18 + 24 = 42"
+    }
+  ]
+}

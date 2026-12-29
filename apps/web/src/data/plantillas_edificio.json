@@ -1,0 +1,164 @@
+[
+ {
+  "id": "barranquilla-5",
+  "nombre": "5 pisos en Barranquilla",
+  "proyecto": {
+   "nombre": "Edificio de 5 pisos",
+   "municipio": "Barranquilla",
+   "departamento": "Atlántico",
+   "divipola": "08001",
+   "aa": 0.1,
+   "av": 0.1,
+   "capacidad": "DMI",
+   "perfil_suelo": "D",
+   "grupo_uso": "I",
+   "luces_x_m": [
+    6,
+    6,
+    6
+   ],
+   "luces_y_m": [
+    5,
+    5
+   ],
+   "carga_muerta_kpa": 6,
+   "carga_viva_kpa": 1.8,
+   "fc_mpa": 28,
+   "pisos": [
+    {
+     "altura_m": 3.5,
+     "columna_mm": 500,
+     "viga_b_mm": 350,
+     "viga_h_mm": 500
+    },
+    {
+     "altura_m": 3,
+     "columna_mm": 500,
+     "viga_b_mm": 350,
+     "viga_h_mm": 500
+    },
+    {
+     "altura_m": 3,
+     "columna_mm": 450,
+     "viga_b_mm": 350,
+     "viga_h_mm": 500
+    },
+    {
+     "altura_m": 3,
+     "columna_mm": 450,
+     "viga_b_mm": 350,
+     "viga_h_mm": 500
+    },
+    {
+     "altura_m": 3,
+     "columna_mm": 400,
+     "viga_b_mm": 350,
+     "viga_h_mm": 500
+    }
+   ],
+   "viento_m_s": 36
+  }
+ },
+ {
+  "id": "bogota-4",
+  "nombre": "4 pisos en Bogotá",
+  "proyecto": {
+   "nombre": "Edificio de 4 pisos",
+   "municipio": "Bogotá D.C.",
+   "departamento": "Bogotá D.C.",
+   "divipola": "11001",
+   "aa": 0.15,
+   "av": 0.2,
+   "capacidad": "DMO",
+   "perfil_suelo": "D",
+   "grupo_uso": "I",
+   "luces_x_m": [
+    6,
+    6,
+    6
+   ],
+   "luces_y_m": [
+    5,
+    5
+   ],
+   "carga_muerta_kpa": 6,
+   "carga_viva_kpa": 1.8,
+   "fc_mpa": 28,
+   "pisos": [
+    {
+     "altura_m": 3.5,
+     "columna_mm": 600,
+     "viga_b_mm": 400,
+     "viga_h_mm": 550
+    },
+    {
+     "altura_m": 3,
+     "columna_mm": 600,
+     "viga_b_mm": 400,
+     "viga_h_mm": 550
+    },
+    {
+     "altura_m": 3,
+     "columna_mm": 600,
+     "viga_b_mm": 400,
+     "viga_h_mm": 550
+    },
+    {
+     "altura_m": 3,
+     "columna_mm": 600,
+     "viga_b_mm": 400,
+     "viga_h_mm": 550
+    }
+   ],
+   "viento_m_s": null
+  }
+ },
+ {
+  "id": "cali-3",
+  "nombre": "3 pisos en Cali",
+  "proyecto": {
+   "nombre": "Edificio de 3 pisos",
+   "municipio": "Cali",
+   "departamento": "Valle del Cauca",
+   "divipola": "76001",
+   "aa": 0.25,
+   "av": 0.25,
+   "capacidad": "DES",
+   "perfil_suelo": "D",
+   "grupo_uso": "I",
+   "luces_x_m": [
+    6,
+    6,
+    6
+   ],
+   "luces_y_m": [
+    5,
+    5
+   ],
+   "carga_muerta_kpa": 6,
+   "carga_viva_kpa": 1.8,
+   "fc_mpa": 28,
+   "pisos": [
+    {
+     "altura_m": 3.5,
+     "columna_mm": 600,
+     "viga_b_mm": 400,
+     "viga_h_mm": 550
+    },
+    {
+     "altura_m": 3,
+     "columna_mm": 600,
+     "viga_b_mm": 400,
+     "viga_h_mm": 550
+    },
+    {
+     "altura_m": 3,
+     "columna_mm": 600,
+     "viga_b_mm": 400,
+     "viga_h_mm": 550
+    }
+   ],
+   "viento_m_s": null
+  }
+ }
+]

@@ -1,0 +1,85 @@
+{
+ "interior": {
+  "n_antes": 88,
+  "n_despues": 48,
+  "puntos": 3.170766021117131,
+  "ic95": [
+   1.9519736399268606,
+   4.614470687250979
+  ],
+  "coef_por_desviacion": {
+   "las_flores": -0.42347953847946396,
+   "magangue": 0.32578764592382375,
+   "san_jorge": 0.7996118662571213,
+   "lluvia_mojana": 2.4579735033747463,
+   "lluvia_san_jorge": -1.9214190583410953
+  }
+ },
+ "rotura_falsa_2018": {
+  "n_antes": 33,
+  "n_despues": 55,
+  "puntos": -1.9032288174174485,
+  "ic95": [
+   -2.7317139994933535,
+   -0.8776356786722729
+  ],
+  "coef_por_desviacion": {
+   "las_flores": -0.18995361777140127,
+   "magangue": 1.0244541534911376,
+   "san_jorge": 0.31828701182235497,
+   "lluvia_mojana": 1.7067945893314134,
+   "lluvia_san_jorge": -1.3262115312441636
+  }
+ },
+ "dias_en_rango": {
+  "las_flores": 1.0,
+  "magangue": 0.5625,
+  "san_jorge": 0.9791666666666666,
+  "lluvia_mojana": 0.9791666666666666,
+  "lluvia_san_jorge": 1.0
+ },
+ "medias_antes_despues": {
+  "las_flores": [
+   7.394183238636361,
+   7.288498263888919
+  ],
+  "magangue": [
+   6.6704166666666564,
+   7.610221354166647
+  ],
+  "san_jorge": [
+   3.924019484776569,
+   4.602869295634925
+  ],
+  "lluvia_mojana": [
+   790.8907090664711,
+   801.9542988351255
+  ],
+  "lluvia_san_jorge": [
+   780.6934464809383,
+   748.8058691756272
+  ]
+ },
+ "reglas": [
+  true,
+  false,
+  false
+ ],
+ "veredicto": "NO_CONCLUYENTE",
+ "ayapel_control": {
+  "n_antes": 19,
+  "n_despues": 35,
+  "puntos": 13.487406237035614,
+  "ic95": [
+   10.406875597376375,
+   16.106192614010105
+  ],
+  "coef_por_desviacion": {
+   "las_flores": -0.36024311386551094,
+   "magangue": 1.8022014311206402,
+   "san_jorge": -1.424832685186837,
+   "lluvia_mojana": -2.756865169941243,
+   "lluvia_san_jorge": 1.8052933177461292
+  }
+ }
+}

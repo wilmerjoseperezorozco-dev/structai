@@ -1,0 +1,32 @@
+{
+  "endpoint": "/topovia/poligonal-cerrada",
+  "cuerpo": {
+    "vertices": [
+      {
+        "id": "V0",
+        "angulo_interior_deg": 90.0,
+        "distancia_al_siguiente_m": 100.0
+      },
+      {
+        "id": "V1",
+        "angulo_interior_deg": 90.0,
+        "distancia_al_siguiente_m": 100.0
+      },
+      {
+        "id": "V2",
+        "angulo_interior_deg": 90.0,
+        "distancia_al_siguiente_m": 100.0
+      },
+      {
+        "id": "V3",
+        "angulo_interior_deg": 90.0,
+        "distancia_al_siguiente_m": 100.0
+      }
+    ],
+    "azimut_inicial_deg": 0.0,
+    "norte_inicial_m": 1000.0,
+    "este_inicial_m": 1000.0,
+    "orden": "topografico",
+    "metodo": "bowditch"
+  }
+}

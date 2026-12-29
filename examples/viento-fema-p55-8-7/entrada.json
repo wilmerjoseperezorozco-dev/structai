@@ -1,0 +1,29 @@
+{
+  "endpoint": "/viento/presiones-componentes",
+  "cuerpo": {
+    "v_m_s": 67.056,
+    "exposicion": "C",
+    "altura_media_m": 10.058,
+    "pendiente_deg": 5.0,
+    "kzt": 1.0,
+    "grupo_uso": "II",
+    "cerramiento": "cerrado",
+    "superficies": [
+      {
+        "tipo": "cubierta",
+        "zona": "1",
+        "area_efectiva_m2": 0.929
+      },
+      {
+        "tipo": "cubierta",
+        "zona": "2",
+        "area_efectiva_m2": 0.929
+      },
+      {
+        "tipo": "cubierta",
+        "zona": "3",
+        "area_efectiva_m2": 0.929
+      }
+    ]
+  }
+}

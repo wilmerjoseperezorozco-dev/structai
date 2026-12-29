@@ -136,6 +136,31 @@ def test_caudales_dotacion_manual_omite_tabla():
     assert resp.dotacion_bruta_lhd == pytest.approx(100.0 / 0.8, rel=1e-6)
 
 
+def _de_dotacion(r):
+    """Las advertencias de la dotación; la de K1/K2 se prueba en test_memoria_1199.py (#1222)."""
+    return [a for a in r.advertencias if "PRELIMINAR" not in a]
+
+
+def test_caudales_sin_dotacion_usa_el_tope_y_lo_advierte():
+    """#435: el Art. 43 pide consumos históricos; la Tabla 1 es un máximo. Sin dato se usa el tope, dicho explícitamente.
+    A mano: 500 m s.n.m. → tope 140 L/hab·día; bruta = 140/(1−0,25) = 186,67; Qp = 186,67·1 000/86 400 = 2,1605 L/s."""
+    resp = calcular_caudales(CaudalesRequest(poblacion_diseno=1_000, altura_msnm=500))
+    assert resp.origen_dotacion == "tope_normativo"
+    assert resp.dotacion_lhd == 140.0
+    assert resp.Qp_ls == pytest.approx(140.0 / 0.75 * 1_000 / 86_400, abs=1e-4)
+    assert len(_de_dotacion(resp)) == 1
+    assert "TOPE" in _de_dotacion(resp)[0] and "Art. 43" in _de_dotacion(resp)[0] and "históricos" in _de_dotacion(resp)[0]
+
+
+def test_caudales_dotacion_historica_no_advierte_y_por_encima_del_tope_si():
+    """100 L/hab·día a 2 800 m (tope 120): sin advertencia. 150 a 2 800 m supera el máximo del Art. 43: se advierte."""
+    bajo = calcular_caudales(CaudalesRequest(poblacion_diseno=1_000, altura_msnm=2800, dotacion_manual=100.0))
+    assert bajo.origen_dotacion == "dato_del_usuario" and _de_dotacion(bajo) == []
+    alto = calcular_caudales(CaudalesRequest(poblacion_diseno=1_000, altura_msnm=2800, dotacion_manual=150.0))
+    assert alto.dotacion_lhd == 150.0
+    assert len(_de_dotacion(alto)) == 1 and "supera el máximo" in _de_dotacion(alto)[0] and "120" in _de_dotacion(alto)[0]
+
+
 def test_caudales_factores_consumo_por_tamano_poblacion():
     # Poblacion <= 12500 -> K1=1.3, K2=1.6 ; > 12500 -> K1=1.2, K2=1.5 (Art. 47 Par. 2)
     assert factores_consumo_maximos(12_500) == (1.3, 1.6)
@@ -164,7 +189,7 @@ def test_hazen_williams_helpers_formula_directa():
     assert v == pytest.approx(Q_m3s / (math.pi * (D_m / 2) ** 2))
 
     hf = _hazen_perdida_total(Q_m3s, C, D_m, L_m)
-    assert hf == pytest.approx(10.67 * L_m * Q_m3s ** 1.852 / (C ** 1.852 * D_m ** 4.87))
+    assert hf == pytest.approx(10.67 * L_m * Q_m3s ** 1.852 / (C ** 1.852 * D_m ** 4.871))
 
 
 def test_hazen_williams_autoseleccion_cumple_velocidad():
@@ -241,13 +266,16 @@ def test_manning_seleccion_diametro_cumple_restricciones():
         assert resp.relacion_tirante_d_D <= req.relacion_tirante_max
 
 
-def test_manning_diametro_insuficiente_usa_el_mayor_y_advierte():
+def test_manning_diametro_pedido_insuficiente_se_verifica_ese_y_advierte():
+    """#1022: antes el respaldo cambiaba el 150 mm pedido por el 2000 mm del catálogo y lo reportaba como si fuera el
+    verificado. Si el usuario fija el diámetro, la salida es la de ese diámetro."""
     req = ManningRequest(
         caudal_diseno_ls=500, pendiente_m_m=0.001,
         material=MaterialTuberia.PVC, diametro_nominal_mm=150,
     )
     resp = calcular_manning(req)
-    assert resp.diametro_nominal_mm == 2000   # DIAMETROS_SANEAMIENTO_MM[-1] — fallback real
+    assert resp.diametro_nominal_mm == 150
+    assert resp.estado_seleccion == "capacidad_insuficiente" and resp.relacion_q_qf > 1.0
     assert any("supera la capacidad" in a for a in resp.advertencias)
 
 
@@ -281,12 +309,11 @@ def test_ariete_riesgo_cavitacion_con_presion_estatica_baja():
     req = ArieteRequest(
         caudal_ls=50, diametro_interno_mm=100, longitud_m=2000,
         velocidad_cierre_s=0.2, material=MaterialTuberia.ACERO,
-        espesor_pared_mm=4, presion_estatica_m=5,
+        espesor_pared_mm=4, presion_estatica_m=5, altitud_msnm=0,
     )
     resp = calcular_ariete(req)
     assert resp.presion_minima_m < 5   # H_min = H_estatica - ΔH, siempre por debajo
-    if resp.presion_minima_m < -10.0:
-        assert resp.riesgo_cavitacion is True
+    assert resp.riesgo_cavitacion is (resp.presion_minima_m <= resp.carga_vapor_manometrica_m)
 
 
 # ─── bombeo.py ────────────────────────────────────────────────────────────────
@@ -298,7 +325,8 @@ def test_bombeo_tdh_es_geometrica_mas_perdidas():
     )
     resp = calcular_bombeo(req)
     assert resp.tdh_m == pytest.approx(
-        30 + resp.perdidas_friccion_succion_m + resp.perdidas_friccion_descarga_m + resp.perdidas_menores_m,
+        30 + resp.perdidas_friccion_succion_m + resp.perdidas_locales_succion_m + resp.perdidas_friccion_descarga_m
+        + resp.perdidas_menores_m,
         abs=0.01,
     )
     assert resp.n_bombas_reserva == 1   # RAS B.8.4: siempre 1 de reserva
@@ -309,8 +337,9 @@ def test_bombeo_altitud_alta_reduce_npsh_y_advierte():
         caudal_diseno_ls=20, altura_geometrica_m=15,
         longitud_descarga_m=300, diametro_succion_mm=150, diametro_descarga_mm=100,
     )
-    resp_bajo = calcular_bombeo(BombeoRequest(**base, altitud_msnm=0))
-    resp_alto = calcular_bombeo(BombeoRequest(**base, altitud_msnm=3000))
+    geo = dict(npshr_fabricante_m=3.0, altura_eje_sobre_agua_min_m=2.0, temperatura_agua_c=20.0, suma_k_succion=0.5)
+    resp_bajo = calcular_bombeo(BombeoRequest(**base, **geo, altitud_msnm=0))
+    resp_alto = calcular_bombeo(BombeoRequest(**base, **geo, altitud_msnm=3000))
     assert resp_alto.npsh_disponible_m < resp_bajo.npsh_disponible_m
     assert any("Altitud" in a for a in resp_alto.advertencias)
 
@@ -368,13 +397,13 @@ def test_tarifa_cmlp_formula():
     )
     resp = calcular_tarifa(req)
     factor = 1 / (1 - 0.25)
-    cmlp_esperado = 1000 * factor + 800 * factor + (15000 / 15)
+    cmlp_esperado = 1000 * factor + 800 * factor
     assert resp.cmlp_m3 == pytest.approx(cmlp_esperado, rel=1e-4)
     assert resp.tarifa_base.consumo_basico_limite_m3 == 16.0   # CONSUMO_BASICO["calido"]
-    assert len(resp.tarifas_por_estrato) == 9                  # 9 entradas en FACTORES_ESTRATO
+    assert len(resp.tarifas_por_estrato) == 9
 
 
-def test_tarifa_estrato1_subsidiado_y_estrato4_contribuye():
+def test_tarifa_estrato1_subsidiado_y_estrato5_contribuye():
     req = TarifaRequest(
         tipo_prestador=TipoPrestador.PEQUENO, clima="templado",
         costo_medio_inversion_cmi=500, costo_medio_operacion_cmo=400,
@@ -384,8 +413,8 @@ def test_tarifa_estrato1_subsidiado_y_estrato4_contribuye():
     por_estrato = {t.estrato: t for t in resp.tarifas_por_estrato}
     assert por_estrato["1"].tipo == "subsidio"
     assert por_estrato["1"].cargo_consumo_basico_aplicado < resp.tarifa_base.cargo_consumo_basico_m3
-    assert por_estrato["4"].tipo == "contribucion"
-    assert por_estrato["4"].cargo_consumo_basico_aplicado > resp.tarifa_base.cargo_consumo_basico_m3
+    assert por_estrato["5"].tipo == "contribucion"
+    assert por_estrato["5"].cargo_consumo_basico_aplicado > resp.tarifa_base.cargo_consumo_basico_m3
 
 
 def test_tarifa_clima_invalido():
@@ -462,7 +491,7 @@ _BASE_HIDRO = dict(area_cuenca_ha=50, longitud_cauce_m=800, pendiente_media=0.02
 
 
 def test_hidrologia_sin_reconocer_idf_ilustrativa_lanza_valueerror():
-    with pytest.raises(ValueError, match="RAS 2000"):
+    with pytest.raises(ValueError, match="Res. 0330/2017 Art. 135"):
         calcular_hidrologia(HidrologiaRequest(**_BASE_HIDRO))
 
 
@@ -473,7 +502,7 @@ def test_hidrologia_reconociendo_idf_ilustrativa_calcula_y_marca_borde():
 
 
 def test_hidrologia_tr_mayor_al_maximo_tabulado_lanza_valueerror():
-    with pytest.raises(ValueError, match="RAS 2000"):
+    with pytest.raises(ValueError, match="no se extrapola"):
         calcular_hidrologia(HidrologiaRequest(periodo_retorno=500, acepta_idf_referencial=True, **_BASE_HIDRO))
 
 
@@ -487,6 +516,143 @@ def test_hazen_perdida_monotona_y_homogenea():
     verificar_monotonia(lambda q: _hazen_perdida_total(q, 140, 0.2, 300.0), [0.005, 0.01, 0.02, 0.04], estricta=True)
     verificar_monotonia(lambda d: _hazen_perdida_total(0.02, 140, d, 300.0), [0.1, 0.15, 0.2, 0.3], creciente=False, estricta=True)
     verificar_homogeneidad(_hazen_perdida_total, base, "Q_m3s", 1.852)
-    verificar_homogeneidad(_hazen_perdida_total, base, "D_m", -4.87)
+    verificar_homogeneidad(_hazen_perdida_total, base, "D_m", -4.871)
     verificar_homogeneidad(_hazen_perdida_total, base, "L_m", 1.0)
     verificar_homogeneidad(_hazen_perdida_total, base, "C", -1.852)
+
+
+# #901: el RAS 2000 (Res. 1096/2000) está derogado; toda mención en una superficie de producto lo rotula como histórico
+def test_ningun_texto_de_salida_presenta_el_ras_2000_como_vigente():
+    import pathlib
+    import re
+    raiz = pathlib.Path(__file__).resolve().parents[3]
+    archivos = sorted((raiz / "packages/motor-aquai/src").glob("*.py")) + [
+        raiz / "apps/api/routers/aquai.py", raiz / "apps/web/src/components/aquai/moduleSpecs.ts"]
+    sin_rotulo = []
+    for f in archivos:
+        for i, linea in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if "RAS 2000" not in linea or linea.lstrip().startswith(("#", "Referencia", "Norma de diseño")):
+                continue
+            if f.name in ("marco_normativo.py",) or "VIGENCIA" in linea:
+                continue
+            if not re.search(r"hist[óo]ric|derog|reemplaz", linea):
+                sin_rotulo.append(f"{f.relative_to(raiz)}:{i}: {linea.strip()[:90]}")
+    assert not sin_rotulo, "\n".join(sin_rotulo)
+
+
+# ── #1087 / #1088: dominio de dotación manual y período de retorno ───────────────────────────────────────────────
+@pytest.mark.parametrize("dot", [0.0, -50.0, float("nan"), float("inf")])
+def test_dotacion_manual_invalida_se_rechaza(dot):
+    with pytest.raises(ValidationError):
+        CaudalesRequest(poblacion_diseno=10_000, altura_msnm=800, zona_incendio=ZonaIncendio.UNIFAMILIAR, dotacion_manual=dot)
+
+
+def test_dotacion_manual_positiva_se_usa():
+    r = calcular_caudales(CaudalesRequest(poblacion_diseno=10_000, altura_msnm=800,
+                                          zona_incendio=ZonaIncendio.UNIFAMILIAR, dotacion_manual=120.0))
+    assert r.dotacion_lhd == 120.0
+
+
+@pytest.mark.parametrize("tr", [0, -1, 1])
+def test_periodo_retorno_bajo_el_minimo_tabulado_se_rechaza(tr):
+    with pytest.raises(ValidationError):
+        HidrologiaRequest(periodo_retorno=tr, acepta_idf_referencial=True, **_BASE_HIDRO)
+
+
+@pytest.mark.parametrize("tr", [2, 7, 100])
+def test_periodo_retorno_valido_calcula(tr):
+    r = calcular_hidrologia(HidrologiaRequest(periodo_retorno=tr, acepta_idf_referencial=True, **_BASE_HIDRO))
+    assert r.caudal_diseno_m3s > 0
+
+
+# ── #843: TR solicitado vs. aplicado; el núcleo rechaza TR fuera del dominio aunque se salte el esquema ──────────
+@pytest.mark.parametrize("tr, aplicado", [(2, 2), (3, 5), (7, 10), (25, 25), (60, 100), (100, 100)])
+def test_tr_solicitado_y_aplicado_quedan_separados(tr, aplicado):
+    r = calcular_hidrologia(HidrologiaRequest(periodo_retorno=tr, acepta_idf_referencial=True, **_BASE_HIDRO))
+    assert r.periodo_retorno_solicitado_anos == tr
+    assert r.periodo_retorno_aplicado_anos == aplicado == r.parametros_idf["TR_usado"]
+    if tr == aplicado:
+        assert r.criterio_periodo_retorno is None
+    else:
+        assert f"{aplicado} años" in r.criterio_periodo_retorno and str(tr) in r.criterio_periodo_retorno
+
+
+@pytest.mark.parametrize("tr", [-5, 0, 1, True, 2.5])
+def test_nucleo_rechaza_tr_fuera_de_dominio_sin_esquema(tr):
+    # model_construct salta la validación de Pydantic: simula un caller Python interno.
+    req = HidrologiaRequest.model_construct(**{**HidrologiaRequest(acepta_idf_referencial=True, **_BASE_HIDRO).model_dump(),
+                                               "periodo_retorno": tr})
+    with pytest.raises(ValueError, match="[Pp]eríodo de retorno"):
+        calcular_hidrologia(req)
+
+
+@pytest.mark.parametrize("tr", [-1, 0, 1, 101])
+def test_intensidad_idf_no_sustituye_curva(tr):
+    from src.hidrologia import _intensidad_idf
+    with pytest.raises(ValueError, match="fuera del dominio"):
+        _intensidad_idf("caribe", tr, 10.0)
+
+
+# ── #1091: Tc calculado y adoptado trazables; #1090: rango de Kirpich ─────────────────────────────────────────────
+def _hid(L, S=0.05, A=20.0):
+    return calcular_hidrologia(HidrologiaRequest(area_cuenca_ha=A, longitud_cauce_m=L, pendiente_media=S,
+                                                 coeficiente_escorrentia=0.6, region_idf="caribe", acepta_idf_referencial=True))
+
+
+@pytest.mark.parametrize("L,menor_que_5", [(100, True), (200, True), (500, False), (800, False)])
+def test_tc_calculado_y_adoptado_trazables(L, menor_que_5):
+    r = _hid(L)
+    assert r.tiempo_concentracion_adoptado_min == r.tiempo_concentracion_min == max(r.tiempo_concentracion_calculado_min, 5.0)
+    assert (r.criterio_tc_adoptado is not None) is menor_que_5
+    if menor_que_5:
+        assert "no literal del Art. 135" in r.criterio_tc_adoptado
+    for k in ("tc_3_min", "tc_10_min"):
+        sc = r.sensibilidad_tc[k]
+        assert sc["variacion_caudal_pct"] == pytest.approx((sc["caudal_m3s"] / r.caudal_diseno_m3s - 1) * 100, abs=0.05)
+
+
+def test_kirpich_fuera_de_rango_se_advierte():
+    assert _hid(500, S=0.05, A=20.0).advertencias_tc == []
+    r = _hid(500, S=0.01, A=300.0)
+    assert len(r.advertencias_tc) == 2 and any("1–200 acres" in a for a in r.advertencias_tc)
+
+
+# ── #993: dominio de la tasa y población física ───────────────────────────────────────────────────────────────────
+from src.schemas import PoblacionRequest, NivelComplejidad, MetodoPoblacion  # noqa: E402
+
+
+def _pob(r, metodo, t=20):
+    return proyectar_poblacion(PoblacionRequest(poblacion_censal=10_000, anio_censo=2020, anio_diseno=2020 + t,
+                                                tasa_crecimiento=r, nivel_complejidad=NivelComplejidad.MEDIO, metodo=metodo))
+
+
+@pytest.mark.parametrize("r", [-1.0, -1.5, float("nan"), float("inf"), 2.0])
+def test_tasa_fuera_de_dominio_se_rechaza(r):
+    with pytest.raises(ValidationError):
+        _pob(r, MetodoPoblacion.GEOMETRICO)
+
+
+def test_descenso_aritmetico_que_lleva_a_cero_se_rechaza():
+    with pytest.raises(ValueError, match="no física"):
+        _pob(-0.06, MetodoPoblacion.ARITMETICO)            # 1 + r·t = −0,2
+
+
+def test_descenso_valido_se_proyecta():
+    assert _pob(-0.01, MetodoPoblacion.GEOMETRICO).poblacion_diseno == round(10_000 * 0.99 ** 20)
+
+
+# ── #742: la conformidad del TR con la Tabla 16 siempre se declara ─────────────────────────────────────────────────
+def test_sin_tipo_tramo_la_conformidad_del_tr_queda_no_evaluada():
+    r = calcular_hidrologia(HidrologiaRequest(periodo_retorno=25, acepta_idf_referencial=True, **_BASE_HIDRO))
+    assert r.conformidad_periodo_retorno == "no_evaluada"
+    v = [x for x in r.verificaciones_normativas if x.regla == "periodo_retorno_minimo"]
+    assert len(v) == 1 and v[0].estado == "no_evaluado" and "tipo_tramo" in v[0].detalle
+
+
+@pytest.mark.parametrize("tr, esperado", [(5, "no_cumple"), (10, "cumple"), (25, "cumple")])
+def test_con_tipo_tramo_la_conformidad_sigue_a_la_tabla_16(tr, esperado):
+    from src.verificador_res0330 import TABLA_16
+    tramo = next(k for k, (_, m) in TABLA_16.items() if m == 10)
+    r = calcular_hidrologia(HidrologiaRequest(periodo_retorno=tr, acepta_idf_referencial=True, tipo_tramo=tramo,
+                                              **_BASE_HIDRO))
+    assert r.conformidad_periodo_retorno == esperado

@@ -4,8 +4,9 @@
  */
 
 import { supabase } from "@/lib/supabase";
+import { mensajeDeError } from "@/lib/error-api";
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -13,7 +14,13 @@ export interface FuenteChunk {
   norma: string;
   seccion: string;
   contenido_preview: string;
+  /** Orden relativo dentro de la consulta; no es una probabilidad: no mostrarlo como porcentaje (#1371). */
   score: number;
+  chunk_id?: string | null;
+  /** Primeros 16 hex del SHA-256 del fragmento recuperado. */
+  huella?: string | null;
+  estado_vigencia?: "vigente" | "no_confirmada" | "modificada" | "derogada_parcial" | "derogada_total" | null;
+  aviso_vigencia?: string | null;
 }
 
 export interface AskResponse {
@@ -156,7 +163,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail ?? `Error ${res.status}`);
+    throw new Error(mensajeDeError(err, res.status));
   }
   return res.json() as Promise<T>;
 }
@@ -174,7 +181,7 @@ async function apiBlob(path: string, init?: RequestInit): Promise<Blob> {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail ?? `Error ${res.status}`);
+    throw new Error(mensajeDeError(err, res.status));
   }
   return res.blob();
 }
@@ -244,7 +251,7 @@ export async function detectImage(file: File): Promise<DetectResponse> {
   return api<DetectResponse>("/detect", { method: "POST", body: form });
 }
 
-/** Lista todos los APUs del catálogo Construdata 2026 */
+/** Lista todos los APUs del catálogo de precios StructAI 2026 */
 export async function listAPU(): Promise<APUItem[]> {
   return api<APUItem[]>("/apu/list");
 }

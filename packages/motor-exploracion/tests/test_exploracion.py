@@ -15,7 +15,7 @@ from src.contrato_api import SolicitudExploracion, TerrenoLote, pre_disenar_expl
 
 
 def _terreno(**kw):
-    base = dict(ubicacion="lote", relieve_local_1km_m=3.0, fraccion_pendiente_suave_5km=0.95, relieve_5km_m=30.0)
+    base = dict(ubicacion="lote", departamento="Casanare", relieve_local_1km_m=3.0, fraccion_pendiente_suave_5km=0.95, relieve_5km_m=30.0)
     base.update(kw)
     return TerrenoLote(**base)
 
@@ -103,6 +103,22 @@ def _nf(**kw):
 
 def test_llanura_con_relieve_bajo_da_alarma():
     assert _nf(relieve_local_1km_m=6.5)["estado"] == "alarma"
+
+
+@pytest.mark.parametrize("depto", ["Atlántico", "Vichada", "Arauca", "Quindío", None])
+@pytest.mark.parametrize("relieve,prioridad", [(3.0, "alta"), (12.0, "media")])
+def test_fuera_de_lo_validado_no_hay_alarma_ni_calma_708(depto, relieve, prioridad):
+    r = pre_disenar_exploracion(_sol(terreno=_terreno(departamento=depto, relieve_local_1km_m=relieve)))
+    v = r["nivel_freatico"].valor
+    assert v["estado"] == "sin_validar" and r["nivel_freatico"].en_borde_dominio
+    assert "probable" not in v["mensaje"] and "ídalo" in v["mensaje"] and "AUC" not in v["evidencia"]
+    piezometro = next(x for x in r["recomendaciones"].valor if x["medicion"] == "piezometro")
+    assert piezometro["prioridad"] == prioridad                         # el relieve bajo sigue pidiendo medir primero
+
+
+@pytest.mark.parametrize("depto", ["Casanare", "META", " guainía ", "Guaviare"])
+def test_los_departamentos_medidos_conservan_la_alarma_708(depto):
+    assert _nf(departamento=depto)["estado"] == "alarma"
 
 
 def test_llanura_sin_alarma_nunca_dice_nivel_hondo_como_conclusion():
@@ -204,3 +220,14 @@ def test_categoria_desconocida_falla():
 
 def test_constantes_preregistradas_no_cambian():
     assert (alertas.UMBRAL_RELIEVE_M, alertas.HAMMOND_FRAC_SUAVE, alertas.HAMMOND_RELIEVE_MAX_M) == (6.5, 0.80, 90.0)
+
+
+@pytest.mark.parametrize("terreno, estado", [
+    (_terreno(relieve_local_1km_m=6.5), "alarma"), (_terreno(relieve_local_1km_m=12.0), "sin_alarma"),
+    (_terreno(fraccion_pendiente_suave_5km=0.5, relieve_5km_m=300.0), "no_aplica_terreno"),
+    (_terreno(relieve_5km_m=None), "sin_dato_dem"), (TerrenoLote(ubicacion="municipio"), "sin_dato_lote")])
+def test_solo_un_nivel_medido_entrega_una_profundidad_1099(terreno, estado):
+    r = pre_disenar_exploracion(_sol(terreno=terreno))["nivel_freatico"]
+    assert r.valor["estado"] == estado and "nivel_m" not in r.valor and r.unidad_si == "adimensional"
+    medido = pre_disenar_exploracion(_sol(terreno=_terreno(nivel_freatico_medido_m=4.0)))["nivel_freatico"]
+    assert medido.valor["nivel_m"] == 4.0 and medido.unidad_si == "m"

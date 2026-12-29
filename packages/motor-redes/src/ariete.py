@@ -1,9 +1,9 @@
 """Golpe de ariete por el método de las características (MOC), tubería simple con embalse aguas arriba y válvula aguas abajo.
 
 Ecuaciones (Wylie y Streeter; Chaudhry), con B = a/(g·A) y R = f·Δx/(2g·D·A²):
-    C+:  H_P = C_P − B·Q_P,   C_P = H_{i−1} + B·Q_{i−1} − R·Q_{i−1}·|Q_{i−1}|
-    C−:  H_P = C_M + B·Q_P,   C_M = H_{i+1} − B·Q_{i+1} + R·Q_{i+1}·|Q_{i+1}|
-Malla con Courant = 1 (Δt = Δx/a). Fricción de Darcy-Weisbach cuasi-permanente concentrada al inicio del tramo (primer orden).
+    C+:  H_P = C_P − B_P·Q_P,   C_P = H_{i−1} + B·Q_{i−1},   B_P = B + R·|Q_{i−1}|
+    C−:  H_P = C_M + B_M·Q_P,   C_M = H_{i+1} − B·Q_{i+1},   B_M = B + R·|Q_{i+1}|
+Malla con Courant = 1 (Δt = Δx/a). Fricción de Darcy-Weisbach cuasi-permanente, integrada en el tramo como R·Q_P·|Q_A| (estable).
 Válvula: Q_P = τ(t)·Q0·√(H_P/H0v), cierre lineal τ = 1 − t/Tc. No se modela separación de columna: ante cavitación se avisa y los
 resultados posteriores a ella dejan de ser válidos."""
 import math
@@ -59,7 +59,7 @@ def h_vapor_por_altitud(altitud_m: float, p_vapor_pa: float = _P_VAPOR_PA) -> fl
 
 def simular_ariete(*, longitud_m: float, diametro_m: float, celeridad_ms: float, f_darcy: float, caudal_m3s: float,
                    carga_embalse_m: float, t_cierre_s: float, t_fin_s: float, n_tramos: int = 50,
-                   h_vapor_m: float = H_VAPOR_M) -> Dict[str, Any]:
+                   h_vapor_m: float = H_VAPOR_M, detener_en_cavitacion: bool = True) -> Dict[str, Any]:
     """Cierre lineal de una válvula en el extremo aguas abajo. Cargas manométricas sobre el eje de la tubería (horizontal)."""
     for nombre, v in (("longitud_m", longitud_m), ("diametro_m", diametro_m), ("celeridad_ms", celeridad_ms),
                       ("caudal_m3s", caudal_m3s), ("t_fin_s", t_fin_s)):
@@ -79,7 +79,9 @@ def simular_ariete(*, longitud_m: float, diametro_m: float, celeridad_ms: float,
     n = n_tramos
     dx = longitud_m / n
     dt = dx / celeridad_ms
-    pasos = int(math.ceil(t_fin_s / dt))
+    pasos = int(math.floor(t_fin_s / dt + 1e-9))                # #795: ni un paso más allá del horizonte pedido
+    if pasos < 1:
+        raise ValueError(f"t_fin_s = {t_fin_s:g} s es menor que un paso de tiempo ({dt:.4g} s): aumente t_fin_s o n_tramos")
     if pasos > _MAX_PASOS_TIEMPO or pasos * (n + 1) > _MAX_OPERACIONES:
         raise ValueError(f"la simulación pide {pasos} pasos de tiempo con {n} tramos: reduzca t_fin_s o n_tramos "
                          f"(máximo {_MAX_PASOS_TIEMPO} pasos)")
@@ -99,29 +101,47 @@ def simular_ariete(*, longitud_m: float, diametro_m: float, celeridad_ms: float,
     h_max, h_min = h.copy(), h.copy()
     paso_salida = max(1, int(math.ceil(pasos / _MAX_PUNTOS_SERIE)))
     tiempos, serie_h, serie_q = [0.0], [float(h[-1])], [float(q[-1])]
+    cav = None                    # #968: primer instante y sección donde la carga llega a la de vapor
 
     for k in range(1, pasos + 1):
         t = k * dt
         tau = max(0.0, 1.0 - t / t_cierre_s) if t_cierre_s > 0 else 0.0
-        cp = h[:-1] + b * q[:-1] - r * q[:-1] * np.abs(q[:-1])          # llega por C+ a los nodos 1..n
-        cm = h[1:] - b * q[1:] + r * q[1:] * np.abs(q[1:])              # llega por C− a los nodos 0..n−1
+        # Fricción semiimplícita r·Q_P·|Q_A| (#1357): con r·Q|Q| explícita el pico quedaba hasta 7 % corto en líneas largas y
+        # delgadas (50 tramos) y el cálculo divergía cuando la pérdida por tramo se acerca a la sobrepresión de Joukowsky.
+        cp = h[:-1] + b * q[:-1]                                        # llega por C+ a los nodos 1..n: H = cp − bp·Q
+        cm = h[1:] - b * q[1:]                                          # llega por C− a los nodos 0..n−1: H = cm + bm·Q
+        bp, bm = b + r * np.abs(q[:-1]), b + r * np.abs(q[1:])
         h_n, q_n = np.empty_like(h), np.empty_like(q)
-        h_n[1:-1] = 0.5 * (cp[:-1] + cm[1:])
-        q_n[1:-1] = (cp[:-1] - cm[1:]) / (2.0 * b)
+        q_n[1:-1] = (cp[:-1] - cm[1:]) / (bp[:-1] + bm[1:])
+        h_n[1:-1] = cp[:-1] - bp[:-1] * q_n[1:-1]
         h_n[0] = carga_embalse_m                                        # embalse de nivel constante
-        q_n[0] = (carga_embalse_m - cm[0]) / b
+        q_n[0] = (carga_embalse_m - cm[0]) / bm[0]
         c_v = tau * tau * cv                                            # válvula: Q² = (τ²·Cv)·H
-        q_n[-1] = 0.5 * (-b * c_v + math.sqrt((b * c_v) ** 2 + 4.0 * c_v * cp[-1])) if c_v > 0 else 0.0
-        h_n[-1] = cp[-1] - b * q_n[-1]
+        q_n[-1] = 0.5 * (-bp[-1] * c_v + math.sqrt((bp[-1] * c_v) ** 2 + 4.0 * c_v * max(cp[-1], 0.0))) if c_v > 0 else 0.0
+        h_n[-1] = cp[-1] - bp[-1] * q_n[-1]
         h, q = h_n, q_n
+        if not (math.isfinite(float(h[-1])) and math.isfinite(float(q[-1]))):
+            raise ValueError("el cálculo del transitorio divergió (resultado no finito)")
+        bajo = h < h_vapor_m
+        if cav is None and bajo.any() and not detener_en_cavitacion:
+            cav = {"t_s": t, "x_m": float(int(np.argmax(bajo)) * dx)}    # solo verificación numérica del esquema
+        if detener_en_cavitacion and bajo.any():
+            # #968: al llegar a la presión de vapor se forma una cavidad (separación de columna) y el modelo monofásico deja
+            # de representar el flujo; su colapso puede dar un pico mayor. Se detiene aquí: la envolvente vale hasta t_cav.
+            i = int(np.argmax(bajo))
+            cav = {"t_s": t, "x_m": float(i * dx)}
+            np.maximum(h_max, h, out=h_max)
+            np.minimum(h_min, np.maximum(h, h_vapor_m), out=h_min)
+            tiempos.append(t)
+            serie_h.append(float(max(h[-1], h_vapor_m)))
+            serie_q.append(float(q[-1]))
+            break
         np.maximum(h_max, h, out=h_max)
         np.minimum(h_min, h, out=h_min)
         if k % paso_salida == 0 or k == pasos:
             tiempos.append(t)
             serie_h.append(float(h[-1]))
             serie_q.append(float(q[-1]))
-        if not (math.isfinite(float(h[-1])) and math.isfinite(float(q[-1]))):
-            raise ValueError("el cálculo del transitorio divergió (resultado no finito)")
 
     t_critico = 2.0 * longitud_m / celeridad_ms
     return {
@@ -137,5 +157,7 @@ def simular_ariete(*, longitud_m: float, diametro_m: float, celeridad_ms: float,
                        "h_min_m": [float(v) for v in h_min]},
         "tiempos_s": tiempos,
         "h_vapor_m": float(h_vapor_m),
-        "cavitacion": bool(float(h_min.min()) < h_vapor_m),
+        "cavitacion": cav is not None,
+        "primera_cavitacion": cav,                 # {t_s, x_m} o None (#968)
+        "envolvente_valida_hasta_s": cav["t_s"] if cav else float(tiempos[-1]),
     }

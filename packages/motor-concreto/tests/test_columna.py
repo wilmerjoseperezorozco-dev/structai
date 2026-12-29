@@ -115,7 +115,7 @@ def test_todos_los_disenos_devueltos_cumplen_y_hay_alguno():
 def test_geometria_minima_por_nivel():
     assert disenar_columna(280, 280, _dem(), "DES", M) == []
     assert disenar_columna(240, 240, _dem(), "DMO", M) == []
-    assert disenar_columna(250, 250, _dem(P=(100,), Mns=((2.0, 2.0),), Ms=((5.0, 5.0),), V=10, V_sismo=10), "DMO", M)
+    assert disenar_columna(250, 250, _dem(P=(300,), Mns=((2.0, 2.0),), Ms=((5.0, 5.0),), V=10, V_sismo=10), "DMO", M)
 
 
 def test_demanda_mayor_que_la_capacidad_maxima_no_tiene_diseno():
@@ -207,3 +207,13 @@ def test_scwb_vectorizado_nan_y_sin_nudos():
     vacia = _demanda_con_nudos(np.random.default_rng(2), 1, 2)
     vacia = DemandaColumna(**{**vacia.__dict__, "nudos": ()})
     assert vacia.nudos_concatenados is None and _scwb(cv, vacia, 1.0, 1.0) == math.inf
+
+
+@pytest.mark.parametrize("nivel", ["DMI", "DMO", "DES"])
+def test_lo_pedido_no_supera_lo_dispuesto_826(nivel):
+    """Demanda es lo pedido y capacidad lo dispuesto. «Ash,prov ≥ Ash,req» los daba al revés y subía la utilización por encima de 1."""
+    r = disenar_columna(450, 450, _dem(), nivel, M, mnb_int=100.0, mnb_ext=60.0)
+    assert r
+    for d in r:
+        for v in d.verificaciones:
+            assert v.cumple and v.demanda <= v.capacidad * (1 + 1e-9), (v.nombre, v.demanda, v.capacidad)

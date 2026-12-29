@@ -25,11 +25,15 @@ encima del "resumen estructurado" de 26 artículos descartado antes.
 Uso: python scripts/ingesta/res0330/extract_res0330.py
 """
 import re
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import raiz_repo  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 RAW_PATH = ROOT / "scripts" / "_res0330_raw_drive_dump" / "res0330_raw.md"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "res0330"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "res0330"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

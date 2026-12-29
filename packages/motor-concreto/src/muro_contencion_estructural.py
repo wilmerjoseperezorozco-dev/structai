@@ -24,14 +24,13 @@ from .muro_contencion import (GAMMA_CONCRETO_KN_M3, GeometriaMuro, Relleno, Resu
                               coeficiente_activo_mononobe_okabe, fuerza_anclaje, verificar_estabilidad, verificar_estabilidad_sismica)
 from .muro_pantalla import SeccionPantalla, disenar_bandeja, disenar_dentellon, disenar_pantalla
 from .muro_refuerzo import COBERTURA_SUELO_MM, Franja, franja, recubrimiento, suelo
-from .viga import AREA_MM2, DIAMETRO_MM, Materiales
+from .viga import AREA_MM2, DIAMETRO_MM, Materiales, cuantia_minima_retraccion
 
 FACTOR_H = 1.6                       # B.2.4-2 / B.2.4-7
 FACTOR_D_A, FACTOR_D_B = 1.2, 0.9
 FACTOR_Q = 1.6
 FACTOR_E = 1.4                       # HIPÓTESIS (B.2.4.2.4)
 DENSIDAD_ACERO_KG_M3 = 7850.0
-RHO_ZAPATA_MIN = 0.0018              # C.10.5.4 / C.7.12.2.1 con fy 420
 SEP_MAX_ABS_MM = 450.0
 N_INTEG = 401
 _franja, _recubrimiento = franja, recubrimiento      # nombres históricos usados por las pruebas
@@ -196,19 +195,20 @@ def _acero_pantalla_secundario(g: GeometriaMuro, m: Materiales) -> tuple[str, st
 
 
 def _kg_acero(g: GeometriaMuro, pant: Franja, punt: Franja, tal: Franja, a_h: float, a_v_front: float, band: Franja | None, dent: Franja | None,
-              cf: DisenoContrafuerte | None = None) -> float:
+              cf: DisenoContrafuerte | None = None, fy: float = 420.0) -> float:
     B = g.ancho_base
+    rho = cuantia_minima_retraccion(fy)   # C.10.5.4 / C.7.12.2.1 (#467)
     if cf is not None:      # pantalla y contrafuertes ya cuantificados en muro_contrafuerte (kg por metro de muro)
         v = cf.kg_m / DENSIDAD_ACERO_KG_M3
     else:
         v = pant.as_prov_mm2_m * 1e-6 * (g.h_pantalla + g.h_zapata) + a_v_front * 1e-6 * g.h_pantalla + a_h * 1e-6 * g.h_pantalla
-    as_inf = max(punt.as_prov_mm2_m, RHO_ZAPATA_MIN * g.h_zapata * 1e6)
-    as_sup = max(tal.as_prov_mm2_m, RHO_ZAPATA_MIN * g.h_zapata * 1e6)
-    v += (as_inf + as_sup) * 1e-6 * B + RHO_ZAPATA_MIN * B * g.h_zapata
+    as_inf = max(punt.as_prov_mm2_m, rho * g.h_zapata * 1e6)
+    as_sup = max(tal.as_prov_mm2_m, rho * g.h_zapata * 1e6)
+    v += (as_inf + as_sup) * 1e-6 * B + rho * B * g.h_zapata
     if band is not None:
-        v += band.as_prov_mm2_m * 1e-6 * (g.bandeja_vuelo + 0.4) + 0.0018 * g.bandeja_esp * g.bandeja_vuelo
+        v += band.as_prov_mm2_m * 1e-6 * (g.bandeja_vuelo + 0.4) + rho * g.bandeja_esp * g.bandeja_vuelo
     if dent is not None:
-        v += dent.as_prov_mm2_m * 1e-6 * (g.dentellon_prof + g.h_zapata) + 0.0018 * g.dentellon_ancho * g.dentellon_prof
+        v += dent.as_prov_mm2_m * 1e-6 * (g.dentellon_prof + g.h_zapata) + rho * g.dentellon_ancho * g.dentellon_prof
     return v * DENSIDAD_ACERO_KG_M3
 
 
@@ -244,16 +244,16 @@ def disenar_estructura(g: GeometriaMuro, r: Relleno, s: SueloApoyo, m: Materiale
     v_s = sis.sum_v_kn_m if sis else None
     band = disenar_bandeja(g, r, m, gamma_concreto)
     dent = disenar_dentellon(g, est.ph_total_kn_m, est.sum_v_kn_m, ph_s, v_s, s, m)
-    punt = franja("puntera", z["mu_p"], z["vu_p"], h_zap, suelo, m, RHO_ZAPATA_MIN * h_zap * 1000.0)
+    punt = franja("puntera", z["mu_p"], z["vu_p"], h_zap, suelo, m, cuantia_minima_retraccion(m.fy) * h_zap * 1000.0)
     cob_tal = recubrimiento if z["mu_t"] >= z["mu_t_inf"] else suelo
-    tal = franja("talon", max(z["mu_t"], z["mu_t_inf"]), z["vu_t"], h_zap, cob_tal, m, RHO_ZAPATA_MIN * h_zap * 1000.0)
+    tal = franja("talon", max(z["mu_t"], z["mu_t_inf"]), z["vu_t"], h_zap, cob_tal, m, cuantia_minima_retraccion(m.fy) * h_zap * 1000.0)
     for f in (punt, tal, band, dent) + (() if cf is not None else (pant,)):
         if f is not None:
             motivos.extend(f.motivos)
     ok = all(f.cumple for f in (pant, punt, tal, band, dent) if f is not None and not (cf is not None and f is pant)) and (cf is None or cf.cumple)         and (anc is None or anc.cumple)
     if not ok:
         return _invalido(motivos, est, sis, pant, punt, tal, txt_h, txt_v, secs, band, dent, cf, anc)
-    kg = _kg_acero(g, pant, punt, tal, a_h, a_vf, band, dent, cf)
+    kg = _kg_acero(g, pant, punt, tal, a_h, a_vf, band, dent, cf, m.fy)
     vol, enc = est.volumen_concreto_m3_m, est.area_encofrado_m2_m
     costo = vol * costo_m3(m.fc, x_ceniza, eco.p_ceniza, eco.mult_concreto) + kg * eco.p_acero + enc * eco.p_encofrado
     co2 = vol * co2_m3(m.fc, x_ceniza, eco.fe_cemento) + kg * eco.fe_acero

@@ -6,9 +6,14 @@ import pytest
 
 from src.muro_contencion import (GeometriaMuro, Relleno, SueloApoyo, _piezas, coeficiente_activo_mononobe_okabe, coeficiente_activo_rankine,
                                  verificar_estabilidad, verificar_estabilidad_sismica)
+from src.viga import GAMMA_CONCRETO_REFORZADO_KN_M3
 
 G = GeometriaMuro(3.0, 0.5, 0.3, 0.3, 0.6, 1.6)
 R = Relleno(18.0, 30.0)
+# γc de B.3.2 (#463). Muro base 3,0/0,5/0,3/0,6/1,6: 2,15 m³/m de concreto y 86,4 kN/m de relleno; con γc = 24 daba
+# ΣV = 138 y Mr = 200,58.
+GC = GAMMA_CONCRETO_REFORZADO_KN_M3
+V0, MR0 = 2.15 * GC + 86.4, 2.2375 * GC + 146.88
 S = SueloApoyo(30.0, 200.0)
 
 
@@ -47,12 +52,12 @@ def test_sismo_caso_de_mano():
     kae = _kae_cuna(30.0, kh)
     pae = 0.5 * kae * 18.0 * 3.5**2
     d_pae = pae - 36.75
-    mo = 36.75 * 3.5 / 3 + d_pae * 0.6 * 3.5 + kh * (21.6 * 2.0 + 30.0 * 0.25 + 86.4 * 2.0)
-    ph = 36.75 + d_pae + kh * 138.0
+    mo = 36.75 * 3.5 / 3 + d_pae * 0.6 * 3.5 + kh * (0.9 * GC * 2.0 + 1.25 * GC * 0.25 + 86.4 * 2.0)
+    ph = 36.75 + d_pae + kh * V0
     r = verificar_estabilidad_sismica(G, R, S, 0.25)
     assert r.empuje_kn_m == pytest.approx(pae, rel=3e-4)
-    assert r.fs_deslizamiento == pytest.approx(138.0 * math.tan(math.radians(20.0)) / ph, rel=5e-4)
-    assert r.fs_volcamiento == pytest.approx(200.58 / mo, rel=5e-4)
+    assert r.fs_deslizamiento == pytest.approx(V0 * math.tan(math.radians(20.0)) / ph, rel=5e-4)
+    assert r.fs_volcamiento == pytest.approx(MR0 / mo, rel=5e-4)
 
 
 def test_el_sismo_empeora_los_factores_pero_sus_limites_son_menores():
@@ -70,7 +75,7 @@ def test_dentellon_estricto_solo_aporta_la_punta_de_suelo():
     """Caso de mano: R = V·tan(2φ/3) + (tan φ − tan 2φ/3)·q(x_dentellón)·w, sin empuje pasivo (H.6.7b)."""
     gk = GeometriaMuro(3.0, 0.5, 0.3, 0.3, 0.6, 1.6, dentellon_prof=0.4)
     r = verificar_estabilidad(gk, R, S)
-    v, B = 141.84, 2.5
+    v, B = V0 + 0.16 * GC, 2.5          # + dentellón 0,4 × 0,4 (141,84 con γc = 24)
     assert r.sum_v_kn_m == pytest.approx(v)
     q = _q_en(r, B, 0.6 + 0.2)
     esperado = (v * math.tan(math.radians(20.0)) + (math.tan(math.radians(30.0)) - math.tan(math.radians(20.0))) * q * 0.4) / 36.75
@@ -99,14 +104,14 @@ def test_dentellon_es_continuo_en_la_profundidad():
 def test_mu_base_fijo_ignora_la_punta_del_dentellon():
     gk = GeometriaMuro(3.0, 0.5, 0.3, 0.3, 0.6, 1.6, dentellon_prof=0.4)
     s = SueloApoyo(30.0, 200.0, mu_base=0.5)
-    assert verificar_estabilidad(gk, R, s).fs_deslizamiento == pytest.approx(141.84 * 0.5 / 36.75, rel=1e-9)
+    assert verificar_estabilidad(gk, R, s).fs_deslizamiento == pytest.approx((V0 + 0.16 * GC) * 0.5 / 36.75, rel=1e-9)
 
 
 def test_bandeja_no_cambia_el_empuje_global_solo_el_peso():
     gb = GeometriaMuro(3.0, 0.5, 0.3, 0.3, 0.6, 1.6, bandeja_y=1.2, bandeja_vuelo=0.8, bandeja_esp=0.2)
     a, b = verificar_estabilidad(G, R, S), verificar_estabilidad(gb, R, S)
     assert b.empuje_kn_m == pytest.approx(a.empuje_kn_m)
-    assert b.sum_v_kn_m == pytest.approx(a.sum_v_kn_m + 0.8 * 0.2 * (24.0 - 18.0))
+    assert b.sum_v_kn_m == pytest.approx(a.sum_v_kn_m + 0.8 * 0.2 * (GC - 18.0))
 
 
 def test_volumen_de_variantes():

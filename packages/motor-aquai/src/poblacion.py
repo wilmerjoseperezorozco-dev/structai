@@ -62,6 +62,10 @@ def proyectar_poblacion(req: PoblacionRequest) -> PoblacionResponse:
     else:
         raise ValueError(f"Método no reconocido: {req.metodo}")
 
+    # #993: ninguna tasa válida autoriza una población no finita o nula (p. ej. descenso aritmético largo: 1 + r·t ≤ 0)
+    if not math.isfinite(Pd) or round(Pd) < 1:
+        raise ValueError(f"La proyección {req.metodo.value} con r = {r:g} y t = {t} años da una población no física "
+                         f"({Pd!r}); revise la tasa o el método (el aritmético con descenso no admite 1 + r·t ≤ 0).")
     return PoblacionResponse(
         poblacion_diseno=int(round(Pd)),
         periodo_diseno=periodo_diseno,

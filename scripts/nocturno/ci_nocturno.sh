@@ -1,67 +1,78 @@
 #!/usr/bin/env bash
-# CI nocturno local de StructAI (#178). Corre en ESTE PC con un LLM local (Ollama en WSL); GitHub nunca llama a un
-# LLM (el CI de GitHub corre `pytest -m "not llm"`). El modelo local NO va a producción.
+# CI nocturno local de StructAI (#178): pytest -m llm con un LLM local (Ollama en WSL) sobre el código de master.
+# GitHub nunca llama a un LLM (su CI corre `pytest -m "not llm"`); esta corrida es la única prueba de punta a punta de
+# la IA. El modelo local NO va a producción.
 #
-# Qué corre, en orden (cada paso retoma si se cortó la noche anterior):
-#   1. pytest -m llm  con qwen2.5:7b y ventana 16384 (ganador de la comparación prerregistrada de #172).
-#   2. sabotaje.py    sabotaje controlado del contexto (#169): ¿responde con lo recuperado o con su memoria?
-#   3. Resumen en scripts/nocturno/registros/<fecha>.md
+# Dónde corre: en un worktree propio (por defecto C:\Users\wilme\dev\structai-nocturno, en HEAD separado). La tarea
+# programada (instalar_tarea.ps1) lo pone en origin/master ANTES de lanzar este script, así que cada noche prueba lo
+# último que se mergeó y no toca el clon principal ni sus ramas.
 #
-# Lo lanza la tarea programada de Windows "StructAI-CI-nocturno" (ver instalar_tarea.ps1). A mano:
-#   bash scripts/nocturno/ci_nocturno.sh
+# Qué usa sin copiarlo al worktree (nada de esto está en git):
+#   - el venv de apps/api del clon principal (solo se ejecuta, nunca se instala nada en él);
+#   - las variables de apps/api/.env del clon principal, cargadas al entorno sin imprimirlas;
+#   - el índice RAG local del último despliegue (structai-deploy/apps/api/datos_indice/indice_rag.npz), el mismo de
+#     producción.
+#
+# Horario: 23:00 con el PC prendido. Si arranca fuera de la ventana nocturna (por ejemplo, a mano de día), se salta,
+# salvo con NOCTURNO_FORZAR=1. Resultado: scripts/nocturno/registros/<fecha>.md y .log.
 set -u
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PY="$RAIZ/apps/api/.venv/Scripts/python"
-[ -x "$PY" ] || PY="$RAIZ/apps/api/.venv/bin/python"
+PRINCIPAL="${STRUCTAI_CLON_PRINCIPAL:-/c/Users/wilme/dev/structai}"
+PY="${STRUCTAI_PY:-$PRINCIPAL/apps/api/.venv/Scripts/python}"
+[ -x "$PY" ] || PY="$PRINCIPAL/apps/api/.venv/bin/python"
 MODELO="${STRUCTAI_LLM_LOCAL:-qwen2.5:7b}"
 FECHA="$(date +%Y-%m-%d)"
 REG="$RAIZ/scripts/nocturno/registros"
 mkdir -p "$REG"
-LOG="$REG/$FECHA.log"
-RES="$REG/$FECHA.md"
-export STRUCTAI_LLM_LOCAL="$MODELO" STRUCTAI_NUM_CTX="${STRUCTAI_NUM_CTX:-16384}" RAG_CACHE_DISABLED=true \
-       PYTHONUTF8=1 PYTHONIOENCODING=utf-8 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_SYMLINKS_WARNING=1
+BASE="$FECHA"
+[ "$MODELO" = "qwen2.5:7b" ] || BASE="$FECHA-${MODELO//:/_}"   # otro modelo (E3b, #302) no pisa el registro de la noche
+LOG="$REG/$BASE.log"
+RES="$REG/$BASE.md"
 
 registrar() { echo "[$(date '+%F %T')] $*" | tee -a "$LOG"; }
 
-# WSL puede dejar un relé de puerto "fantasma" tras reinicios (2026-11-15): Ollama responde dentro de WSL pero no
-# desde Windows. Si no responde desde Windows, se reinicia WSL (a esta hora no debería haber nada corriendo en él).
+HORA=$((10#$(date +%H)))
+if [ "${NOCTURNO_FORZAR:-0}" != "1" ] && [ "$HORA" -lt 22 ] && [ "$HORA" -ge 6 ]; then
+  registrar "arranque a las $(date +%H:%M), fuera de la ventana nocturna: se salta (NOCTURNO_FORZAR=1 para forzar)"
+  exit 0
+fi
+
+if [ -f "$PRINCIPAL/apps/api/.env" ]; then
+  set -a; . "$PRINCIPAL/apps/api/.env"; set +a          # sin imprimir nada
+fi
+export STRUCTAI_LLM_LOCAL="$MODELO" STRUCTAI_NUM_CTX="${STRUCTAI_NUM_CTX:-16384}" RAG_CACHE_DISABLED=true \
+       RAG_INDICE_LOCAL_RUTA="${RAG_INDICE_LOCAL_RUTA:-/c/Users/wilme/dev/structai-deploy/apps/api/datos_indice/indice_rag.npz}" \
+       PYTHONUTF8=1 PYTHONIOENCODING=utf-8 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_SYMLINKS_WARNING=1
+[ -f "$RAG_INDICE_LOCAL_RUTA" ] || registrar "aviso: no existe el índice local $RAG_INDICE_LOCAL_RUTA; se usan las RPC"
+
+# Desde el 2026-11-27 hay un solo Ollama (el de WSL). Si no responde desde Windows, se despierta la distro y, si
+# sigue sin responder, se reinicia SOLO esa distro: `wsl --shutdown` apagaría también Docker Desktop y lo que tenga corriendo.
 if ! curl -s -m 5 http://127.0.0.1:11434/api/version >/dev/null; then
-  wsl.exe -d Ubuntu -- sleep 90 >/dev/null 2>&1 &     # despierta la distro y la mantiene viva mientras se prueba
+  wsl.exe -d Ubuntu -- sleep 90 >/dev/null 2>&1 &
   sleep 25
   if ! curl -s -m 5 http://127.0.0.1:11434/api/version >/dev/null; then
-    registrar "Ollama no responde desde Windows: reinicio WSL (wsl --shutdown)"
-    wsl.exe --shutdown; sleep 10
+    registrar "Ollama no responde desde Windows: reinicio la distro Ubuntu"
+    wsl.exe --terminate Ubuntu; sleep 10
   fi
 fi
-registrar "inicio CI nocturno: modelo=$MODELO rama=$(git -C "$RAIZ" branch --show-current) commit=$(git -C "$RAIZ" rev-parse --short HEAD)"
+COMMIT="$(git -C "$RAIZ" rev-parse --short HEAD)"
+registrar "ventana num_ctx=$STRUCTAI_NUM_CTX; índice sha256=$(sha256sum "$RAG_INDICE_LOCAL_RUTA" 2>/dev/null | cut -c1-64)"
+registrar "inicio CI nocturno: modelo=$MODELO commit=$COMMIT ($(git -C "$RAIZ" log -1 --format=%s | cut -c1-80))"
 
-# 1. Pruebas con LLM (el conftest mantiene WSL despierto y espera a Ollama)
+# pytest -m llm (el conftest mantiene WSL despierto, impide la suspensión y espera a Ollama)
 cd "$RAIZ/apps/api" || exit 1
-"$PY" -m pytest -m llm -q -rfE -p no:cacheprovider --junitxml="$REG/$FECHA-pytest-llm.xml" >> "$LOG" 2>&1
-PYTEST_CODIGO=$?
-RESUMEN_PYTEST="$(grep -aE '^=+ .* in [0-9.]+s' "$LOG" | tail -1)"
-registrar "pytest -m llm terminó con código $PYTEST_CODIGO: $RESUMEN_PYTEST"
+"$PY" -m pytest -m llm -q -rfE -p no:cacheprovider --junitxml="$REG/$BASE-pytest-llm.xml" >> "$LOG" 2>&1
+CODIGO=$?
+RESUMEN="$(grep -aE '^=+ .* in [0-9.]+s' "$LOG" | tail -1)"
+registrar "pytest -m llm terminó con código $CODIGO: $RESUMEN"
 
-# 2. Sabotaje controlado (retoma desde su caché; reintenta si Ollama se cae)
-cd "$RAIZ/scripts/evaluacion/golden/e3_modelos_locales" || exit 1
-for intento in 1 2 3; do
-  "$PY" -u sabotaje.py --modelo "$MODELO" >> "$LOG" 2>&1 && break
-  registrar "sabotaje cortado (intento $intento); espero 5 min y retomo"
-  sleep 300
-done
-SABOTAJE_MD="SABOTAJE_${MODELO//:/_}.md"
-
-# 3. Resumen
 {
   echo "# CI nocturno local — $FECHA"
   echo
-  echo "- Modelo: \`$MODELO\` (ventana ${STRUCTAI_NUM_CTX}); rama \`$(git -C "$RAIZ" branch --show-current)\`, commit \`$(git -C "$RAIZ" rev-parse --short HEAD)\`."
-  echo "- **pytest -m llm:** ${RESUMEN_PYTEST:-sin resumen (ver log)} (código $PYTEST_CODIGO)."
+  echo "- Modelo: \`$MODELO\` (ventana ${STRUCTAI_NUM_CTX}); master en \`$COMMIT\`; índice \`$(sha256sum "$RAG_INDICE_LOCAL_RUTA" 2>/dev/null | cut -c1-12)\`."
+  echo "- **pytest -m llm:** ${RESUMEN:-sin resumen (ver log)} (código $CODIGO)."
   echo
   echo "Fallos:"
   grep -aE '^FAILED' "$LOG" | sed 's/^/- /' | tail -40
-  echo
-  [ -f "$SABOTAJE_MD" ] && cat "$SABOTAJE_MD"
 } > "$RES"
 registrar "fin; resumen en $RES"

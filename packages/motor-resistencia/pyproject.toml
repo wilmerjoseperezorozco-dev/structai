@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motor-resistencia"
+version = "0.1.0"
+description = "Resistencia de materiales: axial con temperatura e hiperestáticos, torsión, flexión biaxial y cortante, estados de esfuerzo, criterios de falla, recipientes y curva σ–ε (#1239)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2.9.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.3"]
