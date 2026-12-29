@@ -16,10 +16,11 @@ from src import diseno_edificio_3d as de
 
 
 def proyecto(cx, cy, cap="DES", luces_x=(5.0, 5.0), luces_y=(5.0, 5.0), n=3):
+    a = 0.25 if cap == "DES" else 0.20          # Tabla A.3-3: DMO solo hasta amenaza intermedia
     return de.ProyectoEdificio3D(luces_x_m=luces_x, luces_y_m=luces_y, alturas_piso_m=(3.0,) * n,
                                  columnas_mm=(float(cx),) * n, columnas_y_mm=(float(cy),) * n,
                                  vigas_mm=((350.0, 500.0),) * n, carga_muerta_kpa=6.0, carga_viva_kpa=1.8,
-                                 aa=0.25, av=0.25, perfil_suelo="D", capacidad=cap)
+                                 aa=a, av=a, perfil_suelo="D", capacidad=cap)
 
 
 def _periodos(p):

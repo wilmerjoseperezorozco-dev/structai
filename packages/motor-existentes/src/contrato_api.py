@@ -43,9 +43,12 @@ def evaluacion_contrato(s: SolicitudEvaluacionExistente) -> ResultadoEvaluacionE
                    "estructura (A.10.4.3.2).")
     if valor.indice_flexibilidad_derivas is None:
         adv.append("Sin derivas de piso: falta el índice de flexibilidad (A.10.4.3.5); el resultado no es concluyente.")
+    if valor.indice_flexibilidad_deflexiones is None:
+        adv.append("Sin deflexiones verticales: A.10.4.3.5 (b) pide evaluar el índice de flexibilidad con las deflexiones y con "
+                   "las derivas. Mientras falten, el resultado no puede darse por dentro del límite.")
     if valor.indices_dentro_del_limite is False:
         adv.append(f"Índices por encima del límite de {numeral}: la intervención debe llevarlos a "
-                   + (f"IS < 1 e IF ≤ {valor.limite_indice_flexibilidad:g}." if valor.limite_flexibilidad_inclusivo
+                   + (f"IS ≤ 1 e IF ≤ {valor.limite_indice_flexibilidad:g}." if valor.limite_flexibilidad_inclusivo
                       else "valores menores que la unidad."))
     en_borde = any(0.9 <= x.indice_sobreesfuerzo <= 1.1 for x in valor.elementos if x.critico_estabilidad) or any(
         0.9 * valor.limite_indice_flexibilidad <= p.indice_flexibilidad <= 1.1 * valor.limite_indice_flexibilidad
