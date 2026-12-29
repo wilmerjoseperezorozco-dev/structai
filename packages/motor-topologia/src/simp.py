@@ -208,6 +208,10 @@ def optimizar(p: Problema) -> ResultadoSIMP:
                 l2 = lmid
         cambio = float(np.max(np.abs(x_nuevo - x)))
         x = x_nuevo
+    # El cumplimiento de la última vuelta es el de la densidad anterior: se recalcula con la que se entrega (#1195)
+    rig = EMIN + x_fis ** p.penalizacion * (E0 - EMIN)
+    k = coo_matrix(((ke.ravel()[None, :] * rig[:, None]).ravel(), (ik, jk)), shape=(n_gdl, n_gdl)).tocsc()
+    c = float(f[libres] @ spsolve(k[libres][:, libres], f[libres]))
     return ResultadoSIMP(
         densidades=x_fis.reshape(p.nelx, p.nely).T.copy(),
         cumplimiento=c, iteraciones=it, convergio=cambio <= TOLERANCIA_CAMBIO, cambio_final=cambio,

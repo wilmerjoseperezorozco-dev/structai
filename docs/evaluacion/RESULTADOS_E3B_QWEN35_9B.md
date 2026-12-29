@@ -24,8 +24,13 @@ que sean equivalentes y qwen3.5:9b no pasa a ser el modelo del CI nocturno ni el
 ## Lo que esta batería no puede ver
 
 La línea base ya aprueba el 97,2 %. **Un modelo perfecto solo podría ganarle 2,8 puntos, y el efecto mínimo detectable es de 3,9.** Con
-estas 142 pruebas no se puede demostrar que otro modelo sea mejor; sí se vería uno claramente peor. Comparar más modelos aquí,
-con razonamiento o sin él, daría otra vez «sin diferencia». Antes hace falta una batería más difícil.
+estas 142 pruebas es muy difícil demostrar que otro modelo sea mejor; sí se vería uno claramente peor. Antes de comparar más
+modelos hace falta una batería más difícil.
+
+**Corrección del 2026-12-29** (auditoría de Codex). La primera versión decía que era imposible demostrar una mejora. No es exacto: con
+142 de 142, el IC por bootstrap daría [+0,7; +5,6] puntos y la regla fijada diría «mejora», mientras que McNemar exacto daría p = 0,125.
+Las dos reglas se contradicen cuando hay tan pocos casos distintos. El resultado de este experimento no cambia: el IC cruza cero y
+p = 0,625. Un preregistro nuevo debe decir cuál de las dos manda.
 
 ## Lectura de los siete casos con algún fallo (posterior, no cambia el resultado)
 

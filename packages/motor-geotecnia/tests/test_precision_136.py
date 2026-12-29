@@ -48,3 +48,17 @@ def test_en_t_cero_el_grado_es_cero_y_no_acusa_a_la_malla():
     r = multicapa_contrato(SolicitudMulticapa(capas=[dict(espesor_m=5, cv_m2_dia=0.01, mv_kpa_inv=0.0002, delta_sigma_kpa=100)],
                                               tiempos_dias=[0, 100], drenaje_superior=True, drenaje_inferior=True, nodos_por_capa=40))
     assert r.valor["grado"][0] == 0.0 and not any("no resuelve" in a for a in r.advertencias)
+
+
+def test_un_estrato_grueso_que_decide_el_limite_deja_el_cumplimiento_sin_evaluar():
+    """Caso de la auditoría: 294,8 mm con un punto medio, más de 300 al dividir el estrato."""
+    from src.contrato_api import SolicitudAsentamientoTotal, asentamiento_total_contrato
+    campos = dict(q_kpa=260.0, B_m=2.0, L_m=3.0, es_kpa=100_000.0, nu=0.3, metodo="boussinesq", tipo_cimentacion="aislada", estratos=[dict(
+        espesor_m=5.0, z_medio_m=3.5, sigma0_kpa=35.0, sigma_p_kpa=35.0, cc=0.3, cr=0.05, e0=1.0, cv_m2_dia=1.0, hdr_m=2.5, c_alfa=None,
+        secundaria_no_aplicable="Arena limosa sin compresión secundaria apreciable, según el estudio")])
+    campos = {k: v for k, v in campos.items() if k in SolicitudAsentamientoTotal.model_fields}
+    r = asentamiento_total_contrato(SolicitudAsentamientoTotal(**campos))
+    assert r.valor["asentamiento_total_20_anios_mm"] < 300 and r.valor["cumple_asentamiento_total"] is None
+    assert any("sin evaluar hasta tener" in a for a in r.advertencias)
+    menor = asentamiento_total_contrato(SolicitudAsentamientoTotal(**{**campos, "q_kpa": 100.0}))
+    assert menor.valor["cumple_asentamiento_total"] is True

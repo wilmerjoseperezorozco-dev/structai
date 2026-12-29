@@ -719,8 +719,14 @@ def construir_archivo(filas: list[dict], normas_registro: dict, ruta: Path, extr
     try:
         for f, contenido in finales.items():
             temporales[f].write_bytes(contenido)
-        for f, t in temporales.items():
-            t.replace(f)
+        anteriores = {f: f.read_bytes() for f in finales if f.exists()}
+        try:
+            for f, t in temporales.items():
+                t.replace(f)
+        except OSError:                          # si falla el segundo, vuelve la pareja anterior completa (#1061)
+            for f, contenido in anteriores.items():
+                f.write_bytes(contenido)
+            raise
     finally:
         for t in temporales.values():
             t.unlink(missing_ok=True)

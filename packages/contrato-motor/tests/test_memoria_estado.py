@@ -105,3 +105,13 @@ def test_cumple_no_contradice_los_numeros_826():
     assert mc.Verificacion(demanda=300, capacidad=350, cumple=True, **base).cumple             # un mínimo: 300 pedidos, 350 dispuestos
     assert mc.Verificacion(demanda=100 + 1e-7, capacidad=100, cumple=True, **base).cumple      # redondeo
     assert not mc.Verificacion(demanda=1, capacidad=2, cumple=False, **base).cumple
+
+
+def test_cumple_tampoco_se_contradice_en_la_frontera_ni_al_cambiar_un_dato_826():
+    base = dict(nombre="Flexión", unidad="kN·m", referencia="C.9.3", cumple=True)
+    for d, c in ((9e-7, 0.0), (9e-7, 1e-8)):
+        with pytest.raises(ValueError):
+            mc.Verificacion(demanda=d, capacidad=c, **base)
+    v = mc.Verificacion(demanda=1, capacidad=2, **base)
+    with pytest.raises(ValueError):
+        v.demanda = 100

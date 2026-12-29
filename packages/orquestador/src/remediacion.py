@@ -24,6 +24,7 @@ from . import constructibilidad as _obra
 from . import diseno_integral as _di
 from . import diseno_por_pisos as pp
 from . import diseno_portico as _dp
+from . import segundo_orden as _so
 from . import cartilla_portico as cart
 from .diseno_inverso import FC_MPA_POR_CALIDAD
 
@@ -71,7 +72,10 @@ def _viga_mas_barata(p, asign, j, cap, mat, a):
     s = asign[j]
     c_eff = min(s.c, asign[j + 1].c) if j + 1 < len(asign) else s.c
     pj = dataclasses.replace(p, columna_mm=(c_eff, c_eff))
-    dem, _g = _dp._demanda(pj, a["modelo"], a["vigas_p"][j], a["res"], a["w_pp"][j], s.h)
+    ds = _so.delta_nudo(pp.q_pisos(p, asign, a), j + 1)
+    if not math.isfinite(ds):
+        return None, []
+    dem, _g = _dp._demanda(pj, a["modelo"], a["vigas_p"][j], a["res"], a["w_pp"][j], s.h, ds)
     dis = _dv.disenar(s.b, s.h, dem, cap, mat, recubrimiento=p.recubrimiento_mm, columna_c1=c_eff, columna_c2=c_eff)
     if not dis:
         return None, []
