@@ -319,7 +319,8 @@ class MotorValidacion:
             )
             return
 
-        if params.velocidad_diseno % 10 != 0:
+        multiplo = params.velocidad_diseno % 10 == 0
+        if not multiplo:
             self._errores.append(
                 f"Velocidad de diseño {params.velocidad_diseno} km/h no es válida. Usar múltiplos de 10."
             )
@@ -327,8 +328,8 @@ class MotorValidacion:
         restricciones.append({
             "nombre": "Velocidad de diseño",
             "valor": params.velocidad_diseno,
-            "rango": "30-120 km/h",
-            "cumple": 30 <= params.velocidad_diseno <= 120,
+            "rango": "30-120 km/h, múltiplo de 10",
+            "cumple": multiplo,
         })
 
     def _validar_radio_curva(self, params: ParametrosDiseno, restricciones: List[Dict[str, Any]]):

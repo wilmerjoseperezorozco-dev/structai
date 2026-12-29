@@ -279,3 +279,11 @@ def test_muestra_sin_spt_no_es_un_n_perdido():
     t[1][3:7] = [None] * 4
     L = leer_spt(t)
     assert L.ensayos[0].n_campo is None and L.ensayos[0].sucs and not L.problemas
+
+
+@pytest.mark.parametrize("valor,queda", [(-12, None), (0, 0.0), (12, 12.0)])
+def test_n60_negativo_se_rechaza(valor, queda):
+    """#933: el N60 trae su propia corrección y no se compara con N, pero no puede ser negativo."""
+    r = leer_spt([["Sondeo", "Profundidad (m)", "G1", "G2", "G3", "N60"], ["S1", 1, 3, 4, 5, valor]])
+    assert r.ensayos[0].n60 == queda and r.ensayos[0].n_campo == 9
+    assert any(p.campo == "n60" for p in r.problemas) is (valor < 0)

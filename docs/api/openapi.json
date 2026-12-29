@@ -11034,7 +11034,9 @@
       "type": "number"
      },
      "volumen_transito": {
-      "description": "TPD",
+      "description": "TPD; no interviene en estas verificaciones",
+      "maximum": 500000.0,
+      "minimum": 0.0,
       "title": "Volumen Transito",
       "type": "integer"
      }

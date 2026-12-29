@@ -58,4 +58,6 @@ def asentamiento_secundario(*, c_alfa: float, e0: float, espesor_m: float, t_fin
     _finito_pos("espesor", espesor_m)
     _finito_pos("tp (fin de la primaria)", t_primaria_dias)
     _requerir(t_fin_dias >= t_primaria_dias, "El horizonte de análisis no puede ser anterior al fin de la consolidación primaria")
-    return c_alfa * espesor_m / (1.0 + e0) * math.log10(t_fin_dias / t_primaria_dias)
+    de = c_alfa * math.log10(t_fin_dias / t_primaria_dias)
+    _requerir(de < e0, f"La secundaria reduciría el índice de vacíos en {de:.3g}, más que el inicial ({e0:g}): revise Cα (#1243)")
+    return espesor_m * de / (1.0 + e0)

@@ -48,6 +48,10 @@ def fraccion_capturada(actividad: Sequence[float], celdas_de_eventos: Sequence[i
         raise ValueError("la fracción de área debe estar entre 0 y 1")
     if not len(celdas_de_eventos):
         raise ValueError("sin eventos no hay nada que medir")
+    if not all(math.isfinite(a) for a in actividad):
+        raise ValueError("la actividad de cada celda debe ser finita")
+    if any(int(c) != c or not 0 <= c < len(actividad) for c in celdas_de_eventos):       # −1 leía la última celda (#1525)
+        raise ValueError(f"cada celda de evento debe ser un entero entre 0 y {len(actividad) - 1}")
     n = int(fraccion_area * len(actividad))
     if n < 1:
         raise ValueError("la fracción de área no alcanza una celda")

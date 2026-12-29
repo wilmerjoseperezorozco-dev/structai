@@ -254,6 +254,7 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         estado_diseno, razones = "INCOMPLETO", [v_tr.detalle]
     else:
         estado_diseno, razones = "APTO_CONDICIONADO", ["Falta comprobar la curva declarada contra su fuente."]
+        razones += [a for a in adv_tc if not a.startswith("Sensibilidad")]          # p. ej. Kirpich fuera de su rango (#1090)
         if sin_sensibilidad:
             razones.append(f"Falta la sensibilidad del Art. 135 con Tc mínimo de {' y '.join(sin_sensibilidad)}: la curva no cubre esa duración.")
     adv_norma = [f"NO USAR PARA DISEÑAR: {v.detalle}" for v in verificaciones if v.estado == "no_cumple"]

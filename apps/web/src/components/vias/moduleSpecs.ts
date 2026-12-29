@@ -426,7 +426,7 @@ export const VIAS_MODULES: ModuleSpec[] = [
     id: "ntc1299",
     label: "Aditivos químicos (NTC 1299)",
     grupo: "NTC Materiales",
-    descripcion: "Clasifica y verifica el tipo de aditivo químico para concreto según la equivalencia con ASTM C494.",
+    descripcion: "Clasifica el tipo de aditivo químico para concreto según la equivalencia con ASTM C494. No reemplaza los ensayos de conformidad.",
     normaRef: "NTC 1299 (ASTM C494)",
     submit: verificarNTC1299,
     fields: [
