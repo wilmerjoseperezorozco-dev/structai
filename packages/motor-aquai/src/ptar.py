@@ -2,8 +2,8 @@
 AquaAI — Módulo PTAR: Planta de Tratamiento de Aguas Residuales (#236).
 
 Norma de diseño: Resolución 0330 de 2017 (reemplazó al RAS 2000 Título E para diseño):
-  art. 164 caudal de diseño · art. 189 UASB · art. 191 lodos activados · art. 192 filtros percoladores ·
-  art. 197 laguna facultativa (el sistema lagunar completo está en `lagunas.py`).
+  art. 166 caudal de diseño · art. 191 UASB · art. 193 lodos activados · art. 194 filtros percoladores ·
+  art. 199 laguna facultativa (el sistema lagunar completo está en `lagunas.py`).
 Vertimiento: Resolución 0631 de 2015, art. 8 (`vertimientos.py`).
 
 Fallo explícito (regla 1): la temperatura del agua es obligatoria para UASB y laguna, y la profundidad para la
@@ -26,7 +26,7 @@ RES0330 = "Resolución 0330 de 2017"
 DBO5_PER_CAPITA_G_HAB_DIA = 50.0
 SST_PER_CAPITA_G_HAB_DIA = 60.0
 
-# ─── UASB (Res. 0330 art. 189, tablas 31 y 32) ──────────────────────────────
+# ─── UASB (Res. 0330 art. 191, tablas 31 y 32) ──────────────────────────────
 UASB_PROFUNDIDAD = (4.5, 6.0)                 # m
 UASB_V_CAUDAL_MEDIO = (0.5, 0.7)              # m/h (tabla 32)
 UASB_V_CAUDAL_MAXIMO_MAX = 1.1                # m/h (tabla 32)
@@ -35,15 +35,19 @@ UASB_TRH_TABLA31 = ((16.0, 20.0, 10.0, 14.0),  # (T desde, T hasta excl., TRH m�
                     (26.0 + 1e-9, float("inf"), 6.0, float("inf")))
 UASB_EFIC_DBO, UASB_EFIC_SST = 0.70, 0.65     # valores típicos; la tabla 29 de la Res. 0330 no está en el corpus
 
-# ─── Filtro percolador de tasa intermedia (Res. 0330 art. 192, tabla 38) ────
+# ─── Filtro percolador de tasa intermedia (Res. 0330 art. 194, tabla 38) ────
 FP_CARGA_HIDRAULICA = (4.0, 10.0)             # m³/m²·d
 FP_CARGA_ORGANICA = (0.24, 0.48)              # kg DBO/m³·d
 FP_PROFUNDIDAD = (1.8, 2.4)                   # m
 FP_RECIRCULACION = (0.0, 1.0)
 FP_REMOCION_DBO = (0.50, 0.80)                # se acredita el mínimo (conservador)
 
-# ─── Lodos activados, aireación extendida (Res. 0330 art. 191) ──────────────
-# La tabla 36 de la Res. 0330 no está en el corpus: parámetros de literatura (Metcalf & Eddy), declarados.
+# ─── Lodos activados, aireación extendida (Res. 0330 art. 193) ──────────────
+# Cinética de literatura (Metcalf & Eddy), declarada. La tabla 36 se comprueba aparte y no cambia el volumen: con esta cinética
+# F/M = (1 + kd·SRT)/(Y·SRT) = 0,20 d⁻¹ como mínimo, el doble del máximo de la tabla para aireación extendida (#236).
+LA_FM_TABLA36 = (0.04, 0.10)                  # kg DBO/kg SSVLM·d
+LA_LV_TABLA36 = (0.1, 0.3)                    # kg DBO/m³·d
+LA_TRH_TABLA36 = (20.0, 30.0)                 # h
 LA_SRT_D, LA_Y, LA_KD, LA_SSV_SST, LA_MLSS, LA_SE = 20.0, 0.5, 0.05, 0.80, 3500.0, 20.0
 LA_EFIC_SST = 0.92
 
@@ -52,18 +56,18 @@ UASB_PRODUCCION_LODOS_KG_SST_KG_DBO = 0.35    # sin respaldo en la Res. 0330 del
 
 
 def _uasb(q_m3dia: float, temperatura: float | None, factor_pico: float | None, advertencias: list, borde: list) -> dict:
-    """Optimiza TRH y velocidad ascensional dentro de las tablas 31 y 32 y la profundidad del art. 189.
+    """Optimiza TRH y velocidad ascensional dentro de las tablas 31 y 32 y la profundidad del art. 191.
 
     Volumen mínimo ⇒ TRH mínimo. Con H = v·TRH ∈ [4,5; 6] y v ≤ v_máx: TRH* = máx(TRH_tabla, 4,5 / v_máx);
     luego v = mín(v_máx, 6 / TRH*) da el área mínima. Forma cerrada: el problema tiene dos variables acotadas.
     """
     if temperatura is None:
-        raise ValueError(f"UASB: la temperatura del agua residual es obligatoria ({RES0330}, art. 189, tabla 31). "
+        raise ValueError(f"UASB: la temperatura del agua residual es obligatoria ({RES0330}, art. 191, tabla 31). "
                          "No se asume ningún valor.")
     tramo = next((f for f in UASB_TRH_TABLA31 if f[0] <= temperatura < f[1]), None)
     if tramo is None:
         raise ValueError(f"UASB: temperatura {temperatura:g} °C por debajo de 16 °C, fuera de la tabla 31 del {RES0330}, "
-                         "art. 189: el reactor anaerobio no está respaldado por la norma a esa temperatura.")
+                         "art. 191: el reactor anaerobio no está respaldado por la norma a esa temperatura.")
     trh_lo, trh_hi = tramo[2], tramo[3]
     v_max = UASB_V_CAUDAL_MEDIO[1]
     if factor_pico is not None:
@@ -75,17 +79,17 @@ def _uasb(q_m3dia: float, temperatura: float | None, factor_pico: float | None, 
         borde.append(f"UASB: temperatura {temperatura:g} °C por encima de {_lag.T_MAX_C:g} °C, fuera del rango habitual")
     if v_max < UASB_V_CAUDAL_MEDIO[0]:
         raise ValueError(f"UASB: con factor pico {factor_pico:g} la velocidad a caudal medio debería ser < 0,5 m/h "
-                         f"({RES0330}, art. 189, tabla 32): no hay diseño que cumpla ambas velocidades.")
+                         f"({RES0330}, art. 191, tabla 32): no hay diseño que cumpla ambas velocidades.")
     trh = max(trh_lo, UASB_PROFUNDIDAD[0] / v_max)
     if trh > trh_hi + 1e-9:
         raise ValueError(f"UASB: el TRH necesario para la profundidad mínima ({trh:.2f} h) supera el de la tabla 31 "
-                         f"({trh_hi:g} h) del {RES0330}, art. 189.")
+                         f"({trh_hi:g} h) del {RES0330}, art. 191.")
     v = min(v_max, UASB_PROFUNDIDAD[1] / trh)
     h = v * trh
     if _lag._toca(trh, trh_lo) or _lag._toca(trh, trh_hi):
         borde.append("UASB: TRH en un extremo de la tabla 31")
     if _lag._toca(h, UASB_PROFUNDIDAD[0]) or _lag._toca(h, UASB_PROFUNDIDAD[1]):
-        borde.append("UASB: profundidad en un extremo del art. 189 (4,5–6 m)")
+        borde.append("UASB: profundidad en un extremo del art. 191 (4,5–6 m)")
     if _lag._toca(v, UASB_V_CAUDAL_MEDIO[0]) or _lag._toca(v, UASB_V_CAUDAL_MEDIO[1]):
         borde.append("UASB: velocidad a caudal medio en un extremo de la tabla 32")
     if factor_pico is not None and _lag._toca(v * factor_pico, UASB_V_CAUDAL_MAXIMO_MAX):
@@ -102,13 +106,13 @@ def _uasb(q_m3dia: float, temperatura: float | None, factor_pico: float | None, 
         "velocidad_ascensional_m_h": round(v, 4),
         "eficiencia_dbo_pct": UASB_EFIC_DBO * 100,
         "eficiencia_sst_pct": UASB_EFIC_SST * 100,
-        "norma_ref": f"{RES0330}, art. 189, tablas 31 y 32",
+        "norma_ref": f"{RES0330}, art. 191, tablas 31 y 32",
         "nota": "El efluente de un UASB suele requerir postratamiento para cumplir la Res. 0631 de 2015.",
         "_efic_dbo": UASB_EFIC_DBO, "_efic_sst": UASB_EFIC_SST,
     }
 
 
-def _lodos_activados(q_m3dia: float, dbo_mg_l: float, advertencias: list) -> dict:
+def _lodos_activados(q_m3dia: float, dbo_mg_l: float, advertencias: list, borde: list) -> dict:
     s0, se = dbo_mg_l, LA_SE
     if s0 <= se:
         raise ValueError(f"Lodos activados: la DBO5 afluente ({s0:g} mg/L) no supera la de diseño del efluente ({se:g}).")
@@ -117,19 +121,36 @@ def _lodos_activados(q_m3dia: float, dbo_mg_l: float, advertencias: list) -> dic
     px = pxv / LA_SSV_SST
     vol = (px * LA_SRT_D * 1000) / LA_MLSS
     trh_h = vol / (q_m3dia / 24.0)
-    if trh_h < 18:
-        advertencias.append("Lodos activados: TRH < 18 h en aireación extendida; revisar MLSS o SRT.")
+    carga = q_m3dia * s0 / 1000                               # kg DBO/d
+    ssv = LA_MLSS * LA_SSV_SST / 1000                         # kg SSVLM/m³
+    fm, lv = carga / (vol * ssv), carga / vol
+    vol_min = max(carga / (LA_FM_TABLA36[1] * ssv), carga / LA_LV_TABLA36[1], q_m3dia * LA_TRH_TABLA36[0] / 24)
+    fuera = [f"{n} = {x:.3g} {u} (tabla: {lo:g} a {hi:g})" for n, x, u, (lo, hi) in (
+        ("F/M", fm, "d⁻¹", LA_FM_TABLA36), ("carga volumétrica", lv, "kg DBO/m³·d", LA_LV_TABLA36), ("TRH", trh_h, "h", LA_TRH_TABLA36))
+        if not lo * (1 - 1e-9) <= x <= hi * (1 + 1e-9)]
+    if fuera:
+        texto = (f"Lodos activados: el reactor de {vol:.0f} m³ queda fuera de la tabla 36 ({RES0330}, art. 193) en " + "; ".join(fuera)
+                 + f". Con {LA_MLSS:g} mg/L de SSLM hacen falta al menos {vol_min:.0f} m³ para bajar F/M y carga y llegar a 20 h.")
+        if vol_min / (q_m3dia / 24) > LA_TRH_TABLA36[1]:
+            texto += (f" Con esa DBO el TRH sería {vol_min / (q_m3dia / 24):.0f} h y pasaría de 30 h: el agua es demasiado concentrada para "
+                      "cumplir los tres rangos a la vez; suba los SSLM o cambie de proceso.")
+        advertencias.append(texto)
+        borde.append("lodos activados: parámetros fuera de la tabla 36")
     return {
         "tecnologia": "Lodos activados — aireación extendida",
         "volumen_reactor_m3": round(vol, 2),
         "trh_h": round(trh_h, 1),
+        "f_m_d": round(fm, 4),
+        "carga_volumetrica_kg_m3_d": round(lv, 4),
+        "cumple_tabla36": not fuera,
+        "volumen_minimo_tabla36_m3": round(vol_min, 2),
         "SRT_dias": LA_SRT_D,
         "MLSS_mg_l": LA_MLSS,
         "produccion_lodos_kg_sst_dia": round(px, 2),
         "dbo_efluente_mg_l": se,
         "eficiencia_dbo_pct": round(efic_dbo * 100, 1),
         "eficiencia_sst_pct": round(LA_EFIC_SST * 100, 1),
-        "norma_ref": f"{RES0330}, art. 191",
+        "norma_ref": f"{RES0330}, art. 193",
         "_efic_dbo": efic_dbo, "_efic_sst": LA_EFIC_SST, "_Px": px,
     }
 
@@ -151,7 +172,7 @@ def _filtro_percolador(q_m3dia: float, carga_dbo_kg_dia: float, borde: list) -> 
             borde.append("filtro percolador: el volumen lo fija la carga hidráulica máxima, no la orgánica")
             if carga_dbo_kg_dia / vol < FP_CARGA_ORGANICA[0] - 1e-12:
                 raise ValueError(f"Filtro percolador: con la carga hidráulica máxima de 10 m³/m²·d la carga orgánica "
-                                 f"sería {carga_dbo_kg_dia / vol:.3f} kg DBO/m³·d < 0,24 ({RES0330}, art. 192, tabla 38, "
+                                 f"sería {carga_dbo_kg_dia / vol:.3f} kg DBO/m³·d < 0,24 ({RES0330}, art. 194, tabla 38, "
                                  "tasa intermedia): el agua residual es demasiado diluida para esta tecnología.")
         if _lag._toca(qh, FP_CARGA_HIDRAULICA[1]):
             borde.append("filtro percolador: carga hidráulica en el máximo de la tabla 38")
@@ -159,7 +180,7 @@ def _filtro_percolador(q_m3dia: float, carga_dbo_kg_dia: float, borde: list) -> 
         r = FP_CARGA_HIDRAULICA[0] / qh - 1.0
         if r > FP_RECIRCULACION[1] + 1e-9:
             raise ValueError(f"Filtro percolador: la carga hidráulica exigiría recirculación {r:.2f} > 1 "
-                             f"({RES0330}, art. 192, tabla 38, tasa intermedia).")
+                             f"({RES0330}, art. 194, tabla 38, tasa intermedia).")
         qh = FP_CARGA_HIDRAULICA[0]
         borde.append("filtro percolador: carga hidráulica en el mínimo de la tabla 38")
     area = vol / d
@@ -174,7 +195,7 @@ def _filtro_percolador(q_m3dia: float, carga_dbo_kg_dia: float, borde: list) -> 
         "carga_organica_kg_dbo_m3_dia": round(carga_dbo_kg_dia / vol, 4),
         "eficiencia_dbo_pct": efic * 100,
         "eficiencia_sst_pct": 65.0,
-        "norma_ref": f"{RES0330}, art. 192, tabla 38 (tasa intermedia)",
+        "norma_ref": f"{RES0330}, art. 194, tabla 38 (tasa intermedia)",
         "_efic_dbo": efic, "_efic_sst": 0.65, "_Px": carga_dbo_kg_dia * 0.3,
     }
 
@@ -183,13 +204,13 @@ def _laguna_facultativa(q_m3dia: float, dbo_mg_l: float, temperatura: float | No
                         advertencias: list, borde: list) -> dict:
     if temperatura is None or profundidad is None:
         raise ValueError(f"Laguna facultativa: la temperatura del agua y la profundidad son obligatorias ({RES0330}, "
-                         "art. 197: profundidad 1,5 a 2,5 m). No se asume ningún valor.")
+                         "art. 199: profundidad 1,5 a 2,5 m). No se asume ningún valor.")
     _lag.validar_temperatura(temperatura, borde)
     f = _lag.facultativa(q_m3dia, dbo_mg_l, temperatura, profundidad, borde)   # misma verificación que /lagunas
     area, trh, le = f["area_m2"], f["trh_d"], f["dbo5_salida_mg_l"]
     efic = 1.0 - le / dbo_mg_l
     advertencias.append(f"Laguna facultativa: {area / 10000:.2f} ha de espejo de agua; verificar distancias mínimas "
-                        f"({RES0330}, art. 181). Para anaerobia + maduración use /aquai/saneamiento/lagunas.")
+                        f"({RES0330}, art. 183). Para anaerobia + maduración use /aquai/saneamiento/lagunas.")
     return {
         "tecnologia": "Laguna facultativa de estabilización",
         "area_ha": round(area / 10000, 4),
@@ -200,7 +221,7 @@ def _laguna_facultativa(q_m3dia: float, dbo_mg_l: float, temperatura: float | No
         "carga_superficial_kg_dbo_ha_dia": round(f["carga_superficial_kg_ha_d"], 2),
         "eficiencia_dbo_pct": round(efic * 100, 2),
         "eficiencia_sst_pct": 60.0,
-        "norma_ref": f"{RES0330}, art. 197; método de Mara (2003)",
+        "norma_ref": f"{RES0330}, art. 199; método de Mara (2003)",
         "_efic_dbo": efic, "_efic_sst": 0.60, "_Px": 0,
     }
 
@@ -214,7 +235,7 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
     q_ar_ls = req.caudal_acueducto_ls * req.factor_retorno
     q_ar_m3dia = q_ar_ls * 86400 / 1000.0
     supuestos.append("Caudal de aguas residuales = Qmd del acueducto × factor de retorno; no incluye infiltración "
-                     f"(0,1 L/s·ha, {RES0330} art. 164): agregarla si aplica.")
+                     f"(0,1 L/s·ha, {RES0330} art. 134, num. 6): agregarla si aplica.")
 
     if req.dbo5_cruda_mg_l is not None:
         dbo_mg_l = req.dbo5_cruda_mg_l
@@ -244,10 +265,10 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
                          "está en el corpus) y lodos 0,35 kg SST/kg DBO5 aplicada.")
     elif t == TecnologiaPTAR.LODOS_ACTIVADOS:
         procedencia.update(eficiencia_dbo="modelo_de_proceso", eficiencia_sst="valor_tipico_bibliografico")
-        dim = _lodos_activados(q_ar_m3dia, dbo_mg_l, advertencias)
+        dim = _lodos_activados(q_ar_m3dia, dbo_mg_l, advertencias, borde)
         supuestos.append("Lodos activados: SRT 20 d, Y 0,5, kd 0,05 d⁻¹, MLSS 3.500 mg/L, DBO5 efluente 20 mg/L "
-                         "(Metcalf & Eddy). Verificar contra la tabla 36 de la Res. 0330 (art. 191: en clima "
-                         "tropical, F/M y Lv altos).")
+                         "(Metcalf & Eddy). El volumen sale de esa cinética; la tabla 36 de la Res. 0330 (art. 193) "
+                         "se comprueba aparte.")
     elif t == TecnologiaPTAR.LAGUNA_FACULTATIVA:
         procedencia.update(eficiencia_dbo="modelo_de_proceso", eficiencia_sst="valor_tipico_bibliografico")
         dim = _laguna_facultativa(q_ar_m3dia, dbo_mg_l, req.temperatura_agua_c, req.profundidad_laguna_m,
@@ -293,7 +314,7 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
     vol_lodos_m3_dia = px / LODOS_CONCENTRACION_KG_M3
     supuestos.append("Volumen de lodos al 1 % de sólidos (10 kg/m³).")
     destino = (
-        "Secado y aprovechamiento o disposición según la normativa ambiental vigente (Res. 0330 art. 189, parágrafo)"
+        "Secado y aprovechamiento o disposición según la normativa ambiental vigente (Res. 0330 arts. 211 y 212)"
         if req.nivel_complejidad in ("bajo", "medio")
         else "Digestión aerobia + deshidratación mecánica (centrífuga o filtro banda)"
     )
@@ -322,7 +343,7 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
             destino_recomendado=destino,
         ),
         normas_aplicadas=[
-            f"{RES0330} — arts. 164, 181, 189, 191, 192 y 197",
+            f"{RES0330} — arts. 166, 183, 191, 193, 194 y 199",
             f"{vertimientos.NORMA} — límites para prestadores del servicio de alcantarillado",
             "Decreto 1076 de 2015, art. 2.2.3.3 — permisos de vertimiento",
         ],

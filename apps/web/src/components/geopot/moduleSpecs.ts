@@ -410,6 +410,8 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
       { key: "asentamiento_mm", label: "Asentamiento objetivo (mm)", type: "number", default: 75 },
       { key: "densidad_fino", label: "Densidad agregado fino (kg/L)", type: "number", default: 2.65 },
       { key: "densidad_grueso", label: "Densidad agregado grueso (kg/L)", type: "number", default: 2.7 },
+      { key: "modulo_finura", label: "Módulo de finura de la arena", type: "number", required: false, help: "Sin él se supone 2,8" },
+      { key: "masa_varillada_kgm3", label: "Masa varillada de la grava (kg/m³)", type: "number", required: false, help: "Seca y varillada (NTC 92). Sin ella se supone 1.600" },
     ],
   },
 ];

@@ -417,12 +417,6 @@ def disenar_edificio_3d_contrato(s: SolicitudDisenoEdificio3D) -> ResultadoDisen
                 vw[k] = {d: list(c) for d, c in vw[k].items()}
         if "casos_fig_b656" in vw:
             vw["casos_fig_b656"] = list(vw["casos_fig_b656"])
-    valor = ValorDisenoEdificio3D(
-        cumple=inf.cumple, fallas=list(inf.fallas), perfil_diseno=p.perfil_diseno, u_max_gravedad=p.u_max_gravedad,
-        sismo=Sismo3D(**inf.sismo), deriva=Deriva3D(**der), viento=Viento3D(**vw) if vw is not None else None,
-        vigas=[_viga(f) for f in inf.vigas], columnas=[_columna(f) for f in inf.columnas],
-        cantidades=CantidadesEdificio(**inf.cantidades), memoria=inf.memoria,
-        desplazamientos=_desplazamientos(p, inf.sismo, inf.deriva["Ax"]))
     adv = list(inf.advertencias)
     lados = [max(x, y) for x, y in zip(p.columnas_mm, p.columnas_y_mm or p.columnas_mm)]
     adv += _obra.avisos(lados, [v[1] for v in p.vigas_mm], [*p.luces_x_m, *p.luces_y_m],
@@ -430,6 +424,14 @@ def disenar_edificio_3d_contrato(s: SolicitudDisenoEdificio3D) -> ResultadoDisen
                          for j, f in enumerate(inf.columnas) if f.get("diseno") is not None])
     if p.viento is None:
         adv.append("Viento no evaluado: queda en NO VERIFICA. Declárelo (velocidad básica de la Fig. B.6.4-1) para incluirlo.")
+    adv += [f"NO CUMPLE: {f}" for f in inf.fallas]
+    inf.memoria.advertencias = list(adv)            # el documento impreso lleva los mismos avisos que la respuesta (#1202)
+    valor = ValorDisenoEdificio3D(
+        cumple=inf.cumple, fallas=list(inf.fallas), perfil_diseno=p.perfil_diseno, u_max_gravedad=p.u_max_gravedad,
+        sismo=Sismo3D(**inf.sismo), deriva=Deriva3D(**der), viento=Viento3D(**vw) if vw is not None else None,
+        vigas=[_viga(f) for f in inf.vigas], columnas=[_columna(f) for f in inf.columnas],
+        cantidades=CantidadesEdificio(**inf.cantidades), memoria=inf.memoria,
+        desplazamientos=_desplazamientos(p, inf.sismo, inf.deriva["Ax"]))
     return ResultadoDisenoEdificio3D(
         valor=valor,
         unidad_si="fuerzas en kN, momentos en kN·m, secciones y separaciones en mm, cantidades en m³, kg y m², costo en COP",
@@ -444,4 +446,4 @@ def disenar_edificio_3d_contrato(s: SolicitudDisenoEdificio3D) -> ResultadoDisen
                    "Perfil 'confiabilidad_optima': margen u_max = 0,90 en vigas de zona baja (criterio StructAI #292-A, "
                    "no de la NSR-10); 'norma_estricta' lo quita."],
         en_borde_dominio=bool(inf.deriva["uso_max"] > 0.95 or inf.deriva["Qi_max"] > 0.10),
-        advertencias=adv + [f"NO CUMPLE: {f}" for f in inf.fallas])
+        advertencias=adv)

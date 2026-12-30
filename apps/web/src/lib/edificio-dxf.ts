@@ -88,8 +88,16 @@ const estribos = (e: { estribo: string; s_extremos: number; s_centro: number }, 
 
 const rango = (a: number, b: number) => (a === b ? `piso ${a + 1}` : `pisos ${a + 1} a ${b + 1}`);
 
+const partir = (texto: string, ancho: number): string[] =>
+  texto.split(/\s+/).reduce<string[]>((ls, p) => {
+    const ultimo = ls[ls.length - 1];
+    if (ultimo !== undefined && ultimo.length + p.length < ancho) ls[ls.length - 1] = `${ultimo} ${p}`;
+    else ls.push(p);
+    return ls;
+  }, []);
+
 /** Lanza un error si alguna pieza no tiene refuerzo: un plano sin él parecería completo. */
-export function edificioDxf(m: ModeloEdificio, nombre: string, lugar: string): string {
+export function edificioDxf(m: ModeloEdificio, nombre: string, lugar: string, avisos: string[] = []): string {
   if (![...m.columnas, ...m.vigas].every((e) => e.cumple)) throw new Error("Hay piezas sin un refuerzo que cumpla: corrige las secciones y vuelve a diseñar.");
   const d = new Dibujo();
   const [xs, ys, zs] = [acumular(m.luces_x), acumular(m.luces_y), acumular(m.alturas)];
@@ -160,6 +168,9 @@ export function edificioDxf(m: ModeloEdificio, nombre: string, lugar: string): s
   [nombre || "Edificio", lugar, "Unidades: milímetros. Todo está a tamaño real.", AVISO_DXF,
    "El refuerzo no incluye ganchos, traslapos ni anclajes. Losas y cimentación no están diseñadas.", `Recubrimiento supuesto ${mm(m.recubrimiento_mm)} mm al estribo. Generado con StructAI.`,
   ].forEach((l, i) => d.texto([0, y2 - i * 330], i ? 200 : 300, l));
+  // Los avisos del motor van en el plano, encima del rótulo (#210).
+  const renglones = avisos.flatMap((a) => partir(`- ${a}`, 110));
+  [...(renglones.length ? ["ADVERTENCIAS DEL MOTOR"] : []), ...renglones].reverse().forEach((l, i) => d.texto([0, y2 + 900 + i * 330], 200, l));
   return d.archivo();
 }
 

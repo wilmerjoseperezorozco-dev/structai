@@ -12,7 +12,7 @@ Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibració
 | Normas y métodos | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal; NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro |
 | Endpoints | 7 (7 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 47 funciones en 5 archivos |
+| Pruebas del paquete | 50 funciones en 6 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -70,7 +70,7 @@ La masa, la rigidez y la razón de amortiguamiento ξ las declara quien llama; n
   incondicionalmente estable), Newmark de aceleración lineal (β = 1/6, estable si Δt/Tn < √3/π = 0,551) y diferencia
   central (explícito, estable si Δt/Tn < 1/π = 0,318). Si Δt viola el criterio, el motor se abstiene. La carga es una
   fuerza tabulada o una aceleración de la base (p = −m·ag). Para aceleración promedio se informa el alargamiento del
-  periodo ≈ (π²/12)(Δt/Tn)².
+  periodo ≈ (π²/3)(Δt/Tn)².
 - **Espectro de respuesta** (`POST /dinamica/espectro`): desde un acelerograma con fuente y unidad declaradas, Sd,
   PSv = ωn·Sd y PSa = ωn²·Sd para cada periodo. Se calculan con la recurrencia exacta para excitación lineal entre
   muestras. Con ξ = 5 % y los parámetros Aa, Av, Fa, Fv e I declarados, se compara con el espectro de diseño de

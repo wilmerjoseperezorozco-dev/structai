@@ -34,7 +34,7 @@ _FUENTES = {
 _DATOS = {"orquestador": ("motor-geopot/data", "motor-apu/data")}
 _CAMPOS_ORQUESTADOR = ("luces_m", "alturas_piso_m", "carga_muerta_kn_m", "carga_viva_kn_m", "calidad_concreto", "fy_mpa",
                        "recubrimiento_mm", "municipio", "departamento", "perfil_suelo", "grupo_uso", "capacidad",
-                       "columnas_mm", "b_mm", "h_mm")
+                       "columnas_mm", "b_mm", "h_mm", "deposito_o_bodega")
 _CAMPOS_ANALISIS = ("luces_m", "alturas_piso_m", "carga_muerta_kn_m", "carga_viva_kn_m", "E_mpa")
 _CAMPOS_ZAPATA = ("q_adm_kpa", "profundidad_desplante_m", "peso_unitario_relleno_kn_m3", "asentamiento_max_mm",
                   "ks_kn_m3", "fc_mpa", "fy_mpa")
@@ -42,6 +42,7 @@ PARAMETROS_REQUERIDOS = tuple(dict.fromkeys(_CAMPOS_ORQUESTADOR + _CAMPOS_ANALIS
 AVISO_SIN_SISMO = ("Zapata dimensionada solo con carga vertical: el diseño de vigas y columnas sí incluye el sismo, pero el momento y la carga "
                    "axial que el sismo lleva a la base NO están aquí. No la use como zapata definitiva.")
 _FACTOR_CM, _FACTOR_CV = 1.2, 1.6      # NSR-10 B.2.4.2, combinación 1,2D + 1,6L
+_FACTOR_SOLO_CM = 1.4                  # NSR-10 B.2.4.2, combinación 1,4D: gobierna con poca carga viva (#150)
 
 
 class SolicitudProyectoEstructural(BaseModel):
@@ -59,6 +60,7 @@ class SolicitudProyectoEstructural(BaseModel):
     perfil_suelo: str
     grupo_uso: str
     capacidad: Optional[str] = None
+    deposito_o_bodega: Optional[bool] = Field(None, description="True suma 25 % de la viva a la masa sísmica; null = no declarado, y se avisa (#709)")
     columnas_mm: list[float] = Field(..., min_length=1, max_length=8)
     b_mm: list[float] = Field(..., min_length=1, max_length=8)
     h_mm: list[float] = Field(..., min_length=1, max_length=12)
@@ -76,7 +78,8 @@ def version_nodo(nombre: str) -> str:
     comunes = (_PAQUETES / "contrato-motor" / "contrato_motor", Path(__file__))
     h = huella_de_archivos(*(_PAQUETES / r for r in _FUENTES[nombre]), *comunes)
     datos = [_PAQUETES / r for r in _DATOS.get(nombre, ())]
-    return h[:24] + (huella_de_archivos(*datos, patron="*.json")[:8] if datos else "")
+    # la huella de los datos va completa: con 8 caracteres dos contenidos distintos podían dar la misma versión (#150)
+    return h[:24] + (huella_de_archivos(*datos, patron="*.json") if datos else "")
 
 
 def _cargar(carpeta: str, alias: str) -> ModuleType:
@@ -155,14 +158,14 @@ def _zapata_fn(p: Mapping[str, Any], ent: Mapping[str, Artefacto]) -> ResultadoM
     api = importlib.import_module("motor_concreto.contrato_api")
     c = ent["orquestador"].resultado["valor"]["c_mm"]
     rd = ent["analisis"].resultado["valor"]["reaccion_base_max_kn"]
-    p_serv, p_u = rd["D"] + rd["L"], _FACTOR_CM * rd["D"] + _FACTOR_CV * rd["L"]
+    p_serv, p_u = rd["D"] + rd["L"], max(_FACTOR_SOLO_CM * rd["D"], _FACTOR_CM * rd["D"] + _FACTOR_CV * rd["L"])
     r = api.disenar_zapata_contrato(api.SolicitudZapata(
         c1_mm=c, c2_mm=c, P_serv=p_serv, P_u=p_u, **{k: p[k] for k in _CAMPOS_ZAPATA}))
     return r.model_copy(update={
         "valor": {**r.valor, "P_serv_kn": p_serv, "P_u_kn": p_u},
         "supuestos": list(r.supuestos) + [
             "Carga axial tomada de la reacción del análisis (artefacto aguas arriba); sin momentos en la base.",
-            "Combinación 1,2D + 1,6L (NSR-10 B.2.4.2); sin sismo."],
+            "La mayor entre 1,4D y 1,2D + 1,6L (NSR-10 B.2.4.2); sin sismo."],
         "advertencias": list(r.advertencias) + [AVISO_SIN_SISMO]})
 
 

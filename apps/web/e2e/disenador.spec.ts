@@ -148,6 +148,11 @@ test("el DXF dibuja las barras y las piezas que dio el motor", async ({}, info) 
   expect(dxf).not.toContain(" 0 mm"); // sin zona de confinamiento no se habla de extremos
   const conZona = edificioDxf({ ...m, columnas: m.columnas.map((c) => ({ ...c, lo: 500, s_extremos: 100, s_centro: 150 })) }, "x", "x");
   expect(conZona).toContain("cada 100 mm en 500 mm");
+  // Los avisos del motor van en el plano, partidos en renglones (#210).
+  const conAviso = edificioDxf(m, "x", "x", ["Viento no evaluado", "palabra ".repeat(40).trim()]);
+  expect(conAviso).toContain("ADVERTENCIAS DEL MOTOR");
+  expect(conAviso).toContain("- Viento no evaluado");
+  expect(dxf).not.toContain("ADVERTENCIAS DEL MOTOR");
 });
 
 test("quitar pisos con el último seleccionado no rompe la vista", async ({ page }) => {

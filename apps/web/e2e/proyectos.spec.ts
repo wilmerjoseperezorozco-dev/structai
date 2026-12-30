@@ -39,14 +39,19 @@ test("un cálculo guardado en un panel aparece en Proyectos", async ({ page, bac
   await page.getByRole("button", { name: "Calcular" }).click();
   await page.getByLabel("Nombre del proyecto").fill("Vía La Playa");
   await page.getByRole("button", { name: "Guardar en Proyectos" }).click();
-  await page.getByRole("link", { name: "Verlo en Proyectos" }).click();
+  // El mismo resultado no se guarda dos veces; con otro nombre sí (#956).
+  await expect(page.getByRole("button", { name: "Guardado" })).toBeDisabled();
+  await page.getByLabel("Nombre del proyecto").fill("Vía La Playa 2");
+  await expect(page.getByRole("button", { name: "Guardar en Proyectos" })).toBeEnabled();
+  await page.goto("/proyectos");
   const proyecto = page.getByRole("region", { name: "Vía La Playa" });
   await expect(proyecto).toBeVisible({ timeout: 30_000 });
   await proyecto.getByText("Cierre de nivelación").click();
   await expect(proyecto.getByText("Error permitido (mm)")).toBeVisible();
 });
 
-test("una zapata guardada se abre con su dibujo y su memoria; una incompleta lista los campos", async ({ page }) => {
+test("una zapata guardada se abre con su dibujo y su memoria; una incompleta lista los campos", async ({ page, backend }) => {
+  backend.ruta("GET /health", () => ({ json: { status: "ok", motores: { geopot: "g1", concreto: "c2" } } }));
   const c = JSON.parse(readFileSync(join(__dirname, "datos", "cimentaciones.json"), "utf-8")).zapata;
   const base = { created_at: "2026-12-02T00:00:00Z", entradas: c.solicitud };
   await simular(page, { geopot_proyectos: [
@@ -60,6 +65,7 @@ test("una zapata guardada se abre con su dibujo y su memoria; una incompleta lis
   await expect(casa.locator("svg[role=img]")).toBeVisible();
   await casa.getByRole("button", { name: "Imprimir memoria" }).click();
   await expect(page.locator("#memoria-imprimir")).toHaveAttribute("srcdoc", /Capacidad admisible \(kPa\)/);
+  await expect(page.locator("#memoria-imprimir")).toHaveAttribute("srcdoc", /no dice con qué versión del motor/); // #957
   await vieja.locator("summary").first().click();
   await expect(vieja.getByText("Datos con que se calculó")).toBeVisible();
   await expect(vieja.getByText("no registra si el motor supuso")).toBeVisible();

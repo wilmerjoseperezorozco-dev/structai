@@ -97,8 +97,8 @@ class EstadisticaEdad(BaseModel):
     fc_promedio_MPa: float
     fc_min_MPa: float
     fc_max_MPa: float
-    desv_std_MPa: float
-    cv_pct: float
+    desv_std_MPa: Optional[float] = Field(description="None con un solo cilindro: no hay dispersión que medir")
+    cv_pct: Optional[float]
     calidad_control: str
 
 
@@ -291,6 +291,7 @@ class AgregadoGruesoResponse(BaseModel):
     absorcion_pct: float
     perdida_LA_pct: Optional[float]
     fallas: List[str]
+    pendientes: List[str] = Field(description="Requisitos sin ensayo: mientras haya alguno no se declara el cumplimiento")
     veredicto: str
 
 
@@ -332,6 +333,9 @@ class MezclaACIResponse(BaseModel):
     tma_mm: float
     proporciones_por_m3: ProporcionesM3
     relacion_masa: RelacionMasa
+    volumen_grueso_varillado_m3: float = Field(description="m³ de grava seca y varillada por m³ de concreto (tabla del ACI 211.1)")
+    aire_atrapado_pct: float
+    supuestos: List[str] = Field(description="Datos de los agregados que no se declararon y se supusieron")
     nota_diseno: str
 
 

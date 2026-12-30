@@ -291,10 +291,10 @@ jobs:
           python -m pytest -q scripts/inventario/test_integridad.py
       - name: Cada página web es indexable con canonical y sitemap, o noindex (PROTOCOLO_CALIDAD R7)
         run: python scripts/inventario/seo_web.py --verificar
-      - name: Inventario de cadenas de ejecución al día (#221, informativo)
+      - name: Inventario de cadenas de ejecución (#221, informativo; no se guarda en git)
         continue-on-error: true
         run: |
-          python scripts/inventario/cadenas_ejecucion.py --verificar
+          python scripts/inventario/cadenas_ejecucion.py > /dev/null
           sed -n '/^- Código/,/^- Resolución/p' docs/CADENAS_EJECUCION.md >> "$GITHUB_STEP_SUMMARY"
 
   # ── 4b. Cobertura de ingesta — idea 6 del roadmap (2026-09-16) ─────

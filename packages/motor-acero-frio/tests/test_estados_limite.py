@@ -327,6 +327,14 @@ def test_flexocompresion_sin_axial_es_la_flexion():
     assert mas.valor["razon"] > r.valor["razon"]
 
 
+def test_flexocompresion_arriostrada_rechaza_cb():
+    """#81: Cb se descartaba sin decirlo; solo tiene sentido con pandeo lateral-torsional."""
+    args = (_perfil9(), 30.0, 3.0, 3000.0, 1500.0, 1500.0, 0.85)
+    with pytest.raises(ValueError, match="Cb"):
+        flexocompresion_perfil_c(*args, aleta_comprimida_arriostrada=True, Cb=1.5, Lm_mm=1500.0)
+    assert flexocompresion_perfil_c(*args, aleta_comprimida_arriostrada=True, Lm_mm=1500.0).valor["razon"] > 0
+
+
 def test_flexotension_incluye_tension_sola():
     pf = _perfil9()
     r = flexotension_perfil_c(pf, 100.0, 0.0, 200.0, aleta_comprimida_arriostrada=True, Lm_mm=1000.0)

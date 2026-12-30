@@ -26,7 +26,9 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(RAIZ / "scripts" / "inventario"))
 
+import cadenas_ejecucion  # noqa: E402
 from pasos import Instrumentacion, Registro, sin_red_externa  # noqa: E402
 
 ENTORNO_PRUEBA = {
@@ -35,7 +37,6 @@ ENTORNO_PRUEBA = {
     "GROQ_API_KEY": "clave-de-prueba-local", "OPENAI_API_KEY": "clave-de-prueba-local", "SENTRY_DSN": "",
     "RESEND_API_KEY": "clave-de-prueba-local", "ENABLE_MCP": "false",
 }
-INVENTARIO = RAIZ / "docs" / "cadenas_ejecucion.json"
 SALIDA = RAIZ / "scripts" / "medicion" / "resultados"
 DOC = RAIZ / "docs" / "LATENCIA_CADENAS.md"
 
@@ -128,7 +129,7 @@ def escenarios(main):
 
 def medir(nombres=None, repeticiones=None) -> dict:
     main = preparar_api()
-    inv = json.loads(INVENTARIO.read_text(encoding="utf-8"))
+    inv = cadenas_ejecucion.inventario()                 # del código actual: el JSON no se guarda en git
     por_entrada = {c["entrada"]: c for c in inv["cadenas"]}
     reg = Registro()
     resultado = {"fecha": dt.datetime.now().isoformat(timespec="seconds"), "maquina": f"{platform.system()} {platform.machine()}",

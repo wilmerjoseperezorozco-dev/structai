@@ -1,0 +1,90 @@
+{
+ "ensayos": 2023,
+ "blanda": {
+  "ensayos": 152,
+  "perforaciones": 109,
+  "metodo": {
+   "por_carga": 92,
+   "velocidad": 60
+  },
+  "gs_medida": 64,
+  "organica": {
+   "nietOrganisch": 51,
+   "zwakOrganisch": 101
+  },
+  "vacios_p5_p50_p95": [
+   2.5556,
+   2.9967,
+   4.7343
+  ],
+  "zonas_con_3_o_mas": {
+   "5": 18,
+   "10": 17,
+   "20": 12
+  },
+  "ensayos_en_esas_zonas": 112
+ },
+ "normal": {
+  "ensayos": 430,
+  "perforaciones": 283,
+  "metodo": {
+   "por_carga": 249,
+   "velocidad": 181
+  },
+  "gs_medida": 259,
+  "organica": {
+   "nietOrganisch": 216,
+   "zwakOrganisch": 205,
+   "None": 9
+  },
+  "vacios_p5_p50_p95": [
+   0.747,
+   1.1047,
+   1.4503
+  ],
+  "zonas_con_3_o_mas": {
+   "5": 60,
+   "10": 55,
+   "20": 39
+  },
+  "ensayos_en_esas_zonas": 379
+ },
+ "dispersion_supuesta": 0.4,
+ "potencia": {
+  "1.0": {
+   "CONFIRMADA": 0.04,
+   "NO_CONCLUYENTE": 0.455,
+   "EN_CONTRA": 0.505
+  },
+  "1.1": {
+   "CONFIRMADA": 0.1317,
+   "NO_CONCLUYENTE": 0.6517,
+   "EN_CONTRA": 0.2167
+  },
+  "1.2": {
+   "CONFIRMADA": 0.3717,
+   "NO_CONCLUYENTE": 0.5467,
+   "EN_CONTRA": 0.0817
+  },
+  "1.3": {
+   "CONFIRMADA": 0.6717,
+   "NO_CONCLUYENTE": 0.3183,
+   "EN_CONTRA": 0.01
+  },
+  "1.37": {
+   "CONFIRMADA": 0.7867,
+   "NO_CONCLUYENTE": 0.2133,
+   "EN_CONTRA": 0.0
+  },
+  "1.5": {
+   "CONFIRMADA": 0.9483,
+   "NO_CONCLUYENTE": 0.0517,
+   "EN_CONTRA": 0.0
+  },
+  "1.75": {
+   "CONFIRMADA": 0.9983,
+   "NO_CONCLUYENTE": 0.0017,
+   "EN_CONTRA": 0.0
+  }
+ }
+}

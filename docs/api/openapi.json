@@ -1162,6 +1162,7 @@
         "type": "null"
        }
       ],
+      "description": "Desgaste en la máquina de Los Ángeles (%); sin él no se declara el cumplimiento",
       "title": "Perdida La Pct"
      },
      "uso": {
@@ -1211,6 +1212,14 @@
       "title": "Id",
       "type": "string"
      },
+     "pendientes": {
+      "description": "Requisitos sin ensayo: mientras haya alguno no se declara el cumplimiento",
+      "items": {
+       "type": "string"
+      },
+      "title": "Pendientes",
+      "type": "array"
+     },
      "perdida_LA_pct": {
       "anyOf": [
        {
@@ -1240,6 +1249,7 @@
      "absorcion_pct",
      "perdida_LA_pct",
      "fallas",
+     "pendientes",
      "veredicto"
     ],
     "title": "AgregadoGruesoResponse",
@@ -4769,14 +4779,12 @@
      "factores_co2": {
       "anyOf": [
        {
-        "additionalProperties": true,
-        "type": "object"
+        "$ref": "#/components/schemas/ProcedenciaCO2"
        },
        {
         "type": "null"
        }
-      ],
-      "title": "Factores Co2"
+      ]
      },
      "fecha_precios": {
       "anyOf": [
@@ -5798,6 +5806,7 @@
       "description": "ΣFx, ΣFy y ΣM de cargas + reacciones (#1245)"
      },
      "flecha_max_m": {
+      "description": "Mayor desplazamiento vertical, en nudos o dentro de los tramos (#1240)",
       "title": "Flecha Max M",
       "type": "number"
      },
@@ -5984,6 +5993,153 @@
      "nota"
     ],
     "title": "CaudalIdeamResponse",
+    "type": "object"
+   },
+   "CaudalMinimo": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "clase_estiaje": {
+      "enum": [
+       "seco",
+       "humedo"
+      ],
+      "title": "Clase Estiaje",
+      "type": "string"
+     },
+     "cobertura_ic90_comprobada": {
+      "title": "Cobertura Ic90 Comprobada",
+      "type": "number"
+     },
+     "cobertura_ic95": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Cobertura Ic95",
+      "type": "array"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "estaciones_calibracion": {
+      "title": "Estaciones Calibracion",
+      "type": "integer"
+     },
+     "estaciones_comprobacion": {
+      "title": "Estaciones Comprobacion",
+      "type": "integer"
+     },
+     "estaciones_comprobacion_en_region": {
+      "title": "Estaciones Comprobacion En Region",
+      "type": "integer"
+     },
+     "estado_evidencia": {
+      "const": "CANDIDATA",
+      "default": "CANDIDATA",
+      "title": "Estado Evidencia",
+      "type": "string"
+     },
+     "factor_error_tipico": {
+      "description": "exp(mediana |ln Q̂ − ln Q|) en las estaciones de comprobación",
+      "title": "Factor Error Tipico",
+      "type": "number"
+     },
+     "ic90_inferior_m3s": {
+      "title": "Ic90 Inferior M3S",
+      "type": "number"
+     },
+     "ic90_superior_m3s": {
+      "title": "Ic90 Superior M3S",
+      "type": "number"
+     },
+     "limite_superior_recortado": {
+      "description": "El límite superior se bajó a toda la lluvia de la cuenca",
+      "title": "Limite Superior Recortado",
+      "type": "boolean"
+     },
+     "lluvia_anual_mm": {
+      "title": "Lluvia Anual Mm",
+      "type": "number"
+     },
+     "lluvia_tres_meses_secos_mm": {
+      "title": "Lluvia Tres Meses Secos Mm",
+      "type": "number"
+     },
+     "meses_secos": {
+      "description": "Números de los tres meses más secos (1 = enero)",
+      "items": {
+       "type": "integer"
+      },
+      "title": "Meses Secos",
+      "type": "array"
+     },
+     "q95_l_s_km2": {
+      "title": "Q95 L S Km2",
+      "type": "number"
+     },
+     "q95_m3s": {
+      "description": "Valor central del caudal que se supera el 95 % de los días",
+      "title": "Q95 M3S",
+      "type": "number"
+     },
+     "referencia": {
+      "title": "Referencia",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "const": "m³/s",
+      "default": "m³/s",
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "uso": {
+      "const": "tamizaje",
+      "default": "tamizaje",
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "q95_m3s",
+     "ic90_inferior_m3s",
+     "ic90_superior_m3s",
+     "q95_l_s_km2",
+     "lluvia_anual_mm",
+     "lluvia_tres_meses_secos_mm",
+     "meses_secos",
+     "clase_estiaje",
+     "limite_superior_recortado",
+     "en_borde_dominio",
+     "factor_error_tipico",
+     "cobertura_ic90_comprobada",
+     "cobertura_ic95",
+     "estaciones_calibracion",
+     "estaciones_comprobacion",
+     "estaciones_comprobacion_en_region",
+     "ecuacion",
+     "referencia",
+     "supuestos",
+     "advertencias"
+    ],
+    "title": "CaudalMinimo",
     "type": "object"
    },
    "CaudalRegional": {
@@ -10625,6 +10781,14 @@
       "title": "Srt Dias",
       "type": "number"
      },
+     "carga_volumetrica_kg_m3_d": {
+      "title": "Carga Volumetrica Kg M3 D",
+      "type": "number"
+     },
+     "cumple_tabla36": {
+      "title": "Cumple Tabla36",
+      "type": "boolean"
+     },
      "dbo_efluente_mg_l": {
       "title": "Dbo Efluente Mg L",
       "type": "number"
@@ -10635,6 +10799,10 @@
      },
      "eficiencia_sst_pct": {
       "title": "Eficiencia Sst Pct",
+      "type": "number"
+     },
+     "f_m_d": {
+      "title": "F M D",
       "type": "number"
      },
      "norma_ref": {
@@ -10654,6 +10822,10 @@
       "title": "Trh H",
       "type": "number"
      },
+     "volumen_minimo_tabla36_m3": {
+      "title": "Volumen Minimo Tabla36 M3",
+      "type": "number"
+     },
      "volumen_reactor_m3": {
       "title": "Volumen Reactor M3",
       "type": "number"
@@ -10666,6 +10838,10 @@
      "tecnologia",
      "volumen_reactor_m3",
      "trh_h",
+     "f_m_d",
+     "carga_volumetrica_kg_m3_d",
+     "cumple_tabla36",
+     "volumen_minimo_tabla36_m3",
      "SRT_dias",
      "MLSS_mg_l",
      "produccion_lodos_kg_sst_dia",
@@ -11006,7 +11182,9 @@
       "type": "number"
      },
      "volumen_transito": {
-      "description": "TPD",
+      "description": "TPD; no interviene en estas verificaciones",
+      "maximum": 500000.0,
+      "minimum": 0.0,
       "title": "Volumen Transito",
       "type": "integer"
      }
@@ -12562,6 +12740,15 @@
       "title": "Descripcion",
       "type": "string"
      },
+     "estado": {
+      "enum": [
+       "factible",
+       "inviable",
+       "no_determinado"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
      "factible": {
       "title": "Factible",
       "type": "boolean"
@@ -12580,7 +12767,8 @@
     },
     "required": [
      "descripcion",
-     "factible"
+     "factible",
+     "estado"
     ],
     "title": "EscenarioSensibilidad",
     "type": "object"
@@ -13125,7 +13313,7 @@
         "type": "null"
        }
       ],
-      "description": "ΔT/T ≈ (π²/12)(Δt/Tn)² para aceleración promedio",
+      "description": "ΔT/T = (πΔt/Tn)/atan(πΔt/Tn) − 1 ≈ (π²/3)(Δt/Tn)² para aceleración promedio",
       "title": "Alargamiento Periodo Estimado"
      },
      "condicional": {
@@ -13210,12 +13398,27 @@
       "type": "string"
      },
      "cv_pct": {
-      "title": "Cv Pct",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cv Pct"
      },
      "desv_std_MPa": {
-      "title": "Desv Std Mpa",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None con un solo cilindro: no hay dispersión que medir",
+      "title": "Desv Std Mpa"
      },
      "edad_dias": {
       "title": "Edad Dias",
@@ -14755,7 +14958,7 @@
         "type": "null"
        }
       ],
-      "description": "VP(ingresos + residual)/VP(inversión + costos)",
+      "description": "VP(ingresos + residual)/VP(inversión + costos); None si no hay costos o el residual deja los beneficios negativos",
       "title": "Relacion Beneficio Costo"
      },
      "tir": {
@@ -14897,6 +15100,54 @@
      "exponente_exacto"
     ],
     "title": "ExponenteGrupo",
+    "type": "object"
+   },
+   "FactorCO2": {
+    "additionalProperties": false,
+    "properties": {
+     "fuente": {
+      "title": "Fuente",
+      "type": "string"
+     },
+     "material": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material"
+     },
+     "nivel": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nivel"
+     },
+     "rol": {
+      "title": "Rol",
+      "type": "string"
+     },
+     "valor": {
+      "title": "Valor",
+      "type": "number"
+     }
+    },
+    "required": [
+     "rol",
+     "valor",
+     "material",
+     "nivel",
+     "fuente"
+    ],
+    "title": "FactorCO2",
     "type": "object"
    },
    "FactorDistribucion": {
@@ -15715,8 +15966,15 @@
    "FilaPortafolio": {
     "properties": {
      "cpi": {
-      "title": "Cpi",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpi"
      },
      "cv": {
       "title": "Cv",
@@ -15842,8 +16100,15 @@
       "title": "Score"
      },
      "spi": {
-      "title": "Spi",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spi"
      },
      "status": {
       "title": "Status",
@@ -15996,18 +16261,32 @@
     "type": "object"
    },
    "ForecastResponse": {
-    "description": "KPIs proyectados (acotados a [0.5, 1.5]) y el R² de cada regresión lineal.",
+    "description": "KPIs proyectados por regresión lineal (nunca menores que 0; el QPI, no mayor que 1) y su R². None: el índice no está\ndefinido en algún período, o la serie es constante y el R² no existe.",
     "properties": {
      "cpi": {
-      "items": {
-       "type": "number"
-      },
-      "title": "Cpi",
-      "type": "array"
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpi"
      },
      "cpi_r2": {
-      "title": "Cpi R2",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpi R2"
      },
      "ppi": {
       "anyOf": [
@@ -16042,28 +16321,44 @@
       "type": "array"
      },
      "qpi_r2": {
-      "title": "Qpi R2",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Qpi R2"
      },
      "spi": {
-      "items": {
-       "type": "number"
-      },
-      "title": "Spi",
-      "type": "array"
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spi"
      },
      "spi_r2": {
-      "title": "Spi R2",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spi R2"
      }
     },
     "required": [
-     "cpi",
-     "cpi_r2",
-     "spi",
-     "spi_r2",
-     "qpi",
-     "qpi_r2"
+     "qpi"
     ],
     "title": "ForecastResponse",
     "type": "object"
@@ -20050,11 +20345,17 @@
      },
      "densidad_fino": {
       "default": 2.65,
+      "description": "Densidad de las partículas de la arena (g/cm³)",
+      "maximum": 5.0,
+      "minimum": 1.0,
       "title": "Densidad Fino",
       "type": "number"
      },
      "densidad_grueso": {
       "default": 2.7,
+      "description": "Densidad de las partículas de la grava (g/cm³)",
+      "maximum": 5.0,
+      "minimum": 1.0,
       "title": "Densidad Grueso",
       "type": "number"
      },
@@ -20063,6 +20364,34 @@
       "exclusiveMinimum": 0.0,
       "title": "Fc Mpa",
       "type": "number"
+     },
+     "masa_varillada_kgm3": {
+      "anyOf": [
+       {
+        "maximum": 3000.0,
+        "minimum": 500.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Masa unitaria seca y varillada de la grava (kg/m³); sin ella se supone 1 600 y se avisa",
+      "title": "Masa Varillada Kgm3"
+     },
+     "modulo_finura": {
+      "anyOf": [
+       {
+        "maximum": 3.1,
+        "minimum": 2.3,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Módulo de finura de la arena; sin él se supone 2,8 y se avisa",
+      "title": "Modulo Finura"
      },
      "muros_carga_hasta_3_pisos": {
       "default": false,
@@ -20092,6 +20421,10 @@
    },
    "MezclaACIResponse": {
     "properties": {
+     "aire_atrapado_pct": {
+      "title": "Aire Atrapado Pct",
+      "type": "number"
+     },
      "criterio_fc_min": {
       "$ref": "#/components/schemas/CriterioFcMin"
      },
@@ -20136,8 +20469,21 @@
       "title": "Slump Mm",
       "type": "number"
      },
+     "supuestos": {
+      "description": "Datos de los agregados que no se declararon y se supusieron",
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
      "tma_mm": {
       "title": "Tma Mm",
+      "type": "number"
+     },
+     "volumen_grueso_varillado_m3": {
+      "description": "m³ de grava seca y varillada por m³ de concreto (tabla del ACI 211.1)",
+      "title": "Volumen Grueso Varillado M3",
       "type": "number"
      },
      "zona_sismica": {
@@ -20157,6 +20503,9 @@
      "tma_mm",
      "proporciones_por_m3",
      "relacion_masa",
+     "volumen_grueso_varillado_m3",
+     "aire_atrapado_pct",
+     "supuestos",
      "nota_diseno"
     ],
     "title": "MezclaACIResponse",
@@ -22902,7 +23251,7 @@
         "type": "null"
        }
       ],
-      "description": "Factor pico Qmax/Qmed (Res. 0330 art. 164). Si se da, se verifica la velocidad UASB a caudal máximo.",
+      "description": "Factor pico Qmax/Qmed (Res. 0330 art. 166). Si se da, se verifica la velocidad UASB a caudal máximo.",
       "title": "Factor Pico"
      },
      "factor_retorno": {
@@ -22934,7 +23283,7 @@
         "type": "null"
        }
       ],
-      "description": "Obligatoria para laguna facultativa (Res. 0330 art. 197: 1,5 a 2,5 m).",
+      "description": "Obligatoria para laguna facultativa (Res. 0330 art. 199: 1,5 a 2,5 m).",
       "title": "Profundidad Laguna M"
      },
      "sst_crudo_mg_l": {
@@ -24959,12 +25308,63 @@
     "title": "ProbetaCorteDirecto",
     "type": "object"
    },
+   "ProcedenciaCO2": {
+    "additionalProperties": false,
+    "description": "De qué edición del registro salieron los factores de emisión (#1381). La produce `factores_emision.procedencia`.",
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "edicion": {
+      "minLength": 1,
+      "title": "Edicion",
+      "type": "string"
+     },
+     "factores": {
+      "items": {
+       "$ref": "#/components/schemas/FactorCO2"
+      },
+      "minItems": 1,
+      "title": "Factores",
+      "type": "array"
+     },
+     "frontera": {
+      "title": "Frontera",
+      "type": "string"
+     },
+     "huella": {
+      "pattern": "^[0-9a-f]{16,64}$",
+      "title": "Huella",
+      "type": "string"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "required": [
+     "edicion",
+     "huella",
+     "unidad",
+     "frontera",
+     "factores",
+     "advertencias"
+    ],
+    "title": "ProcedenciaCO2",
+    "type": "object"
+   },
    "ProctorRequest": {
     "additionalProperties": false,
     "properties": {
      "densidad_campo_gcm3": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
+        "maximum": 5.0,
         "type": "number"
        },
        {
@@ -24981,8 +25381,8 @@
      "porcentaje_minimo": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "maximum": 100.0,
-        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -25019,6 +25419,10 @@
      "tipo": {
       "default": "MODIFICADO",
       "description": "ESTANDAR | MODIFICADO",
+      "enum": [
+       "ESTANDAR",
+       "MODIFICADO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -25096,7 +25500,9 @@
      },
      "duration_months": {
       "default": 12,
+      "description": "Duración planeada (meses)",
       "maximum": 1200.0,
+      "minimum": 1.0,
       "title": "Duration Months",
       "type": "integer"
      },
@@ -25550,6 +25956,15 @@
       ],
       "title": "Costo"
      },
+     "estado": {
+      "enum": [
+       "factible",
+       "inviable",
+       "no_determinado"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
      "factible": {
       "title": "Factible",
       "type": "boolean"
@@ -25572,7 +25987,8 @@
     },
     "required": [
      "presupuesto",
-     "factible"
+     "factible",
+     "estado"
     ],
     "title": "PuntoCurva",
     "type": "object"
@@ -38555,8 +38971,16 @@
       "type": "string"
      },
      "score": {
-      "title": "Score",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None si no hay base para calcularlo",
+      "title": "Score"
      }
     },
     "required": [
@@ -40475,6 +40899,8 @@
     "additionalProperties": false,
     "properties": {
      "hora_toma": {
+      "description": "Hora de la toma, HH:MM; N/A si no se anotó",
+      "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$|^N/A$",
       "title": "Hora Toma",
       "type": "string"
      },
@@ -40488,10 +40914,16 @@
       "type": "string"
      },
      "slump_mm": {
+      "description": "Asentamiento medido con el cono de 300 mm (mm)",
+      "maximum": 300.0,
+      "minimum": 0.0,
       "title": "Slump Mm",
       "type": "number"
      },
      "temperatura_C": {
+      "description": "Temperatura del concreto fresco (°C)",
+      "maximum": 60.0,
+      "minimum": -5.0,
       "title": "Temperatura C",
       "type": "number"
      }
@@ -40653,8 +41085,15 @@
       "type": "object"
      },
      "cpi": {
-      "title": "Cpi",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpi"
      },
      "cv": {
       "title": "Cv",
@@ -40729,8 +41168,15 @@
       "title": "Score Compuesto"
      },
      "spi": {
-      "title": "Spi",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spi"
      },
      "sv": {
       "title": "Sv",
@@ -41655,6 +42101,20 @@
       "title": "Filas",
       "type": "integer"
      },
+     "huecos_no_compresibles": {
+      "anyOf": [
+       {
+        "maxLength": 400,
+        "minLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si entre los estratos hay tramos sin describir: con qué sondeo o ensayo se sabe que no son compresibles",
+      "title": "Huecos No Compresibles"
+     },
      "longitud_m": {
       "exclusiveMinimum": 0.0,
       "maximum": 80.0,
@@ -41761,6 +42221,20 @@
       "minItems": 1,
       "title": "Estratos",
       "type": "array"
+     },
+     "huecos_no_compresibles": {
+      "anyOf": [
+       {
+        "maxLength": 400,
+        "minLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si entre los estratos hay tramos sin describir: con qué sondeo o ensayo se sabe que no son compresibles",
+      "title": "Huecos No Compresibles"
      },
      "metodo": {
       "enum": [
@@ -42138,6 +42612,66 @@
      "puntos"
     ],
     "title": "SolicitudCargaGeneral",
+    "type": "object"
+   },
+   "SolicitudCaudalMinimo": {
+    "additionalProperties": false,
+    "properties": {
+     "area_km2": {
+      "description": "Área de la cuenca hasta el punto, en km². Rango calibrado: 25 a 17 008 km²",
+      "maximum": 17008.09,
+      "minimum": 24.99,
+      "title": "Area Km2",
+      "type": "number"
+     },
+     "lluvia_mensual_mm": {
+      "description": "Lluvia media de la CUENCA en cada mes, de enero a diciembre, en mm/mes. Promedio de muchos años, no de un año solo",
+      "items": {
+       "maximum": 2000.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "maxItems": 12,
+      "minItems": 12,
+      "title": "Lluvia Mensual Mm",
+      "type": "array"
+     },
+     "region": {
+      "description": "Región natural de la cuenca",
+      "enum": [
+       "Andina",
+       "Caribe",
+       "Pacifica",
+       "Orinoquia",
+       "Amazonia"
+      ],
+      "title": "Region",
+      "type": "string"
+     },
+     "regulacion_aguas_arriba": {
+      "description": "¿Hay embalses, trasvases o captaciones grandes aguas arriba?",
+      "enum": [
+       "no",
+       "si",
+       "desconocida"
+      ],
+      "title": "Regulacion Aguas Arriba",
+      "type": "string"
+     },
+     "se_seca": {
+      "description": "¿El río se seca algún año? Si se seca, el motor se abstiene",
+      "title": "Se Seca",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "area_km2",
+     "lluvia_mensual_mm",
+     "region",
+     "se_seca",
+     "regulacion_aguas_arriba"
+    ],
+    "title": "SolicitudCaudalMinimo",
     "type": "object"
    },
    "SolicitudCaudalRegional": {
@@ -46285,7 +46819,7 @@
     "additionalProperties": false,
     "properties": {
      "alta_turbulencia_atmosferica": {
-      "description": "Res. 0330 art. 199: cambia el rango del borde libre",
+      "description": "Res. 0330 art. 201: cambia el rango del borde libre",
       "title": "Alta Turbulencia Atmosferica",
       "type": "boolean"
      },
@@ -46307,7 +46841,7 @@
       "type": "number"
      },
      "caudal_medio_m3_dia": {
-      "description": "Caudal medio de diseño (Res. 0330 art. 164)",
+      "description": "Caudal medio de diseño (Res. 0330 art. 166)",
       "exclusiveMinimum": 0.0,
       "maximum": 500000.0,
       "title": "Caudal Medio M3 Dia",
@@ -50034,6 +50568,18 @@
        }
       ],
       "title": "Departamento"
+     },
+     "deposito_o_bodega": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "True suma 25 % de la viva a la masa sísmica; null = no declarado, y se avisa (#709)",
+      "title": "Deposito O Bodega"
      },
      "fc_mpa": {
       "exclusiveMinimum": 0.0,
@@ -66437,6 +66983,48 @@
     ]
    }
   },
+  "/aquai/hidrologia/caudal-minimo": {
+   "post": {
+    "description": "Caudal que el río supera el 95 % de los días, con área, lluvia anual y lluvia de los tres meses más secos. Su intervalo del 90 % cubrió el 90 % en 161 estaciones no usadas. No es el caudal ambiental y no reemplaza el aforo ni lo que exija la autoridad ambiental. Se abstiene (422) si el río se seca o la cuenca se sale del rango calibrado.",
+    "operationId": "endpoint_caudal_minimo_aquai_hidrologia_caudal_minimo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCaudalMinimo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaudalMinimo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal mínimo Q95 de TAMIZAJE en ríos permanentes sin aforo (CANDIDATA, #1568)",
+    "tags": [
+     "AquAI"
+    ]
+   }
+  },
   "/aquai/hidrologia/caudal-regional": {
    "post": {
     "description": "Orden de magnitud para cuencas de 5,05 a 18 624 km² sin aforo: Q_T = q_T·A con su IC90 de validación ciega en 257 estaciones del IDEAM. No es un caudal de diseño. En la Amazonía se abstiene (422) porque no hay estaciones calibradas. Para áreas < 80 ha use /aquai/hidrologia (método racional, Res. 0330 Art. 135).",
@@ -75020,6 +75608,48 @@
      }
     },
     "summary": "Caudal medio mensual reciente de ríos IDEAM (contexto de riesgo de inundación)",
+    "tags": [
+     "AquAI"
+    ]
+   }
+  },
+  "/v1/aquai/hidrologia/caudal-minimo": {
+   "post": {
+    "description": "Caudal que el río supera el 95 % de los días, con área, lluvia anual y lluvia de los tres meses más secos. Su intervalo del 90 % cubrió el 90 % en 161 estaciones no usadas. No es el caudal ambiental y no reemplaza el aforo ni lo que exija la autoridad ambiental. Se abstiene (422) si el río se seca o la cuenca se sale del rango calibrado.",
+    "operationId": "endpoint_caudal_minimo_v1_aquai_hidrologia_caudal_minimo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCaudalMinimo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaudalMinimo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal mínimo Q95 de TAMIZAJE en ríos permanentes sin aforo (CANDIDATA, #1568)",
     "tags": [
      "AquAI"
     ]

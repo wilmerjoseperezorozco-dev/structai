@@ -131,6 +131,13 @@ def _desplazamientos(modelo: Portico3D, r, piso: Piso, k: int):
     return abs(ux) + abs(rx * th), abs(uy) + abs(ry * th), ux, uy
 
 
+def _con_signo(modelo: Portico3D, r, piso: Piso, k: int) -> tuple[float, float]:
+    """Desplazamiento real (δx, δy) del eje vertical del nodo k en el piso, con su signo (#1643)."""
+    d = next(dd for dd in modelo.diafragmas if dd.nombre == piso.diafragma)
+    ux, uy, th = r.maestros[piso.diafragma]
+    return ux - (modelo.nodos[k].y - d.y_cm) * th, uy + (modelo.nodos[k].x - d.x_cm) * th
+
+
 def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list[float], sistema: str,
                  secciones_fisuradas: bool, max_iter: int = 20, particiones_acomodan_deriva: bool = False) -> dict:
     """particiones_acomodan_deriva: condición de A.6.4.1.5 (pág. 120) para eximir del límite a un piso; sin declararla,
@@ -209,7 +216,10 @@ def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list
                 for k in pares[i]:
                     a = _desplazamientos(modelo, r, p, k)
                     b = _desplazamientos(modelo, r, pisos[i - 1], k) if i > 0 else (0.0,) * 4
-                    deriva = max(deriva, math.hypot(a[0] - b[0], a[1] - b[1]))
+                    fa = _con_signo(modelo, r, p, k)
+                    fb = _con_signo(modelo, r, pisos[i - 1], k) if i > 0 else (0.0, 0.0)
+                    # #1643: A.6.2-4 suma magnitudes; si dos pisos se mueven en sentidos opuestos, restarlas esconde deriva real
+                    deriva = max(deriva, math.hypot(a[0] - b[0], a[1] - b[1]), math.hypot(fa[0] - fb[0], fa[1] - fb[1]))
                 regla = "A.6.3-1 (ejes de columna, δtot de A.6.2-4)"
             Q = indice_estabilidad(P[i], cm, V[i], p.altura_entrepiso_m, p.diafragma)
             # #747: A.6.2-3 δpd = δcm·Qi/(1 − Qi) si Qi > 0,10, sumado en valor absoluto (A.6.2-4); con Qi > 0,30 no

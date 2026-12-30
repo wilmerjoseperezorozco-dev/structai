@@ -37,7 +37,7 @@ def test_el_verificador_detecta_caudales_adulterados():
 
 def test_criterios_imposibles_se_rechazan():
     with pytest.raises(ValueError, match="margen_npsh_m"):
-        b.CriteriosBomba((), (0.5, 1.5), (1.0,), -100, (10,), 1.15, 40, 70, fuente="caso")
+        b.CriteriosBomba((b.CriterioCurva(0.0, None, 1.4),), (0.5, 1.5), (1.0,), -100, (10,), 1.15, 40, 70, fuente="caso")
     with pytest.raises(ValueError, match="masa"):
         sp.CriteriosSoporte(12, 24, 3.6, 0.065, 45, {"DN100": -20}, fuente="caso")
     for v in (NAN, float("inf"), -1):
