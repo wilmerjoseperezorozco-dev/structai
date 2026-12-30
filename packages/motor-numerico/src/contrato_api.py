@@ -88,7 +88,7 @@ def _presa(p, metodo, niveles, que):
 
 def _consolidacion(p):
     H = p.espesor_m if p.drenaje == "una_cara" else p.espesor_m / 2
-    tv = p.cv_m2_ano * p.tiempo_anos / H ** 2
+    tv = p.cv_m2_ano * p.tiempo_anos / H / H                       # H² puede dar 0 con un espesor diminuto
     if tv > 2:
         raise ValueError(f"Tv = {tv:.2f} > 2: la consolidación ya terminó (U > 99 %). Reduzca el tiempo.")
     if tv < 0.02:
@@ -110,7 +110,7 @@ def _consolidacion(p):
     res = [_mag("Grado de consolidación", "%", 100 * U, 100 * U0), _mag("Exceso de presión en el punto más lejano al drenaje", "kPa", q * u[-1], q * ux[-1], q)]
     perf = _perfil("Distancia al drenaje (m)", "Exceso de presión de poros (kPa)", z * H, q * u, q * ux)
     lect = (f"A los {p.tiempo_anos:g} años se ha dado el {100 * U0:.0f} % del asentamiento primario." if estable else
-            f"Con r = {p.numero_difusion:g} el cálculo se volvió INESTABLE: por encima de 0,5 el error crece en cada paso. Los resultados que se "
+            f"Con r = {p.numero_difusion:g} el cálculo es INESTABLE: por encima de 0,5 el error crece en cada paso, aunque en una corrida corta no se note. Los resultados que se "
             "muestran son de una corrida estable con r = 0,25.")
     sup = ["Terzaghi en una dimensión: suelo saturado, cv constante y exceso inicial uniforme."]
     return "Consolidación de un estrato de arcilla", res, conv, perf, "Serie de Terzaghi", lect, sup, "∂u/∂t = cv·∂²u/∂z²", estable

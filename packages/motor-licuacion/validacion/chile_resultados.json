@@ -1,0 +1,592 @@
+{
+ "principal": {
+  "licuaron": 16,
+  "no_licuaron": 23,
+  "limites": {
+   "H1_min_detectados": 14,
+   "H2_min_reconocidos": 16,
+   "H2_max_en_contra": 7
+  },
+  "veredictos": {
+   "H1": "CONFIRMADA",
+   "H2": "EN_CONTRA",
+   "H3": "NO_CONFIRMADA",
+   "H4": "NO_CONFIRMADA"
+  },
+  "detectados_fs": 15,
+  "ic90_deteccion": [
+   0.7360426027114315,
+   0.9967993022898114
+  ],
+  "reconocidos_fs": 1,
+  "ic90_reconocimiento": [
+   0.002227658312405832,
+   0.19020396669201167
+  ],
+  "auc_lpi": 0.39809782608695654,
+  "p_auc": 0.8605139486051395,
+  "auc_solo_pga": 0.720108695652174,
+  "ganancia_lpi": [
+   -0.07608695652173914,
+   -0.2105978260869565,
+   0.05434782608695654
+  ],
+  "lpi_mayor_5": [
+   7,
+   14
+  ],
+  "lpi_mayor_15": [
+   2,
+   7
+  ],
+  "algun_sondeo_fs": [
+   16,
+   22
+  ],
+  "sondeos_fs": [
+   [
+    33,
+    35
+   ],
+   [
+    36,
+    38
+   ]
+  ],
+  "lpi_mediana": [
+   3.4708812441304495,
+   8.698135301589415
+  ]
+ },
+ "comprobacion_sin_exigir_finos": {
+  "licuaron": 26,
+  "no_licuaron": 31,
+  "limites": {
+   "H1_min_detectados": 22,
+   "H2_min_reconocidos": 21,
+   "H2_max_en_contra": 10
+  },
+  "veredictos": {
+   "H1": "CONFIRMADA",
+   "H2": "EN_CONTRA",
+   "H3": "NO_CONFIRMADA",
+   "H4": "NO_CONFIRMADA"
+  },
+  "detectados_fs": 25,
+  "ic90_deteccion": [
+   0.8301687769996164,
+   0.998029125713451
+  ],
+  "reconocidos_fs": 2,
+  "ic90_reconocimiento": [
+   0.0115853158614436,
+   0.1894644674255388
+  ],
+  "auc_lpi": 0.5893300248138957,
+  "p_auc": 0.1277872212778722,
+  "auc_solo_pga": 0.6104218362282878,
+  "ganancia_lpi": [
+   0.020471464019851116,
+   -0.08560794044665013,
+   0.12344913151364764
+  ],
+  "lpi_mayor_5": [
+   16,
+   17
+  ],
+  "lpi_mayor_15": [
+   10,
+   7
+  ],
+  "algun_sondeo_fs": [
+   26,
+   29
+  ],
+  "sondeos_fs": [
+   [
+    52,
+    56
+   ],
+   [
+    47,
+    51
+   ]
+  ],
+  "lpi_mediana": [
+   9.997594094267852,
+   5.642501423358458
+  ]
+ },
+ "principal_a_300_m": {
+  "licuaron": 12,
+  "no_licuaron": 20,
+  "limites": {
+   "H1_min_detectados": 11,
+   "H2_min_reconocidos": 15,
+   "H2_max_en_contra": 5
+  },
+  "veredictos": {
+   "H1": "CONFIRMADA",
+   "H2": "EN_CONTRA",
+   "H3": "NO_CONFIRMADA",
+   "H4": "NO_CONFIRMADA"
+  },
+  "detectados_fs": 11,
+  "ic90_deteccion": [
+   0.6613193315659676,
+   0.9957346812224392
+  ],
+  "reconocidos_fs": 1,
+  "ic90_reconocimiento": [
+   0.00256137877653028,
+   0.21610616420684736
+  ],
+  "auc_lpi": 0.39791666666666664,
+  "p_auc": 0.8298170182981702,
+  "auc_solo_pga": 0.875,
+  "ganancia_lpi": [
+   -0.1,
+   -0.2416666666666667,
+   0.04166666666666667
+  ],
+  "lpi_mayor_5": [
+   5,
+   13
+  ],
+  "lpi_mayor_15": [
+   2,
+   6
+  ],
+  "algun_sondeo_fs": [
+   12,
+   19
+  ],
+  "sondeos_fs": [
+   [
+    23,
+    25
+   ],
+   [
+    32,
+    34
+   ]
+  ],
+  "lpi_mediana": [
+   3.3845040842301075,
+   9.220083845060213
+  ]
+ },
+ "solo_maule": {
+  "licuaron": 16,
+  "no_licuaron": 22,
+  "limites": {
+   "H1_min_detectados": 14,
+   "H2_min_reconocidos": 16,
+   "H2_max_en_contra": 6
+  },
+  "veredictos": {
+   "H1": "CONFIRMADA",
+   "H2": "EN_CONTRA",
+   "H3": "NO_CONFIRMADA",
+   "H4": "NO_CONFIRMADA"
+  },
+  "detectados_fs": 15,
+  "ic90_deteccion": [
+   0.7360426027114315,
+   0.9967993022898114
+  ],
+  "reconocidos_fs": 1,
+  "ic90_reconocimiento": [
+   0.002328797515031658,
+   0.19812213163688153
+  ],
+  "auc_lpi": 0.37926136363636365,
+  "p_auc": 0.8967103289671033,
+  "auc_solo_pga": 0.7073863636363636,
+  "ganancia_lpi": [
+   -0.09090909090909091,
+   -0.2215909090909091,
+   0.039772727272727265
+  ],
+  "lpi_mayor_5": [
+   7,
+   14
+  ],
+  "lpi_mayor_15": [
+   2,
+   7
+  ],
+  "algun_sondeo_fs": [
+   16,
+   21
+  ],
+  "sondeos_fs": [
+   [
+    33,
+    35
+   ],
+   [
+    34,
+    36
+   ]
+  ],
+  "lpi_mediana": [
+   3.4708812441304495,
+   9.220083845060213
+  ]
+ },
+ "pga_x0.8": {
+  "licuaron": 16,
+  "no_licuaron": 23,
+  "limites": {
+   "H1_min_detectados": 14,
+   "H2_min_reconocidos": 16,
+   "H2_max_en_contra": 7
+  },
+  "veredictos": {
+   "H1": "NO_CONFIRMADA",
+   "H2": "EN_CONTRA",
+   "H3": "NO_CONFIRMADA",
+   "H4": "NO_CONFIRMADA"
+  },
+  "detectados_fs": 13,
+  "ic90_deteccion": [
+   0.5834277192938471,
+   0.9468540155173362
+  ],
+  "reconocidos_fs": 4,
+  "ic90_reconocimiento": [
+   0.061675517421095324,
+   0.3549324062193884
+  ],
+  "auc_lpi": 0.41847826086956524,
+  "p_auc": 0.806019398060194,
+  "auc_solo_pga": 0.720108695652174,
+  "ganancia_lpi": [
+   -0.09782608695652173,
+   -0.22554347826086957,
+   0.02989130434782608
+  ],
+  "lpi_mayor_5": [
+   5,
+   12
+  ],
+  "lpi_mayor_15": [
+   2,
+   4
+  ],
+  "algun_sondeo_fs": [
+   14,
+   19
+  ],
+  "sondeos_fs": [
+   [
+    30,
+    35
+   ],
+   [
+    33,
+    38
+   ]
+  ],
+  "lpi_mediana": [
+   2.1775896252601257,
+   5.588663373235839
+  ]
+ },
+ "pga_x1.25": {
+  "licuaron": 16,
+  "no_licuaron": 23,
+  "limites": {
+   "H1_min_detectados": 14,
+   "H2_min_reconocidos": 16,
+   "H2_max_en_contra": 7
+  },
+  "veredictos": {
+   "H1": "CONFIRMADA",
+   "H2": "EN_CONTRA",
+   "H3": "NO_CONFIRMADA",
+   "H4": "NO_CONFIRMADA"
+  },
+  "detectados_fs": 15,
+  "ic90_deteccion": [
+   0.7360426027114315,
+   0.9967993022898114
+  ],
+  "reconocidos_fs": 0,
+  "ic90_reconocimiento": [
+   0.0,
+   0.12212338890652319
+  ],
+  "auc_lpi": 0.3695652173913043,
+  "p_auc": 0.9217078292170783,
+  "auc_solo_pga": 0.720108695652174,
+  "ganancia_lpi": [
+   -0.06657608695652173,
+   -0.19429347826086957,
+   0.06114130434782608
+  ],
+  "lpi_mayor_5": [
+   8,
+   16
+  ],
+  "lpi_mayor_15": [
+   3,
+   8
+  ],
+  "algun_sondeo_fs": [
+   16,
+   23
+  ],
+  "sondeos_fs": [
+   [
+    33,
+    35
+   ],
+   [
+    37,
+    38
+   ]
+  ],
+  "lpi_mediana": [
+   4.906761089054359,
+   12.334382082699808
+  ]
+ },
+ "agua_1m_arriba": {
+  "licuaron": 16,
+  "no_licuaron": 23,
+  "limites": {
+   "H1_min_detectados": 14,
+   "H2_min_reconocidos": 16,
+   "H2_max_en_contra": 7
+  },
+  "veredictos": {
+   "H1": "CONFIRMADA",
+   "H2": "EN_CONTRA",
+   "H3": "NO_CONFIRMADA",
+   "H4": "NO_CONFIRMADA"
+  },
+  "detectados_fs": 15,
+  "ic90_deteccion": [
+   0.7360426027114315,
+   0.9967993022898114
+  ],
+  "reconocidos_fs": 2,
+  "ic90_reconocimiento": [
+   0.015674071195156646,
+   0.2492487498202598
+  ],
+  "auc_lpi": 0.43478260869565216,
+  "p_auc": 0.7595240475952405,
+  "auc_solo_pga": 0.720108695652174,
+  "ganancia_lpi": [
+   -0.07880434782608696,
+   -0.20380434782608697,
+   0.03940217391304349
+  ],
+  "lpi_mayor_5": [
+   9,
+   16
+  ],
+  "lpi_mayor_15": [
+   4,
+   9
+  ],
+  "algun_sondeo_fs": [
+   16,
+   21
+  ],
+  "sondeos_fs": [
+   [
+    32,
+    35
+   ],
+   [
+    35,
+    38
+   ]
+  ],
+  "lpi_mediana": [
+   8.056100327036491,
+   11.141443960640729
+  ]
+ },
+ "agua_1m_abajo": {
+  "licuaron": 16,
+  "no_licuaron": 23,
+  "limites": {
+   "H1_min_detectados": 14,
+   "H2_min_reconocidos": 16,
+   "H2_max_en_contra": 7
+  },
+  "veredictos": {
+   "H1": "CONFIRMADA",
+   "H2": "EN_CONTRA",
+   "H3": "NO_CONFIRMADA",
+   "H4": "NO_CONFIRMADA"
+  },
+  "detectados_fs": 15,
+  "ic90_deteccion": [
+   0.7360426027114315,
+   0.9967993022898114
+  ],
+  "reconocidos_fs": 1,
+  "ic90_reconocimiento": [
+   0.002227658312405832,
+   0.19020396669201167
+  ],
+  "auc_lpi": 0.3654891304347826,
+  "p_auc": 0.9255074492550744,
+  "auc_solo_pga": 0.720108695652174,
+  "ganancia_lpi": [
+   -0.08559782608695651,
+   -0.22010869565217392,
+   0.0516304347826087
+  ],
+  "lpi_mayor_5": [
+   6,
+   13
+  ],
+  "lpi_mayor_15": [
+   2,
+   4
+  ],
+  "algun_sondeo_fs": [
+   16,
+   22
+  ],
+  "sondeos_fs": [
+   [
+    31,
+    35
+   ],
+   [
+    36,
+    38
+   ]
+  ],
+  "lpi_mediana": [
+   2.611149037393332,
+   6.219858884799831
+  ]
+ },
+ "gamma_menos_1": {
+  "licuaron": 16,
+  "no_licuaron": 23,
+  "limites": {
+   "H1_min_detectados": 14,
+   "H2_min_reconocidos": 16,
+   "H2_max_en_contra": 7
+  },
+  "veredictos": {
+   "H1": "CONFIRMADA",
+   "H2": "EN_CONTRA",
+   "H3": "NO_CONFIRMADA",
+   "H4": "NO_CONFIRMADA"
+  },
+  "detectados_fs": 15,
+  "ic90_deteccion": [
+   0.7360426027114315,
+   0.9967993022898114
+  ],
+  "reconocidos_fs": 2,
+  "ic90_reconocimiento": [
+   0.015674071195156646,
+   0.2492487498202598
+  ],
+  "auc_lpi": 0.39402173913043476,
+  "p_auc": 0.8706129387061294,
+  "auc_solo_pga": 0.720108695652174,
+  "ganancia_lpi": [
+   -0.09782608695652173,
+   -0.22554347826086957,
+   0.02989130434782608
+  ],
+  "lpi_mayor_5": [
+   7,
+   14
+  ],
+  "lpi_mayor_15": [
+   2,
+   6
+  ],
+  "algun_sondeo_fs": [
+   16,
+   21
+  ],
+  "sondeos_fs": [
+   [
+    32,
+    35
+   ],
+   [
+    35,
+    38
+   ]
+  ],
+  "lpi_mediana": [
+   3.357369711939004,
+   8.535485177209095
+  ]
+ },
+ "gamma_mas_1": {
+  "licuaron": 16,
+  "no_licuaron": 23,
+  "limites": {
+   "H1_min_detectados": 14,
+   "H2_min_reconocidos": 16,
+   "H2_max_en_contra": 7
+  },
+  "veredictos": {
+   "H1": "CONFIRMADA",
+   "H2": "EN_CONTRA",
+   "H3": "NO_CONFIRMADA",
+   "H4": "NO_CONFIRMADA"
+  },
+  "detectados_fs": 15,
+  "ic90_deteccion": [
+   0.7360426027114315,
+   0.9967993022898114
+  ],
+  "reconocidos_fs": 1,
+  "ic90_reconocimiento": [
+   0.002227658312405832,
+   0.19020396669201167
+  ],
+  "auc_lpi": 0.38722826086956524,
+  "p_auc": 0.8867113288671132,
+  "auc_solo_pga": 0.720108695652174,
+  "ganancia_lpi": [
+   -0.07608695652173914,
+   -0.2105978260869565,
+   0.05434782608695654
+  ],
+  "lpi_mayor_5": [
+   7,
+   14
+  ],
+  "lpi_mayor_15": [
+   2,
+   7
+  ],
+  "algun_sondeo_fs": [
+   16,
+   22
+  ],
+  "sondeos_fs": [
+   [
+    33,
+    35
+   ],
+   [
+    36,
+    38
+   ]
+  ],
+  "lpi_mediana": [
+   3.5776171608939866,
+   8.817298266988201
+  ]
+ }
+}

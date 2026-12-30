@@ -57,9 +57,11 @@ async function todasLasFilas(tabla: string, userId: string) {
   for (let desde = 0; ; ) {
     const { data, count, error } = await pedir(desde);
     if (error || !data) return null;
+    const antes = filas.size;
     for (const f of data) filas.set(f.id, f);
     desde += data.length;
-    if (data.length === 0 || desde >= (count ?? 0)) return filas.size >= (count ?? 0) ? [...filas.values()] : null;
+    // Sin total no se sabe si faltan: se sigue pidiendo hasta que una página no traiga nada nuevo.
+    if (count === null ? filas.size === antes : data.length === 0 || desde >= count) return filas.size >= (count ?? 0) ? [...filas.values()] : null;
   }
 }
 

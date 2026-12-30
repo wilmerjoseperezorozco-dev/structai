@@ -96,7 +96,7 @@ def _angulo_desde_relacion_q(q_qf: float) -> float:
         den = 2 * math.pi * theta**(2/3)
         return num / den
 
-    lo, hi = 0.001, 2 * math.pi - 0.001
+    lo, hi = 0.001, 5.0     # rama ascendente: la curva pasa por Q/Qf = 1 en θ ≈ 4,53 y baja otra vez a 1 en θ = 2π
     for _ in range(60):
         mid = (lo + hi) / 2
         if q_ratio(mid) < q_qf:
@@ -111,8 +111,9 @@ def _relaciones_seccion_parcial(Q_m3s: float, Qf: float, Vf: float, D_int_m: flo
     Dado Q/Qf, devuelve (d/D, V_real) usando la geometría de sección circular.
     """
     q_qf = Q_m3s / Qf
-    if q_qf >= 1.0:
+    if q_qf > 1.0 + 1e-9:
         return 1.0, Vf   # sección llena
+    q_qf = min(q_qf, 1.0)   # en Q = Qf el flujo libre va a d/D ≈ 0,82, no a tubo lleno (#139)
 
     theta = _angulo_desde_relacion_q(q_qf)
     d_D   = (1 - math.cos(theta / 2)) / 2   # relación de tirante d/D

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import math
 import sys
+from collections import defaultdict
 from pathlib import Path
 from typing import List, Literal, Optional
 
@@ -83,6 +84,14 @@ class SolicitudRPiso(BaseModel):
             lado = self.largo_y_m if m.direccion == "x" else self.largo_x_m
             if m.posicion_m > lado + 1e-9:
                 raise ValueError(f"muro en {m.direccion} con posición {m.posicion_m} m fuera de la planta (0 a {lado} m)")
+        lineas: dict[tuple[str, float], float] = defaultdict(float)
+        for m in self.muros:                                              # #642: 60 m de muro en una planta de 3 m, o un muro repetido
+            lineas[m.direccion, round(m.posicion_m, 2)] += m.longitud_m
+        for (d, pos), largo in lineas.items():
+            lado = self.largo_x_m if d == "x" else self.largo_y_m
+            if largo > lado + 1e-9:
+                raise ValueError(f"los muros en {d} de la línea {pos:g} m suman {largo:g} m y la planta mide {lado:g} m en esa "
+                                 "dirección: revise las longitudes o si hay un muro repetido")
         return self
 
 

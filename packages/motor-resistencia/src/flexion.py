@@ -16,14 +16,13 @@ from .schemas import CortanteAltura, EsfuerzoPunto, FlujoCorte, SolicitudFlexion
 TOL_CONTACTO = 1e-9        # relativa al tamaño de la sección: dos rectángulos pueden tocarse
 
 
-def _exigir_partes_coherentes(rs) -> None:
+def _exigir_partes_coherentes(rs) -> tuple[list, list, dict]:
     """Cada punto de la sección tiene a lo sumo un material y ningún hueco está vacío (#1355).
 
     Los bordes de los rectángulos dividen el plano en celdas donde nada cambia, así que revisar el centro de cada celda es
     exacto. En cada una, los huecos quitan sólidos del mismo módulo; debe quedar uno o ninguno. Por eso una pieza de otro
-    material dentro de la sección se declara con un hueco del material que reemplaza y encima el rectángulo del nuevo."""
-    if len(rs) == 1:
-        return
+    material dentro de la sección se declara con un hueco del material que reemplaza y encima el rectángulo del nuevo.
+    Devuelve los cortes en x, en y, y qué rectángulo sólido ocupa cada celda (i, j) con material."""
     caja = [(r.x_mm - r.b_mm / 2, r.x_mm + r.b_mm / 2, r.y_mm - r.h_mm / 2, r.y_mm + r.h_mm / 2) for r in rs]
     tam = max(max(c[1] for c in caja) - min(c[0] for c in caja), max(c[3] for c in caja) - min(c[2] for c in caja))
 
@@ -33,11 +32,11 @@ def _exigir_partes_coherentes(rs) -> None:
             if not out or v - out[-1] > TOL_CONTACTO * tam:
                 out.append(v)
         return out
-    xs, ys = cortes(0), cortes(2)
-    for x0, x1 in zip(xs, xs[1:]):
+    xs, ys, dueno = cortes(0), cortes(2), {}
+    for i, (x0, x1) in enumerate(zip(xs, xs[1:])):
         x = (x0 + x1) / 2
         columna = [k for k, c in enumerate(caja) if c[0] < x < c[1]]
-        for y0, y1 in zip(ys, ys[1:]):
+        for j, (y0, y1) in enumerate(zip(ys, ys[1:])):
             y = (y0 + y1) / 2
             aqui = [k for k in columna if caja[k][2] < y < caja[k][3]]
             solidos = [k for k in aqui if not rs[k].hueco]
@@ -50,6 +49,22 @@ def _exigir_partes_coherentes(rs) -> None:
                 raise ValueError(f"Los rectángulos {solidos[0]} y {solidos[1]} se superponen cerca de ({x:.4g}, {y:.4g}) mm y se "
                                  "contarían dos veces. Si uno está embebido en el otro, agregue un hueco con el e_mpa del "
                                  "material que reemplaza")
+            if solidos:
+                dueno[i, j] = solidos[0]
+    return xs, ys, dueno
+
+
+def _vertices(xs, ys, dueno) -> list[tuple[int, float, float]]:
+    """(rectángulo, x, y) de los vértices reales de la parte con material de cada rectángulo (#1239). Un hueco en la orilla quita
+    esquinas del rectángulo y crea otras. Un cruce de cortes es vértice si lo rodean 1 o 3 celdas propias, o 2 en diagonal."""
+    out = []
+    for k in sorted(set(dueno.values())):
+        for i, x in enumerate(xs):
+            for j, y in enumerate(ys):
+                a, b, c, d = (dueno.get(p) == k for p in ((i - 1, j - 1), (i, j - 1), (i - 1, j), (i, j)))
+                if (a + b + c + d) in (1, 3) or (a and d and not b and not c) or (b and c and not a and not d):
+                    out.append((k, x, y))
+    return out
 
 
 def resolver(s: SolicitudFlexionSeccion) -> ValorFlexionSeccion:
@@ -60,7 +75,7 @@ def resolver(s: SolicitudFlexionSeccion) -> ValorFlexionSeccion:
     eref = rs[0].e_mpa if all(con_e) else 1.0
     if rs[0].hueco:
         raise ValueError("El primer rectángulo (material de referencia) debe ser sólido")
-    _exigir_partes_coherentes(rs)
+    xs, ys, dueno = _exigir_partes_coherentes(rs)
     parts = []
     for r in rs:
         nmod = (r.e_mpa / eref) if r.e_mpa else 1.0
@@ -80,9 +95,8 @@ def resolver(s: SolicitudFlexionSeccion) -> ValorFlexionSeccion:
     Mx, My, N, V = s.mx_knm * 1e6, s.my_knm * 1e6, s.n_kn * 1e3, s.vy_kn * 1e3
     a, b = np.linalg.solve(np.array([[ixy, ix], [iy, ixy]]), np.array([-Mx, -My]))
     sig = lambda p, x, y: p["n"] * (N / A + a * (x - xc) + b * (y - yc))  # noqa: E731
-    esq = [EsfuerzoPunto(x_mm=x, y_mm=y, rectangulo=k, sigma_mpa=float(sig(p, x, y)))
-           for k, p in enumerate(parts) if not p["hueco"]
-           for x in (p["x"] - p["b"] / 2, p["x"] + p["b"] / 2) for y in (p["y0"], p["y1"])]
+    esq = [EsfuerzoPunto(x_mm=x, y_mm=y, rectangulo=k, sigma_mpa=float(sig(parts[k], x, y)))
+           for k, x, y in _vertices(xs, ys, dueno)]
     # chequeo independiente: integrar σ por rectángulo (lineal → exacto con el centroide y los momentos de área)
     n_rec = mx_rec = my_rec = 0.0
     for p in parts:

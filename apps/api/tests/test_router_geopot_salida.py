@@ -47,7 +47,7 @@ CASOS = [
         dict(pasa_200_pct=65, pasa_4_pct=95, ll=42, ip=18),
         dict(pasa_200_pct=65, pasa_4_pct=95, ll=42, ip=18, ll_secado_horno=25),
         dict(pasa_200_pct=3, pasa_4_pct=60, d10=0.2, d30=1.0, d60=4.0),
-        dict(pasa_200_pct=8, pasa_4_pct=90, d10=0.05, d30=0.3, d60=0.9, ll=30, ip=10),
+        dict(pasa_200_pct=8, pasa_4_pct=90, d10=0.09, d30=0.3, d60=0.9, ll=30, ip=10),
     ]),
     ("laboratorio/suelos/aashto", mg.clasificar_suelo_aashto, mg.AASHTORequest, [
         dict(ll=42, ip=18, pasa_200_pct=65),

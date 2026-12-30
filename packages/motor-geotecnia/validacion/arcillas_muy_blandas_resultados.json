@@ -1,0 +1,109 @@
+{
+ "blandas": {
+  "ensayos": 152,
+  "zonas": 17,
+  "razon": 1.1138,
+  "inf95": 1.0407,
+  "sup95": 1.1996,
+  "zonas_se_queda_corta": 13
+ },
+ "normales": {
+  "ensayos": 430,
+  "zonas": 55,
+  "razon": 0.8129,
+  "inf95": 0.7447,
+  "sup95": 0.8773,
+  "zonas_se_queda_corta": 9
+ },
+ "blandas_frente_a_normales": {
+  "zonas": [
+   17,
+   55
+  ],
+  "razon": 1.3701,
+  "inf95": 1.217,
+  "sup95": 1.5332
+ },
+ "veredictos": {
+  "H1": "EN_CONTRA",
+  "H2": "CONFIRMADA"
+ },
+ "variantes": {
+  "por_carga": {
+   "zonas": 10,
+   "razon": 1.0727,
+   "inf95": 0.9738,
+   "sup95": 1.1963,
+   "zonas_se_queda_corta": 7
+  },
+  "velocidad": {
+   "zonas": 9,
+   "razon": 1.2092,
+   "inf95": 1.1476,
+   "sup95": 1.3066,
+   "zonas_se_queda_corta": 8
+  },
+  "gs_medida": {
+   "zonas": 6,
+   "razon": 1.0766,
+   "inf95": 1.0058,
+   "sup95": 1.2184,
+   "zonas_se_queda_corta": 5
+  },
+  "sin_organica": {
+   "zonas": 5,
+   "razon": 1.0623,
+   "inf95": 0.9902,
+   "sup95": 1.2111,
+   "zonas_se_queda_corta": 4
+  },
+  "pendiente_final": {
+   "zonas": 17,
+   "razon": 1.0616,
+   "inf95": 1.0058,
+   "sup95": 1.1216,
+   "zonas_se_queda_corta": 12
+  },
+  "malla_5_km": {
+   "zonas": 18,
+   "razon": 1.0712,
+   "inf95": 0.985,
+   "sup95": 1.1377,
+   "zonas_se_queda_corta": 11
+  },
+  "malla_20_km": {
+   "zonas": 12,
+   "razon": 1.1714,
+   "inf95": 1.0648,
+   "sup95": 1.1954,
+   "zonas_se_queda_corta": 11
+  }
+ },
+ "por_muestra_p5_p25_p50_p75_p95": [
+  0.7316,
+  1.0,
+  1.125,
+  1.2567,
+  1.5208
+ ],
+ "pendiente_maxima_al_final": 0.7105,
+ "por_zona": [
+  0.7509,
+  0.9428,
+  0.9717,
+  0.985,
+  1.0058,
+  1.0407,
+  1.0682,
+  1.0773,
+  1.1138,
+  1.1377,
+  1.1954,
+  1.1996,
+  1.2092,
+  1.2569,
+  1.3291,
+  1.3329,
+  1.3586
+ ]
+}

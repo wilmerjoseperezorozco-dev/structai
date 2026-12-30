@@ -62,7 +62,7 @@ class SolicitudIntegracion(_M):
         n = self.duracion_s / self.paso_s
         if n > PASOS_MAX:
             raise ValueError(f"duracion/paso = {n:.0f} pasos supera {PASOS_MAX}: aumente Δt o acorte la duración")
-        if abs(n - round(n)) > 1e-6 * max(n, 1):
+        if round(n) < 1 or abs(n - round(n)) > 1e-6 * max(n, 1):                # menos de un paso daba solo t = 0 (#1241)
             raise ValueError("La duración debe ser un múltiplo entero del paso de integración")
         return self
 
@@ -71,7 +71,7 @@ class Estabilidad(_M):
     condicional: bool
     limite_paso_sobre_tn: Optional[float] = Field(description="Δt/Tn máximo: 1/π (diferencia central), √3/π (aceleración lineal)")
     paso_sobre_tn: float
-    alargamiento_periodo_estimado: Optional[float] = Field(description="ΔT/T ≈ (π²/12)(Δt/Tn)² para aceleración promedio")
+    alargamiento_periodo_estimado: Optional[float] = Field(description="ΔT/T = (πΔt/Tn)/atan(πΔt/Tn) − 1 ≈ (π²/3)(Δt/Tn)² para aceleración promedio")
 
 
 class ValorIntegracion(_M):

@@ -130,7 +130,7 @@ class _Calendario:
         self.c = c
         self._cache: Dict[int, set] = {}
         self.dias: List[date] = []
-        self._cursor = c.fecha_inicio
+        self._cursor: Optional[date] = c.fecha_inicio
         self.festivos_usados: set = set()
 
     def _festivo(self, d: date) -> bool:
@@ -146,7 +146,9 @@ class _Calendario:
         """k-ésimo día laborable (0 = el primero en o después de la fecha de inicio)."""
         while len(self.dias) <= k:
             d = self._cursor
-            self._cursor += timedelta(days=1)
+            if d is None:                                   # #446: antes, OverflowError y un error 500
+                raise ValueError("Abstención: el programa pasa del 31 de diciembre de 9999; revise la fecha de inicio.")
+            self._cursor = d + timedelta(days=1) if d < date.max else None
             if d.weekday() not in self.c.dias_laborables:
                 continue
             if self._festivo(d):

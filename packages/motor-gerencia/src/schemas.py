@@ -6,16 +6,35 @@ de CivilDS_Symbiont (verificado byte a byte por CRC contra el ZIP fuente).
 """
 from __future__ import annotations
 
+import re
+from collections import Counter
 from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 def _ev_en_presupuesto(bac: float, *snapshots: "SnapshotInput") -> None:
-    """El valor ganado es una fracción del presupuesto: no lo supera (#773). Con EV = 3·BAC salía un costo final negativo."""
+    """El valor ganado y el planeado son fracciones del presupuesto: no lo superan (#773). Con EV = 3·BAC salía un costo final
+    negativo."""
     for s in snapshots:
+        if s.pv > bac * (1 + 1e-9):
+            raise ValueError(f"Periodo {s.period}: PV = {s.pv:g} supera el BAC = {bac:g}. El valor planeado es acumulado y termina en el BAC.")
         if s.ev > bac * (1 + 1e-9):
             raise ValueError(f"Periodo {s.period}: EV = {s.ev:g} supera el BAC = {bac:g}. Si el alcance creció, actualice el BAC.")
+
+
+_ISO = re.compile(r"\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?")
+
+
+def _en_orden(snapshots: list["SnapshotInput"]) -> None:
+    """El último período de la lista es el que se reporta (#559): con fechas ISO se exige el orden; con otras etiquetas, que no se
+    repitan."""
+    etiquetas = [s.period.strip() for s in snapshots]
+    repetidas = sorted({e for e, n in Counter(etiquetas).items() if n > 1})
+    if repetidas:
+        raise ValueError(f"Hay períodos repetidos: {', '.join(repetidas[:5])}. Cada período va una sola vez.")
+    if len({len(e) for e in etiquetas}) == 1 and all(_ISO.fullmatch(e) for e in etiquetas) and etiquetas != sorted(etiquetas):
+        raise ValueError("Los períodos no están en orden de fecha: póngalos del más antiguo al más reciente, porque el último es el que se reporta.")
 
 
 class SnapshotInput(BaseModel):
@@ -42,12 +61,13 @@ class ProjectInput(BaseModel):
     bac: float = Field(..., gt=0, description="Budget at Completion")
     scope_quantity: float = 0.0
     unit: str = ""
-    duration_months: int = Field(default=12, le=1200)
+    duration_months: int = Field(default=12, ge=1, le=1200, description="Duración planeada (meses)")
     snapshots: list[SnapshotInput] = Field(default_factory=list, max_length=1200)
 
     @model_validator(mode="after")
     def _ev(self):
         _ev_en_presupuesto(self.bac, *self.snapshots)
+        _en_orden(self.snapshots)
         return self
 
 

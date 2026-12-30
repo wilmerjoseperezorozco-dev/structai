@@ -5,6 +5,7 @@ from typing import Annotated, List, Literal, Optional, Union
 
 from pydantic import Field, model_validator
 
+from .longitud_efectiva import CASOS
 from .schemas import (AbstencionResistencia, CircularHueca, CircularMaciza, Coordenada, Fuerza, MagnitudFinita,
                       MaterialDuctil, MaterialFragil, Momento, NoNegativo, Positivo, RectangularMaciza, ResultadoMotor,
                       ValorEsfuerzos, _Entrada, _Salida)
@@ -93,6 +94,9 @@ class SolicitudPandeo(_Entrada):
             raise ValueError(f"criterio_k = {self.criterio_k} necesita apoyos")
         if self.criterio_k == "nsr10_arriostrado" and self.desplazable:
             raise ValueError("K = 1,0 de la NSR-10 solo aplica a pórticos arriostrados (desplazable = false)")
+        if self.criterio_k == "nsr10_arriostrado" and self.apoyos is not None and CASOS[self.apoyos][2]:      # #1239
+            raise ValueError(f"apoyos = {self.apoyos} se desplaza lateralmente y no admite el K = 1,0 de pórtico arriostrado: quite "
+                             "apoyos o use criterio_k = teorico o recomendado")
         if self.material_columna != "concreto" and self.fy_mpa is None:
             raise ValueError(f"material_columna = {self.material_columna} necesita fy_mpa")
         if self.material_columna == "concreto" and (self.p_kn is not None or self.momento_knm is not None):

@@ -39,6 +39,7 @@ class ResultadoViga:
     momento_max: float
     cortante_max: float
     x_deflexion_max: float
+    quiebres: tuple[float, ...] = ()   # x de las cargas puntuales: ahí salta V y cambia la pendiente de M
 
 
 def _envolver_constante(f_o_valor):
@@ -63,7 +64,7 @@ def cantilever_puntual(P: float, a: float, L: float, EI: float) -> ResultadoViga
         return P if x <= a else 0.0
 
     v_max = v(L)
-    return ResultadoViga(v, M, V, abs(v_max), abs(P * a), abs(P), L)
+    return ResultadoViga(v, M, V, abs(v_max), abs(P * a), abs(P), L, (a,))
 
 
 def cantilever_udl(w: float, L: float, EI: float) -> ResultadoViga:
@@ -102,7 +103,7 @@ def simple_puntual(P: float, a: float, L: float, EI: float) -> ResultadoViga:
     xs = np.linspace(0, L, 2001)
     v_vals = np.array([v(x) for x in xs])
     idx = int(np.argmax(np.abs(v_vals)))
-    return ResultadoViga(v, M, V, float(abs(v_vals[idx])), abs(P * a * b / L), abs(P * max(a, b) / L), float(xs[idx]))
+    return ResultadoViga(v, M, V, float(abs(v_vals[idx])), abs(P * a * b / L), abs(P * max(a, b) / L), float(xs[idx]), (a,))
 
 
 def simple_udl(w: float, L: float, EI: float) -> ResultadoViga:
@@ -139,7 +140,7 @@ def empotrada_empotrada_puntual(P: float, L: float, EI: float) -> ResultadoViga:
         return P / 2.0 if x < L / 2 else -P / 2.0
 
     v_max = v(L / 2.0)
-    return ResultadoViga(v, M, V, abs(v_max), abs(P * L / 8), abs(P / 2), L / 2.0)
+    return ResultadoViga(v, M, V, abs(v_max), abs(P * L / 8), abs(P / 2), L / 2.0, (L / 2.0,))
 
 
 def empotrada_empotrada_udl(w: float, L: float, EI: float) -> ResultadoViga:
@@ -157,12 +158,18 @@ def empotrada_empotrada_udl(w: float, L: float, EI: float) -> ResultadoViga:
     return ResultadoViga(v, M, V, abs(v_max), abs(m_extremo), abs(w * L / 2), L / 2.0)
 
 
-def _resultado_por_barrido(v, M, V, L: float) -> ResultadoViga:
-    xs = np.linspace(0, L, 2001)
+def _puntos_de_barrido(L: float, quiebres) -> np.ndarray:
+    """Malla uniforme más cada carga puntual y sus dos lados: sin ellos se pierden los extremos que caen entre nodos (#972)."""
+    q = np.array(sorted(set(quiebres)), dtype=float)
+    return np.unique(np.clip(np.concatenate([np.linspace(0, L, 2001), q, q - 1e-9 * L, q + 1e-9 * L]), 0.0, L))
+
+
+def _resultado_por_barrido(v, M, V, L: float, quiebres: tuple[float, ...] = ()) -> ResultadoViga:
+    xs = _puntos_de_barrido(L, quiebres)
     vv = np.array([v(x) for x in xs]); mm = np.array([M(x) for x in xs])
     vc = np.array([V(x) for x in xs])
     iv = int(np.argmax(np.abs(vv)))
-    return ResultadoViga(v, M, V, float(abs(vv[iv])), float(np.abs(mm).max()), float(np.abs(vc).max()), float(xs[iv]))
+    return ResultadoViga(v, M, V, float(abs(vv[iv])), float(np.abs(mm).max()), float(np.abs(vc).max()), float(xs[iv]), quiebres)
 
 
 def empotrada_empotrada_puntual_a(P: float, a: float, L: float, EI: float) -> ResultadoViga:
@@ -186,7 +193,7 @@ def empotrada_empotrada_puntual_a(P: float, a: float, L: float, EI: float) -> Re
     def V(x: float) -> float:
         return ra if x < a else ra - P
 
-    return _resultado_por_barrido(v, M, V, L)
+    return _resultado_por_barrido(v, M, V, L, (a,))
 
 
 def empotrada_apoyada_puntual(P: float, a: float, L: float, EI: float) -> ResultadoViga:
@@ -207,7 +214,7 @@ def empotrada_apoyada_puntual(P: float, a: float, L: float, EI: float) -> Result
     def V(x: float) -> float:
         return base.V(x) + m / L
 
-    return _resultado_por_barrido(v, M, V, L)
+    return _resultado_por_barrido(v, M, V, L, (a,))
 
 
 # ── Solver general (cualquier w(x), incluye EMPOTRADA_APOYADA / propped) ─────
@@ -303,16 +310,4 @@ def superponer(resultados: list[ResultadoViga], L: float) -> ResultadoViga:
     def V(x: float) -> float:
         return sum(r.V(x) for r in resultados)
 
-    xs = np.linspace(0, L, 2001)
-    v_vals = np.array([v(x) for x in xs])
-    m_vals = np.array([M(x) for x in xs])
-    c_vals = np.array([V(x) for x in xs])
-    idx_v = int(np.argmax(np.abs(v_vals)))
-
-    return ResultadoViga(
-        v, M, V,
-        deflexion_max=float(abs(v_vals[idx_v])),
-        momento_max=float(np.max(np.abs(m_vals))),
-        cortante_max=float(np.max(np.abs(c_vals))),
-        x_deflexion_max=float(xs[idx_v]),
-    )
+    return _resultado_por_barrido(v, M, V, L, tuple(q for r in resultados for q in r.quiebres))

@@ -162,3 +162,19 @@ def test_proyectar_a_local_desde_wgs84():
 def test_proyectar_lat_lon_invertidos_falla():
     with pytest.raises(ValueError, match="invertidas"):
         g.proyectar_a_local([(4.5981, -74.0758)])   # lat como lon: fuera del dominio de la proyección
+
+
+def test_un_punto_sin_cota_no_recibe_altura_cero():
+    pb = g.PuntoBase(5_000_000, 2_000_000, h0=100)
+    loc, _ = g.proyectar_a_local([(5_000_000, 2_000_000)], 9377, pb)
+    assert loc[0] == pytest.approx([0, 0, 0], abs=1e-6)
+    loc, _ = g.proyectar_a_local([(5_000_000, 2_000_000, 103.0)], 9377, pb)
+    assert loc[0, 2] == pytest.approx(3)
+
+
+def test_cota_no_finita_y_redondeo_nulo_se_rechazan():
+    with pytest.raises(ValueError, match="cota"):
+        g.proyectar_a_local([(5_000_000, 2_000_000, math.nan)], 9377, g.PuntoBase(5_000_000, 2_000_000))
+    for r in (0, -1, math.nan):
+        with pytest.raises(ValueError, match="redondeo"):
+            g.punto_base_desde([1.0], [1.0], redondeo=r)
