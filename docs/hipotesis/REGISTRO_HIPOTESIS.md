@@ -4,25 +4,26 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**173 hipótesis** · DVT: 127 · RVI: 46 · reglas de abstención: 39
+**176 hipótesis** · DVT: 130 · RVI: 46 · reglas de abstención: 40
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 75 |
+| CONFIRMADA | 77 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 8 |
 | EXPLORATORIA | 8 |
-| NO_CONCLUYENTE | 12 |
+| NO_CONCLUYENTE | 13 |
 | NO_CONFIRMADA | 51 |
 | NO_EVALUABLE | 8 |
 | VALIDACION | 3 |
 
-## Ya es parte de un motor (20)
+## Ya es parte de un motor (21)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-H2B-273` | DVT | La regla de relieve se sostiene fuera de muestra en Casanare y no sirve en Quindío | CONFIRMADA | Casanare AUC 0,74; Quindío (andino) no sirve | #273 | packages/motor-exploracion/src/alertas.py · ABSTENERSE | [RESULTADOS_H2B_VALIDACION.md](../../scripts/satelite/RESULTADOS_H2B_VALIDACION.md) |
 | `DVT-H2C-273` | DVT | Alarma de nivel freático somero por relieve dentro de llanura de Hammond | CONFIRMADA | AUC 0,77 [0,67; 0,85] dentro de llanura; VPP 0,78 | #273 | packages/motor-exploracion/src/alertas.py | [RESULTADOS_H2C_LLANURA.md](../../scripts/satelite/RESULTADOS_H2C_LLANURA.md) |
+| `DVT-QMIN-H1` | DVT | El intervalo del 90 % del caudal mínimo Q95 cubre entre 85 y 97 % en estaciones no usadas | CONFIRMADA | Cubre 90,1 % [83,6; 95,6] en 161 estaciones | #1568 | packages/motor-aquai/src/caudal_minimo.py · ABSTENERSE | [RESULTADOS_CAUDAL_MINIMO.md](../../scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md) |
 | `DVT-REG-B0` | DVT | Caudal específico regional constante (B0) como tamizaje de caudal máximo en sitios sin aforo | VALIDACION | Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,88 (corregida en #855; antes 0,90); tan bueno como M2, sin ventaja de calibración | #151 | packages/motor-aquai/src/caudal_regional.py · ABSTENERSE | [RESULTADOS_REGIONALIZACION_CAUDALES.md](../../scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
 | `RVI-292A-VIGAS` | RVI | Margen u_máx = 0,90 solo en vigas de zona baja sube β sin sobrecosto | CONFIRMADA | Δβ mediano +0,65 [0,50; 1,14]; sobrecosto mediano 0 %; 0 de 358 dejan de cumplir | #292 | packages/orquestador/src/diseno_edificio_3d.py | [RESULTADOS_292A_MARGEN_VIGAS.md](../../docs/memoria_calculo/RESULTADOS_292A_MARGEN_VIGAS.md) |
 | `RVI-334-BUSQ` | RVI | Búsqueda de columna extendida en el optimizador 3D | CONFIRMADA | 8 predicciones se cumplen y 2 quedan refutadas | #334 | packages/orquestador | [RESULTADOS_334_BUSQUEDA_EXTENDIDA.md](../../docs/memoria_calculo/RESULTADOS_334_BUSQUEDA_EXTENDIDA.md) |
@@ -104,7 +105,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (90)
+## Resultado informativo (no cambia el comportamiento) (92)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -150,6 +151,8 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-IC90-H2-1566` | DVT | Un intervalo que mezcla residuos de la región y del país cubre al menos 85 % en Andina, Caribe y Pacífica (T = 10) | CONFIRMADA | 89,5 / 88,1 / 97,1 % | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
 | `DVT-IC90-H3-1566` | DVT | El intervalo mixto es más angosto que el puramente regional | NO_CONFIRMADA | Sí en Caribe y Pacífica; en la Andina es más ancho (3,87 frente a 3,44 en ln) | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
 | `DVT-M1LLUVIA-H2-1568` | DVT | El intervalo de M1 cubre entre 85 y 97 % de las estaciones nuevas y al menos 80 % por región (T = 10) | NO_CONFIRMADA | 85,3 % (81 de 95); Andina 78,3 % (36 de 46) | #1568 | — | [RESULTADOS_MODELO_LLUVIA.md](../../docs/investigacion/RESULTADOS_MODELO_LLUVIA.md) |
+| `DVT-QMIN-H2` | DVT | Ese intervalo cubre al menos 80 % en cada región y tercio de área, lluvia y estiaje con 30 estaciones o más | CONFIRMADA | El peor grupo cubre 85,2 % | #1568 | — | [RESULTADOS_CAUDAL_MINIMO.md](../../scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md) |
+| `DVT-QMIN-H3` | DVT | Los tres meses más secos bajan el error del caudal mínimo en estaciones no usadas | NO_CONCLUYENTE | −0,050 en logaritmo [−0,118; +0,021] | #1568 | — | [RESULTADOS_CAUDAL_MINIMO.md](../../scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md) |
 | `DVT-BALANCE-H1` | DVT | Conocer el balance de agua previo mejora la predicción de la creciente de un aguacero | CONFIRMADA | Quita 12,4 % del error [8,5; 16,6] en 145 cuencas no miradas | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
 | `DVT-BALANCE-H2` | DVT | El balance de agua predice mejor que el índice simple de lluvia previa | CONFIRMADA | Quita 4,6 % del error [1,5; 7,6] | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
 | `DVT-BALANCE-H3` | DVT | La lluvia de los tres meses más secos mejora la estimación del caudal mínimo Q95 | CONFIRMADA | Quita 16,9 % del error [4,1; 33,5] | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
@@ -265,6 +268,7 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | `AB-DVT-SM2-1525` | NO_PREDECIR | tema ∈ {pronostico_sismo} | No pronostico la fecha, el lugar ni la magnitud de un sismo: los grandes ocurren sin ciclos ni rachas detectables (SM2). Para diseñar rige la amenaza de la NSR-10. |
 | `AB-DVT-SM4-1525` | NO_PREDECIR | tema ∈ {sismos}; predictor ∈ {ONI, ENSO} | No relaciono El Niño con los sismos: en 50 años de catálogo no hay un cambio detectable del ritmo mundial (SM4). |
 | `AB-DVT-IC90-AREAS-1566` | ADVERTIR | tema ∈ {caudal_especifico_regional}; region ∈ {andina, caribe, pacifica, orinoquia} | Calibración en revisión: 48 de las 257 cuencas usadas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. Eso infla el límite superior del intervalo; el valor central casi no cambia al corregirlas. Tómelo solo como orden de magnitud (#1566, #1568). |
+| `AB-DVT-QMIN-H1` | ABSTENERSE | tema ∈ {caudal_minimo_regional}; regimen ∈ {intermitente} | No doy un caudal mínimo para un río que se seca: ninguna de las 288 cuencas calibradas ni de las 161 de comprobación lo hace. Hay que aforarlo. |
 
 ## Informes sin hipótesis propia
 

@@ -10,8 +10,8 @@
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-34-b45309)
-![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20630-15803d)
-![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-173-7c3aed)
+![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20639-15803d)
+![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-176-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -22,7 +22,7 @@
 StructAI es una plataforma de ingeniería civil desarrollada en Colombia, con una agenda de investigación para Sudamérica. Hace tres cosas que casi nunca aparecen juntas:
 
 1. **Calcula con motores deterministas.** Cada número sale de código con ecuación, unidades, supuestos y el numeral de la norma que lo exige. Nunca sale del modelo de lenguaje.
-2. **Sabe cuándo no responder.** Cuando falta un dato, StructAI lo pide en vez de inventarlo, y cuando el método se sale de su rango de validez, lo advierte. Las hipótesis que fallaron dejaron **39 reglas de abstención registradas**. Hoy **3 se aplican en los motores** (caudal regional, licuación con Mw < 7 y R_piso) y el resto está en integración ([#656](https://github.com/wilmerjoseperezorozco-dev/structai/issues/656)).
+2. **Sabe cuándo no responder.** Cuando falta un dato, StructAI lo pide en vez de inventarlo, y cuando el método se sale de su rango de validez, lo advierte. Las hipótesis que fallaron dejaron **40 reglas de abstención registradas**. Hoy **3 se aplican en los motores** (caudal regional, licuación con Mw < 7 y R_piso) y el resto está en integración ([#656](https://github.com/wilmerjoseperezorozco-dev/structai/issues/656)).
 3. **Investiga el territorio con datos satelitales y abiertos.** Las hipótesis confirmatorias se preregistran antes de mirar los datos y se validan fuera de muestra; las exploratorias y descriptivas se marcan como tales en el registro. Los resultados negativos se publican igual que los positivos.
 
 > **Piloto en producción.** StructAI orienta la evaluación de alternativas y la revisión técnica. La verificación y la firma del diseño corresponden al profesional responsable.
@@ -58,11 +58,11 @@ Los dos marcos que sostienen el proyecto:
 
 ## Hallazgos que se pueden reproducir
 
-Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 173 hipótesis evaluadas:
-- 75 confirmadas;
+Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 176 hipótesis evaluadas:
+- 77 confirmadas;
 - 51 no confirmadas;
 - 8 con evidencia en contra;
-- las demás 39: 12 no concluyentes, 8 descriptivas, 8 exploratorias, 8 no evaluables, 3 de validación.
+- las demás 40: 13 no concluyentes, 8 descriptivas, 8 exploratorias, 8 no evaluables, 3 de validación.
 
 Cada fila enlaza su protocolo, sus datos y su resultado.
 
@@ -123,7 +123,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Columnas multimaterial (compresión axial)](packages/motor-columnas/README.md) | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 | 0 | sí | 56 | sin endpoint |
 | [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal); NSR-10 B.2.4.2 (combinaciones gravitacionales de las cargas tributarias) | 10 | sí | 178 | con endpoint |
 | [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo de precios StructAI 2026 (Barranquilla) | 7 | sí | 124 | con endpoint |
-| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 19 | sí | 224 | con endpoint |
+| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 19 | sí | 233 | con endpoint |
 | [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 24 | sí | 766 | con endpoint |
 | [Deformación y pandeo](packages/motor-deformacion/README.md) | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) | 1 | sí | 83 | con endpoint |
 | [Motor estructural (BIM)](packages/motor-estructural/README.md) | NSR-10 | 0 | sí | 47 | apagado en producción |

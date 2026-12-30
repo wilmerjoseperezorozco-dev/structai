@@ -1,13 +1,13 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 173,
- "confirmadas": 75,
+ "total": 176,
+ "confirmadas": 77,
  "adversas": 59,
  "por_veredicto": {
-  "CONFIRMADA": 75,
+  "CONFIRMADA": 77,
   "NO_CONFIRMADA": 51,
-  "NO_CONCLUYENTE": 12,
+  "NO_CONCLUYENTE": 13,
   "DESCRIPTIVA": 8,
   "EN_CONTRA": 8,
   "EXPLORATORIA": 8,
@@ -15,6 +15,30 @@
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "DVT-QMIN-H3",
+   "titulo": "Los tres meses más secos bajan el error del caudal mínimo en estaciones no usadas",
+   "veredicto": "NO_CONCLUYENTE",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-QMIN-H2",
+   "titulo": "Ese intervalo cubre al menos 80 % en cada región y tercio de área, lluvia y estiaje con 30 estaciones o más",
+   "veredicto": "CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-QMIN-H1",
+   "titulo": "El intervalo del 90 % del caudal mínimo Q95 cubre entre 85 y 97 % en estaciones no usadas",
+   "veredicto": "CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
   {
    "id": "DVT-BALANCE-H5E",
    "titulo": "A mayor número de curva, más respuesta de la creciente a la lluvia previa",
@@ -37,30 +61,6 @@
    "veredicto": "NO_CONFIRMADA",
    "dominio": "metodo",
    "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-BALANCE-H5B",
-   "titulo": "A más andisoles, mayor caudal mínimo",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-BALANCE-H5A",
-   "titulo": "A más roca sedimentaria, menor caudal mínimo",
-   "veredicto": "CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-BALANCE-H4",
-   "titulo": "Agregar todo el terreno mejora la estimación del caudal mínimo Q95",
-   "veredicto": "NO_CONCLUYENTE",
-   "dominio": "metodo",
-   "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
   }
  ]

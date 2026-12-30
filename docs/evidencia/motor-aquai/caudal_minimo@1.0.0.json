@@ -1,0 +1,88 @@
+{
+ "motor": "motor-aquai/caudal_minimo",
+ "version": "1.0.0",
+ "estado": "CANDIDATA",
+ "hipotesis": "DVT-QMIN-H1",
+ "codigo": [
+  {
+   "ruta": "packages/motor-aquai/src/caudal_minimo.py",
+   "sha256": "4ab688b1016eb0d673d1bc61b61b203b8d9b4663126f5b8850c28f113747ef92"
+  },
+  {
+   "ruta": "scripts/hidro/caudal_minimo.py",
+   "sha256": "56ab3d17656156edebf7a90aa724717a61f0a0d39e539dde9194a80fb1b0ef39"
+  },
+  {
+   "ruta": "scripts/hidro/lluvia_mensual_cuencas.py",
+   "sha256": "a87b803e7648d1454fdebae2107a75f43a02bc0c855f435b75502347a7ad9141"
+  }
+ ],
+ "datos": [
+  {
+   "ruta": "scripts/hidro/caudal_minimo_calibracion.csv",
+   "sha256": "698de23a583f111687f406d4d3ce9931f2970ab194e1f754e512711c03e50a15"
+  },
+  {
+   "ruta": "scripts/hidro/caudal_minimo_constantes.json",
+   "sha256": "068d9c4e6eb44735ac3c249e903ae4b14613c4ad8f59e2077f414718b5f81f38"
+  },
+  {
+   "ruta": "scripts/hidro/caudal_minimo_resultados.json",
+   "sha256": "1495987289935501a77a8f51eb4c7dfb380c32d0b4ef6be49314d325f5ca88e7"
+  },
+  {
+   "ruta": "scripts/hidro/lluvia_mensual_cuencas.csv",
+   "sha256": "fbc9c3655f93abcca891056d37a23ed32e212547824f6d5d874595f2fdc096bf"
+  }
+ ],
+ "config": [
+  {
+   "objeto": "packages/motor-aquai/src/caudal_minimo.py:COEFICIENTES",
+   "sha256": "c4c5c7b4742cd701fc8a2f24575e08031f147296aad64cc1a6b00137dd03424c"
+  },
+  {
+   "objeto": "packages/motor-aquai/src/caudal_minimo.py:LIMITES",
+   "sha256": "6578825bff6eba584b4a28812f6bc2688499eb79ee506a1aacb4924fb6eb8b53"
+  },
+  {
+   "objeto": "packages/motor-aquai/src/caudal_minimo.py:CORTE_SECO_MM",
+   "sha256": "1a2da9cf441dae9f10396fc0daeb981ab5f71cf041d05c9602fdf10ab8a5d878"
+  },
+  {
+   "objeto": "packages/motor-aquai/src/caudal_minimo.py:AREA_KM2",
+   "sha256": "082a316e514dbeb7b82b01efebc178209db9c3d321f738f5219173f96b137894"
+  },
+  {
+   "objeto": "packages/motor-aquai/src/caudal_minimo.py:LLUVIA_ANUAL_MM",
+   "sha256": "32ca50e10e4c796d3a54c9409cba6834832995dc7096964b756b138e88bfcf54"
+  },
+  {
+   "objeto": "packages/motor-aquai/src/caudal_minimo.py:LLUVIA_SECA_MM",
+   "sha256": "6cdb1e91c468eea2aa6b02c1d90384e55ba14a9c886dfcd2eabc230cbeb5bffd"
+  }
+ ],
+ "norma": [],
+ "norma_nota": "Tamizaje, no es un método normativo: la Res. 0330 de 2017 no lo prevé. No reemplaza el caudal ambiental, el aforo ni el estudio que exija la autoridad ambiental.",
+ "evaluacion": {
+  "informe": {
+   "ruta": "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+   "sha256": "d8cd846906e8bd614d1b5e979d1f588921ca5143a003a7242e85fda234921bb9"
+  },
+  "metrica": "cobertura del intervalo del 90 % y factor de error típico exp(mediana |ln Q̂ − ln Q|) en 161 estaciones no usadas, con constantes congeladas antes de leerlas",
+  "valor": "cobertura 0,901 [0,836; 0,956]; factor 1,67",
+  "linea_base": "Área y lluvia media anual, con el mismo procedimiento",
+  "comparacion": "Error absoluto en logaritmo −0,050, IC95 [−0,118; +0,021]: no concluyente en las 161; confirmado antes en otras 145 cuencas (16,9 % [4,1; 33,5])"
+ },
+ "ambito": {
+  "region": "Andina y Pacífica comprobadas por separado; Caribe (27), Orinoquía (11) y Amazonía (4) con menos de 30 estaciones: advierte",
+  "escala": "cuenca de 24,99 a 17 008 km²; lluvia anual de 789 a 8 813 mm; tres meses más secos de 13,6 a 606,6 mm/mes",
+  "regimen": "ríos permanentes; se abstiene si el río se seca",
+  "uso": "tamizaje, no diseño ni concesión de aguas"
+ },
+ "revision_humana": null,
+ "notas": [
+  "Preregistrado en 0987f3e9 (PREREGISTRO_CAUDAL_MINIMO_2026-12.md).",
+  "CANDIDATA: pasar a VIGENTE es decisión del revisor (docs/evidencia/GOBERNANZA.md §4).",
+  "Búsqueda de fallas: scripts/evaluacion/adversarial/buscar_fallas.py --solo caudal_minimo; un salto declarado en 50 mm con en_borde_dominio."
+ ]
+}

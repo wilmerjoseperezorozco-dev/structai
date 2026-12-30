@@ -94,6 +94,9 @@
 "/aquai/hidrologia": [
   {"area_cuenca_ha": 50.0, "coeficiente_escorrentia": 0.6, "curva_idf": {"c1": 1000.0, "c2": 0.8, "duracion_max_min": 120.0, "duracion_min_min": 5.0, "estacion": "prueba", "fuente": "caso de prueba", "metodo_ajuste": "Gumbel", "periodo_datos": "1990-2020", "periodo_retorno_anos": 10, "x0": 10.0}, "longitud_cauce_m": 1000.0, "pendiente_media": 0.02, "periodo_retorno": 10}
 ],
+"/aquai/hidrologia/caudal-minimo": [
+  {"area_km2": 500, "lluvia_mensual_mm": [60, 80, 120, 210, 250, 180, 150, 160, 210, 260, 200, 100], "region": "Andina", "se_seca": false, "regulacion_aguas_arriba": "no"}
+],
 "/aquai/hidrologia/caudal-regional": [
   {"area_km2": 100, "periodo_retorno_anios": 10, "region": "Andina"}
 ],

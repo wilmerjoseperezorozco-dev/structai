@@ -82,6 +82,18 @@ def objetivos():
         p = axial.Pilote(seccion="circular", ancho_m=x["D"], longitud_m=x["L"], tipo="hincado" if x["t"] < 0.5 else "excavado")
         return pil.capacidad_spt(est, p, nivel_freatico_m=x["nf"], combinacion="cm_cv_normal")["q_ult_kn"]
 
+    qmin = _modulo("aqu_adv", "packages/motor-aquai/src", "caudal_minimo")
+
+    def minimo(que):
+        def f(x):                                          # tres meses con P3 y nueve iguales; fuera del dominio se rechaza
+            r = (x["P"] - 3 * x["P3"]) / 9
+            if r < x["P3"]:
+                raise ValueError("la media de los meses secos no puede pasar la del resto")
+            return que(qmin.caudal_minimo(qmin.SolicitudCaudalMinimo(area_km2=x["A"], lluvia_mensual_mm=[x["P3"]] * 3 + [r] * 9, region="Andina", se_seca=False, regulacion_aguas_arriba="no")))
+        return f
+
+    dom_min = {"A": qmin.AREA_KM2, "P": qmin.LLUVIA_ANUAL_MM, "P3": qmin.LLUVIA_SECA_MM}
+
     return [
         dict(nombre="portante_general", f=qult, dominio=dom_port,
              inv=[("crece", "c"), ("crece", "phi"), ("crece", "Df"), ("continua", "phi"), ("continua", "Df"), ("continua", "nf"),
@@ -100,6 +112,13 @@ def objetivos():
              inv=[("crece", "n"), ("decrece", "a"), ("decrece", "mw"), ("continua", "fc"), ("continua", "z")]),
         dict(nombre="pilote_spt", f=q_pilote, dominio={"n60": (2, 50), "D": (0.3, 1.2), "L": (5, 30), "nf": (0, 10), "t": (0, 1)},
              inv=[("crece", "L"), ("crece", "n60"), ("crece", "D"), ("continua", "L"), ("continua", "n60")]),
+        dict(nombre="caudal_minimo_central", f=minimo(lambda r: r.q95_m3s), dominio=dom_min,
+             inv=[("crece", "A"), ("crece", "P"), ("crece", "P3"), ("continua", "P3")]),
+        dict(nombre="caudal_minimo_superior", f=minimo(lambda r: r.ic90_superior_m3s), dominio=dom_min, inv=[("crece", "A"), ("crece", "P"), ("continua", "P3")]),
+        dict(nombre="caudal_minimo_orden", dominio=dom_min, inv=[("en_0_1", None)],
+             f=minimo(lambda r: r.q95_m3s / r.ic90_superior_m3s if r.ic90_inferior_m3s < r.q95_m3s else 2.0)),
+        dict(nombre="caudal_minimo_frente_a_lluvia", dominio=dom_min, inv=[("en_0_1", None)],
+             f=minimo(lambda r: r.ic90_superior_m3s / (r.lluvia_anual_mm * r.q95_m3s / r.q95_l_s_km2 * 1000 / qmin.MM_ANIO) - 1e-9)),
     ]
 
 
@@ -224,9 +243,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--presupuesto", type=int, default=20000, help="evaluaciones por función y estrategia")
     ap.add_argument("--semilla", type=int, default=7)
+    ap.add_argument("--solo", default="", help="solo las funciones cuyo nombre empieza así")
     a = ap.parse_args()
     salida = []
-    for o in objetivos():
+    for o in (o for o in objetivos() if o["nombre"].startswith(a.solo)):
         por_inv = max(1, a.presupuesto // len(o["inv"]))
         for inv in o["inv"]:
             for nombre, est in (("A_aleatoria", estrategia_aleatoria), ("B_adversarial", estrategia_adversarial)):

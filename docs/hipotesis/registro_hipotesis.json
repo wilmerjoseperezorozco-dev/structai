@@ -3428,6 +3428,74 @@
    "motor": null,
    "regla": null,
    "nota": "No es independiente de la del bosque."
+  },
+ {
+   "id": "DVT-QMIN-H1",
+   "titulo": "El intervalo del 90 % del caudal mínimo Q95 cubre entre 85 y 97 % en estaciones no usadas",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+    "docs/investigacion/PREREGISTRO_CAUDAL_MINIMO_2026-12.md",
+    "scripts/hidro/caudal_minimo.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Cubre 90,1 % [83,6; 95,6] en 161 estaciones",
+   "destino": "MOTOR",
+   "motor": "packages/motor-aquai/src/caudal_minimo.py",
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "caudal_minimo_regional"
+     ],
+     "regimen": [
+      "intermitente"
+     ]
+    },
+    "mensaje": "No doy un caudal mínimo para un río que se seca: ninguna de las 288 cuencas calibradas ni de las 161 de comprobación lo hace. Hay que aforarlo."
+   },
+   "nota": "Tamizaje en estado CANDIDATA. Error típico de 1,67 veces. No es el caudal ambiental.",
+   "endpoints": [
+    "POST /aquai/hidrologia/caudal-minimo"
+   ]
+  },
+ {
+   "id": "DVT-QMIN-H2",
+   "titulo": "Ese intervalo cubre al menos 80 % en cada región y tercio de área, lluvia y estiaje con 30 estaciones o más",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+    "docs/investigacion/PREREGISTRO_CAUDAL_MINIMO_2026-12.md",
+    "scripts/hidro/caudal_minimo.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "El peor grupo cubre 85,2 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Caribe (27), Orinoquía (11) y Amazonía (4) no llegan a 30: el motor lo avisa."
+  },
+ {
+   "id": "DVT-QMIN-H3",
+   "titulo": "Los tres meses más secos bajan el error del caudal mínimo en estaciones no usadas",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+    "docs/investigacion/PREREGISTRO_CAUDAL_MINIMO_2026-12.md",
+    "scripts/hidro/caudal_minimo.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "−0,050 en logaritmo [−0,118; +0,021]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Se había confirmado en otras 145 cuencas (DVT-BALANCE-H3). La ventaja es pequeña."
   }
  ],
  "fuentes_sin_hipotesis": {

@@ -1,12 +1,12 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1212,
- "funciones": 6279,
+ "modulos": 1215,
+ "funciones": 6301,
  "resolucion": {
-  "externo": 1532,
-  "import": 579,
-  "local": 959,
+  "externo": 1538,
+  "import": 580,
+  "local": 960,
   "por_nombre": 203
  },
  "cadenas": [
@@ -7197,7 +7197,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:92",
+     "linea": "apps/api/routers/aquai.py:93",
      "norma": true
     }
    ]
@@ -7222,7 +7222,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:101",
+     "linea": "apps/api/routers/aquai.py:102",
      "norma": true
     }
    ]
@@ -7247,7 +7247,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:266",
+     "linea": "apps/api/routers/aquai.py:280",
      "norma": true
     }
    ]
@@ -7272,7 +7272,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:275",
+     "linea": "apps/api/routers/aquai.py:289",
      "norma": true
     }
    ]
@@ -7297,7 +7297,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:257",
+     "linea": "apps/api/routers/aquai.py:271",
      "norma": true
     }
    ]
@@ -7322,7 +7322,32 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:110",
+     "linea": "apps/api/routers/aquai.py:111",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /aquai/hidrologia/caudal-minimo",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/aquai.py::endpoint_caudal_minimo",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-aquai/src/caudal_minimo.py::caudal_minimo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "apps/api/routers/aquai.py:139",
      "norma": true
     }
    ]
@@ -7348,7 +7373,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/aquai.py:125",
+     "linea": "apps/api/routers/aquai.py:126",
      "norma": true
     }
    ]
@@ -7373,7 +7398,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:83",
+     "linea": "apps/api/routers/aquai.py:84",
      "norma": true
     }
    ]
@@ -7398,7 +7423,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:344",
+     "linea": "apps/api/routers/aquai.py:358",
      "norma": true
     }
    ]
@@ -7423,7 +7448,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:305",
+     "linea": "apps/api/routers/aquai.py:319",
      "norma": true
     }
    ]
@@ -7448,7 +7473,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:285",
+     "linea": "apps/api/routers/aquai.py:299",
      "norma": true
     }
    ]
@@ -7473,7 +7498,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:295",
+     "linea": "apps/api/routers/aquai.py:309",
      "norma": true
     }
    ]
@@ -7498,7 +7523,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:323",
+     "linea": "apps/api/routers/aquai.py:337",
      "norma": true
     }
    ]
@@ -7523,7 +7548,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:314",
+     "linea": "apps/api/routers/aquai.py:328",
      "norma": true
     }
    ]
@@ -7548,7 +7573,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:134",
+     "linea": "apps/api/routers/aquai.py:148",
      "norma": true
     }
    ]
@@ -29211,6 +29236,61 @@
    ]
   },
   {
+   "entrada": "scripts/hidro/caudal_minimo.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/caudal_minimo.py::main",
+   "pasos": 4,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "e.writerow",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/caudal_minimo.py:103",
+     "norma": false
+    },
+    {
+     "paso": "e.writerows",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/caudal_minimo.py:104",
+     "norma": false
+    },
+    {
+     "paso": "FIJAS.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/caudal_minimo.py:191",
+     "norma": false
+    },
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/caudal_minimo.py:204",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/hidro/curvas_sin_renovar.py",
    "clase": "pipeline",
    "familia": "scripts/hidro",
@@ -40908,6 +40988,41 @@
    ]
   },
   {
+   "entrada": "scripts/hidro/lluvia_mensual_cuencas.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/lluvia_mensual_cuencas.py::main",
+   "pasos": 2,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "e.writerow",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/lluvia_mensual_cuencas.py:64",
+     "norma": false
+    },
+    {
+     "paso": "e.writerows",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/lluvia_mensual_cuencas.py:65",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/hidro/verificar_cauces_156.py",
    "clase": "pipeline",
    "familia": "scripts/hidro",
@@ -42345,6 +42460,31 @@
      "via": "externo",
      "linea": "scripts/datos/registro_costos.py:59",
      "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/evaluacion/adversarial/buscar_fallas.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/adversarial/buscar_fallas.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/evaluacion/adversarial/buscar_fallas.py::objetivos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "scripts/evaluacion/adversarial/buscar_fallas.py:249",
+     "norma": true
     }
    ]
   },
@@ -45045,20 +45185,6 @@
    "clase": "pipeline",
    "familia": "scripts/demo",
    "funcion": "scripts/demo/gif_sismo.py::main",
-   "pasos": 0,
-   "puntual": false,
-   "candidata": false,
-   "etiquetas": [
-    "pura"
-   ],
-   "cache_existente": false,
-   "secuencia": []
-  },
-  {
-   "entrada": "scripts/evaluacion/adversarial/buscar_fallas.py",
-   "clase": "pipeline",
-   "familia": "scripts/evaluacion",
-   "funcion": "scripts/evaluacion/adversarial/buscar_fallas.py::main",
    "pasos": 0,
    "puntual": false,
    "candidata": false,

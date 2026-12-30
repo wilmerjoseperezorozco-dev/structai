@@ -707,6 +707,24 @@
    "evidencia": "48 de 257 (35 de 59 en el Caribe); frente a CAMELS-COL, de 12 comparables 9 tienen el área mal y 3 bien. Sin ellas el límite superior a 10 años baja de 25,3 a 3,8 veces el valor central y el central baja 15 %",
    "fuente": "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
    "issue": 1566
+  },
+  {
+   "id": "AB-DVT-QMIN-H1",
+   "hipotesis": "DVT-QMIN-H1",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "caudal_minimo_regional"
+    ],
+    "regimen": [
+     "intermitente"
+    ]
+   },
+   "mensaje": "No doy un caudal mínimo para un río que se seca: ninguna de las 288 cuencas calibradas ni de las 161 de comprobación lo hace. Hay que aforarlo.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "Cubre 90,1 % [83,6; 95,6] en 161 estaciones",
+   "fuente": "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+   "issue": 1568
   }
  ]
 }
