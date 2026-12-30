@@ -3,6 +3,7 @@ import { ArrowLeft, HardHat } from "lucide-react";
 
 export const metadata = {
   title: "Política de Privacidad — StructAI",
+  description: "Qué datos personales trata StructAI, para qué los usa y cómo pedir que se corrijan o eliminen.",
   alternates: { canonical: "/privacidad" },
 };
 
