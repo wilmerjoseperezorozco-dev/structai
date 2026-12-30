@@ -3428,6 +3428,146 @@
    "motor": null,
    "regla": null,
    "nota": "No es independiente de la del bosque."
+  },
+ {
+   "id": "DVT-QMIN-H1",
+   "titulo": "El intervalo del 90 % del caudal mínimo Q95 cubre entre 85 y 97 % en estaciones no usadas",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+    "docs/investigacion/PREREGISTRO_CAUDAL_MINIMO_2026-12.md",
+    "scripts/hidro/caudal_minimo.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Cubre 90,1 % [83,6; 95,6] en 161 estaciones",
+   "destino": "MOTOR",
+   "motor": "packages/motor-aquai/src/caudal_minimo.py",
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "caudal_minimo_regional"
+     ],
+     "regimen": [
+      "intermitente"
+     ]
+    },
+    "mensaje": "No doy un caudal mínimo para un río que se seca: ninguna de las 288 cuencas calibradas ni de las 161 de comprobación lo hace. Hay que aforarlo."
+   },
+   "nota": "Tamizaje en estado CANDIDATA. Error típico de 1,67 veces. No es el caudal ambiental.",
+   "endpoints": [
+    "POST /aquai/hidrologia/caudal-minimo"
+   ]
+  },
+ {
+   "id": "DVT-QMIN-H2",
+   "titulo": "Ese intervalo cubre al menos 80 % en cada región y tercio de área, lluvia y estiaje con 30 estaciones o más",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+    "docs/investigacion/PREREGISTRO_CAUDAL_MINIMO_2026-12.md",
+    "scripts/hidro/caudal_minimo.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "El peor grupo cubre 85,2 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Caribe (27), Orinoquía (11) y Amazonía (4) no llegan a 30: el motor lo avisa."
+  },
+ {
+   "id": "DVT-QMIN-H3",
+   "titulo": "Los tres meses más secos bajan el error del caudal mínimo en estaciones no usadas",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+    "docs/investigacion/PREREGISTRO_CAUDAL_MINIMO_2026-12.md",
+    "scripts/hidro/caudal_minimo.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "−0,050 en logaritmo [−0,118; +0,021]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Se había confirmado en otras 145 cuencas (DVT-BALANCE-H3). La ventaja es pequeña."
+  },
+ {
+   "id": "DVT-HUMMM-H1",
+   "titulo": "A igual lluvia de 5 días, municipio y fecha, el suelo estaba más húmedo antes de los movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Razón 1,52 [1,40; 1,63] por cada 10 puntos de humedad, en 5 011 eventos no mirados",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Control falso con la humedad de otro año: 1,05 [0,99; 1,10]. No predice el día ni el lugar."
+  },
+ {
+   "id": "DVT-HUMMM-H2",
+   "titulo": "Sumar la humedad del suelo a la lluvia de 5 días baja las falsas alarmas de movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2,9 puntos menos [1,3; 4,2]: de 45,3 % a 42,5 % detectando el 80 % de los eventos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No llega a los 5 puntos exigidos por el preregistro para un motor."
+  },
+ {
+   "id": "DVT-HUMMM-H3",
+   "titulo": "Sumar la lluvia de los 15 días anteriores baja las falsas alarmas de movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2,5 puntos menos [1,2; 4,0]: de 45,3 % a 42,9 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Andina y Pacífica; en el Caribe la lluvia previa no mejoró (#603). No llega a los 5 puntos exigidos para un motor."
+  },
+ {
+   "id": "DVT-HUMMM-H4",
+   "titulo": "El balance de humedad da menos falsas alarmas que la lluvia de los 15 días anteriores",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "0,4 puntos [−0,9; 1,3]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Si hay ventaja, es del orden de un punto: para esta pregunta basta la lluvia de 15 días."
   }
  ],
  "fuentes_sin_hipotesis": {

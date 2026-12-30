@@ -29,6 +29,7 @@ from .caudales import calcular_caudales
 from .hidraulica import calcular_hazen_williams
 from .hidrologia import calcular_hidrologia
 from .caudal_regional import SolicitudCaudalRegional, CaudalRegional, AbstencionCaudal, caudal_regional
+from .caudal_minimo import SolicitudCaudalMinimo, CaudalMinimo, caudal_minimo
 from .manning import calcular_manning
 from .verificador_res0330 import verificar_res0330
 from .ariete import calcular_ariete
@@ -43,6 +44,7 @@ from .memoria import SolicitudMemoria, calcular_modulos
 
 __all__ = [
     "SolicitudCaudalRegional", "CaudalRegional", "AbstencionCaudal", "caudal_regional",
+    "SolicitudCaudalMinimo", "CaudalMinimo", "caudal_minimo",
     "NivelComplejidad", "ClimaRegion", "MetodoPoblacion",
     "PoblacionRequest", "PoblacionResponse",
     "CaudalesRequest", "CaudalesResponse",

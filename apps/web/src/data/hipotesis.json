@@ -1,13 +1,13 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 173,
- "confirmadas": 75,
+ "total": 180,
+ "confirmadas": 80,
  "adversas": 59,
  "por_veredicto": {
-  "CONFIRMADA": 75,
+  "CONFIRMADA": 80,
   "NO_CONFIRMADA": 51,
-  "NO_CONCLUYENTE": 12,
+  "NO_CONCLUYENTE": 14,
   "DESCRIPTIVA": 8,
   "EN_CONTRA": 8,
   "EXPLORATORIA": 8,
@@ -16,50 +16,50 @@
  },
  "ultimas": [
   {
-   "id": "DVT-BALANCE-H5E",
-   "titulo": "A mayor número de curva, más respuesta de la creciente a la lluvia previa",
-   "veredicto": "CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-BALANCE-H5D",
-   "titulo": "A más bosque, menos respuesta de la creciente a la lluvia previa",
-   "veredicto": "CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-BALANCE-H5C",
-   "titulo": "A más roca sedimentaria, más respuesta de la creciente a la lluvia previa",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-BALANCE-H5B",
-   "titulo": "A más andisoles, mayor caudal mínimo",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-BALANCE-H5A",
-   "titulo": "A más roca sedimentaria, menor caudal mínimo",
-   "veredicto": "CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-BALANCE-H4",
-   "titulo": "Agregar todo el terreno mejora la estimación del caudal mínimo Q95",
+   "id": "DVT-HUMMM-H4",
+   "titulo": "El balance de humedad da menos falsas alarmas que la lluvia de los 15 días anteriores",
    "veredicto": "NO_CONCLUYENTE",
-   "dominio": "metodo",
+   "dominio": "amenaza",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/153"
+  },
+  {
+   "id": "DVT-HUMMM-H3",
+   "titulo": "Sumar la lluvia de los 15 días anteriores baja las falsas alarmas de movimientos en masa",
+   "veredicto": "CONFIRMADA",
+   "dominio": "amenaza",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/153"
+  },
+  {
+   "id": "DVT-HUMMM-H2",
+   "titulo": "Sumar la humedad del suelo a la lluvia de 5 días baja las falsas alarmas de movimientos en masa",
+   "veredicto": "CONFIRMADA",
+   "dominio": "amenaza",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/153"
+  },
+  {
+   "id": "DVT-HUMMM-H1",
+   "titulo": "A igual lluvia de 5 días, municipio y fecha, el suelo estaba más húmedo antes de los movimientos en masa",
+   "veredicto": "CONFIRMADA",
+   "dominio": "amenaza",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/153"
+  },
+  {
+   "id": "DVT-QMIN-H3",
+   "titulo": "Los tres meses más secos bajan el error del caudal mínimo en estaciones no usadas",
+   "veredicto": "NO_CONCLUYENTE",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-QMIN-H2",
+   "titulo": "Ese intervalo cubre al menos 80 % en cada región y tercio de área, lluvia y estiaje con 30 estaciones o más",
+   "veredicto": "CONFIRMADA",
+   "dominio": "hidrologia",
    "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
   }

@@ -33,7 +33,7 @@ Falsas alarmas al detectar el 80 % de los eventos: lluvia de 5 días 45,3 %; con
 | Suelo de 50 mm | 2,3 [1,1; 3,6] | −0,2 [−1,4; 1,0] |
 | Suelo de 200 mm | 3,2 [1,7; 4,8] | 0,7 [−0,3; 1,7] |
 
-**Control falso:** con la humedad de la misma fecha un año antes, la razón es 1,05 [0,99; 1,10]. El intervalo incluye 1, pero por poco (p = 0,053 de una cola). Puede quedar un resto que no es del suelo de ese día, unas diez veces menor que el efecto medido.
+**Control falso:** con la humedad de la misma fecha un año antes, la razón es 1,05 [0,99; 1,10]. El intervalo incluye 1, pero por poco (p = 0,053 de una cola). Puede quedar un resto que no es del suelo de ese día, unas nueve veces menor que el efecto medido.
 
 ## Límites
 
@@ -46,7 +46,7 @@ Falsas alarmas al detectar el 80 % de los eventos: lluvia de 5 días 45,3 %; con
 
 ## Qué sigue
 
-El margen no está en afinar la lluvia: ni la humedad ni la lluvia de 15 días bajan de 42 %. Son preguntas nuevas, con su propio preregistro: el terreno a escala de ladera en vez del promedio municipal, lluvia por horas e inventarios con fecha y punto exactos.
-Se puede repetir con los reportes de 2025, pero no cambiaría la decisión sobre el motor salvo que la baja se duplicara.
+El margen no está en afinar la lluvia: en el conjunto, ni la humedad ni la lluvia de 15 días bajan de 42 %. Son preguntas nuevas, con su propio preregistro: el terreno a escala de ladera en vez del promedio municipal, lluvia por horas e inventarios con fecha y punto exactos.
+Se puede repetir con los reportes de 2025, pero no cambiaría la decisión sobre el motor salvo que la baja casi se duplicara.
 
 Datos: CHIRPS v3 (UCSB), UNGRD (datos.gov.co), DesInventar, CAMELS-COL ([doi:10.5281/zenodo.23598410](https://doi.org/10.5281/zenodo.23598410), CC BY 4.0). Salida completa: `scripts/satelite/humedad_deslizamientos_comprobar.json`.
