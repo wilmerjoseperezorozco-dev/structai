@@ -33,7 +33,7 @@ def test_aceleracion_promedio_conserva_la_amplitud_sin_amortiguamiento():
     v = integ(metodo="newmark_promedio", paso_s=TN / 10, duracion_s=TN * 10, excitacion="fuerza",
               carga_tabulada=[dict(t_s=0, p_n=0), dict(t_s=1, p_n=0)], desplazamiento_inicial_m=0.01)
     assert v.desplazamiento_max_abs_m == pytest.approx(0.01, rel=1e-9)
-    assert v.estabilidad.alargamiento_periodo_estimado == pytest.approx(math.pi ** 2 / 1200)
+    assert v.estabilidad.alargamiento_periodo_estimado == pytest.approx(math.pi * 0.1 / math.atan(math.pi * 0.1) - 1)      # #1357: exacto; antes π²/12, cuatro veces menor
     assert v.verificacion.residuo_max <= v.verificacion.tolerancia
 
 

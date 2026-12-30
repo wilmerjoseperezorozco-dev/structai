@@ -51,7 +51,7 @@ def _a_mano(dv, c, mat, h_m, interior):
 def test_optimo_des_cumple_el_nudo_c_21_7_4_1(informe):
     o = informe.optimo
     assert o is not None
-    u = di.nudos_des(o.viga, o.c, _mat(), 3.2, 3)
+    u = di.nudos_des(o.viga, o.c, _mat(), 3.2, 3, 40.0)
     assert u <= 1.0
     esperado = max(_a_mano(o.viga, o.c, _mat(), 3.2, True), _a_mano(o.viga, o.c, _mat(), 3.2, False))
     assert u == pytest.approx(esperado, rel=1e-9)
@@ -59,14 +59,14 @@ def test_optimo_des_cumple_el_nudo_c_21_7_4_1(informe):
 
 def test_un_solo_vano_solo_tiene_nudos_exteriores_c_21_7_2_1(informe):
     o = informe.optimo
-    assert di.nudos_des(o.viga, o.c, _mat(), 3.2, 2) == pytest.approx(_a_mano(o.viga, o.c, _mat(), 3.2, False), rel=1e-9)
+    assert di.nudos_des(o.viga, o.c, _mat(), 3.2, 2, 40.0) == pytest.approx(_a_mano(o.viga, o.c, _mat(), 3.2, False), rel=1e-9)
 
 
 def test_vcol_cero_es_mas_exigente_c_21_7_2_1(informe, monkeypatch):
     o = informe.optimo
-    u = di.nudos_des(o.viga, o.c, _mat(), 3.2, 3)
+    u = di.nudos_des(o.viga, o.c, _mat(), 3.2, 3, 40.0)
     monkeypatch.setattr(di, "VCOL_COMPATIBLE", False)
-    assert di.nudos_des(o.viga, o.c, _mat(), 3.2, 3) > u
+    assert di.nudos_des(o.viga, o.c, _mat(), 3.2, 3, 40.0) > u
 
 
 def test_quitar_el_nudo_nunca_encarece_c_21_7_4_1(informe, monkeypatch):

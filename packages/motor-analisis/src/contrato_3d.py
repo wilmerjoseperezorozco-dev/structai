@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -19,6 +19,7 @@ from .sismo3d import Piso, analizar_fhe, ejes_sin_revisar  # noqa: E402
 _COND_BORDE = 1e10
 NODOS_MAX = 1000       # la rigidez se ensambla densa: 6 GDL por nodo → 6000² y el costo crece con el cubo
 ELEMENTOS_MAX = 4000
+TOL_ALTURA_M, TOL_ALTURA_REL = 0.05, 0.02   # altura de piso declarada contra coordenadas: 5 cm o 2 % (ejes frente a niveles)
 _POS = dict(gt=0, allow_inf_nan=False)
 
 # #1202: los modelos son estrictos (un "3" no pasa por 3.0, ni un 1 por True), pero un JSON no tiene tuplas ni claves
@@ -74,6 +75,36 @@ class SolicitudEdificio3D(BaseModel):
         False, description="A.6.4.1.5: solo en edificaciones de un piso, el ingeniero declara que muros, particiones y "
                            "cielorrasos se diseñan para acomodar la deriva; sin esa declaración se aplica el límite")
 
+    @model_validator(mode="after")
+    def _alturas_del_modelo(self):
+        """#274/#1245: la deriva admisible y Qi dividen por altura_entrepiso_m, así que debe ser la de las coordenadas; los
+        pisos van de abajo hacia arriba porque P y V se acumulan en ese orden."""
+        n, cotas = len(self.nodos), []
+        for p in self.pisos:
+            fuera = [k for k in p.nodos if not 0 <= k < n]
+            if fuera:
+                raise ValueError(f"Piso {p.nombre}: nodos inexistentes {fuera[:5]} (hay {n} nodos, del 0 al {n - 1})")
+            zs = [self.nodos[k][2] for k in p.nodos]
+            if max(zs) - min(zs) > 1e-6:
+                raise ValueError(f"Piso {p.nombre}: los nodos del diafragma deben estar a la misma cota")
+            cotas.append(zs[0])
+        bases = [self.nodos[k][2] for k in self.apoyos if 0 <= k < n and self.nodos[k][2] < cotas[0]]
+        for i in range(1, len(cotas)):
+            if cotas[i] <= cotas[i - 1]:
+                raise ValueError(f"Los pisos van de abajo hacia arriba: {self.pisos[i].nombre} (cota {cotas[i]:g} m) no está por "
+                                 f"encima de {self.pisos[i - 1].nombre} (cota {cotas[i - 1]:g} m)")
+        for i, p in enumerate(self.pisos):
+            abajo = [cotas[i - 1]] if i else bases
+            if not abajo:
+                continue
+            menor, mayor = cotas[i] - max(abajo), cotas[i] - min(abajo)       # el primer piso puede tener bases escalonadas
+            tol = max(TOL_ALTURA_M, TOL_ALTURA_REL * mayor)
+            if not menor - tol <= p.altura_entrepiso_m <= mayor + tol:
+                raise ValueError(f"Piso {p.nombre}: altura_entrepiso_m = {p.altura_entrepiso_m:g} m no coincide con las coordenadas "
+                                 f"({menor:.3g} m" + (f" a {mayor:.3g} m" if mayor - menor > 1e-6 else "") + "). La deriva "
+                                 "admisible (A.6.4) y Qi (A.6.2-2) usan esa altura")
+        return self
+
 
 def _advertencias_p_delta(estado: str) -> list[str]:
     """#747: lo que el contrato dice según el estado de P-Δ (A.6.2.3)."""
@@ -93,6 +124,10 @@ def _aviso_ejes(modelo: Portico3D, pisos: list[Piso]) -> list[str]:
 
 
 def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
+    for eje, fs in (("x", [p.fs_x_kn for p in s.pisos]), ("y", [p.fs_y_kn for p in s.pisos])):
+        if sum(fs) <= 0:                                                     # #1245: sin sismo la deriva «cumple» sin haberse revisado
+            raise ValueError(f"Abstención: las fuerzas sísmicas en {eje} son todas cero, así que no hay deriva que verificar en esa "
+                             "dirección. Calcule Fs con A.4.3 en las dos direcciones")
     modelo = Portico3D([Nodo3D(*n) for n in s.nodos],
                        [Elemento3D(e.i, e.j, e.E, e.G, e.A, e.Iy, e.Iz, e.J, e.eje_ref) for e in s.elementos],
                        {k: v for k, v in s.apoyos.items()},

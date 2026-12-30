@@ -42,6 +42,7 @@ PARAMETROS_REQUERIDOS = tuple(dict.fromkeys(_CAMPOS_ORQUESTADOR + _CAMPOS_ANALIS
 AVISO_SIN_SISMO = ("Zapata dimensionada solo con carga vertical: el diseño de vigas y columnas sí incluye el sismo, pero el momento y la carga "
                    "axial que el sismo lleva a la base NO están aquí. No la use como zapata definitiva.")
 _FACTOR_CM, _FACTOR_CV = 1.2, 1.6      # NSR-10 B.2.4.2, combinación 1,2D + 1,6L
+_FACTOR_SOLO_CM = 1.4                  # NSR-10 B.2.4.2, combinación 1,4D: gobierna con poca carga viva (#150)
 
 
 class SolicitudProyectoEstructural(BaseModel):
@@ -157,14 +158,14 @@ def _zapata_fn(p: Mapping[str, Any], ent: Mapping[str, Artefacto]) -> ResultadoM
     api = importlib.import_module("motor_concreto.contrato_api")
     c = ent["orquestador"].resultado["valor"]["c_mm"]
     rd = ent["analisis"].resultado["valor"]["reaccion_base_max_kn"]
-    p_serv, p_u = rd["D"] + rd["L"], _FACTOR_CM * rd["D"] + _FACTOR_CV * rd["L"]
+    p_serv, p_u = rd["D"] + rd["L"], max(_FACTOR_SOLO_CM * rd["D"], _FACTOR_CM * rd["D"] + _FACTOR_CV * rd["L"])
     r = api.disenar_zapata_contrato(api.SolicitudZapata(
         c1_mm=c, c2_mm=c, P_serv=p_serv, P_u=p_u, **{k: p[k] for k in _CAMPOS_ZAPATA}))
     return r.model_copy(update={
         "valor": {**r.valor, "P_serv_kn": p_serv, "P_u_kn": p_u},
         "supuestos": list(r.supuestos) + [
             "Carga axial tomada de la reacción del análisis (artefacto aguas arriba); sin momentos en la base.",
-            "Combinación 1,2D + 1,6L (NSR-10 B.2.4.2); sin sismo."],
+            "La mayor entre 1,4D y 1,2D + 1,6L (NSR-10 B.2.4.2); sin sismo."],
         "advertencias": list(r.advertencias) + [AVISO_SIN_SISMO]})
 
 
