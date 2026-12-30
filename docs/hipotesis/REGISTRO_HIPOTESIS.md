@@ -4,16 +4,16 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**164 hipótesis** · DVT: 118 · RVI: 46 · reglas de abstención: 39
+**173 hipótesis** · DVT: 127 · RVI: 46 · reglas de abstención: 39
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 69 |
+| CONFIRMADA | 75 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 8 |
 | EXPLORATORIA | 8 |
-| NO_CONCLUYENTE | 11 |
-| NO_CONFIRMADA | 49 |
+| NO_CONCLUYENTE | 12 |
+| NO_CONFIRMADA | 51 |
 | NO_EVALUABLE | 8 |
 | VALIDACION | 3 |
 
@@ -104,7 +104,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (81)
+## Resultado informativo (no cambia el comportamiento) (90)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -150,6 +150,15 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-IC90-H2-1566` | DVT | Un intervalo que mezcla residuos de la región y del país cubre al menos 85 % en Andina, Caribe y Pacífica (T = 10) | CONFIRMADA | 89,5 / 88,1 / 97,1 % | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
 | `DVT-IC90-H3-1566` | DVT | El intervalo mixto es más angosto que el puramente regional | NO_CONFIRMADA | Sí en Caribe y Pacífica; en la Andina es más ancho (3,87 frente a 3,44 en ln) | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
 | `DVT-M1LLUVIA-H2-1568` | DVT | El intervalo de M1 cubre entre 85 y 97 % de las estaciones nuevas y al menos 80 % por región (T = 10) | NO_CONFIRMADA | 85,3 % (81 de 95); Andina 78,3 % (36 de 46) | #1568 | — | [RESULTADOS_MODELO_LLUVIA.md](../../docs/investigacion/RESULTADOS_MODELO_LLUVIA.md) |
+| `DVT-BALANCE-H1` | DVT | Conocer el balance de agua previo mejora la predicción de la creciente de un aguacero | CONFIRMADA | Quita 12,4 % del error [8,5; 16,6] en 145 cuencas no miradas | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
+| `DVT-BALANCE-H2` | DVT | El balance de agua predice mejor que el índice simple de lluvia previa | CONFIRMADA | Quita 4,6 % del error [1,5; 7,6] | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
+| `DVT-BALANCE-H3` | DVT | La lluvia de los tres meses más secos mejora la estimación del caudal mínimo Q95 | CONFIRMADA | Quita 16,9 % del error [4,1; 33,5] | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
+| `DVT-BALANCE-H4` | DVT | Agregar todo el terreno mejora la estimación del caudal mínimo Q95 | NO_CONCLUYENTE | Quita 21,7 % del error [−1,4; 36,7] | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
+| `DVT-BALANCE-H5A` | DVT | A más roca sedimentaria, menor caudal mínimo | CONFIRMADA | Correlación −0,26 [−0,45; −0,05] | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
+| `DVT-BALANCE-H5B` | DVT | A más andisoles, mayor caudal mínimo | NO_CONFIRMADA | Correlación +0,01 [−0,19; +0,25] | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
+| `DVT-BALANCE-H5C` | DVT | A más roca sedimentaria, más respuesta de la creciente a la lluvia previa | NO_CONFIRMADA | Correlación +0,16 [−0,11; +0,39] | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
+| `DVT-BALANCE-H5D` | DVT | A más bosque, menos respuesta de la creciente a la lluvia previa | CONFIRMADA | Correlación −0,51 [−0,65; −0,35]; −0,30 con controles | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
+| `DVT-BALANCE-H5E` | DVT | A mayor número de curva, más respuesta de la creciente a la lluvia previa | CONFIRMADA | Correlación +0,48 [+0,32; +0,62]; +0,25 con controles | #1568 | — | [RESULTADOS_BALANCE_HIDRICO.md](../../docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md) |
 | `DVT-BALANCE-INFO-631` | DVT | La ganancia de agregar una variable sigue una cuenta entre su R² parcial medido y el número de casos (revisión de la teoría A) | EXPLORATORIA | Con lluvia ensuciada a propósito, la fórmula queda a menos de 0,5 puntos de lo observado en 470 estaciones; corregir el área no cambió el aporte de la lluvia: +0,017 [−0,010; +0,051] | #631 | — | [RESULTADOS_BALANCE_INFORMACION.md](../../docs/investigacion/RESULTADOS_BALANCE_INFORMACION.md) |
 | `DVT-BRUS-H1` | DVT | La cuenta de la ganancia acierta también en Brasil y Estados Unidos, con lluvias de confiabilidad intermedia | CONFIRMADA | Desvío medio de 4,3 a 4,9 puntos en Brasil y 1,8 a 2,3 en Estados Unidos | #631 | — | [RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md](../../docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md) |
 | `DVT-BRUS-H2` | DVT | Decidir por una confiabilidad fijada antes nunca pierde más de 1 punto y gana a las reglas usuales | NO_CONFIRMADA | Falla en los dos países. En Estados Unidos con n = 25 gana a «siempre» por 2,2 [1,1; 3,8], pero no a «nunca» | #631 | — | [RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md](../../docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md) |

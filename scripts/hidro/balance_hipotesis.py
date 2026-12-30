@@ -16,7 +16,6 @@ import numpy as np
 from ic90_regional import distancias_km
 
 sys.path.insert(0, str(bd.AQUI.parents[1] / "packages" / "contrato-motor"))
-from contrato_motor.balance_hidrico import area_incompatible, falta_agua  # noqa: E402
 
 CRESTA, BUFFER_KM, MIN_EVENTOS, N_BOOT, N_AJENOS, SEMILLA = 100.0, 50.0, 40, 10_000, 5_000, 1229
 ALFA = 0.05
@@ -27,6 +26,8 @@ RELACIONES = {"H5a": ("minimo", "05_sedimen_rock_perc", -1), "H5b": ("minimo", "
 
 def preparar(d, atributos, cuales):
     """Todo lo que necesitan las pruebas, para las cuencas `cuales` (las que tienen caudal visible)."""
+    from contrato_motor.balance_hidrico import area_incompatible, falta_agua
+
     d = {k: v[cuales] for k, v in d.items()}
     area = np.array([atributos.get(c, {}).get("10_area", np.nan) for c in d["codigo"]])
     lluvia = np.nanmean(d["P"], 1) * 365.25

@@ -1,13 +1,13 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 164,
- "confirmadas": 69,
- "adversas": 57,
+ "total": 173,
+ "confirmadas": 75,
+ "adversas": 59,
  "por_veredicto": {
-  "CONFIRMADA": 69,
-  "NO_CONFIRMADA": 49,
-  "NO_CONCLUYENTE": 11,
+  "CONFIRMADA": 75,
+  "NO_CONFIRMADA": 51,
+  "NO_CONCLUYENTE": 12,
   "DESCRIPTIVA": 8,
   "EN_CONTRA": 8,
   "EXPLORATORIA": 8,
@@ -16,52 +16,52 @@
  },
  "ultimas": [
   {
-   "id": "DVT-LLUVIA-MAX-COL-H3",
-   "titulo": "La mejora está confirmada y quita al menos 5 % del error",
+   "id": "DVT-BALANCE-H5E",
+   "titulo": "A mayor número de curva, más respuesta de la creciente a la lluvia previa",
+   "veredicto": "CONFIRMADA",
+   "dominio": "metodo",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-BALANCE-H5D",
+   "titulo": "A más bosque, menos respuesta de la creciente a la lluvia previa",
+   "veredicto": "CONFIRMADA",
+   "dominio": "metodo",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-BALANCE-H5C",
+   "titulo": "A más roca sedimentaria, más respuesta de la creciente a la lluvia previa",
    "veredicto": "NO_CONFIRMADA",
    "dominio": "metodo",
    "adversa": true,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
   },
   {
-   "id": "DVT-LLUVIA-MAX-COL-H2",
-   "titulo": "Usar la lluvia media y la máxima juntas mejora frente a usar solo la media",
-   "veredicto": "NO_CONCLUYENTE",
-   "dominio": "metodo",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-LLUVIA-MAX-COL-H1",
-   "titulo": "En Colombia, el máximo diario de lluvia estima la creciente mejor que la lluvia media anual",
-   "veredicto": "NO_CONCLUYENTE",
-   "dominio": "metodo",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-LLUVIA-MAXIMA-631",
-   "titulo": "El máximo diario anual de lluvia explica mejor la creciente que la lluvia media anual",
-   "veredicto": "EXPLORATORIA",
-   "dominio": "metodo",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
-  },
-  {
-   "id": "DVT-BRUS-H5",
-   "titulo": "Sacar las variables que cambian de signo entre zonas mejora la predicción",
-   "veredicto": "EN_CONTRA",
-   "dominio": "metodo",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
-  },
-  {
-   "id": "DVT-BRUS-H4",
-   "titulo": "Una lluvia lejana daña más que una barajada",
+   "id": "DVT-BALANCE-H5B",
+   "titulo": "A más andisoles, mayor caudal mínimo",
    "veredicto": "NO_CONFIRMADA",
    "dominio": "metodo",
    "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-BALANCE-H5A",
+   "titulo": "A más roca sedimentaria, menor caudal mínimo",
+   "veredicto": "CONFIRMADA",
+   "dominio": "metodo",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-BALANCE-H4",
+   "titulo": "Agregar todo el terreno mejora la estimación del caudal mínimo Q95",
+   "veredicto": "NO_CONCLUYENTE",
+   "dominio": "metodo",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
   }
  ]
 }

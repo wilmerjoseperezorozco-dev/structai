@@ -3257,6 +3257,177 @@
    "motor": null,
    "regla": null,
    "nota": "M1 sigue igual."
+  },
+ {
+   "id": "DVT-BALANCE-H1",
+   "titulo": "Conocer el balance de agua previo mejora la predicción de la creciente de un aguacero",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Quita 12,4 % del error [8,5; 16,6] en 145 cuencas no miradas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Explica 22 % de la variación dentro de cada cuenca; el 78 % queda sin explicar."
+  },
+ {
+   "id": "DVT-BALANCE-H2",
+   "titulo": "El balance de agua predice mejor que el índice simple de lluvia previa",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Quita 4,6 % del error [1,5; 7,6]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La evapotranspiración diaria aporta solo 1 a 2 %; el resto viene de llevar la cuenta del agua guardada."
+  },
+ {
+   "id": "DVT-BALANCE-H3",
+   "titulo": "La lluvia de los tres meses más secos mejora la estimación del caudal mínimo Q95",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Quita 16,9 % del error [4,1; 33,5]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Falta preregistrar su intervalo antes de usarla."
+  },
+ {
+   "id": "DVT-BALANCE-H4",
+   "titulo": "Agregar todo el terreno mejora la estimación del caudal mínimo Q95",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Quita 21,7 % del error [−1,4; 36,7]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Potencia baja."
+  },
+ {
+   "id": "DVT-BALANCE-H5A",
+   "titulo": "A más roca sedimentaria, menor caudal mínimo",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Correlación −0,26 [−0,45; −0,05]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Asociación; resiste controles de altura, clima y relieve."
+  },
+ {
+   "id": "DVT-BALANCE-H5B",
+   "titulo": "A más andisoles, mayor caudal mínimo",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Correlación +0,01 [−0,19; +0,25]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Se vio en la mitad de búsqueda y desapareció en la de comprobación."
+  },
+ {
+   "id": "DVT-BALANCE-H5C",
+   "titulo": "A más roca sedimentaria, más respuesta de la creciente a la lluvia previa",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Correlación +0,16 [−0,11; +0,39]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No pasa la corrección por cinco pruebas."
+  },
+ {
+   "id": "DVT-BALANCE-H5D",
+   "titulo": "A más bosque, menos respuesta de la creciente a la lluvia previa",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Correlación −0,51 [−0,65; −0,35]; −0,30 con controles",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Asociación entre cuencas; no prueba que sembrar bosque reduzca crecientes. Hay antecedentes."
+  },
+ {
+   "id": "DVT-BALANCE-H5E",
+   "titulo": "A mayor número de curva, más respuesta de la creciente a la lluvia previa",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Correlación +0,48 [+0,32; +0,62]; +0,25 con controles",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No es independiente de la del bosque."
   }
  ],
  "fuentes_sin_hipotesis": {
