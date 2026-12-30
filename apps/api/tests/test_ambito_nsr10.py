@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))      # cache.py: si no está, el buscador queda sin nivel 1 para todos
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "structai"))
 import ambito_norma as am  # noqa: E402
 import articulos_fijos as af  # noqa: E402
