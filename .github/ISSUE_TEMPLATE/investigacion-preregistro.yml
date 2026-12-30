@@ -1,0 +1,36 @@
+name: Propuesta de investigación (preregistro)
+description: Una pregunta comprobable sobre StructAI, con hipótesis y criterio fijados antes de ver datos.
+labels: ["area: ia-investigacion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Lee el Título IV de la [Constitución](https://github.com/wilmerjoseperezorozco-dev/structai/blob/master/CONSTITUCION.md). Lo que escribas aquí **no cambia después de ver los resultados**; las enmiendas van fechadas y antes de los datos. Los resultados negativos se publican igual.
+  - type: textarea
+    id: pregunta
+    attributes: { label: Pregunta, description: "Qué quieres saber y por qué importa en obra o en diseño." }
+    validations: { required: true }
+  - type: textarea
+    id: hipotesis
+    attributes: { label: Hipótesis y predicción numérica, description: "Ejemplo: el costo total mediano sube entre +2 % y +12 %." }
+    validations: { required: true }
+  - type: textarea
+    id: datos
+    attributes: { label: Datos e instrumento, description: "Qué datos, de dónde, con qué licencia y con qué hoja o protocolo (a ciegas si hay etiquetas humanas)." }
+    validations: { required: true }
+  - type: textarea
+    id: analisis
+    attributes: { label: Análisis y criterio de éxito, description: "Prueba estadística, intervalo, n mínimo y qué resultado confirma o refuta." }
+    validations: { required: true }
+  - type: textarea
+    id: riesgos
+    attributes: { label: Riesgos, sesgos y conflictos de interés }
+  - type: checkboxes
+    id: compromisos
+    attributes:
+      label: Compromisos
+      options:
+        - label: Publicaré el resultado aunque sea negativo.
+          required: true
+        - label: No incluyo datos personales ni documentos de terceros sin autorización.
+          required: true
