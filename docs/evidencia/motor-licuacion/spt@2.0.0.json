@@ -1,7 +1,7 @@
 {
  "motor": "motor-licuacion/spt",
  "version": "2.0.0",
- "estado": "VIGENTE",
+ "estado": "SUSPENDIDA",
  "hipotesis": "RVI-330-LIC-V2",
  "codigo": [
   {
@@ -75,6 +75,9 @@
  "notas": [
   "Integrada a la API como método por defecto en el PR #600 (2026-12-07).",
   "VIGENTE por la aprobación de Wilmer del 2026-12-07, transcrita en #613 (docs/evidencia/GOBERNANZA.md §4).",
-  "Incluye la banda en_borde_dominio 28 ≤ (N1)60cs ≤ 32 (#617 G2): solo aviso, no cambia el valor."
- ]
+  "Incluye la banda en_borde_dominio 28 ≤ (N1)60cs ≤ 32 (#617 G2): solo aviso, no cambia el valor.",
+  "Suspendida el 2026-12-14: el código cambió en #758 (solo la etiqueta del estrato evaluado). Evidencia congelada en 8073238636f3; la sustituye 2.1.0 cuando se revise."
+ ],
+ "git_ref": "8073238636f3",
+ "sustituido_por": "motor-licuacion/spt@2.1.0"
 }

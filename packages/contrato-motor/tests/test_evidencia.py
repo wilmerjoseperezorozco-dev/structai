@@ -85,6 +85,12 @@ def test_git_ref_es_solo_para_retirada_613(estado):
         PaqueteEvidencia(**_base(estado=estado, revision_humana=rev, git_ref="abcdef1"))
 
 
+def test_una_suspendida_con_reemplazo_congela_su_evidencia():
+    assert PaqueteEvidencia(**_base(estado="SUSPENDIDA", git_ref="abcdef1", sustituido_por="motor-x/m@2.0.0")).git_ref == "abcdef1"
+    with pytest.raises(ValidationError, match="SUSPENDIDA con reemplazo"):
+        PaqueteEvidencia(**_base(estado="SUSPENDIDA", git_ref="abcdef1"))
+
+
 def test_la_hipotesis_tiene_que_ser_del_mismo_motor_613():
     m = _script()
     assert m.motor_coincide("motor-licuacion/spt", "packages/motor-licuacion/src/contrato_api.py")
