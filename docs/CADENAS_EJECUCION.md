@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,202 módulos, 6,209 funciones (sin pruebas).
-- Puntos de entrada: 246 endpoints y 521 pipelines fuera de línea.
+- Código analizado: 1,207 módulos, 6,235 funciones (sin pruebas).
+- Puntos de entrada: 246 endpoints y 526 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 151** (19 endpoints, 132 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1523, import 579, local 959, por_nombre 203 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1529, import 579, local 959, por_nombre 203 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -28,7 +28,7 @@ Con caché ya existente en la secuencia: 37 de 151.
 | scripts/ingesta | 242 | 49 | 0 | 235 |
 | motor | 224 | 6 | 0 | 2 |
 | scripts/satelite | 73 | 25 | 0 | 69 |
-| scripts/hidro | 43 | 9 | 0 | 40 |
+| scripts/hidro | 48 | 9 | 0 | 45 |
 | scripts/evaluacion | 40 | 16 | 10 | 28 |
 | scripts/memorias_sinteticas | 19 | 2 | 0 | 19 |
 | scripts/precios | 19 | 5 | 0 | 18 |
@@ -195,4 +195,4 @@ Un motor futuro que aparece en muchas cadenas desbloquea más flujos al implemen
 
 ## Cadenas cortas (< 4 pasos)
 
-616 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
+621 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.

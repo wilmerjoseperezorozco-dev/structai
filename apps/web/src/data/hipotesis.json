@@ -1,67 +1,67 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 155,
- "confirmadas": 68,
- "adversas": 52,
+ "total": 161,
+ "confirmadas": 69,
+ "adversas": 56,
  "por_veredicto": {
-  "CONFIRMADA": 68,
-  "NO_CONFIRMADA": 45,
+  "CONFIRMADA": 69,
+  "NO_CONFIRMADA": 48,
   "NO_CONCLUYENTE": 9,
   "DESCRIPTIVA": 8,
+  "EN_CONTRA": 8,
+  "EXPLORATORIA": 8,
   "NO_EVALUABLE": 8,
-  "EN_CONTRA": 7,
-  "EXPLORATORIA": 7,
   "VALIDACION": 3
  },
  "ultimas": [
   {
-   "id": "DVT-CHILE-H3",
-   "titulo": "Con 75 casos ninguna variable empeora de forma demostrada más de 5 puntos",
+   "id": "DVT-LLUVIA-MAXIMA-631",
+   "titulo": "El máximo diario anual de lluvia explica mejor la creciente que la lluvia media anual",
+   "veredicto": "EXPLORATORIA",
+   "dominio": "metodo",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
+  },
+  {
+   "id": "DVT-BRUS-H5",
+   "titulo": "Sacar las variables que cambian de signo entre zonas mejora la predicción",
+   "veredicto": "EN_CONTRA",
+   "dominio": "metodo",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
+  },
+  {
+   "id": "DVT-BRUS-H4",
+   "titulo": "Una lluvia lejana daña más que una barajada",
    "veredicto": "NO_CONFIRMADA",
    "dominio": "metodo",
    "adversa": true,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
   },
   {
-   "id": "DVT-CHILE-H2",
-   "titulo": "Con 15 y 25 casos, decidir por una confiabilidad fijada antes da menos error que siete reglas usuales",
+   "id": "DVT-BRUS-H3",
+   "titulo": "El peso de la lluvia se pronostica sin caudales a ±0,10 en los dos países",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "metodo",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
+  },
+  {
+   "id": "DVT-BRUS-H2",
+   "titulo": "Decidir por una confiabilidad fijada antes nunca pierde más de 1 punto y gana a las reglas usuales",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "metodo",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
+  },
+  {
+   "id": "DVT-BRUS-H1",
+   "titulo": "La cuenta de la ganancia acierta también en Brasil y Estados Unidos, con lluvias de confiabilidad intermedia",
    "veredicto": "CONFIRMADA",
    "dominio": "metodo",
    "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
-  },
-  {
-   "id": "DVT-CHILE-H1",
-   "titulo": "La cuenta entre R² parcial, confiabilidad y número de casos acierta la ganancia de agregar una variable",
-   "veredicto": "CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
-  },
-  {
-   "id": "DVT-BALANCE-INFO-631",
-   "titulo": "La ganancia de agregar una variable sigue una cuenta entre su R² parcial medido y el número de casos (revisión de la teoría A)",
-   "veredicto": "EXPLORATORIA",
-   "dominio": "metodo",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
-  },
-  {
-   "id": "RVI-E3B-QWEN35-302",
-   "titulo": "qwen3.5:9b responde mejor que qwen2.5:7b en las 142 pruebas con modelo de StructAI",
-   "veredicto": "NO_CONCLUYENTE",
-   "dominio": "evaluacion-llm",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/302"
-  },
-  {
-   "id": "DVT-PRECIOS-2018-528",
-   "titulo": "El índice del DANE por insumo con nivel corregido actualiza los precios de 2018 con menos error que dejarlos quietos o usar 1,82",
-   "veredicto": "EXPLORATORIA",
-   "dominio": "precios",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/528"
   }
  ]
 }
