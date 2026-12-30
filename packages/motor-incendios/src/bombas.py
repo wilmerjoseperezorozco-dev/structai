@@ -90,6 +90,16 @@ class CriterioCurva:
     p_min_frac: Optional[float]        # ΔP mínima como fracción de la nominal en ese caudal
     p_max_frac: Optional[float]
 
+    def __post_init__(self):           # #336: con NaN la comparación es falsa y la bomba «cumplía»; sin límites no se revisaba nada
+        h._finito_positivo("fracción de Q nominal del criterio", self.fraccion_q_nominal, cero=True)
+        lim = [x for x in (self.p_min_frac, self.p_max_frac) if x is not None]
+        if not lim:
+            raise ValueError("el criterio de curva debe declarar al menos un límite de presión")
+        for x in lim:
+            h._finito_positivo("fracción de presión nominal del criterio", x, cero=True)
+        if len(lim) == 2 and self.p_min_frac > self.p_max_frac:
+            raise ValueError("criterio de curva con el mínimo mayor que el máximo")
+
 
 @dataclass(frozen=True)
 class Succion:
@@ -101,6 +111,18 @@ class Succion:
     largo_m: float                     # largo real + equivalente de accesorios de la succión
     admite_succion_negativa: bool      # lo que diga la norma aplicable
     fuente: str
+
+    def __post_init__(self):           # #336: z_agua = NaN daba NPSH NaN y la bomba «cumplía»
+        for nombre in ("altitud_m", "temperatura_c", "z_agua_min_m", "z_eje_bomba_m"):
+            x = getattr(self, nombre)
+            if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
+                raise ValueError(f"succión: {nombre} debe ser un número finito; se recibió {x!r}")
+        if not -500 <= self.altitud_m <= 6000:
+            raise ValueError("succión: altitud fuera de −500 a 6000 m")
+        presion_vapor_kpa(self.temperatura_c)
+        h._finito_positivo("largo de la succión", self.largo_m, cero=True)
+        if not self.fuente.strip():
+            raise ValueError("declare la fuente de los datos de succión")
 
 
 @dataclass(frozen=True)
@@ -189,6 +211,8 @@ def npsh_disponible_m(s: Succion, q_lpm: float) -> float:
 
 
 def verificar_bomba(b: Bomba, q_d: float, p_d: float, s: Succion, c: CriteriosBomba) -> Verificacion:
+    h._finito_positivo("caudal de diseño", q_d)
+    h._finito_positivo("presión de diseño", p_d)
     v = Verificacion(b.id, True, [])
     if s.z_agua_min_m < s.z_eje_bomba_m and not s.admite_succion_negativa:
         v.motivos.append("succión negativa (agua bajo el eje) no admitida: bomba vertical tipo turbina o bajar el cuarto")
@@ -217,6 +241,12 @@ def verificar_bomba(b: Bomba, q_d: float, p_d: float, s: Succion, c: CriteriosBo
             v.motivos.append(f"NPSH a {fr:.2f}·Q_nom: disponible {a:.2f} m < requerido {rq} + margen {c.margen_npsh_m}")
     if not b.eficiencia[0][0] - 1e-9 <= q_d <= b.eficiencia[-1][0] + 1e-9:
         v.motivos.append(f"la curva de eficiencia no cubre Q_diseño = {q_d:.0f} L/min: la potencia no se puede acotar")
+    # #336: el máximo de potencia solo vale donde hay curva de eficiencia. Los criterios exigen a la bomba operar hasta su mayor
+    # fracción de Q nominal: si la eficiencia no llega hasta ahí, el motor elegido podría quedarse corto.
+    q_exigido = max([q_d, *(cc.fraccion_q_nominal * b.q_nominal_lpm for cc in c.curva)])
+    if b.eficiencia[-1][0] + 1e-9 < q_exigido and b.eficiencia[-1][0] + 1e-9 >= q_d:
+        v.motivos.append(f"la curva de eficiencia llega a {b.eficiencia[-1][0]:.0f} L/min y los criterios exigen operar hasta "
+                         f"{q_exigido:.0f}: la potencia máxima no se puede acotar")
     v.p_eje_max_kw = potencia_eje_max_kw(b)
     if v.p_eje_max_kw is not None:
         req = v.p_eje_max_kw * c.factor_servicio

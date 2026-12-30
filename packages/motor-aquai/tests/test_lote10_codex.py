@@ -26,7 +26,7 @@ def test_cada_articulo_citado_trata_de_lo_que_se_cita():
     ptar = (RAIZ / "packages/motor-aquai/src/ptar.py").read_text(encoding="utf-8")
     lagunas = (RAIZ / "packages/motor-aquai/src/lagunas.py").read_text(encoding="utf-8")
     citados = {int(x) for x in re.findall(r"RES0330\}, art\. (\d+)", ptar + lagunas)}
-    assert citados <= {134, 183, 191, 193, 194, 198, 199, 200, 201}
+    assert citados <= {134, 166, 183, 191, 193, 194, 198, 199, 200, 201}
 
 
 def test_aireacion_extendida_dice_que_no_cumple_la_tabla_36():

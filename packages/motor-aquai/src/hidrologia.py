@@ -123,6 +123,13 @@ def _legible(i: float) -> float:
     return round(i, 2) if i >= 1 else float(f"{i:.4g}")
 
 
+def _redondear(x: float, decimales: int) -> float:
+    """Redondea sin borrar un caudal pequeño (#139: 0,0004 L/s salía como 0): si el redondeo cambia el valor más de 1 en 10.000,
+    se dan cuatro cifras significativas."""
+    r = round(x, decimales)
+    return r if abs(r - x) <= 1e-4 * abs(x) else float(f"{x:.4g}")
+
+
 # ── Motor principal ───────────────────────────────────────────────────────────
 
 def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
@@ -215,7 +222,7 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
     Q_ls  = Q_m3s * 1000.0
 
     formula_racional = (
-        f"Q = C·I·A/360 = {C}·{_legible(I)}·{A_ha}/360 = {Q_m3s:.4f} m³/s = {Q_ls:.2f} L/s"
+        f"Q = C·I·A/360 = {C}·{_legible(I)}·{A_ha}/360 = {_redondear(Q_m3s, 4):g} m³/s = {_redondear(Q_ls, 2):g} L/s"
     )
 
     # Art. 135 Res. 0330/2017: simular con Tc mínimos de 3 y 10 min y evaluar la incidencia (el caudal principal no cambia)
@@ -228,7 +235,7 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
             continue
         i_s, _ = _intensidad_idf(region, TR, tc_s) if curva is None else _intensidad_estacion(curva, tc_s)
         q_s = (C * i_s * A_ha) / 360.0
-        sensibilidad[clave] = {"tc_min": round(tc_s, 2), "intensidad_mm_h": _legible(i_s), "caudal_m3s": round(q_s, 5),
+        sensibilidad[clave] = {"tc_min": round(tc_s, 2), "intensidad_mm_h": _legible(i_s), "caudal_m3s": _redondear(q_s, 5),
                                "variacion_caudal_pct": round((q_s / Q_m3s - 1.0) * 100.0, 2)}
 
     verificaciones = [verificar_metodo_racional(A_ha)]
@@ -281,8 +288,8 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         razones_estado_diseno=razones,
         fuente_idf=fuente_idf,
         advertencias=advertencias,
-        caudal_diseno_m3s=round(Q_m3s, 5),
-        caudal_diseno_ls=round(Q_ls, 2),
+        caudal_diseno_m3s=_redondear(Q_m3s, 5),
+        caudal_diseno_ls=_redondear(Q_ls, 2),
         metodo_tc_usado=metodo_usado,
         parametros_idf=params_idf,
         formula_racional=formula_racional,

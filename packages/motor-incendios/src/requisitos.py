@@ -444,7 +444,7 @@ def sistemas_exigidos(e: Edificacion) -> list[Exigencia]:
     if _grupo(e.subgrupo) != "M":
         return _por_subgrupo(e, e.subgrupo)
     if not e.usos_mixtos:
-        return [Exigencia(s, False, ["J.4.3.6"], nota="declare los usos del grupo M en usos_mixtos")
+        return [Exigencia(s, None, ["J.4.3.6"], pendientes=[("J.4.3.6", "declare los usos del grupo M en usos_mixtos")])
                 for s in ("rociadores", "tomas_fijas_mangueras", "extintores")]
     union: dict[str, Exigencia] = {}
     for s in e.usos_mixtos:

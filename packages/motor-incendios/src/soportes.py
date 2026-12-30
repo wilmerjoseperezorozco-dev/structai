@@ -63,6 +63,21 @@ class Sismo:
     capacidad: str              # "DMI", "DMO" o "DES"
     heq_m: Optional[float] = None    # si no se da, 0,75·hn (A.9.4.2.1)
 
+    def __post_init__(self):           # #336: Aa = −0,25 daba un índice menor y el anclaje «cumplía»
+        for nombre in ("aa", "fa", "i", "sa", "hn_m"):
+            _finito_positivo(nombre, getattr(self, nombre))
+        if self.heq_m is not None:
+            _finito_positivo("heq_m", self.heq_m)
+        for nombre, valor, validos in (("zona", self.zona, ("baja", "intermedia", "alta")),
+                                       ("grupo de uso", self.grupo_uso, tuple(GRADO_MINIMO)),
+                                       ("capacidad", self.capacidad, ("DMI", "DMO", "DES"))):
+            if valor not in validos:
+                raise ValueError(f"{nombre} {valor!r} no existe; válidos: {', '.join(validos)}")
+        # A.2.3: la zona baja exige Aa ≤ 0,10 (y Av ≤ 0,10). Declararla con más aceleración activaba la exención de A.9.1.3.
+        tope = {"baja": 0.10, "intermedia": 0.20}.get(self.zona)
+        if tope is not None and self.aa > tope + 1e-9:
+            raise ValueError(f"zona {self.zona} con Aa = {self.aa:g}: A.2.3 la limita a Aa y Av ≤ {tope:.2f}")
+
     @property
     def a_s(self) -> float:
         return self.aa * self.fa * self.i

@@ -71,8 +71,8 @@ class SolicitudLagunas(BaseModel):
     poblacion_equivalente: int = Field(..., gt=0, le=10_000_000, description="Para el balance de lodos")
     dbo5_afluente_mg_l: float = Field(..., gt=0, le=2000, allow_inf_nan=False)
     coliformes_afluente_nmp_100ml: float = Field(..., gt=0, le=1e12, allow_inf_nan=False)
-    coliformes_objetivo_nmp_100ml: float = Field(..., gt=0, allow_inf_nan=False,
-                                                 description="Objetivo fijado por la autoridad o por el reúso")
+    coliformes_objetivo_nmp_100ml: float = Field(..., ge=1.0, allow_inf_nan=False,
+                                                 description="Objetivo fijado por la autoridad o por el reúso; ≥ 1 NMP/100 mL")
     temperatura_agua_c: float = Field(..., allow_inf_nan=False, description="Media del mes más frío")
     incluir_anaerobia: bool
     profundidad_anaerobia_m: Optional[float] = Field(..., allow_inf_nan=False,

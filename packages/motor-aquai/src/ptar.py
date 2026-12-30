@@ -30,6 +30,7 @@ SST_PER_CAPITA_G_HAB_DIA = 60.0
 UASB_PROFUNDIDAD = (4.5, 6.0)                 # m
 UASB_V_CAUDAL_MEDIO = (0.5, 0.7)              # m/h (tabla 32)
 UASB_V_CAUDAL_MAXIMO_MAX = 1.1                # m/h (tabla 32)
+UASB_V_CAUDAL_MAXIMO_MIN = 0.9                # m/h (tabla 32)
 UASB_TRH_TABLA31 = ((16.0, 20.0, 10.0, 14.0),  # (T desde, T hasta excl., TRH mín, TRH máx) en °C y h
                     (20.0, 26.0 + 1e-9, 6.0, 9.0),
                     (26.0 + 1e-9, float("inf"), 6.0, float("inf")))
@@ -50,6 +51,7 @@ LA_LV_TABLA36 = (0.1, 0.3)                    # kg DBO/m³·d
 LA_TRH_TABLA36 = (20.0, 30.0)                 # h
 LA_SRT_D, LA_Y, LA_KD, LA_SSV_SST, LA_MLSS, LA_SE = 20.0, 0.5, 0.05, 0.80, 3500.0, 20.0
 LA_EFIC_SST = 0.92
+LA_PILOTO_LS = 100.0                          # L/s: por encima, el art. 193 exige estudios piloto
 
 LODOS_CONCENTRACION_KG_M3 = 10.0              # 1 % de sólidos
 UASB_PRODUCCION_LODOS_KG_SST_KG_DBO = 0.35    # sin respaldo en la Res. 0330 del corpus: estimación declarada
@@ -94,6 +96,10 @@ def _uasb(q_m3dia: float, temperatura: float | None, factor_pico: float | None, 
         borde.append("UASB: velocidad a caudal medio en un extremo de la tabla 32")
     if factor_pico is not None and _lag._toca(v * factor_pico, UASB_V_CAUDAL_MAXIMO_MAX):
         borde.append("UASB: velocidad a caudal máximo en el límite de 1,1 m/h (tabla 32)")
+    if factor_pico is not None and v * factor_pico < UASB_V_CAUDAL_MAXIMO_MIN - 1e-9:       # #236: la tabla da un rango, no solo un tope
+        advertencias.append(f"UASB: a caudal máximo la velocidad es {v * factor_pico:.2f} m/h, bajo el rango de 0,9 a 1,1 m/h de la tabla 32 "
+                            f"({RES0330}, art. 191). Si el factor pico dado es temporal (2 a 4 h), el límite es otro: < 1,5 m/h.")
+        borde.append("UASB: velocidad a caudal máximo bajo el rango de la tabla 32")
     q_m3h = q_m3dia / 24.0
     area = q_m3h / v
     vol = q_m3h * trh
@@ -234,7 +240,8 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
 
     q_ar_ls = req.caudal_acueducto_ls * req.factor_retorno
     q_ar_m3dia = q_ar_ls * 86400 / 1000.0
-    supuestos.append("Caudal de aguas residuales = Qmd del acueducto × factor de retorno; no incluye infiltración "
+    supuestos.append("Caudal de aguas residuales = caudal del acueducto dado × factor de retorno. Si ese caudal es el máximo diario, el resultado no es el "
+                     "caudal medio y las unidades salen más grandes (K1 veces). No incluye infiltración "
                      f"(0,1 L/s·ha, {RES0330} art. 134, num. 6): agregarla si aplica.")
 
     if req.dbo5_cruda_mg_l is not None:
@@ -290,6 +297,14 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
     dbo_efluente = dbo_mg_l * (1 - efic_dbo)
     sst_efluente = sst_mg_l * (1 - efic_sst)
 
+    if t == TecnologiaPTAR.LODOS_ACTIVADOS and q_ar_ls > LA_PILOTO_LS:
+        advertencias.append(f"Caudal medio de {q_ar_ls:.0f} L/s, mayor de {LA_PILOTO_LS:g} L/s: el {RES0330}, art. 193, exige estudios piloto que "
+                            "confirmen los parámetros de lodos activados. Este dimensionamiento no los reemplaza.")
+        borde.append("lodos activados: caudal que exige estudios piloto (art. 193)")
+    if t != TecnologiaPTAR.LAGUNA_FACULTATIVA and q_ar_ls <= 30:
+        advertencias.append(f"El {RES0330}, art. 166, pide proyectar las plantas de hasta 30 L/s (no lagunares) con 3 veces el caudal medio en tiempo "
+                            "seco. Aquí se dimensionó con el caudal del acueducto × retorno, sin ese factor: compruebe las unidades con él.")
+
     limites = vertimientos.limites_art8(carga_dbo_kg_dia, req.tipo_cuerpo_receptor.value)
     if vertimientos.en_borde_de_tramo(carga_dbo_kg_dia):
         borde.append("carga de DBO5 a menos del 5 % de un cambio de tramo de la Res. 0631 art. 8")
@@ -303,6 +318,10 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
     afluente_medido = req.dbo5_cruda_mg_l is not None and req.sst_crudo_mg_l is not None
     estado = ("proyeccion_condicional_afluente_caracterizado" if afluente_medido
               else "proyeccion_condicional_afluente_estimado")
+    advertencias.append("cumple_res0631 mira solo DBO5, SST y la eficiencia pedida. No evalúa DQO, pH, grasas y aceites ni los demás parámetros "
+                        "del art. 8 de la Res. 0631 de 2015: no es cumplimiento integral del vertimiento."
+                        + (" Con más de 125 kg/d de DBO5 el art. 6 pide además analizar y reportar coliformes termotolerantes."
+                           if carga_dbo_kg_dia > 125 else ""))
     supuestos.append("cumple_res0631 es una proyección con eficiencias típicas o de modelo, no cumplimiento demostrado: "
                      "este solo se acredita con muestreo representativo del efluente en operación (#753).")
     if not cumple:

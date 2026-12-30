@@ -118,6 +118,17 @@ def limites_detalle(res: dict, s: SolicitudRed):
     return items, borde
 
 
+def bombas_fuera_de_curva(res: dict) -> list[str]:
+    """Bombas cuyo caudal pasa el de carga nula: la parábola da carga ≤ 0, o sea que la bomba frenaría el agua en vez de empujarla
+    (#138). Ahí la curva no describe la bomba, así que no se puede dar un veredicto de cumplimiento."""
+    return [bid for bid, v in res.get("bombas", {}).items() if v["carga_m"] <= 0]
+
+
+def aviso_fuera_de_curva(ids: list) -> list[str]:
+    return [f"Las bombas {ids} trabajan más allá del caudal de carga nula de su curva (carga ≤ 0 m): la parábola no representa ese punto "
+            "y no se da veredicto de cumplimiento. Revise la curva, o si la red necesita esa bomba."] if ids else []
+
+
 def _verificar_limites(res: dict, s: SolicitudRed):
     items, borde = limites_detalle(res, s)
     return [m for _, _, m in items], borde
@@ -171,6 +182,7 @@ def red_permanente_contrato(s: SolicitudRed) -> ResultadoMotor:
     hay_borde, notas = notas_banderas(bd)
     borde = borde or hay_borde
     hay_limites, sin_medir = limites_evaluados(s)
+    fuera = bombas_fuera_de_curva(res)
     supuestos = [
         "Estado permanente con demandas constantes en los nudos; sin tanques de nivel variable ni periodo extendido.",
         "Pérdidas por fricción de Hazen-Williams en SI (h = 10,67·L·Q^1,852/(C^1,852·D^4,871)); sin pérdidas menores (accesorios).",
@@ -191,11 +203,11 @@ def red_permanente_contrato(s: SolicitudRed) -> ResultadoMotor:
     supuestos.extend(notas)
     return ResultadoMotor(
         valor={**res, "incumplimientos": incumple, "limites_verificados": hay_limites,
-               "cumple": (not incumple) if (hay_limites or incumple) else None},
+               "cumple": False if incumple else (True if hay_limites and not fuera else None)},
         unidad_si="Caudal en m³/s; carga y presión en m; velocidad en m/s",
         ecuacion="h = r·Q·|Q|^0,852, r = 10,67·L/(C^1,852·D^4,871); continuidad ΣQ = demanda en cada nudo libre; Σh = 0 en cada malla",
         referencia_normativa="Todini y Pilati (1988) · Hazen-Williams · Res. 0330/2017 (límites a cargo del usuario)",
         supuestos=supuestos,
-        advertencias=sin_medir,
-        en_borde_dominio=bool(borde),
+        advertencias=sin_medir + aviso_fuera_de_curva(fuera),
+        en_borde_dominio=bool(borde or fuera),
     )

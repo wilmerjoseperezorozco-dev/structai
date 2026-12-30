@@ -29,6 +29,8 @@ from typing import Optional
 
 import numpy as np
 
+from .hidraulica import _finito_positivo
+
 
 @dataclass(frozen=True)
 class Cantidad:
@@ -36,6 +38,9 @@ class Cantidad:
     unidad: str
     cantidad: float
     origen: str
+
+    def __post_init__(self):           # #336: −10 m restaba dinero del total y NaN salía con cobertura del 100 %
+        _finito_positivo(f"cantidad de {self.clave}", self.cantidad, cero=True)
 
 
 @dataclass(frozen=True)
@@ -49,7 +54,7 @@ class PrecioItem:
     def __post_init__(self):
         if not self.fuente.strip():
             raise ValueError("declare la fuente del precio")
-        if not 0 <= self.minimo <= self.moda <= self.maximo:
+        if not (0 <= self.minimo <= self.moda <= self.maximo and math.isfinite(self.maximo)):
             raise ValueError(f"precio incoherente: {self}")
 
 
@@ -98,7 +103,8 @@ def accesorios_red(tramos_h: list, alimentacion: tuple, rociadores: list, longit
     pérdidas en F5 (las tees de paso no tienen longitud equivalente, pero sí se compran).
     Por nodo, según los tramos que llegan:
       - 1 tramo: si es rociador, salida de rociador; si es la alimentación, conexión a la alimentación;
-      - 2 tramos: con cambio de dirección, codo; colineales de distinto diámetro, reducción;
+      - 2 tramos: con cambio de dirección, codo; colineales de distinto diámetro, reducción; colineales de igual
+        diámetro, un acople (partir una línea recta en dos tramos no puede quitar una unión);
       - 3 tramos: te; 4 tramos: cruz (con el diámetro mayor que llega).
       - Un rociador en un nodo de paso (2 o más tramos) suma una salida de rociador.
     Cada extremo de un accesorio lleva un acople del diámetro del tramo que llega. Cada tramo se arma con
@@ -134,6 +140,8 @@ def accesorios_red(tramos_h: list, alimentacion: tuple, rociadores: list, longit
                 pieza = ("codo90", dn_mayor)
             elif t1.dn != t2.dn:
                 pieza = ("reduccion", f"{t1.dn}x{t2.dn}" if t1.d_int_m >= t2.d_int_m else f"{t2.dn}x{t1.dn}")
+            else:
+                sumar(("acople", t1.dn))
         elif grado == 3:
             pieza = ("te", dn_mayor)
         else:
@@ -208,8 +216,12 @@ def presupuestar(cants: list, precios: dict, area_m2: float, incert_cantidad: di
                  n: int = 10000, semilla: int = 336) -> Presupuesto:
     """incert_cantidad: {clave[0]: (mín, moda, máx)} factor multiplicador de la cantidad (p. ej. desperdicio). Toda
     familia con precio necesita su entrada (declarar (1, 1, 1) si no hay incertidumbre)."""
-    if area_m2 <= 0:
-        raise ValueError("área protegida debe ser positiva")
+    _finito_positivo("área protegida", area_m2)
+    if n < 1:
+        raise ValueError("n debe ser ≥ 1")
+    for fam, f in incert_cantidad.items():
+        if len(f) != 3 or not (all(math.isfinite(x) for x in f) and 0 <= f[0] <= f[1] <= f[2]):
+            raise ValueError(f"incertidumbre de cantidad de {fam}: se espera 0 ≤ mínimo ≤ moda ≤ máximo, finitos; se recibió {f}")
     lineas, sin = [], []
     for c in cants:
         p = precios.get(c.clave)
@@ -241,7 +253,7 @@ def presupuestar(cants: list, precios: dict, area_m2: float, incert_cantidad: di
 class ModeloCosto:
     coef: dict                     # a0, a1_QH, c1_area, c2_pisos, c3_gabinetes
     r2: float
-    error_loo_rel: float           # error relativo medio de validación cruzada dejando uno fuera
+    error_loo_rel: Optional[float] # None si al quitar un diseño los demás ya no determinan el modelo; error relativo medio de validación cruzada dejando uno fuera
     n: int
 
     def predecir(self, area_m2: float, pisos: int, gabinetes: int, q_lpm: float, p_kpa: float) -> float:
@@ -261,7 +273,11 @@ def ajustar_modelo(muestras: list) -> ModeloCosto:
     """muestras: [{costo, area_m2, pisos, gabinetes, q_lpm, p_kpa}]. Exige al menos 2 muestras más que parámetros."""
     if len(muestras) < len(_NOMBRES) + 2:
         raise ValueError(f"se necesitan al menos {len(_NOMBRES) + 2} diseños para ajustar {len(_NOMBRES)} parámetros")
-    X, y = _matriz(muestras), np.array([d["costo"] for d in muestras])
+    X, y = _matriz(muestras), np.array([d["costo"] for d in muestras], dtype=float)
+    if not (np.isfinite(X).all() and np.isfinite(y).all() and (y > 0).all()):
+        raise ValueError("los costos deben ser finitos y > 0, y los datos de cada diseño finitos")
+    if np.ptp(y) == 0:
+        raise ValueError("todos los costos son iguales: no hay variación que explicar")
     if np.linalg.matrix_rank(X) < X.shape[1]:
         raise ValueError("las muestras no varían lo suficiente (matriz de rango incompleto)")
     beta, *_ = np.linalg.lstsq(X, y, rcond=None)
@@ -270,6 +286,9 @@ def ajustar_modelo(muestras: list) -> ModeloCosto:
     errs = []
     for i in range(len(y)):
         m = np.arange(len(y)) != i
+        if np.linalg.matrix_rank(X[m]) < X.shape[1]:            # #336: lstsq daría la solución de norma mínima, no un ajuste
+            errs = None
+            break
         b, *_ = np.linalg.lstsq(X[m], y[m], rcond=None)
         errs.append(abs(float(X[i] @ b) - y[i]) / abs(y[i]))
-    return ModeloCosto(dict(zip(_NOMBRES, map(float, beta))), r2, float(np.mean(errs)), len(y))
+    return ModeloCosto(dict(zip(_NOMBRES, map(float, beta))), r2, float(np.mean(errs)) if errs else None, len(y))
