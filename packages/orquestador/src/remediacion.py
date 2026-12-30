@@ -115,10 +115,10 @@ def _cerrados_piso(p, asign, j, motivo, cap, mat, a) -> list[Remedio]:
                            "altura de piso mayor o una columna con más barras de menor diámetro."))
     if pp.RECHAZO_NUDO_CORTANTE in motivo and cap == "DES":
         hmax = max(p.alturas_piso_m)
-        peor = max(_di.chequeos_nudo_des(dv, s.c, mat, hmax, nx), key=lambda t: t[2].utilizacion)
+        peor = max(_di.chequeos_nudo_des(dv, s.c, mat, hmax, nx, p.recubrimiento_mm), key=lambda t: t[2].utilizacion)
         tipo, _conf, r = peor
         c = s.c + PASO_MM
-        while c <= C_MAX_MM and _di.nudos_des(dv, c, mat, hmax, nx) > 1.0:
+        while c <= C_MAX_MM and _di.nudos_des(dv, c, mat, hmax, nx, p.recubrimiento_mm) > 1.0:
             c += PASO_MM
         nombre = "exterior" if tipo == "ext" else "interior"
         if c <= C_MAX_MM:
@@ -133,7 +133,7 @@ def _cerrados_piso(p, asign, j, motivo, cap, mat, a) -> list[Remedio]:
             b_req = _arriba(_nudo.FRACCION_CARA_CONFINADA * s.c)
             if b_req <= B_MAX_MM:
                 dv2 = dataclasses.replace(dv, b=b_req)
-                u2 = _di.nudos_des(dv2, s.c, mat, hmax, nx)
+                u2 = _di.nudos_des(dv2, s.c, mat, hmax, nx, p.recubrimiento_mm)
                 out.append(Remedio("diseno_por_pisos", f"cortante del nudo {nombre}", k, "viga_b_mm", "mm", dv.b, b_req, False,
                                    "C.21.7.4.1",
                                    f"La viga de {dv.b:.0f} mm no cubre ¾ de la cara de la columna ({0.75 * s.c:.0f} mm): el nudo "

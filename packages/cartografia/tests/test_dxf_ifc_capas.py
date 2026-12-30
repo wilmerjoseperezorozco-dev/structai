@@ -190,3 +190,35 @@ def test_ifc_georreferenciado_pasa_validacion_de_esquema(schema):
     ifcopenshell.validate.validate(f, registro)
     errores = [s for s in registro.statements if s.get("level") == "Error" or "error" in str(s.get("level", "")).lower()]
     assert not errores, errores[:3]
+
+
+def _con_plano(e_plano):
+    """IFC4 con una conversión en el contexto Plan y otra en Model."""
+    f = _modelo("IFC4")
+    plan = ifcopenshell.api.run("context.add_context", f, context_type="Plan")
+    crs = f.create_entity("IfcProjectedCRS", Name="EPSG:9377")
+    f.create_entity("IfcMapConversion", SourceCRS=plan, TargetCRS=crs, Eastings=e_plano, Northings=20.0, OrthogonalHeight=0.0)
+    ig.georreferenciar(f, PB)
+    return f
+
+
+def test_manda_la_conversion_del_contexto_model():
+    assert ig.leer_georef(_con_plano(10.0)).e0 == PB.e0
+
+
+def test_dos_conversiones_distintas_del_modelo_no_se_adivinan():
+    f = _con_plano(10.0)
+    model = next(c for c in f.by_type("IfcGeometricRepresentationContext", include_subtypes=False) if c.ContextType == "Model")
+    f.create_entity("IfcMapConversion", SourceCRS=model, TargetCRS=f.by_type("IfcProjectedCRS")[0], Eastings=1.0, Northings=2.0, OrthogonalHeight=0.0)
+    with pytest.raises(ValueError, match="2 georreferenciaciones"):
+        ig.leer_georef(f)
+
+
+@pytest.mark.parametrize("escala,vale", [(None, True), (1.0, True), (0.0, False), (float("nan"), False)])
+def test_escala_cero_no_es_escala_ausente(escala, vale):
+    v = dict(Eastings=1.0, Northings=2.0, OrthogonalHeight=0.0, Scale=escala)
+    if vale:
+        assert ig._desde_valores(v, "EPSG:9377").escala == 1.0
+    else:
+        with pytest.raises(ValueError, match="escala"):
+            ig._desde_valores(v, "EPSG:9377")

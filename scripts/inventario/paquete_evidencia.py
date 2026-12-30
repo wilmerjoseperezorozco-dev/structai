@@ -148,7 +148,7 @@ def verificar() -> list[str]:
             errs.append(f"{rel}: la hipótesis {p.hipotesis} no está en el registro")
         elif h.get("destino") != "MOTOR":
             errs.append(f"{rel}: la hipótesis {p.hipotesis} no tiene destino MOTOR")
-        elif not motor_coincide(p.motor, h.get("motor")):
+        elif p.estado != "RETIRADA" and not motor_coincide(p.motor, h.get("motor")):
             errs.append(f"{rel}: la hipótesis {p.hipotesis} es de {h.get('motor')}, no de {p.motor}")
         for campo in ("sustituye", "sustituido_por"):
             ref = getattr(p, campo)

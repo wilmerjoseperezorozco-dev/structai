@@ -66,6 +66,9 @@ def proyectar_poblacion(req: PoblacionRequest) -> PoblacionResponse:
     if not math.isfinite(Pd) or round(Pd) < 1:
         raise ValueError(f"La proyección {req.metodo.value} con r = {r:g} y t = {t} años da una población no física "
                          f"({Pd!r}); revise la tasa o el método (el aritmético con descenso no admite 1 + r·t ≤ 0).")
+    if t != periodo_diseno:                              # #690: son cosas distintas y la respuesta las daba juntas
+        notas += (f" La proyección es a {t} años; el período de diseño del Art. 40 es de {periodo_diseno} años y otro distinto "
+                  "se debe justificar.")
     return PoblacionResponse(
         poblacion_diseno=int(round(Pd)),
         periodo_diseno=periodo_diseno,

@@ -1,0 +1,260 @@
+{
+ "compresibilidad": {
+  "zonas_mundo": 130,
+  "muestras_mundo": 2377,
+  "referencia": {
+   "0": {
+    "p5": 0.2186,
+    "p50": 1.0827,
+    "p95": 3.2877
+   },
+   "1": {
+    "p5": 0.4272,
+    "p50": 0.9304,
+    "p95": 1.7069
+   },
+   "2": {
+    "p5": 0.5488,
+    "p50": 1.1117,
+    "p95": 2.4736
+   },
+   "3": {
+    "p5": 0.7298,
+    "p50": 1.3708,
+    "p95": 3.3854
+   },
+   "4": {
+    "p5": 0.8644,
+    "p50": 1.6482,
+    "p95": 3.9683
+   }
+  },
+  "zonas_objetivo": {
+   "brazil · brasilia": {
+    "n": 10,
+    "clase": "2"
+   },
+   "brazil · jacarepaguá lowlands": {
+    "n": 45,
+    "clase": "4"
+   },
+   "brazil · minas gerais": {
+    "n": 5,
+    "clase": "0"
+   },
+   "brazil · ouro preto, minas gerais": {
+    "n": 7,
+    "clase": "1"
+   },
+   "brazil · recife": {
+    "n": 13,
+    "clase": "3"
+   },
+   "brazil · rio de janeiro": {
+    "n": 79,
+    "clase": "1"
+   },
+   "brazil · santos": {
+    "n": 66,
+    "clase": "2"
+   },
+   "brazil · sao paulo": {
+    "n": 28,
+    "clase": "0"
+   }
+  },
+  "potencia": {
+   "razon_minima_significativa": 1.2665,
+   "potencia": {
+    "1.2": 0.315,
+    "1.35": 0.8016,
+    "1.5": 0.9618,
+    "1.75": 0.9993,
+    "2.0": 1.0
+   },
+   "cobertura_mundo_media": 0.8716,
+   "cobertura_mundo_p5": 0.725
+  },
+  "paises_control": {
+   "canada": {
+    "zonas": 24,
+    "razon": 1.5091,
+    "p": 0.0,
+    "cobertura": 0.6174,
+    "p_cobertura": 0.0
+   },
+   "finland": {
+    "zonas": 33,
+    "razon": 1.009,
+    "p": 0.9013,
+    "cobertura": 0.9138,
+    "p_cobertura": 0.8839
+   },
+   "japan": {
+    "zonas": 10,
+    "razon": 0.7946,
+    "p": 0.0854,
+    "cobertura": 0.8716,
+    "p_cobertura": 0.3865
+   },
+   "usa": {
+    "zonas": 27,
+    "razon": 0.956,
+    "p": 0.3931,
+    "cobertura": 0.9494,
+    "p_cobertura": 0.9611
+   }
+  }
+ },
+ "resistencia": {
+  "zonas_mundo": 153,
+  "muestras_mundo": 1859,
+  "referencia": {
+   "cauc": {
+    "p5": 0.3727,
+    "p50": 0.776,
+    "p95": 1.2535
+   },
+   "cauc, caue": {
+    "p5": 0.8568,
+    "p50": 1.1588,
+    "p95": 1.5788
+   },
+   "cauc, dss, caue": {
+    "p5": 0.5895,
+    "p50": 0.8253,
+    "p95": 1.111
+   },
+   "caue": {
+    "p5": 0.5559,
+    "p50": 1.0272,
+    "p95": 1.2687
+   },
+   "ciuc": {
+    "p5": 0.211,
+    "p50": 0.6556,
+    "p95": 1.2101
+   },
+   "dss": {
+    "p5": 0.367,
+    "p50": 0.7945,
+    "p95": 1.2052
+   },
+   "uc": {
+    "p5": 0.4242,
+    "p50": 0.8935,
+    "p95": 1.9481
+   },
+   "uu": {
+    "p5": 0.4887,
+    "p50": 1.1846,
+    "p95": 2.1154
+   },
+   "vst": {
+    "p5": 0.5566,
+    "p50": 1.1262,
+    "p95": 2.2638
+   }
+  },
+  "zonas_objetivo": {
+   "brazil · duque de caxias, rio de janeiro": {
+    "n": 14,
+    "clase": "vst"
+   },
+   "brazil · ouro preto, minas gerais": {
+    "n": 15,
+    "clase": "ciuc"
+   },
+   "brazil · rio de janeiro": {
+    "n": 19,
+    "clase": "vst"
+   },
+   "venezuela · delta amacuro (offshore: gulf of paria)": {
+    "n": 4,
+    "clase": "dss"
+   },
+   "venezuela · lagunillas": {
+    "n": 16,
+    "clase": "ciuc"
+   },
+   "venezuela · sucre (offshore: caribbean sea)": {
+    "n": 7,
+    "clase": "vst"
+   },
+   "venezuela · tucupita (offshore: atlantic ocean)": {
+    "n": 7,
+    "clase": "dss"
+   }
+  },
+  "potencia": {
+   "razon_minima_significativa": 1.3183,
+   "potencia": {
+    "1.2": 0.2129,
+    "1.35": 0.558,
+    "1.5": 0.7963,
+    "1.75": 0.9897,
+    "2.0": 0.9945
+   },
+   "cobertura_mundo_media": 0.8713,
+   "cobertura_mundo_p5": 0.7385
+  },
+  "paises_control": {
+   "canada": {
+    "zonas": 32,
+    "razon": 1.2032,
+    "p": 0.0069,
+    "cobertura": 0.9639,
+    "p_cobertura": 0.9939
+   },
+   "italy": {
+    "zonas": 8,
+    "razon": 0.6955,
+    "p": 0.0351,
+    "cobertura": 0.7475,
+    "p_cobertura": 0.1196
+   },
+   "japan": {
+    "zonas": 8,
+    "razon": 1.097,
+    "p": 0.4802,
+    "cobertura": 0.9722,
+    "p_cobertura": 0.8927
+   },
+   "norway": {
+    "zonas": 20,
+    "razon": 0.8425,
+    "p": 0.0059,
+    "cobertura": 0.7634,
+    "p_cobertura": 0.0446
+   },
+   "singapore": {
+    "zonas": 8,
+    "razon": 0.9381,
+    "p": 0.7036,
+    "cobertura": 0.9252,
+    "p_cobertura": 0.7788
+   },
+   "sweden": {
+    "zonas": 10,
+    "razon": 0.9856,
+    "p": 0.8998,
+    "cobertura": 0.879,
+    "p_cobertura": 0.3443
+   },
+   "uk": {
+    "zonas": 15,
+    "razon": 1.0079,
+    "p": 0.9758,
+    "cobertura": 0.9574,
+    "p_cobertura": 0.9542
+   },
+   "usa": {
+    "zonas": 31,
+    "razon": 0.8688,
+    "p": 0.0878,
+    "cobertura": 0.8715,
+    "p_cobertura": 0.3598
+   }
+  }
+ }
+}

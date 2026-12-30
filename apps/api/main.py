@@ -1982,7 +1982,8 @@ _cache_ask = TTLCache(ttl_seconds=6 * 3600, max_size=1000)
 
 
 def _clave_cache_ask(pregunta: str, norma_hint: Optional[str], top_k: int) -> str:
-    return f"{clave_pregunta(pregunta)}|{(norma_hint or '').strip().lower()}|{top_k}"
+    # JSON y no un separador: «x|y» + «z» y «x» + «y|z» daban la misma clave (#999)
+    return json.dumps([clave_pregunta(pregunta), (norma_hint or "").strip().lower(), top_k], ensure_ascii=False)
 
 
 @app.post("/ask", response_model=AskResponse, tags=["Normativa"])

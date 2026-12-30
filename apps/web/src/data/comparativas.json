@@ -23,7 +23,7 @@
     },
     {
       "criterio": "Cobertura normativa verificable por título/capítulo",
-      "structai": "Sí — NSR-10 con núcleo verbatim real en varios títulos, 18 normas NTC, SGSST completo, RAS 2000 (11/11 módulos)",
+      "structai": "Sí — NSR-10 con núcleo verbatim real en varios títulos, 18 normas NTC, SGSST completo y Resolución 0330 de 2017 (agua y saneamiento, consolidada)",
       "generico": "Depende del material que haya visto en su entrenamiento, sin forma de auditar qué tan actualizado o completo está"
     },
     {

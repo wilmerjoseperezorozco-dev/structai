@@ -29,12 +29,14 @@ class Snapshot:
     eac_method: str = "cpi"
 
     @property
-    def cpi(self) -> float:
-        return self.ev / self.ac if self.ac else 0.0
+    def cpi(self) -> Optional[float]:
+        """None si AC = 0: sin costo no hay índice, y un 0 se leía como desempeño crítico (#773)."""
+        return self.ev / self.ac if self.ac else None
 
     @property
-    def spi(self) -> float:
-        return self.ev / self.pv if self.pv else 0.0
+    def spi(self) -> Optional[float]:
+        """None si PV = 0: sin valor planeado no hay con qué comparar el avance (#773)."""
+        return self.ev / self.pv if self.pv else None
 
     @property
     def qpi(self) -> float:
@@ -95,7 +97,8 @@ class Snapshot:
         return {
             "period": self.period,
             "pv": self.pv, "ev": self.ev, "ac": self.ac,
-            "cpi": round(self.cpi, 4), "spi": round(self.spi, 4),
+            "cpi": (round(self.cpi, 4) if self.cpi is not None else None),
+            "spi": (round(self.spi, 4) if self.spi is not None else None),
             "qpi": round(self.qpi, 4), "ppi": (round(self.ppi, 4) if self.ppi is not None else None),
             "sv": round(self.sv, 2), "cv": round(self.cv, 2), "tcpi": (round(self.tcpi, 4) if self.tcpi is not None else None),
             "eac": (round(self.eac_o_none, 2) if self.eac_o_none is not None else None), "percent_complete": self.percent_complete,
@@ -126,8 +129,11 @@ class Project:
         s = self.latest
         if not s:
             return "Sin datos"
-        if s.cpi < 0.9 or s.spi < 0.9:
+        indices = [x for x in (s.cpi, s.spi) if x is not None]
+        if any(x < 0.9 for x in indices):
             return "🔴 Crítico"
-        if s.cpi < 1.0 or s.spi < 1.0:
+        if any(x < 1.0 for x in indices):
             return "🟡 Alerta"
+        if len(indices) < 2:                                  # #773: «en control» exige haber medido costo y cronograma
+            return "⚪ Sin índices definidos" if not indices else "⚪ Falta medir " + ("el costo" if s.cpi is None else "el cronograma")
         return "🟢 En control"

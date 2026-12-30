@@ -53,7 +53,8 @@ def test_en_t_cero_el_grado_es_cero_y_no_acusa_a_la_malla():
 def test_un_estrato_grueso_que_decide_el_limite_deja_el_cumplimiento_sin_evaluar():
     """Caso de la auditoría: 294,8 mm con un punto medio, más de 300 al dividir el estrato."""
     from src.contrato_api import SolicitudAsentamientoTotal, asentamiento_total_contrato
-    campos = dict(q_kpa=260.0, B_m=2.0, L_m=3.0, es_kpa=100_000.0, nu=0.3, metodo="boussinesq", tipo_cimentacion="aislada", estratos=[dict(
+    campos = dict(q_kpa=260.0, B_m=2.0, L_m=3.0, es_kpa=100_000.0, nu=0.3, metodo="boussinesq", tipo_cimentacion="aislada",
+                  huecos_no_compresibles="Relleno estructural compactado, sondeo 3", estratos=[dict(
         espesor_m=5.0, z_medio_m=3.5, sigma0_kpa=35.0, sigma_p_kpa=35.0, cc=0.3, cr=0.05, e0=1.0, cv_m2_dia=1.0, hdr_m=2.5, c_alfa=None,
         secundaria_no_aplicable="Arena limosa sin compresión secundaria apreciable, según el estudio")])
     campos = {k: v for k, v in campos.items() if k in SolicitudAsentamientoTotal.model_fields}

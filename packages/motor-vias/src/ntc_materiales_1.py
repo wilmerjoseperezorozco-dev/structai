@@ -311,7 +311,7 @@ class Aditivo:
             "efecto_fraguado": info["efecto_fraguado"] if info else None,
             "equivalencia_astm": "ASTM C494/C494M-05a (adopción idéntica IDT)",
             "fallas": fallas,
-            "veredicto": "CUMPLE NTC 1299" if not fallas else f"NO CUMPLE — {len(fallas)} falla(s)",
+            "veredicto": "CLASIFICADO: la conformidad con NTC 1299 exige ensayos, que no se evalúan aquí" if not fallas else f"NO CUMPLE — {len(fallas)} falla(s)",
         }
 
 

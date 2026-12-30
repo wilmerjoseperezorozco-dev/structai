@@ -12,6 +12,7 @@ cuadrar con la carta de plasticidad (ASTM D2487). Si no cuadra, la clase queda e
 """
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from typing import Any, Literal, Optional, Sequence
@@ -242,6 +243,9 @@ def leer_spt(filas: Sequence[Sequence[Any]]) -> LecturaSPT:
         if re.fullmatch(r"c|cono.*|spt ?\(? ?c ?\)?|cone", _norm(celda.get("tipo"))):
             falla(i, "tipo", "el ensayo se hizo con cono, no con cuchara partida: su N no es el de las correlaciones usuales")
         n60 = _numero(celda.get("n60"))
+        if n60 is not None and not (math.isfinite(n60) and n60 >= 0):
+            falla(i, "n60", f"N60 = {n60:g} no es posible: no puede ser negativo")
+            n60 = None
         if n is None and not rechazo and not sin_spt and n60 is None and not any(q.fila == i and q.campo in ("n", "g2", "g3") for q in problemas):
             falla(i, "n", "sin N ni golpes")
 

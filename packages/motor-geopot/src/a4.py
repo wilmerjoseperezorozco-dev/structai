@@ -43,10 +43,37 @@ def zona_por_coeficientes(aa: float, av: float) -> str:
     return "Intermedia"
 
 
+def _letras(t: str) -> str:
+    return "".join(x for x in _norm(t) if x.isalnum())
+
+
+def contradiccion(departamento: str | None, municipio: str | None, codigo_dane: str | None) -> str | None:
+    """Motivo por el que el código DANE no es del municipio o departamento dados; None si concuerdan o el código no existe (#357).
+
+    Vale el nombre corto («Cartagena» por «Cartagena de Indias»)."""
+    f = next((x for x in _datos()["municipios"] if x["codigo"] == codigo_dane), None) if codigo_dane else None
+    if f is None:
+        return None
+    if municipio:
+        a, b = _letras(municipio), _letras(f["municipio"])
+        if not a or (a not in b and b not in a):
+            return f"El código DANE {codigo_dane} es de {f['municipio']} ({f['departamento']}), no de {municipio}: corrija uno de los dos."
+    if departamento:
+        a, b = _letras(departamento), _letras(f["departamento"])
+        # a Bogotá se la ubica con frecuencia en Cundinamarca; por compatibilidad el campo también admite el municipio
+        if not (a and (b.startswith(a) or a.startswith(b) or a in _letras(f["municipio"]))) and not (
+                codigo_dane == "11001" and a == "cundinamarca"):
+            return f"El código DANE {codigo_dane} es de {f['municipio']} ({f['departamento']}), no de {departamento}: corrija uno de los dos."
+    return None
+
+
 def buscar(municipio: str | None = None, departamento: str | None = None, codigo: str | None = None) -> dict:
     """Devuelve la fila A-4 del municipio. Exige departamento (o código DANE) si el nombre es ambiguo."""
     filas = _datos()["municipios"]
     if codigo:
+        motivo = contradiccion(departamento, municipio, codigo)      # #135: antes ganaba el código en silencio
+        if motivo:
+            raise MunicipioNoEncontrado(motivo)
         for f in filas:
             if f["codigo"] == codigo:
                 return _con_meta(f)

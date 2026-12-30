@@ -104,7 +104,7 @@ def test_scwb_del_optimo_se_recalcula_de_forma_independiente(informe):
     pc, ctx, (lote, tpl, nid, nx, ny, pesos, fz) = _lote(p, b=o.b, h=o.h, c=o.c)
     f = lote.col_f[0]                                         # (columnas, 6, [D, L, E])
     mat = di._viga.Materiales(fc=dp.FC_MPA_POR_CALIDAD["3000"], fy=420.0, fyt=420.0)
-    mneg, mpos = di._mn_viga(o.viga, mat)
+    mneg, mpos = di._mn_viga(o.viga, mat, 40.0)
     cv = di._col.curva(o.c, o.c, o.columna.n_cara, o.columna.dia, o.columna.estribo, 40.0, mat.fc, mat.fy)
     combos = [(1.2, 1.0, 1.0), (1.2, 1.0, -1.0), (0.9, 0.0, 1.0), (0.9, 0.0, -1.0)]
     peor = math.inf

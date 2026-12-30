@@ -91,17 +91,22 @@ def verificar_res0330(desnivel_caida_m=None, diametro_entrada_mm=None, reduccion
     out = []
     if desnivel_caida_m is not None:
         out.append(verificar_caida(desnivel_caida_m, diametro_entrada_mm))
-    if reduccion_pico_suds_pct is not None or suds_viable is False:
-        out.append(verificar_suds(reduccion_pico_suds_pct or 0.0, suds_viable))
+    if reduccion_pico_suds_pct is not None or suds_viable is not None:
+        out.append(verificar_suds(reduccion_pico_suds_pct, suds_viable))
     return {"verificaciones_normativas": out, "vigencia": vigencia_ras2000(), "no_verificado": list(NO_VERIFICADO)}
 
 
-def verificar_suds(reduccion_pico_pct: float, viable: bool | None = None) -> VerificacionNormativa:
+def verificar_suds(reduccion_pico_pct: float | None, viable: bool | None = None) -> VerificacionNormativa:
     """Art. 153 (mod. Res. 799/2021): se evalúa la viabilidad; si es viable, la reducción del pico no debe ser menor a 30 %.
-    viable=False significa que la evaluación de viabilidad concluyó que no lo es (debe estar documentada); None = no informado, se exige el porcentaje."""
+    viable=False significa que la evaluación de viabilidad concluyó que no lo es (debe estar documentada); None = no informado. Sin las dos cosas (viabilidad y reducción) no se declara cumplimiento (#819)."""
     m = regla("suds_reduccion_pico").valor
     if viable is False:
         return _v("suds_reduccion_pico", "requiere_criterio", "Se informó que los SUDS no son viables. El motor no lo comprueba: la evaluación debe estar documentada con los seis aspectos del Art. 153 (#819).")
+    if reduccion_pico_pct is None:
+        return _v("suds_reduccion_pico", "requiere_criterio", f"Los SUDS se informan viables: falta la reducción del pico que logra el diseño, que no puede ser menor a {m:g} %.")
+    if viable is None:
+        lado = "alcanza" if reduccion_pico_pct >= m else "no alcanza"
+        return _v("suds_reduccion_pico", "requiere_criterio", f"La reducción del pico de {reduccion_pico_pct:g} % {lado} el {m:g} %, que se exige si los SUDS son viables. Falta informar el resultado de la evaluación de viabilidad (seis aspectos del Art. 153).")
     if reduccion_pico_pct >= m:
         return _v("suds_reduccion_pico", "cumple", f"Reducción del pico {reduccion_pico_pct:g} % ≥ {m:g} %.")
     return _v("suds_reduccion_pico", "no_cumple", f"Reducción del pico {reduccion_pico_pct:g} % < {m:g} % exigido si los SUDS son viables.")

@@ -179,7 +179,8 @@ def test_advertencias_mw_menor_7_finos_y_perfil_corto():
     assert any("64 de 65" in a for a in r.advertencias)
     assert any("cota inferior" in a for a in r.advertencias) and r.en_borde_dominio
     r = licuacion_spt_contrato(_sol(metodo="v2_bi2014", mw=7.5, estratos=[_estrato(z_base_m=20.0)]))
-    assert r.advertencias == []
+    from src.contrato_api import AVISO_FS_MENOR_1
+    assert r.valor["fs_minimo"] < 1.0 and r.advertencias == [AVISO_FS_MENOR_1]      # sin más avisos que el de Chile
 
 
 @pytest.mark.parametrize("metodo", ["v1_nceer", "v2_bi2014"])
@@ -203,3 +204,71 @@ def test_banda_ncs_fuera_no_marca_borde_por_si_sola():
     from src.contrato_api import AVISO_BANDA_NCS
     r = licuacion_spt_contrato(_sol(amax_g=0.05, estratos=[_estrato(z_base_m=12.0, n1_60=40.0)]))
     assert r.en_borde_dominio is False and AVISO_BANDA_NCS not in r.advertencias
+
+
+# ── #758: la etiqueta no afirma lo que el método no puede concluir ─────────────────────────────────────────────────
+@pytest.mark.parametrize("metodo", ["v1_nceer", "v2_bi2014"])
+def test_fs_mayor_que_1_no_afirma_que_no_licua(metodo):
+    r = licuacion_spt_contrato(_sol(amax_g=0.05, estratos=[_estrato(n1_60=25.0)], metodo=metodo))
+    e = r.valor["estratos"][0]
+    assert e["categoria"] == "evaluado" and e["fs"] >= 1.0
+    assert "no licúa" not in e["estado"]
+    assert e["estado"].startswith("criterio no activado") and "no descarta licuación" in e["estado"]
+
+
+@pytest.mark.parametrize("metodo", ["v1_nceer", "v2_bi2014"])
+def test_fs_menor_que_1_no_afirma_que_licuara(metodo):
+    r = licuacion_spt_contrato(_sol(metodo=metodo))
+    e = r.valor["estratos"][0]
+    n = len([c for c in e["subcapas"] if c["categoria"] == "evaluado"])
+    assert e["fs"] < 1.0
+    assert e["estado"] == f"criterio activado: FS < 1 en {n} de {n} subcapas; no confirma que licúe"
+
+
+@pytest.mark.parametrize("metodo", ["v1_nceer", "v2_bi2014"])
+def test_etiqueta_memoria_y_metricas_no_se_contradicen(metodo):
+    r = licuacion_spt_contrato(_sol(amax_g=0.05, estratos=[_estrato(n1_60=25.0)], metodo=metodo))
+    e = r.valor["estratos"][0]
+    textos = [e["estado"], *r.supuestos, *r.valor["memoria_calculo"]["advertencias"]]
+    assert not any(t in x.lower() for x in textos for t in ("no licúa", "no ocurre", "sitio seguro"))
+    verif = [v for el in r.valor["memoria_calculo"]["diseno"] for v in el["verificaciones"]]
+    assert all(v["cumple"] == (v["capacidad"] >= v["demanda"]) for v in verif)
+    if metodo == "v2_bi2014":
+        assert any("no lo descarta" in s for s in r.supuestos)
+
+
+def test_sin_subcapas_evaluables_no_reutiliza_la_etiqueta_del_caso_evaluado():
+    r = licuacion_spt_contrato(_sol(estratos=[_estrato(z_top_m=0.0, z_base_m=1.0), _estrato(z_top_m=1.0, z_base_m=10.0, no_plastico=False)]))
+    for e in r.valor["estratos"]:
+        assert not e["estado"].startswith(("criterio activado", "criterio no activado")) and e["categoria"] != "evaluado"
+
+
+# ── Chile (RESULTADOS_LICUACION_CHILE.md): qué se puede y qué no se puede concluir ─────────────────────────────────
+def test_fs_menor_que_1_pide_estudio_y_no_deja_descartar_con_el_lpi():
+    from src.contrato_api import AVISO_FS_MENOR_1
+    r = licuacion_spt_contrato(_sol(metodo="v2_bi2014"))
+    assert r.valor["fs_minimo"] < 1.0 and AVISO_FS_MENOR_1 in r.advertencias
+    assert AVISO_FS_MENOR_1 in r.valor["memoria_calculo"]["advertencias"]
+    notas = [v["nota"] for el in r.valor["memoria_calculo"]["diseno"] for v in el["verificaciones"] if not v["cumple"]]
+    assert notas and all(n.startswith("FS < 1 no confirma") for n in notas)
+
+
+def test_fs_mayor_que_1_no_lleva_la_alerta_y_su_nota_no_descarta():
+    from src.contrato_api import AVISO_FS_MENOR_1
+    r = licuacion_spt_contrato(_sol(amax_g=0.05, estratos=[_estrato(n1_60=25.0)], metodo="v2_bi2014"))
+    assert r.valor["fs_minimo"] >= 1.0 and AVISO_FS_MENOR_1 not in r.advertencias
+    notas = [v["nota"] for el in r.valor["memoria_calculo"]["diseno"] for v in el["verificaciones"]]
+    assert notas and all(n.startswith("FS ≥ 1 no descarta") for n in notas)
+
+
+def test_las_cifras_del_aviso_son_las_medidas_en_chile():
+    import json
+    from pathlib import Path
+    from src.contrato_api import AVISO_FS_MENOR_1, MEDIDO_CHILE
+    p = json.loads((Path(__file__).resolve().parents[1] / "validacion" / "chile_resultados.json").read_text(encoding="utf-8"))["principal"]
+    si, no, det, rec = p["licuaron"], p["no_licuaron"], p["detectados_fs"], p["reconocidos_fs"]
+    assert f"detectó {det} de {si} sitios" in MEDIDO_CHILE and f"solo {rec} de {no} sin" in MEDIDO_CHILE
+    assert f"{det + no - rec} de {si + no}" in MEDIDO_CHILE and f"{p['auc_lpi']:.2f}".replace(".", ",") in MEDIDO_CHILE
+    assert f"{rec} de {no} sitios en Chile" in AVISO_FS_MENOR_1
+    assert MEDIDO_CHILE in licuacion_spt_contrato(_sol(metodo="v2_bi2014")).supuestos
+    assert MEDIDO_CHILE not in licuacion_spt_contrato(_sol(metodo="v1_nceer")).supuestos

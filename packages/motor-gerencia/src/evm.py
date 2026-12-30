@@ -88,10 +88,10 @@ def classify_kpi(kpi: str, value: Optional[float]) -> str:
     return "🟢" if bien else "🟡" if alerta else "🔴"
 
 
-def composite_score(cpi: float, spi: float, qpi: float, ppi: Optional[float]) -> Optional[float]:
-    """Score compuesto 0-100 para semáforo global. None si el PPI no está definido (#705): no se rellena con otro valor
+def composite_score(cpi: Optional[float], spi: Optional[float], qpi: float, ppi: Optional[float]) -> Optional[float]:
+    """Score compuesto 0-100 para semáforo global. None si algún índice no está definido (#705, #773): no se rellena con otro valor
     ni se reparten sus pesos, para no presentar un score comparable que no lo es."""
-    if ppi is None:
+    if cpi is None or spi is None or ppi is None:
         return None
     weights = {"cpi": 0.30, "spi": 0.25, "qpi": 0.25, "ppi": 0.20}
     values  = {"cpi": cpi, "spi": spi, "qpi": qpi, "ppi": ppi}
@@ -110,7 +110,7 @@ def trend_direction(series: List[float]) -> str:
     return "↗ Mejorando" if delta > 0 else "↘ Deteriorando"
 
 
-def forecast_eac(bac: float, ev: float, ac: float, cpi: float,
+def forecast_eac(bac: float, ev: float, ac: float, cpi: Optional[float],
                  method: str = "cpi", spi: Optional[float] = None) -> float:
     """
     Estima el costo final del proyecto (EAC), PMI Practice Standard for Earned Value Management:
@@ -176,8 +176,9 @@ def cross_project_summary(projects) -> Dict:
     def avg(key):
         vals = [r[key] for r in rows if r[key] is not None]
         return round(statistics.mean(vals), 3) if vals else None
-    def best(key): return max(rows, key=lambda r: r[key])["id"]
-    def worst(key): return min(rows, key=lambda r: r[key])["id"]
+    def extremo(key, f):
+        definidas = [r for r in rows if r[key] is not None]
+        return f(definidas, key=lambda r: r[key])["id"] if definidas else None
 
     portfolio = {
         "n_projects": len(rows),
@@ -188,10 +189,10 @@ def cross_project_summary(projects) -> Dict:
         "avg_score": avg("score"),
         "n_sin_ppi": sum(1 for r in rows if r["ppi"] is None),
         "motivos_sin_ppi": {r["id"]: r["ppi_motivo"] for r in rows if r["ppi"] is None},
-        "best_cpi": best("cpi"),
-        "worst_cpi": worst("cpi"),
-        "best_spi": best("spi"),
-        "worst_spi": worst("spi"),
+        "best_cpi": extremo("cpi", max),
+        "worst_cpi": extremo("cpi", min),
+        "best_spi": extremo("spi", max),
+        "worst_spi": extremo("spi", min),
         "total_bac": sum(p.latest.bac for p in projects if p.latest),
         # Con un EAC sin definir, la suma de los demás parecería el costo final de toda la cartera (#773).
         "total_eac": None if any(r["eac"] is None for r in rows) else sum(r["eac"] for r in rows),
@@ -203,13 +204,13 @@ def cross_project_summary(projects) -> Dict:
     # Alertas automáticas
     alerts = []
     for r in rows:
-        if r["cpi"] < 0.9:
+        if r["cpi"] is not None and r["cpi"] < 0.9:
             alerts.append({
                 "level": "🔴 CRÍTICO",
                 "project": r["name"],
                 "message": f"CPI = {r['cpi']:.2f} — Sobrecoste severo. EAC estimado: " + (f"${r['eac']:,.0f}" if r['eac'] is not None else "indefinido"),
             })
-        if r["spi"] < 0.9:
+        if r["spi"] is not None and r["spi"] < 0.9:
             alerts.append({
                 "level": "🔴 CRÍTICO",
                 "project": r["name"],
