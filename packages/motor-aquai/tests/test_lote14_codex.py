@@ -103,3 +103,11 @@ def test_la_placa_del_motor_no_depende_de_su_eficiencia():
     x, y = b(80.0), b(95.0)
     assert x.potencia_instalada_kw == y.potencia_instalada_kw == pytest.approx(1.15 * x.potencia_al_freno_kw, abs=0.01)
     assert x.consumo_kwh_mes / y.consumo_kwh_mes == pytest.approx(95 / 80, rel=1e-3)
+
+
+@pytest.mark.parametrize("x", [1.2345678e-5, 3.9e-9, 0.0123456, 12.3456789])
+def test_redondeo_no_borra_caudales_pequenos(x):
+    from src.hidrologia import _redondear
+    for d in (2, 5):
+        assert _redondear(x, d) == pytest.approx(x, rel=6e-4)
+    assert _redondear(12.3456789, 5) == 12.34568
