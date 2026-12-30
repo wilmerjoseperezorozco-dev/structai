@@ -97,7 +97,7 @@ def resolver_trayectoria(s: SolicitudTrayectoria) -> ResultadoTrayectoria:
         raise ValueError(f"Abstención: el punto de falla no es tangente a Mohr-Coulomb ({res:.2e})")
     M = 6 * math.sin(phi) / (3 - math.sin(phi))
     pasos = (f"Línea Kf: t = {a:.4g} + s′·{ta:.4f} (tan α = sin φ′, a = c′ cos φ′); M = {M:.4f}",
-             f"{'Drenado: Δu = 0' if not bA else f'No drenado: Δu = B·A·Δσ1 = {bA:g}·Δσ1'}; trayectoria efectiva "
+             f"{'Drenado: Δu = 0' if s.condicion == 'drenado' else f'No drenado: Δu = B·A·Δσ1 = {bA:g}·Δσ1'}; trayectoria efectiva "
              f"de pendiente Δt/Δs′ = {0.5 / (0.5 - bA) if bA != 0.5 else math.inf:.4g}",
              f"Falla: Δσ1 = (a + σ′3c·tan α)/(½ − (½ − B·A)·tan α) = {D:.4g} kPa; σ′1 = {s1f:.4g}, σ′3 = {s3f:.4g}, "
              f"u = {bA * D:.4g} kPa",

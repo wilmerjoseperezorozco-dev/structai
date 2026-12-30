@@ -14,6 +14,7 @@ if _RUTA not in sys.path:
 
 from contrato_motor import ResultadoMotor  # noqa: E402
 
+_TOL_COTA_M = 0.01              # cota del nudo contra cota de fondo del tanque
 _MARGEN_NIVEL = 0.10            # a menos de 10 % del recorrido útil de un límite, el veredicto es sensible
 
 
@@ -103,6 +104,13 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
         "Se reporta el peor paso de cada incumplimiento.",
     ] + notas_validez
     advertencias = list(sin_medir)
+    cota_nudo = {n.id: n.cota_m for n in s.nodos}
+    for t in s.tanques:
+        dif = cota_nudo[t.id] - t.cota_fondo_m
+        if abs(dif) > _TOL_COTA_M:
+            advertencias.append(f"Tanque {t.id}: su nudo está a cota {cota_nudo[t.id]:g} m y el fondo a {t.cota_fondo_m:g} m. La red usa fondo + nivel; "
+                                + ("la conexión queda por encima del nivel mínimo, así que el tanque no alcanzaría a vaciarse hasta él. "
+                                   if dif > t.nivel_min_m else "") + "Revise que las dos cotas tengan el mismo origen.")
     if not hay_limites and not sin_medir:
         supuestos.append("No se declaró ningún límite de servicio: no se verificó cumplimiento.")
     if not sim["completo"]:

@@ -46,6 +46,12 @@ MAX_VARIABLES_EXACTO = 1500
 
 class SinSolucion(ValueError):
     """No existe asignación que cumpla las restricciones (p. ej. equidad imposible con ese presupuesto)."""
+    estado = "inviable"
+
+
+class NoDeterminada(SinSolucion):
+    """No se encontró una asignación, pero tampoco se demostró que no exista (#733)."""
+    estado = "no_determinado"
 
 
 @dataclass
@@ -217,7 +223,7 @@ def resolver(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_p
         if v is not None and cota_sup:
             brecha = max(0.0, (cota_sup - float(m.beneficio @ v)) / cota_sup)
     if v is None and not infactible:
-        raise SinSolucion("la cartera es demasiado grande para encontrar una asignación que cumpla la equidad en el tiempo "
+        raise NoDeterminada("la cartera es demasiado grande para encontrar una asignación que cumpla la equidad en el tiempo "
                           "límite; no significa que no exista: divida la cartera por zonas")
     if v is None:
         if reduccion_minima_por_zona > 0:
@@ -254,16 +260,18 @@ def resolver(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_p
 
 def curva(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_por_zona: float, puntos: int,
           exacto: bool = True) -> list[dict]:
-    """Riesgo reducido óptimo para presupuestos de B/(p−1) hasta B. Un punto sin solución se marca factible=False."""
+    """Riesgo reducido óptimo para presupuestos de B/(p−1) hasta B. Un punto sin solución lleva factible=False, y su
+    `estado` dice si se demostró que no hay («inviable») o si solo no se encontró («no_determinado»)."""
     salida = []
     for k in range(1, puntos):
         b = presupuesto * k / (puntos - 1)
         try:
             s = resolver(grupos, b, reduccion_minima_por_zona, exacto=exacto)
-            salida.append({"presupuesto": b, "factible": True, "riesgo_reducido": s.riesgo_reducido_total, "costo": s.costo_total})
-        except SinSolucion:
-            salida.append({"presupuesto": b, "factible": False, "riesgo_reducido": None, "costo": None})
-    return [{"presupuesto": 0.0, "factible": reduccion_minima_por_zona == 0, "riesgo_reducido": 0.0 if reduccion_minima_por_zona == 0 else None,
+            salida.append({"presupuesto": b, "factible": True, "estado": "factible", "riesgo_reducido": s.riesgo_reducido_total, "costo": s.costo_total})
+        except SinSolucion as e:
+            salida.append({"presupuesto": b, "factible": False, "estado": e.estado, "riesgo_reducido": None, "costo": None})
+    return [{"presupuesto": 0.0, "factible": reduccion_minima_por_zona == 0,
+             "estado": "factible" if reduccion_minima_por_zona == 0 else "inviable", "riesgo_reducido": 0.0 if reduccion_minima_por_zona == 0 else None,
              "costo": 0.0 if reduccion_minima_por_zona == 0 else None}] + salida
 
 
@@ -312,9 +320,9 @@ def sensibilidad(grupos: list[GrupoVivienda], presupuesto: float, reduccion_mini
     for nombre, (fe, fc) in factores.items():
         try:
             s = resolver(grupos, presupuesto, reduccion_minima_por_zona, fe, fc, exacto=exacto)
-            salida[nombre] = {"descripcion": ESCENARIOS_SENSIBILIDAD[nombre], "factible": True,
+            salida[nombre] = {"descripcion": ESCENARIOS_SENSIBILIDAD[nombre], "factible": True, "estado": "factible",
                               "riesgo_reducido": s.riesgo_reducido_total, "coincidencia_asignacion": coincidencia(grupos, base, s)}
-        except SinSolucion:
-            salida[nombre] = {"descripcion": ESCENARIOS_SENSIBILIDAD[nombre], "factible": False,
+        except SinSolucion as e:
+            salida[nombre] = {"descripcion": ESCENARIOS_SENSIBILIDAD[nombre], "factible": False, "estado": e.estado,
                               "riesgo_reducido": None, "coincidencia_asignacion": None}
     return salida

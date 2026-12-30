@@ -103,9 +103,14 @@ class AsignacionSalida(BaseModel):
     tipo: str = Field("vivienda", description="«vivienda»: opción por vivienda; «grupo»: obra que cubre todas las viviendas del grupo.")
 
 
+# «no_determinado»: no se encontró asignación, pero tampoco se demostró que no exista (#733).
+EstadoSolucion = Literal["factible", "inviable", "no_determinado"]
+
+
 class PuntoCurva(BaseModel):
     presupuesto: float
     factible: bool
+    estado: EstadoSolucion
     riesgo_reducido: Optional[float] = None
     costo: Optional[float] = None
 
@@ -113,6 +118,7 @@ class PuntoCurva(BaseModel):
 class EscenarioSensibilidad(BaseModel):
     descripcion: str
     factible: bool
+    estado: EstadoSolucion
     riesgo_reducido: Optional[float] = None
     coincidencia_asignacion: Optional[float] = Field(None, description="De las viviendas intervenidas en la base o en el "
                                                       "escenario, fracción que recibe lo mismo en los dos (1 = asignación idéntica; #701).")

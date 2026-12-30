@@ -123,3 +123,10 @@ def test_acelerograma_sin_unidad_o_fuera_de_rango_se_rechaza():
         SolicitudEspectro(acelerograma=acel([50.0, 0.0], unidad="g"), razon_amortiguamiento=0.05, periodos_s=[0.5])
     with pytest.raises(ValidationError, match="crecientes"):
         SolicitudEspectro(acelerograma=acel([0.1, 0.2]), razon_amortiguamiento=0.05, periodos_s=[1.0, 0.5])
+
+
+def test_menos_de_un_paso_se_rechaza():
+    """#1241: con 1e-8 s y paso de 1 s la respuesta era un solo punto en t = 0."""
+    with pytest.raises(ValueError, match="múltiplo entero"):
+        integ(paso_s=1.0, duracion_s=1e-8, metodo="newmark_promedio", excitacion="fuerza",
+              carga_tabulada=[dict(t_s=0, p_n=0), dict(t_s=1, p_n=1)])

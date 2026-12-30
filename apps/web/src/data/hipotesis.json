@@ -1,67 +1,67 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 151,
- "confirmadas": 66,
- "adversas": 51,
+ "total": 184,
+ "confirmadas": 81,
+ "adversas": 62,
  "por_veredicto": {
-  "CONFIRMADA": 66,
-  "NO_CONFIRMADA": 44,
-  "NO_CONCLUYENTE": 9,
+  "CONFIRMADA": 81,
+  "NO_CONFIRMADA": 53,
+  "NO_CONCLUYENTE": 14,
+  "EN_CONTRA": 9,
   "DESCRIPTIVA": 8,
+  "EXPLORATORIA": 8,
   "NO_EVALUABLE": 8,
-  "EN_CONTRA": 7,
-  "EXPLORATORIA": 6,
   "VALIDACION": 3
  },
  "ultimas": [
   {
-   "id": "RVI-E3B-QWEN35-302",
-   "titulo": "qwen3.5:9b responde mejor que qwen2.5:7b en las 142 pruebas con modelo de StructAI",
-   "veredicto": "NO_CONCLUYENTE",
-   "dominio": "evaluacion-llm",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/302"
-  },
-  {
-   "id": "DVT-PRECIOS-2018-528",
-   "titulo": "El índice del DANE por insumo con nivel corregido actualiza los precios de 2018 con menos error que dejarlos quietos o usar 1,82",
-   "veredicto": "EXPLORATORIA",
-   "dominio": "precios",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/528"
-  },
-  {
-   "id": "DVT-REAJUSTE-H2-1568",
-   "titulo": "El intervalo de M1 reajustado cubre 85 a 97 % en validación ciega por zonas y al menos 80 % por región, tercio de área y tercio de lluvia (T = 10)",
-   "veredicto": "CONFIRMADA",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-REAJUSTE-H1-1568",
-   "titulo": "Con las 470 estaciones de área revisada, M1 se equivoca menos que B0 en validación ciega por zonas (T = 10)",
-   "veredicto": "CONFIRMADA",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-M1LLUVIA-H2-1568",
-   "titulo": "El intervalo de M1 cubre entre 85 y 97 % de las estaciones nuevas y al menos 80 % por región (T = 10)",
+   "id": "DVT-LICCL-H4",
+   "titulo": "LPI > 5 acierta más que FS < 1 en los sitios de Chile",
    "veredicto": "NO_CONFIRMADA",
-   "dominio": "hidrologia",
+   "dominio": "geotecnia",
    "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/330"
   },
   {
-   "id": "DVT-M1LLUVIA-H1-1568",
-   "titulo": "El modelo de área y lluvia (M1) se equivoca menos que el caudal específico constante (B0) en estaciones que no se usaron para ajustarlo (T = 10)",
+   "id": "DVT-LICCL-H3",
+   "titulo": "El LPI es mayor en los sitios de Chile que licuaron",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "geotecnia",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/330"
+  },
+  {
+   "id": "DVT-LICCL-H2",
+   "titulo": "El motor de licuación reconoce los sitios de Chile que no licuaron",
+   "veredicto": "EN_CONTRA",
+   "dominio": "geotecnia",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/330"
+  },
+  {
+   "id": "DVT-LICCL-H1",
+   "titulo": "El motor de licuación detecta los sitios de Chile que licuaron",
    "veredicto": "CONFIRMADA",
-   "dominio": "hidrologia",
+   "dominio": "geotecnia",
    "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/330"
+  },
+  {
+   "id": "DVT-HUMMM-H4",
+   "titulo": "El balance de humedad da menos falsas alarmas que la lluvia de los 15 días anteriores",
+   "veredicto": "NO_CONCLUYENTE",
+   "dominio": "amenaza",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/153"
+  },
+  {
+   "id": "DVT-HUMMM-H3",
+   "titulo": "Sumar la lluvia de los 15 días anteriores baja las falsas alarmas de movimientos en masa",
+   "veredicto": "CONFIRMADA",
+   "dominio": "amenaza",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/153"
   }
  ]
 }

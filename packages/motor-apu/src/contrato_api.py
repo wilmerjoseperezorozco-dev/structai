@@ -55,9 +55,10 @@ class ResultadosAPU(_Valor):
 
 # #751: P05–P95 es la banda central del 90 % de la distribución simulada del PU, no un intervalo de confianza.
 NOTA_BANDA_P05_P95 = (
-    "P05–P95: intervalo central que cubre el 90 % de la distribución simulada del PU (Monte Carlo, N = {n}). No es un "
+    "P05–P95: intervalo central que cubre el 90 % de la distribución simulada del PU (Monte Carlo, N = {n}, semilla 42; las líneas "
+    "con el mismo código comparten la variación del precio y los materiales distintos varían por separado). No es un "
     "intervalo de confianza: refleja solo las variaciones supuestas de rendimientos, precios y cantidades (normales, "
-    "independientes, con COV por defecto que son hipótesis, no calibradas con datos de obra) y no incluye la "
+    "independientes salvo lo dicho, con COV por defecto que son hipótesis, no calibradas con datos de obra) y no incluye la "
     "incertidumbre de esas distribuciones. Error de Monte Carlo de la media ≈ σ/√N = {emc:,.0f} COP."
 )
 
@@ -96,8 +97,8 @@ def resultados_con_contrato(r: APUResult, cantidad: float) -> ResultadosAPU:
             valor=ValorPrecioUnitario(pu_cop=round(r.precio_unitario, 2), p05_cop=round(r.pu_p05, 2) if simulado else None,
                                       p95_cop=round(r.pu_p95, 2) if simulado else None),
             unidad_si=f"COP/{unidad}", ecuacion=f"PU = CD unitario × (1 + A + I + U); {aiu_txt}{banda}",
-            referencia_normativa=ref, supuestos=base + [f"AIU por defecto del motor: {aiu_txt}", _nota_banda(r)],
+            referencia_normativa=ref, supuestos=base + [f"AIU aplicado: {aiu_txt}", _nota_banda(r)],
             en_borde_dominio=ic_ancho > 0.5,
-            advertencias=list(_ADV_CATALOGO) + ["El AIU real depende del contrato; el del motor es un valor por defecto."]
+            advertencias=list(_ADV_CATALOGO) + ["El AIU real depende del contrato: confirme el aplicado."]
             + (["El intervalo P05–P95 supera el 50 % del PU: el precio es muy incierto."] if ic_ancho > 0.5 else [])),
     )

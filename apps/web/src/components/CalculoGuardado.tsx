@@ -54,7 +54,7 @@ export default function CalculoGuardado({ c, onBorrado }: { c: Guardado; onBorra
           <SupuestosDelMotor datos={c.resultados} nombres={c.nombres} />
           {supuestosDe(c.resultados).estado === "sin_cabecera" && <p className="text-xs text-concrete-400">{SUPUESTOS_SIN_REGISTRO}</p>}
           {informe ? (
-            <VistaInforme informe={informe} titulo={c.modulo} proyecto={c.nombre} datos={c.datos} />
+            <VistaInforme informe={informe} titulo={c.modulo} proyecto={c.nombre} datos={c.version === "anterior" || c.version === "sin_registro" ? [{ etiqueta: "Versión del motor", valor: AVISO[c.version] }, ...c.datos] : c.datos} />
           ) : (
             <>
               <div>

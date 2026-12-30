@@ -10,10 +10,23 @@
   },
   {
    "ruta": "packages/motor-licuacion/src/contrato_api.py",
-   "sha256": "f4c72ea2a5f575be911f250dd43fe709cc9085d2bb1b3b613b416312d8e7137c"
+   "sha256": "e513d8c27470b848ffae9f566e7732a989ddd90d4e2e701311b7a947cc35dd4d"
   }
  ],
- "datos": [],
+ "datos": [
+  {
+   "ruta": "packages/motor-licuacion/validacion/chile_estructura.json",
+   "sha256": "33d29ac5c4a19d003f107ed0a2898394938da0ff078fe075b6636d09c1841d52"
+  },
+  {
+   "ruta": "packages/motor-licuacion/validacion/chile_resultados.json",
+   "sha256": "cab97578bc56572e8a1e4729dc089dbaf71c94be89e427bdbb21b2918ea5a0fe"
+  },
+  {
+   "ruta": "docs/investigacion/RESULTADOS_LICUACION_CHILE.md",
+   "sha256": "9485674269896ba8ee170255a5d65c478ff3f793c571d64a808c5dbf88d3db7c"
+  }
+ ],
  "config": [
   {
    "objeto": "packages/motor-licuacion/src/contrato_api.py:METODO_POR_DEFECTO",
@@ -54,8 +67,8 @@
    "ruta": "docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md",
    "sha256": "4e7dcbb53dcf06ce2ea42479f4547cfd56fa35b92d7f836d6853a68d4912727a"
   },
-  "metrica": "sensibilidad y especificidad en 107 sondeos NGL (7 sismos; Chi-Chi y Kocaeli 94 %)",
-  "valor": "sensibilidad 0,965 (82/85), IC95 [0,93; 1,00]; especificidad 0,14 (3/22)",
+  "metrica": "sensibilidad y especificidad en 107 sondeos NGL (7 sismos; Chi-Chi y Kocaeli 94 %); y por sitio en 39 sitios de Chile (docs/investigacion/RESULTADOS_LICUACION_CHILE.md)",
+  "valor": "sensibilidad 0,965 (82/85), IC95 [0,93; 1,00]; especificidad 0,14 (3/22). Chile (39 sitios, 38 del Maule 2010 Mw 8,8): detecta 15/16, IC90 [0,74; 1,00]; reconoce 1/23, IC90 [0,00; 0,19]; AUC del LPI 0,40",
   "linea_base": "M0: v1 NCEER (Youd et al. 2001)",
   "comparacion": "V2 − M0 en sensibilidad: +0,024, IC95 [0; 0,40]; especificidad igual (0,136). Mw < 7 sin medir (n = 2)"
  },
@@ -63,13 +76,15 @@
   "metodo": "SPT, arenas y limos no plásticos con (N1)60cs < 30",
   "profundidad": "≤ 30 m",
   "magnitud": "Mw 5–9,5; Mw < 7 advierte (no medido)",
-  "datos_minimos": "nivel freático y perfil por debajo de él; si faltan, se abstiene"
+  "datos_minimos": "nivel freático y perfil por debajo de él; si faltan, se abstiene",
+  "uso": "FS < 1 obliga a estudio geotécnico detallado y no afirma licuación; FS ≥ 1 no la descarta; un LPI bajo no descarta un FS < 1"
  },
  "sustituye": "motor-licuacion/spt@2.0.0",
  "notas": [
   "Integrada a la API como método por defecto en el PR #600 (2026-12-07).",
-  "VIGENTE por la aprobación de Wilmer del 2026-12-07, transcrita en #613 (docs/evidencia/GOBERNANZA.md §4).",
+  "La versión 2.0.0 fue VIGENTE por la aprobación de Wilmer del 2026-12-07 (#613). Esa aprobación no cubre esta versión.",
   "Incluye la banda en_borde_dominio 28 ≤ (N1)60cs ≤ 32 (#617 G2): solo aviso, no cambia el valor.",
-  "2.1.0 (#758): solo cambia la etiqueta textual del estrato evaluado ('no licúa' pasa a 'criterio no activado: FS ≥ 1 …; no descarta licuación'). FS, LPI, clasificación y las métricas de #330 no cambian. Espera revisión humana para pasar a VIGENTE."
+  "2.1.0 (#758): solo cambia la etiqueta textual del estrato evaluado ('no licúa' pasa a 'criterio no activado: FS ≥ 1 …; no descarta licuación'). FS, LPI, clasificación y las métricas de #330 no cambian. Espera revisión humana para pasar a VIGENTE.",
+  "2.1.0 también incorpora la medida preregistrada en Chile (#1678): añade el supuesto MEDIDO_CHILE, la advertencia AVISO_FS_MENOR_1 cuando el FS mínimo es menor que 1 y notas distintas para FS < 1 y FS ≥ 1. Ninguna fórmula, coeficiente ni corte cambia."
  ]
 }

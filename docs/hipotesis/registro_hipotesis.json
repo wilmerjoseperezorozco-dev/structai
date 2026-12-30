@@ -3020,6 +3020,626 @@
    "motor": null,
    "regla": null,
    "nota": "Batería saturada: la mejora máxima posible (2,8 puntos) es menor que el efecto mínimo detectable (3,9). Una corrida por modelo, qwen3.5 sin razonamiento."
+  },
+ {
+   "id": "DVT-BALANCE-INFO-631",
+   "titulo": "La ganancia de agregar una variable sigue una cuenta entre su R² parcial medido y el número de casos (revisión de la teoría A)",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_INFORMACION.md",
+    "scripts/hidro/balance_informacion.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "Con lluvia ensuciada a propósito, la fórmula queda a menos de 0,5 puntos de lo observado en 470 estaciones; corregir el área no cambió el aporte de la lluvia: +0,017 [−0,010; +0,051]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Datos ya usados: no confirma. DVT-REG-B0 deja de apoyar la teoría A, que sigue archivada."
+  },
+ {
+   "id": "DVT-CHILE-H1",
+   "titulo": "La cuenta entre R² parcial, confiabilidad y número de casos acierta la ganancia de agregar una variable",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_CHILE.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_CHILE_2026-12.md",
+    "scripts/hidro/chile_confiabilidad.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Desvío medio de 5,0 a 6,3 puntos en 14 versiones de la lluvia y 158 cuencas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El R² parcial de referencia sale de las mismas cuencas de Chile."
+  },
+ {
+   "id": "DVT-CHILE-H2",
+   "titulo": "Con 15 y 25 casos, decidir por una confiabilidad fijada antes da menos error que siete reglas usuales",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_CHILE.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_CHILE_2026-12.md",
+    "scripts/hidro/chile_confiabilidad.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2,0 puntos [0,8; 3,3] con n = 15 y 2,7 [1,8; 4,0] con n = 25 frente a la mejor rival",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La ventaja sale de descartar versiones inútiles que escogimos nosotros; el umbral exacto no quedó probado. Calificación 2 de 5."
+  },
+ {
+   "id": "DVT-CHILE-H3",
+   "titulo": "Con 75 casos ninguna variable empeora de forma demostrada más de 5 puntos",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_CHILE.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_CHILE_2026-12.md",
+    "scripts/hidro/chile_confiabilidad.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "La lluvia tomada a 1.000 km empeora 11,2 % [6,4; 16,4]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Exploratorio: su relación con la creciente cambia de signo entre norte y sur; apunta a una condición de estabilidad."
+  },
+ {
+   "id": "DVT-BRUS-H1",
+   "titulo": "La cuenta de la ganancia acierta también en Brasil y Estados Unidos, con lluvias de confiabilidad intermedia",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_BRASIL_2026-12.md",
+    "scripts/hidro/brasil_confiabilidad.py",
+    "scripts/hidro/eeuu_confiabilidad.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Desvío medio de 4,3 a 4,9 puntos en Brasil y 1,8 a 2,3 en Estados Unidos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Estadística conocida; el R² de referencia sale de las mismas cuencas."
+  },
+ {
+   "id": "DVT-BRUS-H2",
+   "titulo": "Decidir por una confiabilidad fijada antes nunca pierde más de 1 punto y gana a las reglas usuales",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_BRASIL_2026-12.md",
+    "scripts/hidro/brasil_confiabilidad.py",
+    "scripts/hidro/eeuu_confiabilidad.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Falla en los dos países. En Estados Unidos con n = 25 gana a «siempre» por 2,2 [1,1; 3,8], pero no a «nunca»",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La confiabilidad se midió contra la lluvia media anual, que no es lo que gobierna la creciente."
+  },
+ {
+   "id": "DVT-BRUS-H3",
+   "titulo": "El peso de la lluvia se pronostica sin caudales a ±0,10 en los dos países",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_BRASIL_2026-12.md",
+    "scripts/hidro/brasil_confiabilidad.py",
+    "scripts/hidro/eeuu_confiabilidad.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Brasil: 0,08 pronosticado y 0,25 real; Estados Unidos: 0,26 y 0,16",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El exponente de la lluvia no se transporta: 2,0 en Brasil y 1,0 en Colombia."
+  },
+ {
+   "id": "DVT-BRUS-H4",
+   "titulo": "Una lluvia lejana daña más que una barajada",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_BRASIL_2026-12.md",
+    "scripts/hidro/brasil_confiabilidad.py",
+    "scripts/hidro/eeuu_confiabilidad.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Estados Unidos: +1,4 puntos [−1,2; +3,5]; Brasil: +2,5 [−1,5; +5,4]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El daño visto en Chile no se repitió. Poca potencia según la simulación."
+  },
+ {
+   "id": "DVT-BRUS-H5",
+   "titulo": "Sacar las variables que cambian de signo entre zonas mejora la predicción",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_BRASIL_2026-12.md",
+    "scripts/hidro/brasil_confiabilidad.py",
+    "scripts/hidro/eeuu_confiabilidad.py"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "Brasil: empeora 2,6 puntos [0,3; 4,1] con n = 100; Estados Unidos: +0,3 [−0,4; +0,9]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La alarma también marca variables útiles. Regla descartada."
+  },
+ {
+   "id": "DVT-LLUVIA-MAXIMA-631",
+   "titulo": "El máximo diario anual de lluvia explica mejor la creciente que la lluvia media anual",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "scripts/hidro/lluvia_clave.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "Error quitado en zonas no vistas: Brasil 36,6 % frente a 20,6 %; Chile 72,6 % frente a 65,5 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Vista después de abrir los datos. Falta preregistrarla en Colombia."
+  },
+ {
+   "id": "DVT-LLUVIA-MAX-COL-H1",
+   "titulo": "En Colombia, el máximo diario de lluvia estima la creciente mejor que la lluvia media anual",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md",
+    "docs/investigacion/PREREGISTRO_LLUVIA_MAXIMA_COLOMBIA_2026-12.md",
+    "scripts/hidro/lluvia_maxima_colombia.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Quita 8,8 % del error; diferencia −0,040 [−0,105; +0,022] en 266 estaciones",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Potencia de 56 % para un efecto moderado. Frente a la lluvia media que ya usa M1, quita solo 1,1 %."
+  },
+ {
+   "id": "DVT-LLUVIA-MAX-COL-H2",
+   "titulo": "Usar la lluvia media y la máxima juntas mejora frente a usar solo la media",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md",
+    "docs/investigacion/PREREGISTRO_LLUVIA_MAXIMA_COLOMBIA_2026-12.md",
+    "scripts/hidro/lluvia_maxima_colombia.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Quita 9,0 % del error; diferencia −0,041 [−0,093; +0,010]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No se prueban otras lluvias con estas estaciones."
+  },
+ {
+   "id": "DVT-LLUVIA-MAX-COL-H3",
+   "titulo": "La mejora está confirmada y quita al menos 5 % del error",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md",
+    "docs/investigacion/PREREGISTRO_LLUVIA_MAXIMA_COLOMBIA_2026-12.md",
+    "scripts/hidro/lluvia_maxima_colombia.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Ni H1 ni H2 se confirmaron",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "M1 sigue igual."
+  },
+ {
+   "id": "DVT-BALANCE-H1",
+   "titulo": "Conocer el balance de agua previo mejora la predicción de la creciente de un aguacero",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Quita 12,4 % del error [8,5; 16,6] en 145 cuencas no miradas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Explica 22 % de la variación dentro de cada cuenca; el 78 % queda sin explicar."
+  },
+ {
+   "id": "DVT-BALANCE-H2",
+   "titulo": "El balance de agua predice mejor que el índice simple de lluvia previa",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Quita 4,6 % del error [1,5; 7,6]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La evapotranspiración diaria aporta solo 1 a 2 %; el resto viene de llevar la cuenta del agua guardada."
+  },
+ {
+   "id": "DVT-BALANCE-H3",
+   "titulo": "La lluvia de los tres meses más secos mejora la estimación del caudal mínimo Q95",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Quita 16,9 % del error [4,1; 33,5]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Falta preregistrar su intervalo antes de usarla."
+  },
+ {
+   "id": "DVT-BALANCE-H4",
+   "titulo": "Agregar todo el terreno mejora la estimación del caudal mínimo Q95",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Quita 21,7 % del error [−1,4; 36,7]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Potencia baja."
+  },
+ {
+   "id": "DVT-BALANCE-H5A",
+   "titulo": "A más roca sedimentaria, menor caudal mínimo",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Correlación −0,26 [−0,45; −0,05]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Asociación; resiste controles de altura, clima y relieve."
+  },
+ {
+   "id": "DVT-BALANCE-H5B",
+   "titulo": "A más andisoles, mayor caudal mínimo",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Correlación +0,01 [−0,19; +0,25]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Se vio en la mitad de búsqueda y desapareció en la de comprobación."
+  },
+ {
+   "id": "DVT-BALANCE-H5C",
+   "titulo": "A más roca sedimentaria, más respuesta de la creciente a la lluvia previa",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Correlación +0,16 [−0,11; +0,39]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No pasa la corrección por cinco pruebas."
+  },
+ {
+   "id": "DVT-BALANCE-H5D",
+   "titulo": "A más bosque, menos respuesta de la creciente a la lluvia previa",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Correlación −0,51 [−0,65; −0,35]; −0,30 con controles",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Asociación entre cuencas; no prueba que sembrar bosque reduzca crecientes. Hay antecedentes."
+  },
+ {
+   "id": "DVT-BALANCE-H5E",
+   "titulo": "A mayor número de curva, más respuesta de la creciente a la lluvia previa",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_BALANCE_HIDRICO.md",
+    "docs/investigacion/PREREGISTRO_BALANCE_HIDRICO_2026-12.md",
+    "scripts/hidro/balance_diario.py",
+    "scripts/hidro/balance_hipotesis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Correlación +0,48 [+0,32; +0,62]; +0,25 con controles",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No es independiente de la del bosque."
+  },
+ {
+   "id": "DVT-QMIN-H1",
+   "titulo": "El intervalo del 90 % del caudal mínimo Q95 cubre entre 85 y 97 % en estaciones no usadas",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+    "docs/investigacion/PREREGISTRO_CAUDAL_MINIMO_2026-12.md",
+    "scripts/hidro/caudal_minimo.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Cubre 90,1 % [83,6; 95,6] en 161 estaciones",
+   "destino": "MOTOR",
+   "motor": "packages/motor-aquai/src/caudal_minimo.py",
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "caudal_minimo_regional"
+     ],
+     "regimen": [
+      "intermitente"
+     ]
+    },
+    "mensaje": "No doy un caudal mínimo para un río que se seca: ninguna de las 288 cuencas calibradas ni de las 161 de comprobación lo hace. Hay que aforarlo."
+   },
+   "nota": "Tamizaje en estado CANDIDATA. Error típico de 1,67 veces. No es el caudal ambiental.",
+   "endpoints": [
+    "POST /aquai/hidrologia/caudal-minimo"
+   ]
+  },
+ {
+   "id": "DVT-QMIN-H2",
+   "titulo": "Ese intervalo cubre al menos 80 % en cada región y tercio de área, lluvia y estiaje con 30 estaciones o más",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+    "docs/investigacion/PREREGISTRO_CAUDAL_MINIMO_2026-12.md",
+    "scripts/hidro/caudal_minimo.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "El peor grupo cubre 85,2 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Caribe (27), Orinoquía (11) y Amazonía (4) no llegan a 30: el motor lo avisa."
+  },
+ {
+   "id": "DVT-QMIN-H3",
+   "titulo": "Los tres meses más secos bajan el error del caudal mínimo en estaciones no usadas",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+    "docs/investigacion/PREREGISTRO_CAUDAL_MINIMO_2026-12.md",
+    "scripts/hidro/caudal_minimo.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "−0,050 en logaritmo [−0,118; +0,021]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Se había confirmado en otras 145 cuencas (DVT-BALANCE-H3). La ventaja es pequeña."
+  },
+ {
+   "id": "DVT-HUMMM-H1",
+   "titulo": "A igual lluvia de 5 días, municipio y fecha, el suelo estaba más húmedo antes de los movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Razón 1,52 [1,40; 1,63] por cada 10 puntos de humedad, en 5 011 eventos no mirados",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Control falso con la humedad de otro año: 1,05 [0,99; 1,10]. No predice el día ni el lugar."
+  },
+ {
+   "id": "DVT-HUMMM-H2",
+   "titulo": "Sumar la humedad del suelo a la lluvia de 5 días baja las falsas alarmas de movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2,9 puntos menos [1,3; 4,2]: de 45,3 % a 42,5 % detectando el 80 % de los eventos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No llega a los 5 puntos exigidos por el preregistro para un motor."
+  },
+ {
+   "id": "DVT-HUMMM-H3",
+   "titulo": "Sumar la lluvia de los 15 días anteriores baja las falsas alarmas de movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2,5 puntos menos [1,2; 4,0]: de 45,3 % a 42,9 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Andina y Pacífica; en el Caribe la lluvia previa no mejoró (#603). No llega a los 5 puntos exigidos para un motor."
+  },
+ {
+   "id": "DVT-HUMMM-H4",
+   "titulo": "El balance de humedad da menos falsas alarmas que la lluvia de los 15 días anteriores",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "0,4 puntos [−0,9; 1,3]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Si hay ventaja, es del orden de un punto: para esta pregunta basta la lluvia de 15 días."
+  },
+ {
+   "id": "DVT-LICCL-H1",
+   "titulo": "El motor de licuación detecta los sitios de Chile que licuaron",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 330,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LICUACION_CHILE.md",
+    "docs/investigacion/PREREGISTRO_LICUACION_CHILE_2026-12.md",
+    "packages/motor-licuacion/validacion/medir_chile.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "15 de 16 [74; 100] %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No es un mérito: marcó 37 de 39 sitios, y decir siempre «licúa» acierta lo mismo."
+  },
+ {
+   "id": "DVT-LICCL-H2",
+   "titulo": "El motor de licuación reconoce los sitios de Chile que no licuaron",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 330,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LICUACION_CHILE.md",
+    "docs/investigacion/PREREGISTRO_LICUACION_CHILE_2026-12.md",
+    "packages/motor-licuacion/validacion/medir_chile.py"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "1 de 23 [0,2; 19] %; en NGL, 3 de 22",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": "Un FS < 1 no permite afirmar que el sitio licuará. Actualizar el aviso exige una versión nueva de la evidencia."
+  },
+ {
+   "id": "DVT-LICCL-H3",
+   "titulo": "El LPI es mayor en los sitios de Chile que licuaron",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 330,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LICUACION_CHILE.md",
+    "docs/investigacion/PREREGISTRO_LICUACION_CHILE_2026-12.md",
+    "packages/motor-licuacion/validacion/medir_chile.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "AUC 0,40; p = 0,86",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Tampoco en los 62 sitios de comprobación (AUC 0,59; p = 0,13)."
+  },
+ {
+   "id": "DVT-LICCL-H4",
+   "titulo": "LPI > 5 acierta más que FS < 1 en los sitios de Chile",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 330,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LICUACION_CHILE.md",
+    "docs/investigacion/PREREGISTRO_LICUACION_CHILE_2026-12.md",
+    "packages/motor-licuacion/validacion/medir_chile.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "−8 puntos [−21; 5]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No se propone leer el LPI en vez del FS."
   }
  ],
  "fuentes_sin_hipotesis": {

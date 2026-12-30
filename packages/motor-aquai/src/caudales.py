@@ -84,6 +84,11 @@ def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
 
     # 5. Caudal mínimo contra incendio (Art. 70)
     Qci = caudal_incendio_minimo(req.poblacion_diseno, req.zona_incendio.value)
+    if "zona_incendio" not in req.model_fields_set:
+        densa = max(caudal_incendio_minimo(req.poblacion_diseno, z.value) for z in type(req.zona_incendio))
+        if densa > Qci:
+            advertencias.append(f"No se declaró el tipo de zona: el caudal de incendio de {Qci:g} L/s supone vivienda unifamiliar. En zona "
+                                f"densa, multifamiliar, comercial o industrial serían {densa:g} L/s (Art. 70). Declárelo en `zona_incendio`.")
 
     return CaudalesResponse(
         dotacion_lhd=round(dot_neta, 2),

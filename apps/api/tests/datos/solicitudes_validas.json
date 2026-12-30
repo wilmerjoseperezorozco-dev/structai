@@ -94,6 +94,9 @@
 "/aquai/hidrologia": [
   {"area_cuenca_ha": 50.0, "coeficiente_escorrentia": 0.6, "curva_idf": {"c1": 1000.0, "c2": 0.8, "duracion_max_min": 120.0, "duracion_min_min": 5.0, "estacion": "prueba", "fuente": "caso de prueba", "metodo_ajuste": "Gumbel", "periodo_datos": "1990-2020", "periodo_retorno_anos": 10, "x0": 10.0}, "longitud_cauce_m": 1000.0, "pendiente_media": 0.02, "periodo_retorno": 10}
 ],
+"/aquai/hidrologia/caudal-minimo": [
+  {"area_km2": 500, "lluvia_mensual_mm": [60, 80, 120, 210, 250, 180, 150, 160, 210, 260, 200, 100], "region": "Andina", "se_seca": false, "regulacion_aguas_arriba": "no"}
+],
 "/aquai/hidrologia/caudal-regional": [
   {"area_km2": 100, "periodo_retorno_anios": 10, "region": "Andina"}
 ],
@@ -414,7 +417,7 @@
   {"ensayos": [{"desviador_falla_kpa": 150, "sigma3_kpa": 100, "u_falla_kpa": 40}, {"desviador_falla_kpa": 260, "sigma3_kpa": 200, "u_falla_kpa": 90}, {"desviador_falla_kpa": 370, "sigma3_kpa": 300, "u_falla_kpa": 140}], "tipo": "CU"}
 ],
 "/geopot/laboratorio/suelos/uscs": [
-  {"d10": 0.05, "d30": 0.3, "d60": 0.9, "ip": 10, "ll": 30, "pasa_200_pct": 8, "pasa_4_pct": 90},
+  {"d10": 0.09, "d30": 0.3, "d60": 0.9, "ip": 10, "ll": 30, "pasa_200_pct": 8, "pasa_4_pct": 90},
   {"ip": 18, "ll": 42, "ll_secado_horno": 25, "pasa_200_pct": 65, "pasa_4_pct": 95}
 ],
 "/geopot/sismica": [
@@ -471,7 +474,7 @@
   {"bac": 1000.0, "snapshot": {"ac": 480, "eac_method": "bac", "ev": 450, "incidents": 1, "period": "May", "pv": 500, "quality_pct": 98.0, "resources_actual": 10.0, "resources_planned": 10.0}}
 ],
 "/gerencia/ml/anomalias": [
-  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "C", "name": "Obra C", "project_type": "vía", "snapshots": [{"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Ene", "pv": 0, "quality_pct": 100, "resources_actual": 0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Feb", "pv": 100, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 50, "incidents": 1, "period": "Mar", "pv": 200, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}]}},
+  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "C", "name": "Obra C", "project_type": "vía", "snapshots": [{"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Ene", "pv": 50, "quality_pct": 100, "resources_actual": 0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Feb", "pv": 100, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 50, "incidents": 1, "period": "Mar", "pv": 200, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}]}},
   {"anomaly_threshold": 1.0, "kpi": "qpi", "project": {"bac": 1000.0, "duration_months": 10, "id": "C", "name": "Obra C", "project_type": "vía", "snapshots": [{"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Ene", "pv": 0, "quality_pct": 100, "resources_actual": 0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Feb", "pv": 100, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 50, "incidents": 1, "period": "Mar", "pv": 200, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}]}},
   {"anomaly_threshold": 1.0, "kpi": "cpi", "project": {"bac": 1000.0, "duration_months": 10, "id": "B", "name": "Obra B", "project_type": "vía", "snapshots": [{"ac": 105, "eac_method": "cpi", "ev": 95, "incidents": 1, "period": "Ene", "pv": 100, "quality_pct": 96, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 210, "eac_method": "cpi", "ev": 170, "incidents": 1, "period": "Feb", "pv": 200, "quality_pct": 90, "resources_actual": 12, "resources_planned": 10.0}, {"ac": 330, "eac_method": "cpi", "ev": 240, "incidents": 1, "period": "Mar", "pv": 300, "quality_pct": 85, "resources_actual": 13, "resources_planned": 10.0}, {"ac": 450, "eac_method": "cpi", "ev": 300, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 80, "resources_actual": 14, "resources_planned": 10.0}]}},
   {"anomaly_threshold": 1.0, "kpi": "spi", "project": {"bac": 1000.0, "duration_months": 10, "id": "B", "name": "Obra B", "project_type": "vía", "snapshots": [{"ac": 105, "eac_method": "cpi", "ev": 95, "incidents": 1, "period": "Ene", "pv": 100, "quality_pct": 96, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 210, "eac_method": "cpi", "ev": 170, "incidents": 1, "period": "Feb", "pv": 200, "quality_pct": 90, "resources_actual": 12, "resources_planned": 10.0}, {"ac": 330, "eac_method": "cpi", "ev": 240, "incidents": 1, "period": "Mar", "pv": 300, "quality_pct": 85, "resources_actual": 13, "resources_planned": 10.0}, {"ac": 450, "eac_method": "cpi", "ev": 300, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 80, "resources_actual": 14, "resources_planned": 10.0}]}},

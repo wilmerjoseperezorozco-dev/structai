@@ -166,6 +166,10 @@ def resolver_flujo_obra(s: SolicitudFlujoObra) -> ResultadoFlujoObra:
         egreso[k + s.desfase_pago_costos_periodos] += costos[k - 1] + s.costo_indirecto_por_periodo
     ingreso[n + fp.devolucion_retencion_periodos] += fp.retencion_garantia * contrato
 
+    # #1244: el horizonte llega hasta el último movimiento; una devolución de retención de 0 pesos no alarga los intereses
+    while m > n and ingreso[m] == 0 and egreso[m] == 0:
+        m -= 1
+
     i = s.tasa_financiacion or 0.0
     filas, saldo, saldo_f, intereses = [], 0.0, 0.0, 0.0
     for k in range(m + 1):
@@ -215,6 +219,8 @@ def resolver_flujo_obra(s: SolicitudFlujoObra) -> ResultadoFlujoObra:
              f"Costos {costo_total:.6g} (directos {directo:.6g}); margen {margen:.6g}; financiación {intereses:.6g}",
              f"Mayor déficit: {deficit:.6g}" + (f" en el periodo {peor.periodo}" if deficit else ""),
              f"Cierre con el contrato y los costos: residuo {res:.1e}")
+    if saldo_f < -1e-9 * escala:
+        pasos += (f"La obra cierra debiendo {-saldo_f:.6g}: los intereses se cuentan solo hasta el último movimiento (periodo {m}).",)
     return ResultadoFlujoObra(
         duracion_dias=T, periodos_de_obra=n, valor_contrato=contrato, costo_total=costo_total, margen=margen,
         capital_de_trabajo_maximo=deficit, periodo_de_mayor_deficit=peor.periodo if deficit else None,

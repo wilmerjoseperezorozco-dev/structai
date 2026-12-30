@@ -251,6 +251,7 @@ function parseEdadResistencia(text: string): Record<string, number> {
     if (!l) return;
     const partes = l.split(",").map((v) => v.trim());
     const [edad, valor] = partes.map(Number);
+    if (String(edad) in result) throw new Error(`La edad de ${edad} días está dos veces: deja un solo valor por edad.`);
     if (partes.length !== 2 || partes.some((p) => p === "") || !Number.isFinite(edad) || !Number.isFinite(valor)) errores.push(i + 1);
     else result[String(edad)] = valor;
   });
@@ -425,7 +426,7 @@ export const VIAS_MODULES: ModuleSpec[] = [
     id: "ntc1299",
     label: "Aditivos químicos (NTC 1299)",
     grupo: "NTC Materiales",
-    descripcion: "Clasifica y verifica el tipo de aditivo químico para concreto según la equivalencia con ASTM C494.",
+    descripcion: "Clasifica el tipo de aditivo químico para concreto según la equivalencia con ASTM C494. No reemplaza los ensayos de conformidad.",
     normaRef: "NTC 1299 (ASTM C494)",
     submit: verificarNTC1299,
     fields: [

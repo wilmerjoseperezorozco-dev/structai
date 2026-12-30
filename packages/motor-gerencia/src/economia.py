@@ -189,7 +189,7 @@ class EvaluacionAlternativa(_Modelo):
     tir: Optional[float] = None
     motivo_sin_tir: Optional[str] = None
     tir_modificada: Optional[float] = None
-    relacion_beneficio_costo: Optional[float] = Field(None, description="VP(ingresos + residual)/VP(inversión + costos)")
+    relacion_beneficio_costo: Optional[float] = Field(None, description="VP(ingresos + residual)/VP(inversión + costos); None si no hay costos o el residual deja los beneficios negativos")
     recuperacion_simple_periodos: Optional[float] = Field(None, description="None: no se recupera")
     recuperacion_descontada_periodos: Optional[float] = None
 
@@ -281,10 +281,14 @@ def _recuperacion(flujos, i: float) -> Optional[float]:
 
 def _tirm(flujos, reinv: float, fin: float) -> Optional[float]:
     n = len(flujos) - 1
-    neg = -math.fsum(x * (1 + fin) ** -k for k, x in enumerate(flujos) if x < 0)
-    # #1244: descontado al inicio y no llevado al final, (1 + reinv)^n no desborda con vidas largas
-    pos = math.fsum(x * (1 + reinv) ** -k for k, x in enumerate(flujos) if x > 0)
-    return (1 + reinv) * (pos / neg) ** (1 / n) - 1 if neg > 0 and pos > 0 else None
+
+    def log_vp(signo: int, tasa: float) -> Optional[float]:
+        # #1244: con logaritmos ni (1 + i)^n desborda ni un cobro lejano se vuelve cero
+        t = [math.log(signo * x) - k * math.log1p(tasa) for k, x in enumerate(flujos) if signo * x > 0]
+        return max(t) + math.log(math.fsum(math.exp(v - max(t)) for v in t)) if t else None
+
+    pos, neg = log_vp(1, reinv), log_vp(-1, fin)
+    return None if pos is None or neg is None else math.expm1(math.log1p(reinv) + (pos - neg) / n)
 
 
 def resolver_alternativas(s: SolicitudAlternativas) -> ResultadoAlternativas:
@@ -335,7 +339,7 @@ def resolver_alternativas(s: SolicitudAlternativas) -> ResultadoAlternativas:
             nombre=a.nombre, vida_periodos=n, vpn=v, vpn_horizonte=vh, valor_periodico_equivalente=v * ap,
             cambios_de_signo=_cambios(f), tir=tir, motivo_sin_tir=motivo,
             tir_modificada=_tirm(f, s.tasa_reinversion, s.tasa_financiacion) if s.tasa_reinversion is not None else None,
-            relacion_beneficio_costo=benef / costo if benef > 0 and costo > 0 else None,
+            relacion_beneficio_costo=benef / costo if benef >= 0 and costo > 0 else None,
             recuperacion_simple_periodos=_recuperacion(f, 0.0), recuperacion_descontada_periodos=_recuperacion(f, i)))
 
     orden = sorted(evs, key=lambda e: -e.vpn_horizonte)

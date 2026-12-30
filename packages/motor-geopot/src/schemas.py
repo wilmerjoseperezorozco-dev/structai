@@ -8,6 +8,7 @@ from datetime import date
 from typing import Annotated, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .lab_agregados import AgregadoFino, AgregadoGrueso
 from .lab_concreto import CilindroConcreto
 from .sismica import contradiccion
 
@@ -52,9 +53,9 @@ class CilindroInput(BaseModel):
 class SlumpInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
-    slump_mm: float
-    temperatura_C: float
-    hora_toma: str
+    slump_mm: float = Field(..., ge=0, le=300, description="Asentamiento medido con el cono de 300 mm (mm)")   # #1009
+    temperatura_C: float = Field(..., ge=-5, le=60, description="Temperatura del concreto fresco (°C)")
+    hora_toma: str = Field(..., pattern=r"^([01]?\d|2[0-3]):[0-5]\d(\s?[aApP]\.?\s?[mM]\.?)?$|^N/A$", description="Hora de la toma, HH:MM; N/A si no se anotó")
     observaciones: str = ""
 
 
@@ -105,6 +106,11 @@ class USCSRequest(BaseModel):
         ds = [d for d in (self.d10, self.d30, self.d60) if d is not None]
         if ds and (len(ds) < 3 or not (self.d10 <= self.d30 <= self.d60)):
             raise ValueError("D10, D30 y D60 van juntos y en orden: D10 ≤ D30 ≤ D60.")
+        for n, d in zip((10, 30, 60), ds):        # #790: los diámetros y los tamices salen de la misma curva (1 punto y 5 % de holgura)
+            for tamiz, abertura, pasa in (("200", 0.075, self.pasa_200_pct), ("4", 4.75, self.pasa_4_pct)):
+                if (pasa > n + 1 and d > 1.05 * abertura) or (pasa < n - 1 and d < 0.95 * abertura):
+                    raise ValueError(f"D{n} = {d:g} mm contradice que pase el {pasa:g} % por el tamiz N.º {tamiz} ({abertura:g} mm): "
+                                     f"D{n} es el diámetro por el que pasa el {n} %.")
         return self
 
 
@@ -126,11 +132,11 @@ class AASHTORequest(BaseModel):
 class ProctorRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
-    tipo: str = Field(default="MODIFICADO", description="ESTANDAR | MODIFICADO")
+    tipo: Literal["ESTANDAR", "MODIFICADO"] = Field(default="MODIFICADO", description="ESTANDAR | MODIFICADO")
     # Sin cotas, un punto de 1e308 daba 500 en el ajuste cuadrático
     puntos: list[tuple[Annotated[float, Field(ge=0, le=500)], Annotated[float, Field(gt=0, le=5)]]] = Field(..., min_length=3, max_length=100, description="[(humedad_%, densidad_seca_g_cm3), ...], mínimo 3 puntos")
-    densidad_campo_gcm3: Optional[float] = Field(None, description="Si se provee, verifica compactación de campo")
-    porcentaje_minimo: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False, description=(
+    densidad_campo_gcm3: Optional[float] = Field(None, gt=0, le=5, description="Si se provee, verifica compactación de campo")
+    porcentaje_minimo: Optional[float] = Field(None, gt=0, le=100, allow_inf_nan=False, description=(
         "Grado de compactación que exige la especificación del proyecto (%). Sin él se informa el porcentaje, sin veredicto (#1460)"))
 
     @model_validator(mode="after")
@@ -167,10 +173,16 @@ class AgregadoGruesoRequest(BaseModel):
     masa_sss_g: float = Field(..., gt=0, le=100_000, allow_inf_nan=False)
     masa_seca_g: float = Field(..., gt=0, le=100_000, allow_inf_nan=False)
     masa_sumergida_g: float = Field(..., gt=0, le=100_000, allow_inf_nan=False)
-    perdida_LA_pct: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
+    perdida_LA_pct: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False, description=(
+        "Desgaste en la máquina de Los Ángeles (%); sin él no se declara el cumplimiento"))
     particulas_planas_pct: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     particulas_alargadas_pct: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     uso: str = Field(default="CONCRETO", description="CONCRETO | ASFALTO | BASE_GRANULAR")
+
+    @model_validator(mode="after")
+    def _masas(self):
+        AgregadoGrueso(**self.model_dump(exclude={"uso"}))       # la regla vive en el motor (#559)
+        return self
 
 
 class AgregadoFinoRequest(BaseModel):
@@ -183,6 +195,11 @@ class AgregadoFinoRequest(BaseModel):
     modulo_finura: float = Field(..., ge=0, le=10, allow_inf_nan=False)
     impurezas_organicas: str = Field(default="CLARO", description="CLARO | MÁS CLARO | OSCURO")
 
+    @model_validator(mode="after")
+    def _masas(self):
+        AgregadoFino(**self.model_dump())
+        return self
+
 
 class MezclaACIRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -192,5 +209,8 @@ class MezclaACIRequest(BaseModel):
     zona_sismica: str = Field(..., description="BAJA | INTERMEDIA | ALTA (obligatoria: NSR-10 A.2.3)")
     capacidad_disipacion: Optional[Literal["DMI", "DMO", "DES"]] = Field(None, description=_DESC_CAPACIDAD)
     muros_carga_hasta_3_pisos: bool = Field(False, description=_DESC_EXCEPCION)
-    densidad_fino: float = 2.65
-    densidad_grueso: float = 2.70
+    densidad_fino: float = Field(2.65, ge=1, le=5, description="Densidad de las partículas de la arena (g/cm³)")
+    densidad_grueso: float = Field(2.70, ge=1, le=5, description="Densidad de las partículas de la grava (g/cm³)")
+    modulo_finura: Optional[float] = Field(None, ge=2.3, le=3.1, description="Módulo de finura de la arena; sin él se supone 2,8 y se avisa")
+    masa_varillada_kgm3: Optional[float] = Field(
+        None, ge=500, le=3000, description="Masa unitaria seca y varillada de la grava (kg/m³); sin ella se supone 1 600 y se avisa")
