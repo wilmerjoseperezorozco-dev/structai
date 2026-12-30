@@ -14,7 +14,7 @@ Para tubo circular a sección parcial (θ en radianes):
 
 Restricciones RAS D.3:
   - d/D ≤ 0.75 por defecto (tirante máximo; criterio de diseño heredado del RAS 2000 D.3.4 (Res. 1096/2000, derogada por la Res. 0330/2017 Art. 258), no norma vigente)
-  - V ≥ 0.45 m/s (autolimpieza mínima)
+  - V ≥ 0.45 m/s (autolimpieza histórica; la vigente es τ ≥ 1 Pa en sanitario y 2 Pa en pluvial o combinado, Res. 0330 arts. 141 y 149)
   - V ≤ 3.0 m/s para PVC/HDPE, ≤ 5.0 m/s para concreto
   - Diámetro mínimo colector: 200 mm
   - Diámetro mínimo ramal domiciliario: 150 mm
@@ -22,7 +22,7 @@ Restricciones RAS D.3:
 
 import math
 from .schemas_hidraulica_avanzada import ManningRequest, ManningResponse, MaterialTuberia, SensibilidadDiametro
-from .verificador_res0330 import verificar_velocidad
+from .verificador_res0330 import verificar_autolimpieza, verificar_velocidad
 
 # ─── Coeficientes de Manning (n) ─────────────────────────────────────────────
 MANNING_N = {
@@ -46,7 +46,8 @@ V_MAX = {
     MaterialTuberia.ACERO:              5.0,
 }
 
-V_MIN = 0.45   # m/s — autolimpieza (RAS D.3.5)
+V_MIN = 0.45   # m/s — autolimpieza (RAS D.3.5, derogado): referencia, no veredicto
+GAMMA_AGUA_N_M3 = 9810.0
 
 # Diámetros nominales comerciales de alcantarillado (mm)
 DIAMETROS_SANEAMIENTO_MM = [
@@ -158,6 +159,14 @@ def sensibilidad_diametro(Q_m3s: float, D_int_mm: float, S: float, n: float, tir
     return salida
 
 
+def esfuerzo_cortante_pa(D_int_m: float, S: float, q_qf: float) -> float:
+    """τ = γ·R·S con el radio hidráulico de la sección mojada (#139). Con Q ≥ Qf se toma la sección llena."""
+    if q_qf > 1.0:
+        return GAMMA_AGUA_N_M3 * D_int_m / 4.0 * S
+    theta = _angulo_desde_relacion_q(q_qf)
+    return GAMMA_AGUA_N_M3 * D_int_m * (theta - math.sin(theta)) / (4 * theta) * S
+
+
 def _pendiente_minima(D_int_m: float, n: float) -> float:
     """Pendiente mínima para alcanzar V=0.45 m/s a sección llena."""
     R = D_int_m / 4.0
@@ -261,9 +270,15 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
 
     if not cumple_v_min:
         advertencias.append(
-            f"⚠ Velocidad {V_real:.2f} m/s < {V_MIN} m/s mínimo de autolimpieza (RAS D.3.5). "
-            f"Aumentar pendiente a S ≥ {S_min*1000:.1f}‰ o reducir diámetro."
+            f"Velocidad {V_real:.2f} m/s < {V_MIN} m/s, mínimo del RAS 2000 (derogado; solo referencia). A sección llena esa velocidad "
+            f"pide S ≥ {S_min*1000:.1f}‰; con este caudal parcial puede hacer falta más. El criterio vigente es el esfuerzo cortante."
         )
+    tau = esfuerzo_cortante_pa(D_int_m, S, q_qf)
+    ver_autolimpieza = verificar_autolimpieza(tau, req.tipo_sistema)
+    if ver_autolimpieza.estado == "no_cumple":
+        advertencias.append(f"⚠ Autolimpieza: {ver_autolimpieza.detalle} ({ver_autolimpieza.fuente}). Aumente la pendiente.")
+    elif req.tipo_sistema is None:
+        advertencias.append(f"Autolimpieza sin veredicto: {ver_autolimpieza.detalle}")
     if V_real <= v_max and ver_velocidad.estado == "no_cumple":
         advertencias.append(
             f"⚠ Velocidad {V_real:.2f} m/s dentro del límite del material ({v_max} m/s) pero por encima del máximo de la "
@@ -315,14 +330,16 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
         velocidad_real_ms=round(V_real, 3),
         cumple_velocidad_min=cumple_v_min,
         cumple_velocidad_max=cumple_v_max,
+        esfuerzo_cortante_pa=round(tau, 3),
+        cumple_autolimpieza=None if req.tipo_sistema is None else ver_autolimpieza.estado == "cumple",
         cumple_tirante=cumple_tir,
         estado_seleccion=estado,
         pendiente_minima_m_m=round(S_min, 6),
         coeficiente_manning_n=n_mann,
         normas_aplicadas=[
-            "Resolución 0330/2017 — Alcantarillado (Art. 142, velocidad máxima)",
+            "Resolución 0330/2017 — Alcantarillado (Art. 142, velocidad máxima; Arts. 141 y 149, autolimpieza)",
             "RAS 2000 Título D (Res. 1096/2000, derogada por la Res. 0330/2017, Art. 258) — solo como referencia metodológica histórica",
         ],
         advertencias=advertencias,
-        verificaciones_normativas=[ver_velocidad],
+        verificaciones_normativas=[ver_velocidad, ver_autolimpieza],
     )

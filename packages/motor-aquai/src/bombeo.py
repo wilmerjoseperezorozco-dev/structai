@@ -136,14 +136,15 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
 
     P_hid       = RHO * G * Q_bomba * TDH       # W
     P_freno     = P_hid / eta_b                  # W
-    P_instalada = P_freno / eta_m                # W — potencia del motor
+    P_electrica = P_freno / eta_m                # W — lo que el motor toma de la red
 
-    # Agregar 15% de margen de seguridad en el motor (norma práctica)
-    P_instalada_final = P_instalada * 1.15
+    # #724: la placa del motor da su potencia de SALIDA en el eje: se compara con P_freno más un 15 % (práctica), sin dividir por
+    # la eficiencia del motor. Dividirla mezclaba potencia mecánica con eléctrica.
+    P_instalada_final = P_freno * 1.15
 
     horas_dia = 20.0   # bombeo típico 20 h/día en Colombia
     # #724: el margen del 15 % es para elegir el motor; no se consume
-    kwh_mes   = (P_instalada / 1000.0) * horas_dia * 30 * n_op
+    kwh_mes   = (P_electrica / 1000.0) * horas_dia * 30 * n_op
     advertencias.append(f"El consumo supone {horas_dia:g} h/día de bombeo, 30 días al mes; ajústelo a la operación real.")
 
     # ── NPSH (#722): sin NPSHr del fabricante, cota del eje ni temperatura no hay veredicto ──────────────

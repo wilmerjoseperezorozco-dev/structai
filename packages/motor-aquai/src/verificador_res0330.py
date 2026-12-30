@@ -63,6 +63,21 @@ def verificar_velocidad(v_ms: float, pendiente_terreno_m_m: float | None, diamet
               + ("" if pendiente_terreno_m_m is not None else " (no se informó la pendiente del terreno; si supera 30 %, informarla)") + ".")
 
 
+def verificar_autolimpieza(tau_pa: float, tipo_sistema: str | None) -> VerificacionNormativa:
+    """Arts. 141 y 149 (#139): el criterio vigente es el esfuerzo cortante, no la velocidad de 0,45 m/s del RAS 2000 (derogado)."""
+    san, plu = regla("autolimpieza_sanitario").valor, regla("autolimpieza_pluvial_combinado").valor
+    if tipo_sistema is None:
+        return _v("autolimpieza_sanitario", "no_evaluado",
+                  f"Esfuerzo cortante {tau_pa:.2f} Pa. Falta tipo_sistema: el mínimo es {san:g} Pa si es sanitario (Art. 141) y {plu:g} Pa si es "
+                  "pluvial o combinado (Art. 149).")
+    id_ = "autolimpieza_sanitario" if tipo_sistema == "sanitario" else "autolimpieza_pluvial_combinado"
+    minimo = regla(id_).valor
+    if tau_pa < minimo:
+        return _v(id_, "no_cumple", f"Esfuerzo cortante {tau_pa:.2f} Pa, menor que el mínimo de {minimo:g} Pa para el caudal dado.")
+    return _v(id_, "cumple", f"Esfuerzo cortante {tau_pa:.2f} Pa, sobre el mínimo de {minimo:g} Pa, solo para el caudal dado. La norma pide comprobarlo con el caudal "
+                             "inicial y con el final del período de diseño: repita el cálculo con el otro.")
+
+
 def diametro_camara_minimo(diametro_entrada_mm: float) -> float | None:
     """Diámetro interno real mínimo de la tubería de la cámara de caída (Tabla 20). None si la entrada supera 900 mm (exige transición)."""
     for hasta, minimo in TABLA_20:
