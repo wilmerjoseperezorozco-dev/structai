@@ -7,10 +7,14 @@ Un ``Flujo`` declara sus pasos, sus entradas y su versión. Garantías:
   almacenado, y un cambio de norma o de motor cambia la llave (#193), así que nunca se sirve un resultado de otra versión.
 * **Idempotencia.** Un paso con efectos (escribe en BD, envía correo) no se cachea por contenido: dos pedidos iguales pueden ser
   dos pedidos. Exige una ``idempotency_key``; repetir la misma llave con las mismas entradas devuelve el resultado registrado sin
-  repetir el efecto, y repetirla con entradas distintas es un error (no se reinterpreta una llave).
+  repetir el efecto, y repetirla con entradas distintas es un error (no se reinterpreta una llave). Dentro de un proceso, dos
+  pedidos simultáneos con la misma llave se hacen esperar y el efecto ocurre una vez. **Entre procesos no hay esa garantía**: el
+  registro protege la fila, pero dos instancias pueden ejecutar el efecto a la vez; un efecto externo que no se pueda repetir
+  necesita además que el receptor acepte la llave.
 * **Atomicidad.** Los efectos corren al final, solo si todos los pasos puros terminaron bien; un paso puro no puede depender de
-  un efecto (se valida al construir). Si algo falla no queda nada a medias: `ultima_completa` (ids de la última ejecución)
-  solo cambia cuando el flujo entero termina, y los artefactos ya calculados son válidos por construcción (su id es su
+  un efecto (se valida al construir). Si falla un paso puro no hay ningún efecto hecho. Con varios efectos, el fallo del segundo
+  **no deshace el primero**: queda registrado y el reintento con la misma llave sigue desde ahí. `ultima_completa` (ids de la
+  última ejecución) solo cambia cuando el flujo entero termina, y los artefactos ya calculados son válidos por construcción (su id es su
   contenido), así que el reintento continúa desde el último artefacto válido. Marcar artefactos como obsoletos entre versiones
   de un mismo proyecto sigue siendo del `Orquestador` (#150): una caché de la API atiende peticiones independientes.
 * **Paralelismo.** Los pasos de un mismo nivel del grafo (sin dependencias entre sí) corren en hilos. Sirve para E/S
@@ -18,6 +22,7 @@ Un ``Flujo`` declara sus pasos, sus entradas y su versión. Garantías:
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import threading
 from collections import OrderedDict
@@ -113,6 +118,22 @@ class RegistroEfectos:
     def __init__(self) -> None:
         self._datos: dict[str, Artefacto] = {}
         self._lock = threading.Lock()
+        self._en_curso: dict[str, list] = {}                  # llave -> [candado, cuántos lo usan]
+
+    @contextlib.contextmanager
+    def en_exclusiva(self, llave: str):
+        """Un solo hilo de este proceso a la vez por llave: quien llega segundo encuentra el efecto ya registrado (#221)."""
+        with self._lock:
+            entrada = self._en_curso.setdefault(llave, [threading.Lock(), 0])
+            entrada[1] += 1
+        try:
+            with entrada[0]:
+                yield
+        finally:
+            with self._lock:
+                entrada[1] -= 1
+                if not entrada[1]:
+                    del self._en_curso[llave]
 
     def obtener(self, llave: str) -> Artefacto | None:
         with self._lock:
@@ -220,16 +241,16 @@ class Flujo:
             params = self._params(paso, solicitud)
             id_, h_in, ids_in = self._llaves(paso, params, arts)
             llave = hash_canonico({"flujo": self.nombre, "paso": nombre, "idempotency_key": idempotency_key})
-            previo = self.registro_efectos.obtener(llave)
-            if previo is not None:
-                if previo.hash_entrada != h_in:
-                    raise ConflictoIdempotencia(f"La idempotency_key ya se usó en {self.nombre!r}/{nombre!r} con otras entradas.")
-                arts[nombre] = previo
-                out.reutilizados.append(nombre)
-                continue
-            a = self._artefacto(paso, id_, h_in, ids_in, paso.fn(params, {d: arts[d] for d in paso.entradas}))
-            arts[nombre] = self.registro_efectos.registrar(llave, a, flujo=self.nombre)
-            out.ejecutados.append(nombre)
+            with self.registro_efectos.en_exclusiva(llave):
+                hecho = self.registro_efectos.obtener(llave)
+                reusado = hecho is not None
+                if hecho is None:
+                    a = self._artefacto(paso, id_, h_in, ids_in, paso.fn(params, {d: arts[d] for d in paso.entradas}))
+                    hecho = self.registro_efectos.registrar(llave, a, flujo=self.nombre)
+            if hecho.hash_entrada != h_in:             # también si ganó otra instancia mientras este efecto corría
+                raise ConflictoIdempotencia(f"La idempotency_key ya se usó en {self.nombre!r}/{nombre!r} con otras entradas.")
+            arts[nombre] = hecho
+            (out.reutilizados if reusado else out.ejecutados).append(nombre)
         with self._lock_commit:                    # commit: solo con el flujo completo
             self.ultima_completa = {n: a.id for n, a in arts.items()}
         return out

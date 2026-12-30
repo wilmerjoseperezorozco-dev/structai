@@ -63,3 +63,35 @@ def test_inventario_real_encuentra_las_cadenas_clave():
     assert "con_LLM" not in por["POST /orquestador/portico-integral"]["etiquetas"]
     # Las cadenas futuras solo usan nodos declarados y siempre pasan por al menos un motor futuro
     assert inv["futuras"] and all(f["futuros"] and f["pasos"] >= ce.UMBRAL for f in inv["futuras"])
+
+
+def _analisis(grafo, directos):
+    fs = {n: ce.Funcion.__new__(ce.Funcion) for n in grafo}
+    for n, f in fs.items():
+        f.id, f.directos, f.norma, f.llamadas = n, set(directos.get(n, ())), n == "N", [(h, 1, False) for h in grafo[n]]
+    a = ce.Analisis.__new__(ce.Analisis)
+    a._tipos, a._norma = {}, {}
+    a.r = type("R", (), {"resolver": staticmethod(lambda texto, _f: (fs[texto], "local"))})()
+    return a, fs
+
+
+def test_los_tipos_no_dependen_del_orden_en_un_ciclo():
+    """#221: A→B,C; B→A; C con efecto. Mirando A primero, B quedaba sin el efecto."""
+    import itertools
+    grafo = {"A": ["B", "C"], "B": ["A"], "C": ["N"], "N": []}
+    for orden in itertools.permutations(grafo):
+        a, fs = _analisis(grafo, {"C": ["efecto"], "N": ["motor"]})
+        assert {n: a.tipos(fs[n]) for n in orden} == {"A": {"efecto", "motor"}, "B": {"efecto", "motor"}, "C": {"efecto", "motor"}, "N": {"motor"}}
+        assert all(a.norma(fs[n]) for n in orden)
+
+
+def test_una_cadena_larga_llega_hasta_el_final():
+    grafo = {str(i): [str(i + 1)] for i in range(40)} | {"40": []}
+    a, fs = _analisis(grafo, {"40": ["efecto"]})
+    assert a.tipos(fs["0"]) == {"efecto"}
+
+
+def test_llamadas_seguidas_al_mismo_paso_conservan_sus_lineas():
+    p = [{"paso": "consultar", "linea": "m:10"}, {"paso": "consultar", "linea": "m:11"}, {"paso": "otro", "linea": "m:12"}]
+    assert ce._sin_repetidos(p) == [{"paso": "consultar", "linea": "m:10", "lineas": ["m:10", "m:11"]}, p[2]]
+    assert "lineas" not in p[0]

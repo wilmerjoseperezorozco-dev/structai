@@ -351,22 +351,39 @@ class Analisis:
             if PAQUETES_MOTOR.match(f.modulo) and not PAQUETES_DATOS.match(f.modulo):
                 f.norma = True
 
-    def tipos(self, f: Funcion, pila: Tuple[str, ...] = ()) -> Set[str]:
-        """Tipos transitivos de una función (con corte de ciclos)."""
+    def tipos(self, f: Funcion) -> Set[str]:
+        """Tipos transitivos de una función, por punto fijo sobre todo lo que alcanza.
+
+        Un recorrido con corte de ciclos guardaba el resultado parcial del ciclo y dependía de qué función se miraba primero
+        (#221). Aquí se guarda solo lo que ya no cambia."""
         if f.id in self._tipos:
             return self._tipos[f.id]
-        if f.id in pila or len(pila) > 12:
-            return set(f.directos)
-        t = set(f.directos)
-        n = f.norma
-        for texto, _, _ in f.llamadas:
-            g, _ = self.r.resolver(texto, f)
-            if g:
-                t |= self.tipos(g, pila + (f.id,))
-                n = n or self._norma.get(g.id, g.norma)
-        self._tipos[f.id] = t
-        self._norma[f.id] = n
-        return t
+        alcance, hijos, cola = {f.id: f}, {}, [f]
+        while cola:
+            x = cola.pop()
+            hijos[x.id] = []
+            for texto, _, _ in x.llamadas:
+                g, _ = self.r.resolver(texto, x)
+                if g:
+                    hijos[x.id].append(g.id)
+                    if g.id not in alcance and g.id not in self._tipos:
+                        alcance[g.id] = g
+                        cola.append(g)
+        t = {i: set(x.directos) for i, x in alcance.items()}
+        n = {i: x.norma for i, x in alcance.items()}
+        cambia = True
+        while cambia:
+            cambia = False
+            for i in alcance:
+                for h in hijos[i]:
+                    th, nh = (t[h], n[h]) if h in alcance else (self._tipos[h], self._norma[h])
+                    if not th <= t[i] or (nh and not n[i]):
+                        t[i] |= th
+                        n[i] = n[i] or nh
+                        cambia = True
+        self._tipos.update(t)
+        self._norma.update(n)
+        return self._tipos[f.id]
 
     def norma(self, f: Funcion) -> bool:
         self.tipos(f)
@@ -405,9 +422,14 @@ def _principal(t: Set[str]) -> str:
 
 
 def _sin_repetidos(p: List[dict]) -> List[dict]:
-    salida = []
+    """Junta llamadas seguidas al mismo paso (suelen ser las ramas de un if) y dice en `lineas` desde dónde se hacen (#221)."""
+    salida: List[dict] = []
     for x in p:
         if salida and salida[-1]["paso"] == x["paso"]:
+            lineas = salida[-1].get("lineas", [salida[-1]["linea"]])
+            nuevas = [ln for ln in x.get("lineas", [x["linea"]]) if ln not in lineas]
+            if nuevas:
+                salida[-1] = {**salida[-1], "lineas": lineas + nuevas}
             continue
         salida.append(x)
     return salida

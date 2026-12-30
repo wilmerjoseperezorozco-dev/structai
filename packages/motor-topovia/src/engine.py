@@ -365,6 +365,8 @@ def puntos_replanteo_curva(
     """
     puntos: list[tuple[float, float, float]] = []
     l_actual = 0.0
+    # Una estaca a menos de 1 cm del PT es la misma en el terreno y sale con la misma abscisa: se conserva el PT (#443)
+    junto_al_pt = min(0.01, intervalo / 2)
 
     while l_actual <= curva.longitud + 0.001:
         defl_rad = l_actual / (2 * curva.radio)
@@ -376,7 +378,9 @@ def puntos_replanteo_curva(
 
         if l_actual == curva.longitud:
             break
-        l_actual = min(l_actual + intervalo, curva.longitud)
+        l_actual += intervalo
+        if l_actual > curva.longitud - junto_al_pt:
+            l_actual = curva.longitud
 
     return puntos
 
@@ -546,17 +550,19 @@ def gms_a_decimal(grados: int, minutos: int, segundos: float) -> float:
 
 
 def decimal_a_gms(decimal: float) -> tuple[int, int, float]:
-    """Convierte grados decimales a (grados, minutos, segundos)."""
-    g = int(decimal)
-    resto = (decimal - g) * 60
-    m = int(resto)
-    s = (resto - m) * 60
-    return g, m, round(s, 2)
+    """Convierte grados decimales a (grados, minutos, segundos), con los segundos a la centésima y el acarreo ya hecho.
+
+    Un ángulo negativo lleva el signo en las tres partes, para que `gms_a_decimal` lo devuelva igual aunque los grados sean 0.
+    """
+    signo = -1 if decimal < 0 else 1
+    minutos, centesimas = divmod(round(abs(decimal) * 360_000), 6_000)
+    g, m = divmod(minutos, 60)
+    return signo * g, signo * m, signo * centesimas / 100
 
 
 def azimut_a_rumbo(azimut: float) -> str:
     """Convierte azimut (0-360) a rumbo (N45°30'E)."""
-    az = azimut % 360
+    az = round(azimut % 360 * 360_000) / 360_000 % 360        # a la centésima de segundo, antes de elegir el cuadrante
     if az <= 90:
         g, m, s = decimal_a_gms(az)
         return f"N {g}°{m:02d}'{s:05.2f}\" E"

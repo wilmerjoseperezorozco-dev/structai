@@ -91,7 +91,8 @@ class RegistroEfectosSupabase(RegistroEfectos):
     def registrar(self, llave: str, a: Artefacto, flujo: str = "") -> Artefacto:
         previa = self._leer(llave)
         if previa is not None and not self._vigente(previa):
-            self._sb.table(TABLA_IDEMPOTENCIA).delete().eq("llave", llave).execute()
+            # solo la fila vencida que se leyó: otra instancia pudo reemplazarla ya por una vigente (#221)
+            self._sb.table(TABLA_IDEMPOTENCIA).delete().eq("llave", llave).eq("expira_en", previa["expira_en"]).execute()
         d = a.a_dict()
         d["resultado_texto"] = texto_canonico(d.pop("resultado"))
         fila = {"llave": llave, "flujo": flujo, "paso": a.nodo, "hash_entrada": a.hash_entrada, "artefacto": d,
