@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1209,
- "funciones": 6247,
+ "modulos": 1212,
+ "funciones": 6279,
  "resolucion": {
-  "externo": 1530,
+  "externo": 1532,
   "import": 579,
   "local": 959,
   "por_nombre": 203
@@ -42522,6 +42522,56 @@
      ],
      "via": "externo",
      "linea": "scripts/evaluacion/indice_local/filtro_contexto.py:157",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/balance_exploratorio.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/balance_exploratorio.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/balance_exploratorio.py:46",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/balance_hipotesis.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/balance_hipotesis.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/balance_hipotesis.py:191",
      "norma": false
     }
    ]
