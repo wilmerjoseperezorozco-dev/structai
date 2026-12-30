@@ -167,8 +167,7 @@ def medir(nombres=None, repeticiones=None) -> dict:
                                            "sustituidos": sustituidos, "peticiones": total,
                                            "peticiones_instrumentadas": medido["peticiones"],
                                            "sobrecosto_instrumentacion": round(sobre, 3), "pasos": medido["pasos"],
-                                           "no_atribuido_ms": round(medido["peticiones"]["p50_ms"]
-                                                                    - sum(x["propio_total_por_peticion_ms"] for x in medido["pasos"]), 3)}
+                                           "no_atribuido_ms": medido["no_atribuido_ms"]}
     return resultado
 
 
@@ -192,9 +191,9 @@ def renderizar(r: dict) -> str:
         for s in e["pasos"]:
             L.append(f"| `{s['paso']}` | {s['llamadas_por_peticion']:g} | {s['propio_total_por_peticion_ms']:.2f} | {s['p50_ms']:.2f} | "
                      f"{s['p95_ms']:.2f} | {s['tasa_error']:.0%} |")
-        pi = e["peticiones_instrumentadas"]["p50_ms"]
+        pi = e["peticiones_instrumentadas"]["media_ms"]
         L += [f"| *No atribuido a ningún paso del inventario* | | {e['no_atribuido_ms']:.2f} | | | |", "",
-              f"El {e['no_atribuido_ms'] / pi:.0%} del p50 instrumentado no cae en ningún paso declarado: es código propio del endpoint "
+              f"El {e['no_atribuido_ms'] / pi:.0%} del tiempo medio instrumentado no cae en ningún paso declarado: es código propio del endpoint "
               "utilidades de CPU que el inventario no cuenta como paso (p. ej. leer y escribir el Excel) o llamadas que no resuelve. Si "
               "es grande, hay que revisar el inventario antes de priorizar con esta tabla.", ""]
     L += ["## Cómo leer y repetir esta medición", "",

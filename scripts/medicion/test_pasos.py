@@ -88,3 +88,33 @@ def test_sin_red_externa_bloquea_internet_y_deja_la_maquina_local():
             socket.getaddrinfo("example.supabase.co", 443)
         assert socket.getaddrinfo("127.0.0.1", 80)                 # lo local sigue resolviendo
     assert socket.create_connection is not None and socket.getaddrinfo.__module__ == "socket"
+
+
+def test_corrutinas_hermanas_no_se_descuentan_entre_si():
+    """#221: con una pila por hilo, a B se le restaba el tiempo de A aunque ninguna llama a la otra."""
+    import asyncio
+    reg = ps.Registro()
+
+    async def dormir(s):
+        await asyncio.sleep(s)
+    a, b = reg.envolver("A", dormir), reg.envolver("B", dormir)
+
+    async def padre():
+        await asyncio.gather(a(0.02), b(0.12))
+    with reg.peticion("c"):
+        asyncio.run(reg.envolver("P", padre)())
+    t = {p: (inc, prop) for _c, p, inc, prop, _e in reg.llamadas}
+    assert t["B"][1] == t["B"][0] and t["A"][1] == t["A"][0]
+    assert 0 < t["P"][1] < 0.06                                # descuenta el tramo cubierto por los dos, no la suma
+
+
+def test_union_de_intervalos():
+    assert ps._union([]) == 0 and ps._union([(0, 2), (1, 3), (5, 6), (5.2, 5.4)]) == 4
+
+
+def test_lo_no_atribuido_sale_de_medias():
+    reg = ps.Registro()
+    for s in (0.001, 0.001, 0.1):
+        reg.peticiones["c"].append((s, False))
+        reg.llamadas.append(("c", "x", s, s, False))
+    assert abs(reg.resumen()["c"]["no_atribuido_ms"]) < 0.002

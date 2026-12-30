@@ -171,6 +171,13 @@ def volumenes_masas(s: SolicitudVolumenes) -> dict[str, ResultadoMotor]:
             "las secciones no se extrapolan: fuera del primer y último punto no hay área"]
     adv_vol = ["Las áreas medias sobrestiman el volumen entre secciones muy distintas; el prismoide exige secciones "
                "intermedias."]
+    paso = [v for v in vols if (v.area_corte_1 > 0 and v.area_relleno_2 > 0 and v.area_relleno_1 == v.area_corte_2 == 0)
+            or (v.area_relleno_1 > 0 and v.area_corte_2 > 0 and v.area_corte_1 == v.area_relleno_2 == 0)]
+    if paso:
+        adv_vol.append("Entre K" + ", K".join(f"{v.abscisa_inicio:g} y K{v.abscisa_fin:g}" for v in paso[:5])
+                       + (f" y {len(paso) - 5} tramos más" if len(paso) > 5 else "")
+                       + " se pasa de corte pleno a relleno pleno: las áreas medias reparten los dos volúmenes por todo el tramo y "
+                         "los sobrestiman (el doble si las dos áreas son iguales). Añada la sección del punto de paso.")
     return {
         "volumenes": ResultadoMotor(
             valor={"corte_m3": round(vc, 2), "relleno_m3": round(vr, 2),

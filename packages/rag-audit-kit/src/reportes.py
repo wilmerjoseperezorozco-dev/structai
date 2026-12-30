@@ -10,6 +10,7 @@ def reporte_markdown(reporte: ReporteCobertura, titulo: str = "Cobertura") -> st
     lineas = [
         f"# {titulo}",
         "",
+        "**No evaluable: no se extrajo ningún numeral de la fuente.**" if reporte.pct_cobertura is None else
         f"**{reporte.total_cubiertos} de {reporte.total_fuente} numerales cubiertos "
         f"({reporte.pct_cobertura}%).**",
         "",

@@ -13,12 +13,12 @@ Por cada (cadena, paso) se registran:
 from __future__ import annotations
 
 import contextlib
+import contextvars
 import functools
 import inspect
 import os
 import socket
 import sys
-import threading
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -31,16 +31,31 @@ class Registro:
     def __init__(self) -> None:
         self.llamadas: list[tuple[str, str, float, float, bool]] = []     # (cadena, paso, inclusivo_s, propio_s, error)
         self.peticiones: dict[str, list[tuple[float, bool]]] = defaultdict(list)
-        self._local = threading.local()
+        # Intervalos de los pasos hijos del paso en curso. Es una variable de contexto, no una pila por hilo: dos corrutinas hermanas
+        # del mismo hilo comparten al padre, pero ninguna es hija de la otra (#221).
+        self._hijos: contextvars.ContextVar[Optional[list]] = contextvars.ContextVar("hijos", default=None)
         # La cadena activa es GLOBAL, no por hilo: el endpoint corre en el hilo del servidor de pruebas (TestClient) y en el
         # threadpool de Starlette, no en el hilo que abre la petición. Por eso la medición es secuencial (una petición a la vez).
         self._cadena: Optional[str] = None
 
-    # --- pila por hilo: el tiempo propio descuenta los pasos instrumentados anidados
-    def _pila(self) -> list:
-        if not hasattr(self._local, "pila"):
-            self._local.pila = []
-        return self._local.pila
+    @contextlib.contextmanager
+    def _paso(self, nombre: str):
+        """Mide un paso. El tiempo propio descuenta la unión de los intervalos de sus hijos: dos hijos a la vez no restan doble."""
+        padre, hijos = self._hijos.get(), []
+        ficha = self._hijos.set(hijos)
+        t0, error = time.perf_counter(), False
+        try:
+            yield
+        except BaseException:
+            error = True
+            raise
+        finally:
+            t1 = time.perf_counter()
+            self._hijos.reset(ficha)
+            if padre is not None:
+                padre.append((t0, t1))
+            if self.cadena is not None:
+                self.llamadas.append((self.cadena, nombre, t1 - t0, max(t1 - t0 - _union(hijos), 0.0), error))
 
     @property
     def cadena(self) -> Optional[str]:
@@ -65,45 +80,16 @@ class Registro:
     def envolver(self, nombre: str, fn: Callable) -> Callable:
         reg = self
 
-        def _medir(llamar):
-            pila = reg._pila()
-            pila.append(0.0)
-            t0, error = time.perf_counter(), False
-            try:
-                return llamar()
-            except BaseException:
-                error = True
-                raise
-            finally:
-                dt = time.perf_counter() - t0
-                hijos = pila.pop()
-                if pila:
-                    pila[-1] += dt
-                if reg.cadena is not None:
-                    reg.llamadas.append((reg.cadena, nombre, dt, max(dt - hijos, 0.0), error))
-
         if inspect.iscoroutinefunction(fn):
             @functools.wraps(fn)
             async def envuelta(*a, **k):
-                pila = reg._pila()
-                pila.append(0.0)
-                t0, error = time.perf_counter(), False
-                try:
+                with reg._paso(nombre):
                     return await fn(*a, **k)
-                except BaseException:
-                    error = True
-                    raise
-                finally:
-                    dt = time.perf_counter() - t0
-                    hijos = pila.pop()
-                    if pila:
-                        pila[-1] += dt
-                    if reg.cadena is not None:
-                        reg.llamadas.append((reg.cadena, nombre, dt, max(dt - hijos, 0.0), error))
         else:
             @functools.wraps(fn)
             def envuelta(*a, **k):
-                return _medir(lambda: fn(*a, **k))
+                with reg._paso(nombre):
+                    return fn(*a, **k)
         envuelta.__paso_original__ = fn
         return envuelta
 
@@ -128,9 +114,21 @@ class Registro:
                               "propio_total_por_peticion_ms": _r(prop.sum() / n_pet)})
             pasos.sort(key=lambda p: -p["propio_total_por_peticion_ms"])
             salida[cadena] = {"peticiones": {"n": n_pet, "tasa_error": round(sum(e for _, e in pets) / n_pet, 4),
-                                             "p50_ms": _r(np.percentile(tot, 50)), "p95_ms": _r(np.percentile(tot, 95))},
+                                             "p50_ms": _r(np.percentile(tot, 50)), "p95_ms": _r(np.percentile(tot, 95)),
+                                             "media_ms": _r(tot.mean())},
+                              # media con media: el p50 menos una suma de medias daba negativo con una petición lenta (#221)
+                              "no_atribuido_ms": _r(tot.mean() - sum(p["propio_total_por_peticion_ms"] for p in pasos)),
                               "pasos": pasos}
         return salida
+
+
+def _union(intervalos: list) -> float:
+    """Tiempo cubierto por al menos uno de los intervalos."""
+    total, fin = 0.0, float("-inf")
+    for a, b in sorted(intervalos):
+        total += max(0.0, b - max(a, fin))
+        fin = max(fin, b)
+    return total
 
 
 def _r(x: float) -> float:

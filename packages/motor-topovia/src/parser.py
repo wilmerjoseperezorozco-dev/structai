@@ -44,6 +44,14 @@ def _numero(texto: str, que: str, coma_decimal: bool = False) -> float:
     return v
 
 
+def _es_numero(texto: str) -> bool:
+    try:
+        float(texto)
+    except ValueError:
+        return False
+    return True
+
+
 def _exigir_filas(ruta: Path, malas: list[str]) -> None:
     """Un punto que no se pudo leer detiene la importación: perderlo en silencio cambia el levantamiento (#443)."""
     if malas:
@@ -133,28 +141,28 @@ def leer_raw_topcon(ruta: Path) -> list[Punto]:
     Lee formato RAW de Topcon (GTS/GPT series).
     Líneas CO=comentario, SS/SD=observación, ST=estación.
     Busca coordenadas en líneas con formato: ID,N,E,Z
+
+    Una línea con alguno de los tres campos numérico es un registro de coordenadas: si otro no se puede leer, la importación se
+    detiene y dice cuál (#443). Sin ningún campo numérico es otro registro (observación, encabezado) y se salta.
     """
     puntos: list[Punto] = []
+    malas: list[str] = []
     with open(ruta, "r", encoding="utf-8-sig") as f:
-        for linea in f:
+        for i, linea in enumerate(f, 1):
             linea = linea.strip()
             if linea.startswith("CO") or not linea:
                 continue
             partes = linea.split(",")
             if len(partes) >= 5:
-                try:
-                    punto_id = partes[1].strip()
-                    norte = float(partes[2])
-                    este = float(partes[3])
-                    cota = float(partes[4])
-                    if not all(math.isfinite(x) for x in (norte, este, cota)):
-                        continue
-                    puntos.append(Punto(
-                        id=punto_id, norte=norte, este=este, cota=cota,
-                    ))
-                except (ValueError, IndexError):
+                if not any(_es_numero(x) for x in partes[2:5]):
                     continue
+                try:
+                    norte, este, cota = (_numero(x, que) for x, que in zip(partes[2:5], ("la norte", "la este", "la cota")))
+                    puntos.append(Punto(id=partes[1].strip(), norte=norte, este=este, cota=cota))
+                except ValueError as e:
+                    malas.append(f"línea {i}: {e}")
 
+    _exigir_filas(ruta, malas)
     return puntos
 
 
