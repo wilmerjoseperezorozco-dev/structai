@@ -54,6 +54,7 @@ La zona más baja en resistencia es Sucre, en el mar Caribe venezolano: 0,55 vec
 - **Ningún motor cambia.** Siguen pidiendo Cc y resistencia al usuario.
 - **Sirve lo que mostró el resto del mundo:** Cc = 0,40 (e0 − 0,25) se queda corta en arcillas muy blandas. Con e0 mayor que 2,5 lo medido es 1,65 veces lo calculado, y 9 de cada 10 muestras caen entre 0,86 y 3,97 veces. Usarla ahí subestima el asentamiento. Es descriptivo: se calculó antes de fijar las reglas y no se ha probado con datos aparte.
   - **Corrección del 2026-12-29:** ese 1,65 está bien calculado, pero las reglas decían «en todas partes» y no es así. 28 de las 46 zonas con muestras tan blandas son de Finlandia y Canadá, de arcillas muy sensibles. Contando solo las zonas con 3 muestras o más de esa clase, y cada zona igual: Canadá 3,28 veces (8 zonas), Finlandia 1,91 (14) y las demás **1,37** (13; en 12 la fórmula se queda corta).
+  - **Ya se probó con datos aparte y no se sostiene como frase general:** en Países Bajos es 1,11 veces. Ver [RESULTADOS_ARCILLAS_MUY_BLANDAS.md](RESULTADOS_ARCILLAS_MUY_BLANDAS.md).
 - **Colombia sigue sin medirse:** 5 muestras de Medellín, sin relación de vacíos.
 - Estas 15 zonas ya se vieron: no sirven para confirmar otra fórmula ni otro corte.
 

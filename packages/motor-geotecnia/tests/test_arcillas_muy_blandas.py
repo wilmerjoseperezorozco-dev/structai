@@ -145,3 +145,11 @@ def test_extraer_usa_la_curva_y_no_la_columna_resumida(tmp_path):
     assert (uno["suelo"], uno["organica"], uno["w"], uno["gs"], uno["x"], uno["metodo"]) == ("klei", "zwakOrganisch", 110.0, 2.6, 123456.7, "por_carga")
     assert (dos["suelo"], dos["gs"], dos["metodo"]) == ("veen", None, "velocidad")
     assert dos["env"] == [(pytest.approx(s), pytest.approx(e)) for s, e in ((10, 1), (20, 2), (40, 3), (80, 4))]
+
+
+def test_resultados_publicados_cumplen_las_reglas():
+    """Los veredictos guardados salen de las cifras guardadas."""
+    d = json.loads((Path(a.__file__).parent / "arcillas_muy_blandas_resultados.json").read_text(encoding="utf-8"))
+    assert d["veredictos"] == {"H1": a.veredicto(d["blandas"]), "H2": a.veredicto(d["blandas_frente_a_normales"])}
+    assert d["veredictos"] == {"H1": "EN_CONTRA", "H2": "CONFIRMADA"}
+    assert np.median(d["por_zona"]) == pytest.approx(d["blandas"]["razon"])
