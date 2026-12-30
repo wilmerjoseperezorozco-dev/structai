@@ -18,7 +18,6 @@ from contrato_motor.equilibrio import EquilibrioGlobal2D, equilibrio_2d  # noqa:
 from .portico import Caso, Elemento, Nodo, Portico  # noqa: E402
 
 _COND_BORDE = 1e10           # el solver rechaza > 1e14; entre ambos el resultado pierde ≥ 10 cifras
-_PUNTOS_DIAGRAMA = 41
 NODOS_MAX = 800              # rigidez densa: el tiempo crece con el cubo de los nodos
 ELEMENTOS_MAX = 1600
 CASOS_MAX = 50
@@ -89,7 +88,7 @@ class CasoPorticoOut(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     reacciones: dict[str, list[float]] = Field(description="nodo → [Rx kN, Ry kN, Mz kN·m]")
-    flecha_max_m: float
+    flecha_max_m: float = Field(description="Mayor desplazamiento vertical, en nudos o dentro de los tramos (#1240)")
     desplazamiento_horizontal_max_m: float
     momento_max_knm: float
     residuo_equilibrio_vertical_kn: float
@@ -143,9 +142,8 @@ def resolver_portico_contrato(s: SolicitudPortico) -> ResultadoPortico:
     for c in s.casos:
         r = modelo.resolver(Caso(c.nombre, c.nodales, c.uniformes))
         m_max = 0.0
-        for idx, el in enumerate(modelo.elementos):
-            xs = np.linspace(0.0, modelo.longitud(el), _PUNTOS_DIAGRAMA)
-            m_max = max(m_max, float(np.max(np.abs(modelo.diagrama(r, idx, xs)["M"]))))
+        for idx in range(len(modelo.elementos)):
+            m_max = max(m_max, abs(float(modelo.puntos_notables(r, idx)["m_max"][1])))        # extremo exacto (#1240)
         carga_y = sum(f[1] for f in c.nodales.values()) - sum(
             w * modelo.longitud(modelo.elementos[k]) for k, w in c.uniformes.items())
         reac_y = sum(v[1] for v in r.reacciones.values())
@@ -169,7 +167,7 @@ def resolver_portico_contrato(s: SolicitudPortico) -> ResultadoPortico:
                     x_cortante_cero_m=[float(x) for x in pn["v_cero"]], x_inflexion_m=pn["inflexion"]))
         casos[c.nombre] = CasoPorticoOut(diagramas=diags, 
             reacciones={str(k): list(v) for k, v in r.reacciones.items()},
-            flecha_max_m=float(np.max(np.abs(r.u[:, 1]))),
+            flecha_max_m=modelo.flecha_vertical_max(r),
             desplazamiento_horizontal_max_m=float(np.max(np.abs(r.u[:, 0]))),
             momento_max_knm=m_max, residuo_equilibrio_vertical_kn=float(reac_y + carga_y), equilibrio=eq)
     return ResultadoPortico(

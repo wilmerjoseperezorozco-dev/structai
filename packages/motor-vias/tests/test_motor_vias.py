@@ -454,7 +454,7 @@ def test_ntc1299_aditivo_clasificacion_conocida():
     adt = Aditivo(nombre="AD-Q-01", tipo=TipoAditivo.F, descripcion="Superplastificante")
     r = adt.verificar_ntc1299()
     assert r["clasificacion"] == "Superplastificante"
-    assert r["veredicto"] == "CUMPLE NTC 1299"
+    assert r["veredicto"].startswith("CLASIFICADO") and "CUMPLE" not in r["veredicto"]      # sin ensayos no hay conformidad (#559)
 
 
 def test_ntc1362_cemento_blanco_blancura_insuficiente():

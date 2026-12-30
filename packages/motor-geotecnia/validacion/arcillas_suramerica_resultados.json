@@ -1,0 +1,287 @@
+{
+ "compresibilidad": {
+  "zonas_mundo": 130,
+  "muestras_mundo": 2377,
+  "referencia": {
+   "0": {
+    "p5": 0.2186,
+    "p50": 1.0827,
+    "p95": 3.2877
+   },
+   "1": {
+    "p5": 0.4272,
+    "p50": 0.9304,
+    "p95": 1.7069
+   },
+   "2": {
+    "p5": 0.5488,
+    "p50": 1.1117,
+    "p95": 2.4736
+   },
+   "3": {
+    "p5": 0.7298,
+    "p50": 1.3708,
+    "p95": 3.3854
+   },
+   "4": {
+    "p5": 0.8644,
+    "p50": 1.6482,
+    "p95": 3.9683
+   }
+  },
+  "zonas_objetivo": {
+   "brazil · brasilia": {
+    "n": 10,
+    "clase": "2"
+   },
+   "brazil · jacarepaguá lowlands": {
+    "n": 45,
+    "clase": "4"
+   },
+   "brazil · minas gerais": {
+    "n": 5,
+    "clase": "0"
+   },
+   "brazil · ouro preto, minas gerais": {
+    "n": 7,
+    "clase": "1"
+   },
+   "brazil · recife": {
+    "n": 13,
+    "clase": "3"
+   },
+   "brazil · rio de janeiro": {
+    "n": 79,
+    "clase": "1"
+   },
+   "brazil · santos": {
+    "n": 66,
+    "clase": "2"
+   },
+   "brazil · sao paulo": {
+    "n": 28,
+    "clase": "0"
+   }
+  },
+  "contraste": {
+   "zonas": 8,
+   "razon": 1.3116,
+   "p": 0.0325,
+   "cobertura": 0.7884,
+   "p_cobertura": 0.1466
+  },
+  "paises_igual_o_mas_lejos": "1 de 4",
+  "variantes": {
+   "con_origen": {
+    "zonas": 5,
+    "razon": 0.8755,
+    "p": 0.3112,
+    "cobertura": 0.9556,
+    "p_cobertura": 0.7326
+   },
+   "blandas_e_1_o_mas": {
+    "zonas": 6,
+    "razon": 1.2598,
+    "p": 0.0729,
+    "cobertura": 0.8552,
+    "p_cobertura": 0.36
+   },
+   "sin_suelos_residuales": {
+    "zonas": 5,
+    "razon": 1.7529,
+    "p": 0.0097,
+    "cobertura": 0.7814,
+    "p_cobertura": 0.1802
+   }
+  },
+  "por_zona": {
+   "brazil · brasilia": {
+    "razon": 0.8755,
+    "cobertura": 0.8,
+    "n": 10
+   },
+   "brazil · jacarepaguá lowlands": {
+    "razon": 0.8438,
+    "cobertura": 0.9778,
+    "n": 45
+   },
+   "brazil · minas gerais": {
+    "razon": 1.2797,
+    "cobertura": 0.6,
+    "n": 5
+   },
+   "brazil · ouro preto, minas gerais": {
+    "razon": 1.1575,
+    "cobertura": 1.0,
+    "n": 7
+   },
+   "brazil · recife": {
+    "razon": 1.3443,
+    "cobertura": 1.0,
+    "n": 13
+   },
+   "brazil · rio de janeiro": {
+    "razon": 2.3622,
+    "cobertura": 0.557,
+    "n": 79
+   },
+   "brazil · santos": {
+    "razon": 2.1744,
+    "cobertura": 0.5152,
+    "n": 66
+   },
+   "brazil · sao paulo": {
+    "razon": 1.7529,
+    "cobertura": 0.8571,
+    "n": 28
+   }
+  }
+ },
+ "resistencia": {
+  "zonas_mundo": 153,
+  "muestras_mundo": 1859,
+  "referencia": {
+   "cauc": {
+    "p5": 0.3727,
+    "p50": 0.776,
+    "p95": 1.2535
+   },
+   "cauc, caue": {
+    "p5": 0.8568,
+    "p50": 1.1588,
+    "p95": 1.5788
+   },
+   "cauc, dss, caue": {
+    "p5": 0.5895,
+    "p50": 0.8253,
+    "p95": 1.111
+   },
+   "caue": {
+    "p5": 0.5559,
+    "p50": 1.0272,
+    "p95": 1.2687
+   },
+   "ciuc": {
+    "p5": 0.211,
+    "p50": 0.6556,
+    "p95": 1.2101
+   },
+   "dss": {
+    "p5": 0.367,
+    "p50": 0.7945,
+    "p95": 1.2052
+   },
+   "uc": {
+    "p5": 0.4242,
+    "p50": 0.8935,
+    "p95": 1.9481
+   },
+   "uu": {
+    "p5": 0.4887,
+    "p50": 1.1846,
+    "p95": 2.1154
+   },
+   "vst": {
+    "p5": 0.5566,
+    "p50": 1.1262,
+    "p95": 2.2638
+   }
+  },
+  "zonas_objetivo": {
+   "brazil · duque de caxias, rio de janeiro": {
+    "n": 14,
+    "clase": "vst"
+   },
+   "brazil · ouro preto, minas gerais": {
+    "n": 15,
+    "clase": "ciuc"
+   },
+   "brazil · rio de janeiro": {
+    "n": 19,
+    "clase": "vst"
+   },
+   "venezuela · delta amacuro (offshore: gulf of paria)": {
+    "n": 4,
+    "clase": "dss"
+   },
+   "venezuela · lagunillas": {
+    "n": 16,
+    "clase": "ciuc"
+   },
+   "venezuela · sucre (offshore: caribbean sea)": {
+    "n": 7,
+    "clase": "vst"
+   },
+   "venezuela · tucupita (offshore: atlantic ocean)": {
+    "n": 7,
+    "clase": "dss"
+   }
+  },
+  "contraste": {
+   "zonas": 7,
+   "razon": 0.9278,
+   "p": 0.5406,
+   "cobertura": 0.904,
+   "p_cobertura": 0.6338
+  },
+  "paises_igual_o_mas_lejos": "5 de 8",
+  "variantes": {
+   "solo_veleta": {
+    "zonas": 3,
+    "razon": 0.8278,
+    "p": 0.2558,
+    "cobertura": 0.8333,
+    "p_cobertura": 0.1914
+   },
+   "sin_suelos_residuales": {
+    "zonas": 6,
+    "razon": 0.8788,
+    "p": 0.3013,
+    "cobertura": 0.9436,
+    "p_cobertura": 0.811
+   }
+  },
+  "por_zona": {
+   "brazil · duque de caxias, rio de janeiro": {
+    "razon": 0.8002,
+    "cobertura": 1.0,
+    "n": 14
+   },
+   "brazil · ouro preto, minas gerais": {
+    "razon": 1.4508,
+    "cobertura": 0.6667,
+    "n": 15
+   },
+   "brazil · rio de janeiro": {
+    "razon": 0.8324,
+    "cobertura": 0.9474,
+    "n": 19
+   },
+   "venezuela · delta amacuro (offshore: gulf of paria)": {
+    "razon": 0.9809,
+    "cobertura": 1.0,
+    "n": 4
+   },
+   "venezuela · lagunillas": {
+    "razon": 1.0122,
+    "cobertura": 1.0,
+    "n": 16
+   },
+   "venezuela · sucre (offshore: caribbean sea)": {
+    "razon": 0.5518,
+    "cobertura": 0.7143,
+    "n": 7
+   },
+   "venezuela · tucupita (offshore: atlantic ocean)": {
+    "razon": 0.9278,
+    "cobertura": 1.0,
+    "n": 7
+   }
+  }
+ },
+ "veredictos": {
+  "H1": "CONFIRMADA",
+  "H2": "NO_CONCLUYENTE",
+  "H3": "NO_CONCLUYENTE"
+ }
+}

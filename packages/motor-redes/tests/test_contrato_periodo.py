@@ -98,3 +98,10 @@ def test_un_limite_de_presion_sin_nudos_de_demanda_no_se_da_por_verificado_138()
                                       tramos=[dict(id="p", desde="T", hasta="R", longitud_m=500.0, diametro_m=0.2, c_hw=130.0)],
                                       presion_min_m=200.0))
     assert r.valor["cumple"] is None and r.valor["limites_verificados"] is False and any("no se verificó" in a for a in r.advertencias)
+
+
+def test_cota_del_nudo_distinta_del_fondo_del_tanque_se_avisa_138():
+    r = periodo_extendido_contrato(_s(nodos=[dict(id="T", cota_m=41.0), dict(id="N", cota_m=30.0, demanda_m3s=0.01)]))
+    avisos = [a for a in r.advertencias if "Tanque T" in a]
+    assert len(avisos) == 1 and "no alcanzaría a vaciarse" in avisos[0]     # 1,0 m sobre el fondo y nivel mínimo 0,5 m
+    assert not any("Tanque T" in a for a in periodo_extendido_contrato(_s()).advertencias)

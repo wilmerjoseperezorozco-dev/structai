@@ -686,6 +686,24 @@
    "evidencia": "90,2 % (424 de 470); grupo más bajo, Orinoquia 84,4 %",
    "fuente": "docs/investigacion/RESULTADOS_REAJUSTE_470.md",
    "issue": 1568
+  },
+  {
+   "id": "AB-DVT-QMIN-H1",
+   "hipotesis": "DVT-QMIN-H1",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "caudal_minimo_regional"
+    ],
+    "regimen": [
+     "intermitente"
+    ]
+   },
+   "mensaje": "No doy un caudal mínimo para un río que se seca: ninguna de las 288 cuencas calibradas ni de las 161 de comprobación lo hace. Hay que aforarlo.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "Cubre 90,1 % [83,6; 95,6] en 161 estaciones",
+   "fuente": "scripts/hidro/RESULTADOS_CAUDAL_MINIMO.md",
+   "issue": 1568
   }
  ]
 }

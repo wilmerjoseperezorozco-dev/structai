@@ -67,6 +67,7 @@ _spec.loader.exec_module(motor_aquai)
 import importlib as _imp  # noqa: E402
 sal = _imp.import_module("motor_aquai.schemas_salida")  # esquemas de salida (#356)
 cr = _imp.import_module("motor_aquai.caudal_regional")  # primer motor graduado; versión 2 (#1562, #613)
+cm = _imp.import_module("motor_aquai.caudal_minimo")  # CANDIDATA: falta la revisión humana (#613, #1568)
 
 router = APIRouter(prefix="/aquai", tags=["AquAI"])
 
@@ -123,6 +124,19 @@ def endpoint_caudal_regional(request: Request, req: cr.SolicitudCaudalRegional,
                              user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return cr.caudal_regional(req)
+    except cr.AbstencionCaudal as e:
+        raise HTTPException(status_code=422, detail=f"ABSTENCIÓN: {e}")
+
+
+@router.post("/hidrologia/caudal-minimo", response_model=cm.CaudalMinimo,
+             summary="Caudal mínimo Q95 de TAMIZAJE en ríos permanentes sin aforo (CANDIDATA, #1568)",
+             description="Caudal que el río supera el 95 % de los días, con área, lluvia anual y lluvia de los tres meses más secos. Su intervalo del 90 % cubrió "
+                         "el 90 % en 161 estaciones no usadas. No es el caudal ambiental y no reemplaza el aforo ni lo que exija la autoridad ambiental. "
+                         "Se abstiene (422) si el río se seca o la cuenca se sale del rango calibrado.")
+@limiter.limit("30/minute")
+def endpoint_caudal_minimo(request: Request, req: cm.SolicitudCaudalMinimo, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return cm.caudal_minimo(req)
     except cr.AbstencionCaudal as e:
         raise HTTPException(status_code=422, detail=f"ABSTENCIÓN: {e}")
 

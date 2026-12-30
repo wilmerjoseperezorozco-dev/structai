@@ -47,8 +47,8 @@ def test_terzaghi_valores_de_tabla_y_numerico():
 def test_secundaria():
     r = con(coeficiente_consolidacion_m2_s=1e-7, drenaje="doble", indice_compresion_secundaria=0.01,
             tiempo_servicio_s=1e9)
-    ep = 1.0 - 0.4 * math.log10(2)
-    assert r.asentamiento_secundario_m == pytest.approx(0.01 * 4 / (1 + ep) * math.log10(1e9 / r.tiempo_95_s))
+    # H inicial con e0 (#1243): H/(1 + e0) = Hp/(1 + ep). Antes la prueba fijaba H/(1 + ep), que mezcla los dos estados.
+    assert r.asentamiento_secundario_m == pytest.approx(0.01 * 4 / (1 + 1.0) * math.log10(1e9 / r.tiempo_95_s))
 
 
 def test_consolidacion_abstenciones():

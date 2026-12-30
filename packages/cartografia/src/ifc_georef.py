@@ -103,11 +103,19 @@ def leer_georef(model: ifcopenshell.file) -> PuntoBase | None:
             if mc:
                 return _desde_valores(mc, crs.get("Name", NOMBRE_CRS))
         return None
-    for op in model.by_type("IfcMapConversion"):
+    ops = model.by_type("IfcMapConversion")
+    # Manda la conversión del contexto Model: un plano 2D puede traer la suya (#211).
+    ops = [op for op in ops if getattr(op.SourceCRS, "ContextType", None) == "Model"] or list(ops)
+    puntos = []
+    for op in ops:
         v = {k: getattr(op, k) for k in ("Eastings", "Northings", "OrthogonalHeight", "XAxisAbscissa",
                                           "XAxisOrdinate", "Scale")}
-        return _desde_valores(v, op.TargetCRS.Name if op.TargetCRS else NOMBRE_CRS)
-    return None
+        pb = _desde_valores(v, op.TargetCRS.Name if op.TargetCRS else NOMBRE_CRS)
+        if pb not in puntos:
+            puntos.append(pb)
+    if len(puntos) > 1:
+        raise ValueError(f"El IFC trae {len(puntos)} georreferenciaciones distintas: deje una sola antes de usarlo")
+    return puntos[0] if puntos else None
 
 
 def _desde_valores(v: dict, nombre_crs: str) -> PuntoBase:
@@ -116,5 +124,5 @@ def _desde_valores(v: dict, nombre_crs: str) -> PuntoBase:
     ax = v.get("XAxisAbscissa") if v.get("XAxisAbscissa") is not None else 1.0
     ay = v.get("XAxisOrdinate") if v.get("XAxisOrdinate") is not None else 0.0
     return PuntoBase(e0=float(v["Eastings"]), n0=float(v["Northings"]), h0=float(v.get("OrthogonalHeight") or 0.0),
-                     rotacion_rad=math.atan2(ay, ax), escala=float(v.get("Scale") or 1.0), epsg=epsg,
+                     rotacion_rad=math.atan2(ay, ax), escala=1.0 if v.get("Scale") is None else float(v["Scale"]), epsg=epsg,
                      fuente="ifc", fecha="", version_conversor="")

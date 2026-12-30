@@ -10,9 +10,9 @@ Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA |
-| Endpoints | 19 (19 con salida declarada) |
+| Endpoints | 20 (20 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 217 funciones en 13 archivos |
+| Pruebas del paquete | 235 funciones en 16 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | pendiente de re-verificar (ver `docs/registro_motores.json`) |
 
@@ -27,6 +27,7 @@ Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe
 | POST | `/aquai/hidraulica/manning` | ManningRequest | ManningResponse | Manning — alcantarillado a gravedad |
 | POST | `/aquai/hidrologia` | HidrologiaRequest | HidrologiaResponse | Hidrología — caudal de diseño (Método Racional) |
 | GET | `/aquai/hidrologia/caudal-ideam` | — | CaudalIdeamResponse | Caudal medio mensual reciente de ríos IDEAM (contexto de riesgo de inundación) |
+| POST | `/aquai/hidrologia/caudal-minimo` | SolicitudCaudalMinimo | CaudalMinimo | Caudal mínimo Q95 de TAMIZAJE en ríos permanentes sin aforo (CANDIDATA, #1568) |
 | POST | `/aquai/hidrologia/caudal-regional` | SolicitudCaudalRegional | CaudalRegional | Caudal máximo de TAMIZAJE en sitios sin aforo (área y lluvia de la cuenca, #1562) |
 | GET | `/aquai/hidrologia/estaciones-ideam` | — | EstacionesIdeamResponse | Estaciones IDEAM cercanas al proyecto (dato real de referencia) |
 | GET | `/aquai/hidrologia/precipitacion-ideam` | — | PrecipitacionIdeamResponse | Observaciones recientes de precipitación IDEAM (dato real, sin validar) |

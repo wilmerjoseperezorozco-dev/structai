@@ -34,6 +34,16 @@ MEDIDO_330 = (
     "sensibilidad 0,965 (82/85), IC95 [0,93; 1,00]; especificidad 0,14 (3/22). Confirma que detecta, no que discrimine: "
     "un FS < 1 no prueba que el sitio licúe y un FS ≥ 1 no lo descarta."
 )
+MEDIDO_CHILE = (
+    "Medido también en un sismo de subducción (39 sitios de Chile, 38 del Maule 2010 Mw 8,8; reglas publicadas antes de medir): "
+    "detectó 15 de 16 sitios que licuaron y reconoció solo 1 de 23 sin manifestación en superficie. Marcó FS < 1 en 37 de 39, "
+    "así que tampoco allí discrimina. El LPI tampoco separó unos de otros (AUC 0,40)."
+)
+AVISO_FS_MENOR_1 = (
+    "FS < 1 obliga a un estudio geotécnico detallado; no afirma que el sitio licuará. El método da FS < 1 en casi todos los "
+    "sitios, licúen o no: solo reconoció 3 de 22 sondeos sin licuación (#330) y 1 de 23 sitios en Chile. No use un LPI bajo "
+    "para descartar esta alerta: en Chile el LPI no distinguió los sitios que licuaron."
+)
 AVISO_FINOS_330 = (
     "Con finos ≥ 35 % la v2 detectó la licuación en 64 de 65 sondeos con evidencia en superficie (#330), pero marcó FS < 1 "
     "en los 14 sondeos sin evidencia: con tantos finos el resultado es conservador y no confirma ni descarta el fenómeno. "
@@ -190,7 +200,11 @@ def _evaluar_estrato(e: EstratoSPT, s: SolicitudLicuacionSPT) -> tuple[dict, lis
         return fila, [], True
     fs_min = min(c["fs"] for c in evaluadas)
     n_lic = sum(1 for c in evaluadas if c["fs"] < 1.0)
-    estado = f"licuable en {n_lic} de {len(evaluadas)} subcapas" if n_lic else "no licúa"
+    # #758: la etiqueta reporta la predicción del procedimiento simplificado, no el estado real del suelo. La v2 dejó sin
+    # detectar 3 de 85 sondeos que licuaron (#330) y marcó FS < 1 en 19 de 22 que no: ni un lado ni el otro es certeza.
+    m = len(evaluadas)
+    estado = (f"criterio activado: FS < 1 en {n_lic} de {m} subcapas; no confirma que licúe" if n_lic
+              else f"criterio no activado: FS ≥ 1 en las {m} subcapas; no descarta licuación")
     fila = _fila(e, "evaluado", estado, n1_60cs=n_cs, subcapas=subcapas)
     fila["fs"] = fs_min
     return fila, intervalos, borde
@@ -238,8 +252,10 @@ def licuacion_spt_contrato(s: SolicitudLicuacionSPT) -> ResultadoMotor:
         "LPI de Iwasaki et al. (1978) hasta 20 m: ninguno 0 · bajo (0, 5] · alto (5, 15] · muy alto > 15. Mide potencial en superficie, no daño.",
         "No incluye asentamiento post-licuación ni desplazamiento lateral, ni CPT.",
         MEDIDO_330 if v2 else LIMITES_MEDIDOS_328,
-    ]
+    ] + ([MEDIDO_CHILE] if v2 else [])
     avisos: list[str] = []
+    if v2 and fs_min is not None and fs_min < 1.0:
+        avisos.append(AVISO_FS_MENOR_1)
     if s.mw < 7.0:
         avisos += _advertencias_registro({"tema": "licuacion", "magnitud": "mw_menor_7"})
     if v2 and any(e.finos_pct >= FINOS_ADVERTENCIA_PCT for e in s.estratos):
@@ -268,6 +284,12 @@ def licuacion_spt_contrato(s: SolicitudLicuacionSPT) -> ResultadoMotor:
         en_borde_dominio=bool(borde),
         advertencias=avisos,
     )
+
+
+def _nota_fs(fs: float) -> str:
+    if fs < 1.0:
+        return "FS < 1 no confirma licuación (la marcó en 19 de 22 sondeos sin ella, #330, y en 22 de 23 sitios de Chile)"
+    return "FS ≥ 1 no descarta licuación (no detectó 3 de 85 sondeos que licuaron, #330, ni 1 de 16 sitios de Chile)"
 
 
 def _memoria(s: SolicitudLicuacionSPT, valor: dict, avisos: list[str]) -> mc.MemoriaCalculo:
@@ -299,7 +321,7 @@ def _memoria(s: SolicitudLicuacionSPT, valor: dict, avisos: list[str]) -> mc.Mem
                 nombre=f"CRR·MSF·Kσ frente a CSR a {c['z_evaluacion_m']:.2f} m (FS = {c['fs']:.3f})",
                 demanda=c["csr"], capacidad=c["crr"] * c["msf"] * c["k_sigma"], unidad="adimensional", cumple=c["fs"] >= 1.0,
                 referencia="FS = CRR·MSF·Kσ / CSR ≥ 1",
-                nota="FS ≥ 1 no descarta licuación (especificidad medida 0,14, #330)" if v2 else "")
+                nota=_nota_fs(c["fs"]) if v2 else "")
                 for c in ev]))
     return mc.MemoriaCalculo(
         motor="motor-licuacion",

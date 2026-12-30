@@ -22,7 +22,12 @@ EnteroEstricto = Annotated[int, Strict()]          # rechaza true/false (Pydanti
 
 def es_magnitud(v: object) -> bool:
     """Real finito que no es booleano (acepta int, float y escalares de numpy)."""
-    return isinstance(v, numbers.Real) and not isinstance(v, bool) and math.isfinite(v)
+    if not isinstance(v, numbers.Real) or isinstance(v, bool):
+        return False
+    try:
+        return math.isfinite(v)
+    except OverflowError:                                    # un entero que no cabe en un float, como 10**400
+        return False
 
 
 def exigir_magnitud(v: object, nombre: str, *, minimo: Optional[float] = None, minimo_incluido: bool = False,

@@ -16,7 +16,9 @@ Este modulo es puro (sin red ni base de datos) para poder probarse solo.
 """
 from __future__ import annotations
 
+import math
 import re
+from datetime import date
 from typing import Optional
 
 # Fuentes cuya fecha SI es la del dato: INVIAS publica una edicion fechada
@@ -63,15 +65,23 @@ def fecha_es_de_carga(tipo_fuente: Optional[str]) -> bool:
     return not tipo_fuente.startswith(_PREFIJOS_FECHA_REAL)
 
 
+def _fecha_iso(fecha: Optional[str]) -> Optional[date]:
+    """None si no es una fecha real: «sin fecha» reventaba y «2026-99-99» pasaba por válida (#1598)."""
+    try:
+        return date.fromisoformat(str(fecha)[:10])
+    except ValueError:
+        return None
+
+
 def etiqueta_fecha(tipo_fuente: Optional[str], fecha: Optional[str]) -> str:
     """Texto de fecha honesto para el contexto del LLM y para la tarjeta de
     fuentes. Nunca presenta una fecha de carga como fecha del precio."""
-    anio = ANIO_PRECIO.get(tipo_fuente or "")
+    anio, dia = ANIO_PRECIO.get(tipo_fuente or ""), _fecha_iso(fecha)
     if anio is not None:
-        if fecha and int(fecha[:4]) - anio <= ANIOS_HASTA_HISTORICO:
+        if dia and 0 <= dia.year - anio <= ANIOS_HASTA_HISTORICO:      # cargado antes de su propio año: la fecha no sirve
             return f"precio de {anio}"
         return f"precio de {anio}, histórico: para presupuestar hace falta una cotización vigente"
-    if not fecha:
+    if not dia:
         return "fecha del precio: no registrada"
     if fecha_es_de_carga(tipo_fuente):
         return (f"cargado en StructAI: {fecha} (la fecha real del precio NO esta registrada; "
@@ -93,6 +103,4 @@ def advertencia_plausibilidad(nombre: str, unidad: Optional[str], precio: Option
 def precio_utilizable(precio: Optional[float], precio_solo_mano_obra: Optional[float]) -> bool:
     """Un precio 0 (o ausente sin mano de obra) no es un precio: son filas
     placeholder, p. ej. 'A.C.P.M. BOGOTA' = 0 guardado con region Barranquilla."""
-    if precio is not None and precio > 0:
-        return True
-    return precio_solo_mano_obra is not None and precio_solo_mano_obra > 0
+    return any(p is not None and math.isfinite(p) and p > 0 for p in (precio, precio_solo_mano_obra))

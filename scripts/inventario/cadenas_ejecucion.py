@@ -1,5 +1,8 @@
 """Genera docs/CADENAS_EJECUCION.md + docs/cadenas_ejecucion.json: inventario de cadenas de ejecución (issue #221, fase 1).
 
+Los dos archivos NO se guardan en git (.gitignore): salen enteros del código, y como dependen de todo el repositorio cada
+rama abierta chocaba con master en ellos. El CI deja las cifras en el resumen; para verlos completos, corra el script.
+
 Qué es una cadena: la secuencia de PASOS que ejecuta un punto de entrada, en orden de código. Un paso es una llamada
 a una función del repositorio (o a un cliente externo) que, directa o transitivamente, hace algo con costo propio:
 
@@ -32,9 +35,7 @@ Límites del análisis estático (se declaran, no se esconden):
   * Los motores cargados con importlib se resuelven por nombre de función cuando el nombre es único en el repo.
 
 Uso:
-    python scripts/inventario/cadenas_ejecucion.py            # reescribe docs/CADENAS_EJECUCION.md y el JSON
-    python scripts/inventario/cadenas_ejecucion.py --verificar # falla si el documento está desactualizado
-                                                              # (en el CI es informativo: depende de todo el código)
+    python scripts/inventario/cadenas_ejecucion.py            # escribe docs/CADENAS_EJECUCION.md y el JSON (locales)
 """
 from __future__ import annotations
 
@@ -626,21 +627,12 @@ def renderizar(inv: dict) -> str:
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--verificar", action="store_true")
-    a = ap.parse_args(argv)
+    ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     inv = inventario()
     md = renderizar(inv)
     js = json.dumps(inv, ensure_ascii=False, indent=1) + "\n"
-    if a.verificar:
-        # Solo el Markdown (sin números de línea): el JSON trae líneas que cambian con cualquier edición.
-        ok = SALIDA_MD.exists() and SALIDA_MD.read_text(encoding="utf-8") == md
-        if not ok:
-            print(f"{SALIDA_MD.relative_to(RAIZ)} está desactualizado: ejecute scripts/inventario/cadenas_ejecucion.py")
-            return 1
-        print("✓ inventario de cadenas al día")
-        return 0
     SALIDA_MD.write_text(md, encoding="utf-8")
     SALIDA_JSON.write_text(js, encoding="utf-8")
     print(md)

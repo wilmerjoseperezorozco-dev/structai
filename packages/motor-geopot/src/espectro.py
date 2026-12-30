@@ -29,7 +29,7 @@ from contrato_motor.entradas import MagnitudFinita, exigir_magnitud  # noqa: E40
 
 from . import a4
 from .cortante_basal import COEF_IMPORTANCIA, coef_fa, coef_fv, periodos_espectro, sa_espectro
-from .sismica import _ALIAS_CODIGO
+from .sismica import _ALIAS_CODIGO, contradiccion
 
 NORMA_REF = ("NSR-10 A.2.4 (Tablas A.2.4-3 y A.2.4-4), A.2.5 (Tabla A.2.5-1), A.2.6.1 (ecuaciones A.2.6-1 a A.2.6-6), "
              "Apéndice A-4")
@@ -64,6 +64,9 @@ class EspectroRequest(BaseModel):
             raise ValueError("Indique municipio, código DANE o Aa y Av (la NSR-10 asigna Aa y Av por municipio)")
         if any(t < 0 or t > 10 for t in self.periodos_s):
             raise ValueError("Los períodos deben estar entre 0 y 10 s")
+        motivo = contradiccion(self.departamento, self.municipio, self.codigo_dane)      # #135: antes ganaba el código en silencio
+        if motivo:
+            raise ValueError(motivo)
         return self
 
 
@@ -119,7 +122,7 @@ def espectro_diseno(req: EspectroRequest) -> EspectroResponse:
     codigo = municipio = departamento = None
     if req.municipio or req.codigo_dane:
         cod = req.codigo_dane or _ALIAS_CODIGO.get(a4._norm(req.municipio or ""))
-        fila = a4.buscar(codigo=cod) if cod else a4.buscar(municipio=req.municipio, departamento=req.departamento)
+        fila = a4.buscar(municipio=req.municipio, departamento=req.departamento, codigo=cod)      # coteja también el alias (#135)
         codigo, municipio, departamento = fila["codigo"], fila["municipio"], fila["departamento"]
         aa, av, origen = float(fila["aa"]), float(fila["av"]), "apendice_a4"
     else:
@@ -131,7 +134,7 @@ def espectro_diseno(req: EspectroRequest) -> EspectroResponse:
     t0 = 0.1 * av * fv / (aa * fa)
     t_max = min(max(4.0, 1.25 * tl), 10.0)      # #1629: el mismo tope de los periodos que se pueden consultar
     malla = {0.0, t0, tc, tl} | {round(0.1 * k, 1) for k in range(1, int(t_max * 10) + 1)}
-    curva = [_punto(T, aa, av, fa, fv, I, tl) for T in sorted(malla)]
+    curva = [_punto(T, aa, av, fa, fv, I, tl) for T in sorted(malla) if T <= 10.0]      # #1629: TC o TL pueden caer más allá
     consultados = [_punto(T, aa, av, fa, fv, I, tl) for T in req.periodos_s]
 
     advertencias = []

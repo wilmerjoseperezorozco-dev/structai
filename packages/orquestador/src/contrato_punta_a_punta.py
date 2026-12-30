@@ -303,7 +303,7 @@ def _nudos(p, ev) -> list[NudoVerificado]:
         dv, dc, c = rp.viga, rp.columna, rp.seccion.c
         ref = (_di.refuerzo_nudo_des(dc, dv, mat, p.recubrimiento_mm) if cap == "DES" else _di.refuerzo_nudo_dmo(dc, dv, mat))
         an = _di._nudo.anclaje_gancho_nudo(nivel=cap, dia=dv.dia, fy=mat.fy, fc=mat.fc, hc=c, recubrimiento=p.recubrimiento_mm)
-        chequeos = (_di.chequeos_nudo_des(dv, c, mat, max(p.alturas_piso_m), nx) if cap == "DES"
+        chequeos = (_di.chequeos_nudo_des(dv, c, mat, max(p.alturas_piso_m), nx, p.recubrimiento_mm) if cap == "DES"
                     else [("ext", None, None)] + ([("int", None, None)] if nx > 2 else []))
         for tipo, _conf, r in chequeos:
             out.append(NudoVerificado(
