@@ -4,15 +4,15 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**176 hipótesis** · DVT: 130 · RVI: 46 · reglas de abstención: 40
+**180 hipótesis** · DVT: 134 · RVI: 46 · reglas de abstención: 40
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 77 |
+| CONFIRMADA | 80 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 8 |
 | EXPLORATORIA | 8 |
-| NO_CONCLUYENTE | 13 |
+| NO_CONCLUYENTE | 14 |
 | NO_CONFIRMADA | 51 |
 | NO_EVALUABLE | 8 |
 | VALIDACION | 3 |
@@ -105,13 +105,17 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (92)
+## Resultado informativo (no cambia el comportamiento) (96)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-AV2-631` | DVT | Teoría A-v2: una segunda medida del mismo mecanismo físico (F_torr) no agrega información sobre la pendiente municipal para crecientes súbitas en la región Andina | CONFIRMADA | Andina, held-out 2023–24 (261 días-evento): relieve ΔLL +25,10 [13,74; 36,71]; F_torr sobre la pendiente g = 0,00016 nats/día-evento [−0,00007; 0,00039] < δ 0,05 (SATURA); Spearman 0,46. Réplicas Pacífica y Orinoquía NO EVALUABLES (el relieve no mejora) | #631 | ADVERTIR | [RESULTADOS_AV2_SATURACION.md](../../scripts/satelite/RESULTADOS_AV2_SATURACION.md) |
 | `DVT-DEM30-350` | DVT | El relieve a 30 m mejora la susceptibilidad andina frente a 90 m | EN_CONTRA | Δ = −0,009 [−0,014; −0,003]: empeora levemente | #350 | — | [RESULTADOS_RESOLUCION_DEM_350.md](../../scripts/satelite/RESULTADOS_RESOLUCION_DEM_350.md) |
 | `DVT-H3-LOG` | DVT | Variables en logaritmo mejoran la susceptibilidad a movimientos en masa | CONFIRMADA | ΔAUC +0,015 [+0,006; +0,029] | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
+| `DVT-HUMMM-H1` | DVT | A igual lluvia de 5 días, municipio y fecha, el suelo estaba más húmedo antes de los movimientos en masa | CONFIRMADA | Razón 1,52 [1,40; 1,63] por cada 10 puntos de humedad, en 5 011 eventos no mirados | #153 | — | [RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md](../../docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md) |
+| `DVT-HUMMM-H2` | DVT | Sumar la humedad del suelo a la lluvia de 5 días baja las falsas alarmas de movimientos en masa | CONFIRMADA | 2,9 puntos menos [1,3; 4,2]: de 45,3 % a 42,5 % detectando el 80 % de los eventos | #153 | — | [RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md](../../docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md) |
+| `DVT-HUMMM-H3` | DVT | Sumar la lluvia de los 15 días anteriores baja las falsas alarmas de movimientos en masa | CONFIRMADA | 2,5 puntos menos [1,2; 4,0]: de 45,3 % a 42,9 % | #153 | — | [RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md](../../docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md) |
+| `DVT-HUMMM-H4` | DVT | El balance de humedad da menos falsas alarmas que la lluvia de los 15 días anteriores | NO_CONCLUYENTE | 0,4 puntos [−0,9; 1,3] | #153 | — | [RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md](../../docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md) |
 | `DVT-PA2-629` | DVT | Teoría A, P-A2: la fracción en microcuencas torrenciales explica las crecientes súbitas del Caribe y la pendiente media municipal no | EN_CONTRA | Held-out 2023–24 (26 días-evento): pendiente municipal ΔLL +7,21 [2,30; 12,98]; F_torr +5,53 [1,50; 10,40]; ambas mejoran (Holm); Spearman 0,86 | #629 | — | [RESULTADOS_PA2_ARROYOS_629.md](../../scripts/satelite/RESULTADOS_PA2_ARROYOS_629.md) |
 | `DVT-SIMMA-DET` | DVT | Amenaza por movimientos en masa a mayor detalle con SIMMA | DESCRIPTIVA | Inventario de detalle; sin validación | — | — | [RESULTADOS_SIMMA_DETALLE.md](../../scripts/satelite/RESULTADOS_SIMMA_DETALLE.md) |
 | `DVT-TAMIZ-2026-12-23` | DVT | Suelos, vivienda y Aa frente a la composición municipal de emergencias | EXPLORATORIA | 18 de 19 pares se repiten en departamentos no vistos; 6 conservan un efecto de 0,12 a 0,17 al descontar la pendiente | #1459 | — | [RESULTADOS_TAMIZ_MUNICIPAL_2026-12-23.md](../../docs/investigacion/RESULTADOS_TAMIZ_MUNICIPAL_2026-12-23.md) |

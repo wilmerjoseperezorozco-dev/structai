@@ -3496,6 +3496,78 @@
    "motor": null,
    "regla": null,
    "nota": "Se había confirmado en otras 145 cuencas (DVT-BALANCE-H3). La ventaja es pequeña."
+  },
+ {
+   "id": "DVT-HUMMM-H1",
+   "titulo": "A igual lluvia de 5 días, municipio y fecha, el suelo estaba más húmedo antes de los movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Razón 1,52 [1,40; 1,63] por cada 10 puntos de humedad, en 5 011 eventos no mirados",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Control falso con la humedad de otro año: 1,05 [0,99; 1,10]. No predice el día ni el lugar."
+  },
+ {
+   "id": "DVT-HUMMM-H2",
+   "titulo": "Sumar la humedad del suelo a la lluvia de 5 días baja las falsas alarmas de movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2,9 puntos menos [1,3; 4,2]: de 45,3 % a 42,5 % detectando el 80 % de los eventos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No llega a los 5 puntos exigidos por el preregistro para un motor."
+  },
+ {
+   "id": "DVT-HUMMM-H3",
+   "titulo": "Sumar la lluvia de los 15 días anteriores baja las falsas alarmas de movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2,5 puntos menos [1,2; 4,0]: de 45,3 % a 42,9 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Andina y Pacífica; en el Caribe la lluvia previa no mejoró (#603). No llega a los 5 puntos exigidos para un motor."
+  },
+ {
+   "id": "DVT-HUMMM-H4",
+   "titulo": "El balance de humedad da menos falsas alarmas que la lluvia de los 15 días anteriores",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_HUMEDAD_DESLIZAMIENTOS.md",
+    "docs/investigacion/PREREGISTRO_HUMEDAD_DESLIZAMIENTOS_2026-12.md",
+    "scripts/satelite/humedad_deslizamientos.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "0,4 puntos [−0,9; 1,3]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Si hay ventaja, es del orden de un punto: para esta pregunta basta la lluvia de 15 días."
   }
  ],
  "fuentes_sin_hipotesis": {
