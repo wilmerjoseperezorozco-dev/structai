@@ -7344,6 +7344,7 @@
      "paso": "packages/motor-aquai/src/caudal_minimo.py::caudal_minimo",
      "tipo": "motor",
      "tipos": [
+      "cache",
       "motor"
      ],
      "via": "import",

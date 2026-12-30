@@ -6,7 +6,7 @@
  "codigo": [
   {
    "ruta": "packages/motor-aquai/src/caudal_minimo.py",
-   "sha256": "4ab688b1016eb0d673d1bc61b61b203b8d9b4663126f5b8850c28f113747ef92"
+   "sha256": "7812a099a5c6585a29c5304e5bb054d131864150a1660ee0371d5cf38950918f"
   },
   {
    "ruta": "scripts/hidro/caudal_minimo.py",

@@ -18,7 +18,8 @@ from typing import Annotated, List, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .caudal_regional import AbstencionCaudal, Region, _advertencias
+from .caudal_regional import AbstencionCaudal, Region        # también deja contrato-motor en la ruta de importación
+from contrato_motor.abstencion import debe_abstenerse  # noqa: E402
 
 COEFICIENTES = (-13.39646642476128, 0.9965154695136941, 0.5982746518989615, 0.9180116619108777)
 LIMITES = {"seco": (-2.4729777370372097, 1.448759627763867), "humedo": (-1.606015883657339, 0.8148304527804209)}
@@ -91,8 +92,8 @@ def lluvias(meses) -> tuple[float, float]:
 
 def caudal_minimo(sol: SolicitudCaudalMinimo) -> CaudalMinimo:
     if sol.se_seca:
-        avisos = _advertencias({"tema": "caudal_minimo_regional", "regimen": "intermitente"})
-        raise AbstencionCaudal(avisos[0] if avisos else "El río se seca y ninguna cuenca de la calibración lo hace: no doy un caudal mínimo.")
+        regla = debe_abstenerse({"tema": "caudal_minimo_regional", "regimen": "intermitente"})
+        raise AbstencionCaudal(f"{regla.mensaje} [{regla.id}]" if regla else "El río se seca y ninguna cuenca de la calibración lo hace: no doy un caudal mínimo.")
     p, s = lluvias(sol.lluvia_mensual_mm)
     a, b, c, d = COEFICIENTES
     central = math.exp(a + b * math.log(sol.area_km2) + c * math.log(p) + d * math.log(s))

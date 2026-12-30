@@ -38,7 +38,7 @@ def test_siempre_dice_que_no_reemplaza_a_la_autoridad_ni_al_aforo():
 
 
 def test_se_abstiene_si_el_rio_se_seca():
-    with pytest.raises(AbstencionCaudal, match="seca"):
+    with pytest.raises(AbstencionCaudal, match="DVT-QMIN-H1"):
         pedir(se_seca=True)
 
 
