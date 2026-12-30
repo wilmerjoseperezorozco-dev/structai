@@ -91,6 +91,20 @@ def _validar_estratos(estratos: list[EstratoArcilla]) -> None:
             raise ValueError("Los estratos se solapan: revise z_medio y espesor de cada uno (NSR-10 Título H).")
 
 
+TOL_HUECO_M = 0.05       # diferencias de redondeo entre topes y bases de estratos
+
+
+def _huecos_m(estratos: list[EstratoArcilla]) -> list[tuple[float, float]]:
+    """Tramos entre la base de la zapata y el estrato más hondo que nadie describió (#136)."""
+    z, out = 0.0, []
+    for e in sorted(estratos, key=lambda x: x.z_medio_m):
+        tope = e.z_medio_m - e.espesor_m / 2.0
+        if tope - z > TOL_HUECO_M:
+            out.append((z, tope))
+        z = tope + e.espesor_m
+    return out
+
+
 _SUBCAPAS, _DIF_SUBCAPAS = 16, 0.05
 
 
@@ -240,6 +254,9 @@ class SolicitudAsentamientoTotal(BaseModel):
     estratos: list[EstratoTotal] = Field(..., min_length=1, max_length=20)
     metodo: Literal["boussinesq", "2a1"]
     tipo_cimentacion: Literal["aislada", "medianera"]
+    huecos_no_compresibles: Optional[str] = Field(
+        default=None, min_length=15, max_length=400, description="Si entre los estratos hay tramos sin describir: con qué sondeo o "
+                                                                 "ensayo se sabe que no son compresibles")
 
 
 def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor:
@@ -300,6 +317,16 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
     if dudoso:
         advertencias.append(f"Con el estrato dividido el total a 20 años llegaría a {total_fino_mm:.1f} mm y pasaría el límite de {limite:.0f} mm: "
                             "el cumplimiento queda sin evaluar hasta tener σ'0 y σ'p por capa.")
+    huecos = _huecos_m(s.estratos)
+    declarado = (s.huecos_no_compresibles or "").strip()
+    sin_describir = bool(huecos) and not declarado
+    if sin_describir:
+        tramos = ", ".join(f"{a:g}–{b:g} m" for a, b in huecos)
+        advertencias.append(f"Sin describir bajo la zapata: {tramos}. Su consolidación no está sumada y puede aumentar el total. Agregue esos "
+                            "estratos o declare en huecos_no_compresibles con qué se sabe que no se comprimen."
+                            + (" El cumplimiento queda sin evaluar." if dentro else ""))
+    elif huecos:
+        supuestos.append(f"Tramos sin estrato tomados como no compresibles por declaración: {declarado}")
     if pendientes:
         advertencias.append(f"Compresión secundaria PENDIENTE en los estratos {pendientes}: no se midió Cα ni se declaró no "
                             "aplicable. Los totales no la incluyen y pueden aumentar; H.4.8.3 pide comprobarla en laboratorio."
@@ -308,7 +335,7 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
         valor={"asentamiento_total_20_anios_mm": total_20_mm, "total_con_primario_ultimo_mm": total_ult_mm,
                "inmediato_mm": si_m * 1e3, "primario_20_anios_mm": prim_20 * 1e3, "primario_ultimo_mm": prim_ult * 1e3,
                "secundario_20_anios_mm": sec_20 * 1e3, "limite_total_mm": limite, "utilizacion": utilizacion,
-               "cumple_asentamiento_total": None if (dentro and pendientes) or dudoso else dentro,
+               "cumple_asentamiento_total": None if (dentro and (pendientes or sin_describir)) or dudoso else dentro,
                "secundaria_pendiente": bool(pendientes), "estratos": capas},
         unidad_si="Asentamientos en mm; esfuerzos en kPa; tiempos en días",
         ecuacion="S20 = q·B·(1−ν²)/Es·Iw + Σ U(Tv20)·Sc + Σ Cα·H/(1+e0)·log10(t20/tp); "

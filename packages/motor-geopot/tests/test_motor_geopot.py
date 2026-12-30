@@ -404,8 +404,8 @@ def test_agregado_fino_falla_por_impurezas_oscuras():
 
 def test_diseno_mezcla_relacion_ac_interpolada():
     d = DisenoMezclaACI(fc_MPa=21.0, tamaño_max_agregado_mm=19.0, asentamiento_mm=75.0, zona_sismica="ALTA")
-    # fc=21.0 cae exactamente en la tabla ACI -> a/c = 0.74
-    assert d._relacion_ac(21.0) == pytest.approx(0.74)          # #524 F0: se llama con la resistencia (f'cr en calcular)
+    # fc=21.0 cae exactamente en la tabla ACI -> a/c = 0.68
+    assert d._relacion_ac(21.0) == pytest.approx(0.68)          # #524 F0: se llama con la resistencia (f'cr en calcular)
 
 
 def test_diseno_mezcla_fc_bajo_minimo_nsr10_se_ajusta():
@@ -482,7 +482,9 @@ def test_wrapper_verificar_agregados():
     req_g = AgregadoGruesoRequest(
         id_muestra="AG-01", masa_sss_g=2000.0, masa_seca_g=1958.0, masa_sumergida_g=1222.0,
     )
-    assert verificar_agregado_grueso(req_g)["veredicto"] == "CUMPLE NTC 174"
+    r_g = verificar_agregado_grueso(req_g)          # #559: sin el desgaste no se declara el cumplimiento
+    assert r_g["veredicto"].startswith("SIN FALLAS") and "Los Ángeles" in r_g["pendientes"][0]
+    assert verificar_agregado_grueso(req_g.model_copy(update={"perdida_LA_pct": 28.5}))["veredicto"] == "CUMPLE NTC 174"
 
     req_f = AgregadoFinoRequest(
         id_muestra="AF-01", masa_sss_g=500.0, masa_seca_g=487.0,

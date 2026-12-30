@@ -124,7 +124,7 @@ def integrar(s: SolicitudIntegracion) -> ValorIntegracion:
     nombre = {"newmark_promedio": "Newmark, aceleración promedio (γ = 1/2, β = 1/4)",
               "newmark_lineal": "Newmark, aceleración lineal (γ = 1/2, β = 1/6)",
               "diferencia_central": "Diferencia central (explícito)"}[s.metodo]
-    alarg = (math.pi ** 2 / 12) * rel * rel if s.metodo == "newmark_promedio" else None
+    alarg = math.pi * rel / math.atan(math.pi * rel) - 1.0 if s.metodo == "newmark_promedio" else None
     pasos = [
         f"ωn = {pr.frecuencia_natural_rad_s:.6g} rad/s, Tn = {tn:.6g} s; Δt/Tn = {rel:.4g}",
         f"Método: {nombre}; " + (f"estable si Δt/Tn < {lim:.4f}" if lim else "incondicionalmente estable"),

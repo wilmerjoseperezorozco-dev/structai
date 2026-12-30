@@ -66,6 +66,7 @@ def test_fuentes_con_fecha_real_conservan_su_fecha(tipo: str) -> None:
 def test_precio_cero_no_es_precio() -> None:
     assert not pv.precio_utilizable(0.0, None)
     assert not pv.precio_utilizable(None, None)
+    assert not pv.precio_utilizable(float("nan"), None) and not pv.precio_utilizable(float("inf"), float("nan"))
     assert pv.precio_utilizable(3731.82, None)
     assert pv.precio_utilizable(None, 120000.0)   # solo mano de obra si es un dato
 
@@ -83,3 +84,11 @@ def test_contexto_real_acpm_barranquilla_advierte_y_sin_filas_en_cero() -> None:
             ctx = rm._format_precio_context(r)
             assert "ADVERTENCIA" in ctx
             assert "precio de 2018, histórico" in ctx or "cargado en StructAI" in ctx
+
+
+@pytest.mark.parametrize("fecha", ["sin fecha", "2026-99-99", "2010-01-01"])
+def test_una_fecha_que_no_sirve_no_hace_vigente_el_precio(fecha: str) -> None:
+    """#1598: «sin fecha» reventaba, y una carga anterior al año del precio lo mostraba como reciente."""
+    assert "histórico" in pv.etiqueta_fecha("catalogo_structai", fecha)
+    if not fecha.startswith("2010"):
+        assert pv.etiqueta_fecha("invias_regional", fecha) == "fecha del precio: no registrada"

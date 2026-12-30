@@ -41,7 +41,8 @@ def fases_contrato(s: EntradaFases) -> ResultadoFasesMotor:
 def perfil_contrato(s: SolicitudPerfil) -> ResultadoPerfilMotor:
     v = resolver_perfil(s)
     return ResultadoPerfilMotor(valor=v, unidad_si="esfuerzos en kPa (kN/m²), profundidades en m",
-                                ecuacion="σv = q₀ + ∫γ dz; u = γw·max(z − zw, 0); σ′ = σv − u",
+                                ecuacion="σv = q₀ + ∫γ dz; u = γw·max(z − zw, 0)" + ("; en la franja capilar, sobre el freático, "
+                                         "u = −γw·(zw − z)" if s.altura_capilar_m else "") + "; σ′ = σv − u",
                                 referencia_normativa=_REF, supuestos=list(v.supuestos), en_borde_dominio=False,
                                 advertencias=["Condición hidrostática sin flujo: con filtración, u no es γw(z − zw); "
                                               "use /suelos/filtracion."]
@@ -198,7 +199,7 @@ def consolidacion_contrato(s: SolicitudConsolidacion) -> ResultadoConsolidacionM
     return ResultadoConsolidacionMotor(
         valor=v, unidad_si="esfuerzos en kPa, asentamientos en m, tiempos en s",
         ecuacion="s = H/(1 + e0)·[Cr log(σ′p/σ′0) + Cc log(σ′f/σ′p)]; U(Tv) = 1 − Σ2/M²·e^(−M²Tv); "
-                 "s_s = Cα·H/(1 + ep)·log(t/t95)",
+                 "s_s = Cα·H/(1 + e0)·log(t/t95)",
         referencia_normativa=_REF_F3,
         supuestos=["Consolidación 1D, cv constante, exceso de presión inicial uniforme en el espesor.",
                    "Curva e–log σ′ bilineal; la secundaria empieza en t95 de la primaria."],

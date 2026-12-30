@@ -1,0 +1,142 @@
+{
+ "Brasil": {
+  "n": 585,
+  "media_anual": {
+   "r2_parcial": 0.248,
+   "error_quitado_en_zonas_no_vistas": 0.206
+  },
+  "maximo_diario_anual": {
+   "r2_parcial": 0.376,
+   "error_quitado_en_zonas_no_vistas": 0.366
+  },
+  "mes_mas_lluvioso": {
+   "r2_parcial": 0.009,
+   "error_quitado_en_zonas_no_vistas": -0.032
+  },
+  "mes_01": {
+   "r2_parcial": 0.001,
+   "error_quitado_en_zonas_no_vistas": -0.027
+  },
+  "mes_02": {
+   "r2_parcial": 0.002,
+   "error_quitado_en_zonas_no_vistas": -0.019
+  },
+  "mes_03": {
+   "r2_parcial": 0.057,
+   "error_quitado_en_zonas_no_vistas": 0.028
+  },
+  "mes_04": {
+   "r2_parcial": 0.033,
+   "error_quitado_en_zonas_no_vistas": -0.015
+  },
+  "mes_05": {
+   "r2_parcial": 0.196,
+   "error_quitado_en_zonas_no_vistas": 0.159
+  },
+  "mes_06": {
+   "r2_parcial": 0.266,
+   "error_quitado_en_zonas_no_vistas": 0.242
+  },
+  "mes_07": {
+   "r2_parcial": 0.295,
+   "error_quitado_en_zonas_no_vistas": 0.273
+  },
+  "mes_08": {
+   "r2_parcial": 0.333,
+   "error_quitado_en_zonas_no_vistas": 0.321
+  },
+  "mes_09": {
+   "r2_parcial": 0.409,
+   "error_quitado_en_zonas_no_vistas": 0.406
+  },
+  "mes_10": {
+   "r2_parcial": 0.217,
+   "error_quitado_en_zonas_no_vistas": 0.166
+  },
+  "mes_11": {
+   "r2_parcial": 0.001,
+   "error_quitado_en_zonas_no_vistas": -0.028
+  },
+  "mes_12": {
+   "r2_parcial": 0.005,
+   "error_quitado_en_zonas_no_vistas": -0.031
+  },
+  "maximo_menos_media": {
+   "valor": -0.16000717502730488,
+   "ic95": [
+    -0.2792234221027084,
+    -0.03943183276209323
+   ]
+  }
+ },
+ "Chile": {
+  "n": 158,
+  "media_anual": {
+   "r2_parcial": 0.664,
+   "error_quitado_en_zonas_no_vistas": 0.655
+  },
+  "maximo_diario_anual": {
+   "r2_parcial": 0.706,
+   "error_quitado_en_zonas_no_vistas": 0.726
+  },
+  "mes_mas_lluvioso": {
+   "r2_parcial": 0.604,
+   "error_quitado_en_zonas_no_vistas": 0.599
+  },
+  "mes_01": {
+   "r2_parcial": 0.052,
+   "error_quitado_en_zonas_no_vistas": -0.172
+  },
+  "mes_02": {
+   "r2_parcial": 0.156,
+   "error_quitado_en_zonas_no_vistas": -0.022
+  },
+  "mes_03": {
+   "r2_parcial": 0.253,
+   "error_quitado_en_zonas_no_vistas": 0.106
+  },
+  "mes_04": {
+   "r2_parcial": 0.603,
+   "error_quitado_en_zonas_no_vistas": 0.572
+  },
+  "mes_05": {
+   "r2_parcial": 0.711,
+   "error_quitado_en_zonas_no_vistas": 0.722
+  },
+  "mes_06": {
+   "r2_parcial": 0.657,
+   "error_quitado_en_zonas_no_vistas": 0.66
+  },
+  "mes_07": {
+   "r2_parcial": 0.628,
+   "error_quitado_en_zonas_no_vistas": 0.613
+  },
+  "mes_08": {
+   "r2_parcial": 0.687,
+   "error_quitado_en_zonas_no_vistas": 0.691
+  },
+  "mes_09": {
+   "r2_parcial": 0.687,
+   "error_quitado_en_zonas_no_vistas": 0.69
+  },
+  "mes_10": {
+   "r2_parcial": 0.615,
+   "error_quitado_en_zonas_no_vistas": 0.582
+  },
+  "mes_11": {
+   "r2_parcial": 0.436,
+   "error_quitado_en_zonas_no_vistas": 0.343
+  },
+  "mes_12": {
+   "r2_parcial": 0.294,
+   "error_quitado_en_zonas_no_vistas": 0.12
+  },
+  "maximo_menos_media": {
+   "valor": -0.07100058424029165,
+   "ic95": [
+    -0.13761902950365465,
+    -0.018343175677245506
+   ]
+  }
+ }
+}

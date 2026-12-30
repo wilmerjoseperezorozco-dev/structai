@@ -65,6 +65,9 @@ class Portico:
     def __init__(self, nodos: list[Nodo], elementos: list[Elemento], apoyos: dict[int, tuple[bool, bool, bool]]):
         if not apoyos:
             raise ValueError("El modelo necesita al menos un apoyo")
+        fuera = sorted(k for k in apoyos if not 0 <= k < len(nodos))                 # #1240: −1 se leía como «el último nodo»
+        if fuera:
+            raise ValueError(f"Apoyos en nodos inexistentes: {fuera} (hay {len(nodos)} nodos, del 0 al {len(nodos) - 1})")
         self.nodos, self.elementos, self.apoyos = nodos, elementos, apoyos
         if not all(math.isfinite(v) for nd in nodos for v in (nd.x, nd.y)):          # #682: NaN <= 0 es falso
             raise ValueError("Las coordenadas de los nodos deben ser finitas")
@@ -213,6 +216,21 @@ class Portico:
         h = (1 - 3 * z**2 + 2 * z**3, L * (z - 2 * z**2 + z**3), 3 * z**2 - 2 * z**3, L * (z**3 - z**2))
         return (h[0] * ul[1] + h[1] * ul[2] + h[2] * ul[4] + h[3] * ul[5]
                 + q * (z * L)**2 * (L - z * L)**2 / (24 * e.E * e.I))
+
+    def flecha_vertical_max(self, r: ResultadoCaso) -> float:
+        """Mayor |desplazamiento vertical| de nudos y tramos (#1240). En cada barra es un polinomio de grado ≤ 4 en x: se
+        ajusta con 5 puntos (exacto) y se evalúa donde su derivada es cero."""
+        peor = float(np.max(np.abs(r.u[:, 1])))
+        z = np.linspace(0.0, 1.0, 5)
+        for idx, e in enumerate(self.elementos):
+            t, ul = self._angulo(e), r.u_local[idx]
+            y = (math.sin(t) * (ul[0] + (ul[3] - ul[0]) * z) + math.cos(t) * self.deformada(r, idx, z * self.longitud(e)))
+            pol = np.polyfit(z, y, 4)
+            if float(np.sum(np.abs(pol))) <= peor:                                  # cota del máximo en 0 ≤ z ≤ 1
+                continue
+            crit = [c.real for c in np.roots(np.polyder(pol)) if abs(c.imag) < 1e-9 and 0 < c.real < 1]
+            peor = max([peor, *(abs(float(np.polyval(pol, c))) for c in crit)])
+        return peor
 
     def puntos_notables(self, r: ResultadoCaso, idx: int) -> dict[str, list[float]]:
         """Exactos (M es a lo sumo cuadrático): x de V = 0, x de |M| máximo y puntos de inflexión (M = 0 con cambio

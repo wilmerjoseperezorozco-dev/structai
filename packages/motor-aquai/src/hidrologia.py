@@ -1,7 +1,7 @@
 """
 AquaAI — Módulo hidrología: caudal de diseño
 Referencia vigente: Resolución 0330/2017 (Art. 135). El RAS 2000 (Res. 1096/2000) fue derogado por la
-Res. 0330/2017 (Art. 255); aquí se conserva solo como referencia metodológica histórica.
+Res. 0330/2017 (Art. 258); aquí se conserva solo como referencia metodológica histórica.
 
 Implementa:
   1. Tiempo de concentración (Tc):
@@ -254,6 +254,7 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         estado_diseno, razones = "INCOMPLETO", [v_tr.detalle]
     else:
         estado_diseno, razones = "APTO_CONDICIONADO", ["Falta comprobar la curva declarada contra su fuente."]
+        razones += [a for a in adv_tc if not a.startswith("Sensibilidad")]          # p. ej. Kirpich fuera de su rango (#1090)
         if sin_sensibilidad:
             razones.append(f"Falta la sensibilidad del Art. 135 con Tc mínimo de {' y '.join(sin_sensibilidad)}: la curva no cubre esa duración.")
     adv_norma = [f"NO USAR PARA DISEÑAR: {v.detalle}" for v in verificaciones if v.estado == "no_cumple"]

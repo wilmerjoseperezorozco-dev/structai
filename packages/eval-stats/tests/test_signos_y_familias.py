@@ -38,7 +38,7 @@ def test_cuantiles_al_reves_se_rechazan():
 def test_una_hipotesis_sin_p_no_vuelve_significativa_a_la_otra():
     assert e.holm([0.03, None])[0] == pytest.approx(0.06)
     assert e.holm([0.03, float("nan")]) == [pytest.approx(0.06), None]
-    assert e.holm([0.03, None], m=1)[0] == pytest.approx(0.03)      # exclusión declarada
+    assert e.holm([0.03])[0] == pytest.approx(0.03)                 # excluir una hipótesis = no pasarla
     assert e.holm([0.01], m=5)[0] == pytest.approx(0.05)
     with pytest.raises(ValueError):
         e.holm([0.01, 0.02], m=1)

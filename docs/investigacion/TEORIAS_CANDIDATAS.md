@@ -119,6 +119,19 @@ En susceptibilidad a deslizamientos, la literatura suele señalar la pendiente c
 - Se publica el negativo. Una versión reformulada (condiciones 1 y 3) necesita una predicción **nueva**, preregistrada antes de ver datos. Ninguna de las dos pruebas se reinterpreta.
 - Nada pasa a motores ni a reglas.
 
+### Revisión exploratoria del 2026-12-29: balance de información
+
+La teoría A sigue archivada. [`RESULTADOS_BALANCE_INFORMACION.md`](RESULTADOS_BALANCE_INFORMACION.md) reescribe las tres condiciones como una sola cuenta y revisa la tabla de apoyos:
+- `DVT-REG-B0` **ya no cuenta como apoyo**: la lluvia sí mejoraba, pero la muestra no alcanzaba para verlo (explicación rival 1).
+- La condición 3 no explica `DVT-H2-ED-ONI`, que empeoró con miles de eventos.
+
+**Prueba con datos no vistos (Chile, 158 cuencas), 2026-12-29:** la cuenta acierta (H1) y fijar antes la confiabilidad decide mejor con 15 y 25 casos (H2), por 2 a 3 puntos. Falla que agregar sea barato con
+muchos casos (H3): una lluvia de otro lugar, cuya relación cambia de signo entre zonas, empeora 11 % con 75. Ver [`RESULTADOS_CONFIABILIDAD_CHILE.md`](RESULTADOS_CONFIABILIDAD_CHILE.md). La teoría A sigue archivada.
+
+**Segunda prueba, Brasil (585 cuencas) y Estados Unidos (527), 2026-12-29:** la cuenta vuelve a acertar (H1), pero la regla de decidir por confiabilidad no se confirma en ninguno (H2) y la alarma de cambio de signo se
+descarta (H5). El error de fondo: la confiabilidad se midió contra la lluvia media anual, y una lluvia corta «poco confiable» explicaba mejor las crecientes. Ver
+[`RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md`](RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md). La teoría A sigue archivada.
+
 ### Teoría A-v2: saturación de mecanismos físicos (enmienda exploratoria, 2026-12-09)
 
 **Qué no cambia:**

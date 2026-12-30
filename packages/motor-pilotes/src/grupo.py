@@ -67,6 +67,8 @@ def capacidad_grupo(estratos: Sequence[Estrato], pilote: Pilote, *, filas: int, 
     ingeniero. En arcilla, Converse-Labarre suele quedar por debajo del bloque y lo vuelve irrelevante."""
     if eficiencia not in METODOS_EFICIENCIA:
         _falla(f"Método de eficiencia '{eficiencia}' no reconocido; válidos: {', '.join(METODOS_EFICIENCIA)}")
+    if any(isinstance(v, bool) or not isinstance(v, int) or v < 1 for v in (filas, columnas)):      # #823
+        _falla(f"filas y columnas deben ser enteros de 1 en adelante; se recibió {filas!r} × {columnas!r}")
     n = filas * columnas
     if n > 1 and not separacion_m >= pilote.ancho_m:
         # #792: con s < D los pilotes se interpenetran; no es una cimentación que se pueda calcular

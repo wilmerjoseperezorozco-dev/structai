@@ -355,6 +355,8 @@ def flexocompresion_perfil_c(perfil: PerfilC, Pu_kN: float, Mux_kNm: float, KxLx
                              Cb: Optional[float] = None, Lm_mm: Optional[float] = None,
                              kphi_N: float = 0.0) -> ResultadoMotor:
     """F.4.3.5.2, flexión alrededor del eje fuerte. Análisis elástico de primer orden: Cmx de coeficiente_cm."""
+    if aleta_comprimida_arriostrada is True and Cb is not None:                       # #81: se descartaba sin decirlo
+        raise ValueError("Con la aleta comprimida arriostrada no hay pandeo lateral-torsional y Cb no aplica (F.4.3.3.1.2): quite Cb.")
     g, p = perfil.geometria(), perfil.geometria().propiedades()
     c = _compresion(perfil, KxLx_mm, KyLy_mm, KtLt_mm, Lm_mm, kphi_N)
     lt = (KyLy_mm, KtLt_mm, Cb) if aleta_comprimida_arriostrada is False else (None, None, None)

@@ -27,7 +27,7 @@ class EntradaFases(_Modelo):
     def valida_estado(self):
         if self.indice_vacios == 0 and self.contenido_agua > 0:
             raise ValueError("e=0 implica volumen de vacíos nulo y no admite w>0")
-        if self.indice_vacios > 0 and self.contenido_agua * self.gravedad_especifica_solidos > self.indice_vacios + 1e-12:
+        if self.indice_vacios > 0 and self.contenido_agua * self.gravedad_especifica_solidos > self.indice_vacios * (1 + 1e-9):
             raise ValueError("El estado requiere S>1: w·Gs no puede superar e")
         return self
 

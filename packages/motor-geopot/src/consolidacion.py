@@ -323,6 +323,8 @@ def consolidacion(s: SolicitudConsolidacion) -> sal.ResultadoConsolidacion:
     avisos += av_cv
     cv, reservas = _cv_para_motores(cvs, comp.sigma_p_kpa, max(p.sigma_v_kpa for p in s.puntos))
     avisos += reservas
+    discrepancia = ["Casagrande y Pacheco Silva difieren más de 25 % en σ'p: la curva no tiene un quiebre claro; se "
+                    "pasa el menor a los motores."] if _metodos_discrepan(comp) else []
     pm = None
     if comp.sigma_p_kpa is not None and comp.cc > 0:
         pm = sal.ConsolidacionParaMotores(
@@ -331,12 +333,10 @@ def consolidacion(s: SolicitudConsolidacion) -> sal.ResultadoConsolidacion:
             sigma_p_rango_kpa=[v for v in (comp.sigma_p_casagrande_kpa, comp.sigma_p_pacheco_silva_kpa) if v is not None],
             origen=f"consolidación {s.id_muestra or '(sin id)'}: σ'p = menor entre Casagrande y Pacheco Silva; "
                    "Cv = menor de los escalones con σ' ≥ σ'p",
-            motores_que_lo_aceptan=_aceptan_consolidacion(comp.cr, cv), advertencias=reservas)
+            motores_que_lo_aceptan=_aceptan_consolidacion(comp.cr, cv), advertencias=list(avisos) + discrepancia)
         if not pm.motores_que_lo_aceptan:
             avisos.append("Falta Cr: los motores de asentamiento no pueden usar estos parámetros todavía.")
-    if _metodos_discrepan(comp):
-        avisos.append("Casagrande y Pacheco Silva difieren más de 25 % en σ'p: la curva no tiene un quiebre claro; se "
-                      "pasa el menor a los motores.")
+    avisos += discrepancia
     valor = sal.ValorConsolidacion(id_muestra=s.id_muestra, e0=s.e0, compresibilidad=comp, cv_por_escalon=cvs,
                                    para_motores=pm)
     return sal.ResultadoConsolidacion(

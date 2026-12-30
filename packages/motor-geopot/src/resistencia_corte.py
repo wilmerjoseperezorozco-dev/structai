@@ -199,7 +199,7 @@ def _aceptan(condicion: str, c: float, phi: float, su: Optional[float]) -> List[
 
 
 def para_motores(e: Optional[sal.EnvolventeMohrCoulomb], origen_e: Optional[sal.EnvolventeMohrCoulomb],
-                 condicion: str, origen: str) -> Optional[sal.ResistenciaParaMotores]:
+                 condicion: str, origen: str, advertencias: List[str]) -> Optional[sal.ResistenciaParaMotores]:
     """Regla preregistrada: si c < 0 pasa el ajuste por el origen (c = 0); CU sin u pasa como 'total'."""
     usar = origen_e if (e is not None and e.c_kpa < 0 and origen_e is not None) else e
     if usar is None:
@@ -207,7 +207,8 @@ def para_motores(e: Optional[sal.EnvolventeMohrCoulomb], origen_e: Optional[sal.
     return sal.ResistenciaParaMotores(
         condicion=condicion, c_kpa=usar.c_kpa, phi_deg=usar.phi_grados, su_kpa=None, se_c_kpa=usar.se_c_kpa,
         se_phi_deg=usar.se_phi_grados, origen=f"{origen}; {usar.metodo}",
-        motores_que_lo_aceptan=_aceptan(condicion, usar.c_kpa, usar.phi_grados, None))
+        motores_que_lo_aceptan=_aceptan(condicion, usar.c_kpa, usar.phi_grados, None),
+        advertencias=advertencias)          # quien consuma solo este objeto debe ver las reservas del ensayo (#447)
 
 
 # ── Corte directo ───────────────────────────────────────────────────────────
@@ -235,7 +236,8 @@ def corte_directo(s: SolicitudCorteDirecto) -> sal.ResultadoCorteDirecto:
     avisos += _avisos_envolvente(pico, "Pico")
     if residual is not None:
         avisos += _avisos_envolvente(residual, "Residual")
-    pm = para_motores(pico, pico_origen, "drenada", f"corte directo {s.id_muestra or '(sin id)'}, pico")
+    pm = para_motores(pico, pico_origen, "drenada", f"corte directo {s.id_muestra or '(sin id)'}, pico",
+                      [a for a in avisos if not a.startswith("Residual")])
     valor = sal.ValorCorteDirecto(id_muestra=s.id_muestra, n_probetas=len(s.probetas), pico=pico,
                                   pico_por_origen=pico_origen, residual=residual, residual_por_origen=residual_origen,
                                   para_motores=pm)
@@ -317,10 +319,12 @@ def triaxial(s: SolicitudTriaxial) -> sal.ResultadoTriaxial:
         ident = f"triaxial {s.tipo} {s.id_muestra or '(sin id)'}"
         if valor.get("envolvente_efectiva") is not None:
             valor["para_motores"] = para_motores(valor["envolvente_efectiva"], valor.get("envolvente_efectiva_por_origen"),
-                                                 "drenada", f"{ident}, efectivos")
+                                                 "drenada", f"{ident}, efectivos",
+                                                 [a for a in avisos if not a.startswith("Totales")])
         elif valor.get("envolvente_total") is not None:
             valor["para_motores"] = para_motores(valor["envolvente_total"], valor.get("envolvente_total_por_origen"),
-                                                 "total", f"{ident}, totales (no sirve para diseño drenado)")
+                                                 "total", f"{ident}, totales (no sirve para diseño drenado)",
+                                                 list(avisos))
         ecuacion = "q = a + p·tan α; sen φ = tan α; c = a/cos φ (p = (σ1+σ3)/2, q = (σ1−σ3)/2)"
     return sal.ResultadoTriaxial(
         valor=sal.ValorTriaxial(**valor), unidad_si="kPa, grados", ecuacion=ecuacion,

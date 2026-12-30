@@ -144,7 +144,7 @@ def _estrato(**kw):
 
 def _total(**kw):
     base = dict(q_kpa=100.0, B_m=2.0, L_m=2.0, es_kpa=10000.0, nu=0.3, estratos=[_estrato()], metodo="2a1",
-                tipo_cimentacion="aislada")
+                tipo_cimentacion="aislada", huecos_no_compresibles="Relleno estructural compactado, sondeo 3")
     return SolicitudAsentamientoTotal(**{**base, **kw})
 
 

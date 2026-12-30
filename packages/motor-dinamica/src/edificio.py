@@ -23,6 +23,7 @@ from .schemas_f3 import (PUNTOS_HISTORIA_MAX, Modo, PuntoHistoriaEdificio, Respu
 TOL_MODOS = 1e-8
 TOL_TIEMPO = 5e-3
 PASOS_DIRECTA_MAX = 300_000
+PERIODOS_LIBRES = 2           # tras el registro, para no perder el pico de la vibración libre
 PUNTOS_POR_PERIODO_MAX = 50   # búsqueda del máximo: el pico del modo más rígido queda con error menor que 0,2 %
 
 
@@ -77,6 +78,25 @@ def _maximos(phi_l, w, xi, ag: List[float], dt: float, D: np.ndarray, V: np.ndar
         for n, wn in enumerate(w):
             c = _coeficientes(float(wn), xi, dt * j / sub)
             Q[n] = c[0] * D[n, :-1] + c[1] * V[n, :-1] - c[2] * a[:-1] - c[3] * aj
+        U = phi_l @ Q
+        umax = np.maximum(umax, np.max(np.abs(U), axis=1))
+        dmax = np.maximum(dmax, np.max(np.abs(np.vstack([U[0], np.diff(U, axis=0)])), axis=1))
+    return umax, dmax
+
+
+def _maximos_libres(phi_l, w, xi, q0: np.ndarray, v0: np.ndarray):
+    """Máximos de |u| y |deriva| en la vibración libre que sigue al registro (#1357, #1241), con ag = 0 desde su última muestra.
+
+    Se recorren PERIODOS_LIBRES periodos fundamentales con paso ≤ Tmín/PUNTOS_POR_PERIODO_MAX; el amortiguamiento va reduciendo la
+    amplitud. Con ξ = 0 y varios modos la suma no decae y un máximo posterior podría ser algo mayor."""
+    wd = w * math.sqrt(1 - xi * xi)
+    t_fin = PERIODOS_LIBRES * 2 * math.pi / float(w.min())
+    n = math.ceil(t_fin * float(w.max()) / (2 * math.pi) * PUNTOS_POR_PERIODO_MAX)
+    umax = dmax = np.zeros(phi_l.shape[0])
+    for t in np.array_split(np.linspace(0.0, t_fin, n + 1), max(1, n // 5000)):
+        fase = wd[:, None] * t[None, :]
+        Q = np.exp(-xi * w[:, None] * t[None, :]) * (q0[:, None] * np.cos(fase)
+                                                    + ((v0 + xi * w * q0) / wd)[:, None] * np.sin(fase))
         U = phi_l @ Q
         umax = np.maximum(umax, np.max(np.abs(U), axis=1))
         dmax = np.maximum(dmax, np.max(np.abs(np.vstack([U[0], np.diff(U, axis=0)])), axis=1))
@@ -181,6 +201,8 @@ def edificio(s: SolicitudEdificioCortante) -> ValorEdificioCortante:
         paso_h = max(1, math.ceil(len(ag) / PUNTOS_HISTORIA_MAX))
         idx = list(range(0, len(ag), paso_h))
         umax, dmax = _maximos(phi * L[None, :], w, xi, ag, dt, Q, Qv)
+        ulib, dlib = _maximos_libres(phi * L[None, :], w, xi, Q[:, -1], Qv[:, -1])
+        umax, dmax = np.maximum(umax, ulib), np.maximum(dmax, dlib)
         tiempo = RespuestaTiempo(
             historia=[PuntoHistoriaEdificio(t_s=i * dt, desplazamiento_techo_m=float(Umod[-1, i]),
                                             cortante_basal_n=float(vb[i])) for i in idx],
@@ -191,6 +213,7 @@ def edificio(s: SolicitudEdificioCortante) -> ValorEdificioCortante:
             cortante_basal_max_n=float(rig[0] * dmax[0]), error_integracion_directa=res_t)
         pasos.append(f"Tiempo: q̈n + 2ξωn·q̇n + ωn²·qn = −Γn·ag, exacto entre muestras; u = Σ φn·qn; Vb = k1·u1; "
                      "los máximos se buscan también entre muestras "
+                     f"y en {PERIODOS_LIBRES} periodos fundamentales de vibración libre tras el registro "
                      f"(máximo {tiempo.cortante_basal_max_n:.6g} N)")
     pasos.append(f"Verificación: modos (residuo {residuo:.2g})"
                  + (f"; superposición modal contra Newmark acoplado con {pasos_dir} pasos (diferencia {res_t:.2g})"

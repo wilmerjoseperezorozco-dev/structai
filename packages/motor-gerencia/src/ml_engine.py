@@ -79,7 +79,7 @@ def predict_completion_date(
         return {}
     latest = snapshots[-1]
     n_done = len(snapshots)
-    if not latest.spi > 0:
+    if not latest.spi:
         # #706: con avance ganado 0 se suponía SPI = 1 y salía «índice 100 %, 0 meses de retraso». Sin avance no hay ritmo que
         # extrapolar; y sin valor planeado el SPI ni siquiera existe.
         planeado = latest.pv > 0
@@ -116,10 +116,11 @@ def predict_completion_date(
 def risk_score(snapshots) -> Dict:
     """
     Score de riesgo 0-100 basado en tendencias de CPI, SPI, QPI y PPI.
-    0 = sin riesgo, 100 = riesgo máximo.
+    0 = sin riesgo, 100 = riesgo máximo. None si no hay base para calcularlo: antes salía 50 con pocos datos y 66,7 («alto»)
+    en una obra sin iniciar, por tomar como cero los índices sin definir (#773).
     """
     if len(snapshots) < 3:
-        return {"score": 50, "level": "🟡 Insuficientes datos", "factors": []}
+        return {"score": None, "level": "⚪ Insuficientes datos", "factors": [f"Hay {len(snapshots)} períodos y hacen falta 3."]}
 
     cpi_series = [s.cpi for s in snapshots]
     spi_series = [s.spi for s in snapshots]
@@ -127,25 +128,26 @@ def risk_score(snapshots) -> Dict:
     ppi_series = [s.ppi for s in snapshots]
     ppi_definido = all(v is not None for v in ppi_series)
 
-    def penalty(series: List[float], threshold: float) -> float:
-        """Penalización 0-25 basada en valores bajo umbral y tendencia."""
-        current = series[-1]
-        below_thresh = max(0, threshold - current) / threshold * 25
-        # tendencia negativa
-        slope, _, _ = linear_regression(list(range(len(series))), series)
+    def penalty(series: List[Optional[float]], threshold: float) -> Optional[float]:
+        """Penalización 0-25 por valor bajo umbral y tendencia. Los períodos sin definir no entran en la tendencia; si el
+        último no está definido, la componente no se evalúa."""
+        if series[-1] is None:
+            return None
+        below_thresh = max(0, threshold - series[-1]) / threshold * 25
+        puntos = [(k, v) for k, v in enumerate(series) if v is not None]
+        slope, _, _ = linear_regression([k for k, _ in puntos], [v for _, v in puntos])
         trend_pen = max(0, -slope * 50)
         return min(25, below_thresh + trend_pen)
 
-    p_cpi = penalty(cpi_series, 1.0)
-    p_spi = penalty(spi_series, 1.0)
-    p_qpi = penalty(qpi_series, 0.95)
-    # #705: con algún PPI no definido su componente se excluye y el resto se reescala a 0–100 (se informa abajo).
-    if ppi_definido:
-        p_ppi = penalty(ppi_series, 0.90)
-        score = round(p_cpi + p_spi + p_qpi + p_ppi, 1)
-    else:
-        p_ppi = 0.0
-        score = round((p_cpi + p_spi + p_qpi) * 100 / 75, 1)
+    # #705 y #773: la componente sin definir se excluye y el resto se reescala a 0–100 (se informa abajo).
+    partes = {"CPI": penalty(cpi_series, 1.0), "SPI": penalty(spi_series, 1.0), "QPI": penalty(qpi_series, 0.95),
+              "PPI": penalty(ppi_series, 0.90) if ppi_definido else None}
+    if partes["CPI"] is None and partes["SPI"] is None:
+        return {"score": None, "level": "⚪ Sin base para evaluar",
+                "factors": ["En el último período el costo real y el valor planeado son 0: CPI y SPI no están definidos."]}
+    evaluadas = [p for p in partes.values() if p is not None]
+    score = round(sum(evaluadas) * 4 / len(evaluadas), 1)
+    p_cpi, p_spi, p_qpi, p_ppi = (p or 0.0 for p in partes.values())
 
     if score < 20:
         level = "🟢 Bajo riesgo"
@@ -163,10 +165,13 @@ def risk_score(snapshots) -> Dict:
         factors.append(f"Calidad deficiente (QPI={qpi_series[-1]:.2f})")
     if p_ppi > 8:
         factors.append(f"Baja productividad (PPI={ppi_series[-1]:.2f})")
+    for nombre in ("CPI", "SPI"):
+        if partes[nombre] is None:
+            factors.append(f"{nombre} no definido en el último período: excluido del score (el resto se reescala a 0–100)")
     if not ppi_definido:
         n = sum(1 for v in ppi_series if v is None)
         factors.append(f"PPI no definido en {n} de {len(ppi_series)} períodos: excluido del score "
-                       "(CPI, SPI y QPI reescalados a 0–100)")
+                       "(el resto se reescala a 0–100)")
 
     return {"score": score, "level": level, "factors": factors}
 
@@ -191,11 +196,12 @@ def forecast_kpis(snapshots, n_ahead: int = 3) -> Dict[str, List[float]]:
             continue
         slope, intercept, r2 = linear_regression(x, series)
         preds = predict_values(slope, intercept, x_future)
-        # Clamp to reasonable bounds
-        # #886: el QPI es calidad / 100 y no pasa de 1; un piso de 0,5 mostraba mejor de lo previsto un deterioro fuerte
-        preds = [round(max(0.0, min(1.0 if kpi == "qpi" else 1.5, p)), 3) for p in preds]
+        # #886: solo los límites que el índice tiene por definición: ninguno baja de 0 y el QPI (calidad / 100) no pasa de 1.
+        # Antes un tope fijo de 1,5 aplanaba en silencio la proyección, con R² = 1.
+        preds = [round(max(0.0, min(1.0, p) if kpi == "qpi" else p), 3) for p in preds]
         forecasts[kpi] = preds
-        forecasts[f"{kpi}_r2"] = round(r2, 3)
+        # una serie constante no tiene variación que explicar: su R² no está definido
+        forecasts[f"{kpi}_r2"] = round(r2, 3) if max(series) - min(series) > 1e-12 * max(1.0, abs(series[0])) else None
 
     return forecasts
 
