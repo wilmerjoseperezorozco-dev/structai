@@ -4,16 +4,16 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**180 hipótesis** · DVT: 134 · RVI: 46 · reglas de abstención: 40
+**184 hipótesis** · DVT: 138 · RVI: 46 · reglas de abstención: 40
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 80 |
+| CONFIRMADA | 81 |
 | DESCRIPTIVA | 8 |
-| EN_CONTRA | 8 |
+| EN_CONTRA | 9 |
 | EXPLORATORIA | 8 |
 | NO_CONCLUYENTE | 14 |
-| NO_CONFIRMADA | 51 |
+| NO_CONFIRMADA | 53 |
 | NO_EVALUABLE | 8 |
 | VALIDACION | 3 |
 
@@ -83,13 +83,14 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
 | `RVI-TEORIA-E3-642` | RVI | Teoría E, prueba E3: R_piso decide el error del diafragma rígido también en plantas irregulares y núcleos reales | EN_CONTRA | 512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612) | #642 | ABSTENERSE | [RESULTADOS_TEORIA_E3.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E3.md) |
 
-## Límite documentado de un método o motor (17)
+## Límite documentado de un método o motor (18)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-RESCATE-603` | DVT | En el Caribe, el máximo diario con humedad antecedente de 15 días (L1A) supera a la lluvia de 5 días para movimientos en masa | NO_CONFIRMADA | Held-out UNGRD 2023–24 (38 eventos): AUC L1A 0,724 frente a L5 0,754; ΔAUC −0,030 [−0,067; +0,002]; p = 0,97; cumple solo falsas alarmas (0,47) | #603 | — | [RESULTADOS_RESCATE_603.md](../../scripts/satelite/RESULTADOS_RESCATE_603.md) |
 | `DVT-SGC-UNGRD` | DVT | El mapa de amenaza del SGC ordena los municipios como los eventos de la UNGRD | CONFIRMADA | AUC 0,76 [0,68; 0,85]; la pendiente p90 sola da 0,78; Caribe 0,59 | — | ADVERTIR | [RESULTADOS_SGC_VS_UNGRD.md](../../scripts/satelite/RESULTADOS_SGC_VS_UNGRD.md) |
 | `DVT-H2-273` | DVT | Índice de saturación con IGAC + estación IDEAM + cota para nivel freático ≤ 2 m | NO_CONCLUYENTE | La cadena completa no mejora al relieve solo: ΔAUC −0,06 [−0,12; +0,01]; el IGAC municipal resta | #273 | — | [RESULTADOS_H2_SATURACION.md](../../scripts/satelite/RESULTADOS_H2_SATURACION.md) |
+| `DVT-LICCL-H2` | DVT | El motor de licuación reconoce los sitios de Chile que no licuaron | EN_CONTRA | 1 de 23 [0,2; 19] %; en NGL, 3 de 22 | #330 | — | [RESULTADOS_LICUACION_CHILE.md](../../docs/investigacion/RESULTADOS_LICUACION_CHILE.md) |
 | `DVT-EN25D-H4-1512` | DVT | Más del 20 % de los años que el método diario da por distintos cumple la curva actual hora por hora | CONFIRMADA | 41 de 97 (42 %) [32 %; 54 %] | #1512 | — | [RESULTADOS_VALIDACION_HORARIA.md](../../docs/investigacion/RESULTADOS_VALIDACION_HORARIA.md) |
 | `DVT-REG-CAUDAL` | DVT | Caudal de diseño en sitio sin aforo por regionalización (área, lluvia, pendiente) | CONFIRMADA | Validación ciega: factor de error típico 1,75 frente a 1,88 del área sola | #151 | — | [RESULTADOS_REGIONALIZACION_CAUDALES.md](../../scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
 | `DVT-REG-PEND` | DVT | Caudal regional por régimen de pendiente (p90): ln Q = ln a + b ln A + c ln P en montaña supera a B0 | NO_CONFIRMADA | Held-out montaña T = 10 (n = 138): factor 1,55 frente a 2,04 (B0-E) y 1,97 (B0); IC95 > 0 pero p = 0,0072 y 0,0021 no sobreviven a Holm (0,05/28) | #602 | — | [RESULTADOS_RESCATE_602.md](../../scripts/hidro/RESULTADOS_RESCATE_602.md) |
@@ -105,7 +106,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (96)
+## Resultado informativo (no cambia el comportamiento) (99)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -133,6 +134,9 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-EDIFICIO-FEMA451-1588` | DVT | El motor 3D reproduce las nueve etapas del edificio de 12 pisos de FEMA 451 (cap. 6) dentro de tolerancias fijadas antes de calcular | NO_CONFIRMADA | Seis de nueve etapas completas. Fallan la carga de la losa en vigas (−67 y −38 %, defecto corregido), una deriva de 12 (−10,5 %) y la separación por Ash (−3,6 %, lado seguro) | #1588 | — | [RESULTADOS_EDIFICIO_FEMA451.md](../../docs/validacion_edificio/RESULTADOS_EDIFICIO_FEMA451.md) |
 | `DVT-FREATICO-H1-432` | DVT | Con el agua 0,5 m más arriba, la capacidad portante de una zapata en arena baja 10 % o más en la mayoría de los sondeos | NO_CONCLUYENTE | 53 % [35 %; 72 %] de 58 sondeos en 31 sitios | #432 | — | [RESULTADOS_FREATICO_COSTERO.md](../../docs/investigacion/RESULTADOS_FREATICO_COSTERO.md) |
 | `DVT-FREATICO-H2-432` | DVT | Con el agua 0,5 m más arriba, empeoran por licuación más sondeos de los que dejan de cumplir por capacidad portante | NO_CONCLUYENTE | 17 % frente a 33 %; diferencia [−44; +6] puntos | #432 | — | [RESULTADOS_FREATICO_COSTERO.md](../../docs/investigacion/RESULTADOS_FREATICO_COSTERO.md) |
+| `DVT-LICCL-H1` | DVT | El motor de licuación detecta los sitios de Chile que licuaron | CONFIRMADA | 15 de 16 [74; 100] % | #330 | — | [RESULTADOS_LICUACION_CHILE.md](../../docs/investigacion/RESULTADOS_LICUACION_CHILE.md) |
+| `DVT-LICCL-H3` | DVT | El LPI es mayor en los sitios de Chile que licuaron | NO_CONFIRMADA | AUC 0,40; p = 0,86 | #330 | — | [RESULTADOS_LICUACION_CHILE.md](../../docs/investigacion/RESULTADOS_LICUACION_CHILE.md) |
+| `DVT-LICCL-H4` | DVT | LPI > 5 acierta más que FS < 1 en los sitios de Chile | NO_CONFIRMADA | −8 puntos [−21; 5] | #330 | — | [RESULTADOS_LICUACION_CHILE.md](../../docs/investigacion/RESULTADOS_LICUACION_CHILE.md) |
 | `DVT-ANOM-COMP` | DVT | Modelos no medidos para anomalías de caudal (AR(2), bosque de aislamiento) | CONFIRMADA | AR(2) gana por 0,001 de AUC: no vale el cambio | — | — | [RESULTADOS_COMPARATIVO.md](../../scripts/datos/RESULTADOS_COMPARATIVO.md) |
 | `DVT-COHERENCIA` | DVT | Coherencia espacio-temporal de anomalías de caudal | DESCRIPTIVA | ≈ 3 estaciones efectivas para el promedio regional mensual | — | — | [RESULTADOS_COHERENCIA.md](../../scripts/hidro/RESULTADOS_COHERENCIA.md) |
 | `DVT-CUENCAS-H1-1568` | DVT | El intervalo nacional de B0 con cuencas corregidas cubre entre 85 y 97 % de estaciones aparte (T = 10) | NO_CONFIRMADA | 84,0 % (121 de 144) | #1568 | — | [RESULTADOS_CUENCAS_NACIONALES.md](../../docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md) |

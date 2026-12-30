@@ -3568,6 +3568,78 @@
    "motor": null,
    "regla": null,
    "nota": "Si hay ventaja, es del orden de un punto: para esta pregunta basta la lluvia de 15 días."
+  },
+ {
+   "id": "DVT-LICCL-H1",
+   "titulo": "El motor de licuación detecta los sitios de Chile que licuaron",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 330,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LICUACION_CHILE.md",
+    "docs/investigacion/PREREGISTRO_LICUACION_CHILE_2026-12.md",
+    "packages/motor-licuacion/validacion/medir_chile.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "15 de 16 [74; 100] %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No es un mérito: marcó 37 de 39 sitios, y decir siempre «licúa» acierta lo mismo."
+  },
+ {
+   "id": "DVT-LICCL-H2",
+   "titulo": "El motor de licuación reconoce los sitios de Chile que no licuaron",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 330,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LICUACION_CHILE.md",
+    "docs/investigacion/PREREGISTRO_LICUACION_CHILE_2026-12.md",
+    "packages/motor-licuacion/validacion/medir_chile.py"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "1 de 23 [0,2; 19] %; en NGL, 3 de 22",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": "Un FS < 1 no permite afirmar que el sitio licuará. Actualizar el aviso exige una versión nueva de la evidencia."
+  },
+ {
+   "id": "DVT-LICCL-H3",
+   "titulo": "El LPI es mayor en los sitios de Chile que licuaron",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 330,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LICUACION_CHILE.md",
+    "docs/investigacion/PREREGISTRO_LICUACION_CHILE_2026-12.md",
+    "packages/motor-licuacion/validacion/medir_chile.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "AUC 0,40; p = 0,86",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Tampoco en los 62 sitios de comprobación (AUC 0,59; p = 0,13)."
+  },
+ {
+   "id": "DVT-LICCL-H4",
+   "titulo": "LPI > 5 acierta más que FS < 1 en los sitios de Chile",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 330,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LICUACION_CHILE.md",
+    "docs/investigacion/PREREGISTRO_LICUACION_CHILE_2026-12.md",
+    "packages/motor-licuacion/validacion/medir_chile.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "−8 puntos [−21; 5]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No se propone leer el LPI en vez del FS."
   }
  ],
  "fuentes_sin_hipotesis": {
