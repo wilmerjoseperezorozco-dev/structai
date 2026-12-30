@@ -1,7 +1,7 @@
 {
  "motor": "motor-licuacion/spt",
  "version": "2.1.0",
- "estado": "CANDIDATA",
+ "estado": "VIGENTE",
  "hipotesis": "RVI-330-LIC-V2",
  "codigo": [
   {
@@ -79,12 +79,19 @@
   "datos_minimos": "nivel freático y perfil por debajo de él; si faltan, se abstiene",
   "uso": "FS < 1 obliga a estudio geotécnico detallado y no afirma licuación; FS ≥ 1 no la descarta; un LPI bajo no descarta un FS < 1"
  },
+ "revision_humana": {
+  "revisor": "Wilmer Pérez (transcripción de su aprobación en el chat)",
+  "fecha": "2026-12-29",
+  "enlace": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/613#issuecomment-8208149505",
+  "alcance": "Texto de la advertencia y de la etiqueta, cifras de #330 y de Chile (#1678) y sus límites; sin cambios en fórmulas ni cortes"
+ },
  "sustituye": "motor-licuacion/spt@2.0.0",
  "notas": [
   "Integrada a la API como método por defecto en el PR #600 (2026-12-07).",
   "La versión 2.0.0 fue VIGENTE por la aprobación de Wilmer del 2026-12-07 (#613). Esa aprobación no cubre esta versión.",
   "Incluye la banda en_borde_dominio 28 ≤ (N1)60cs ≤ 32 (#617 G2): solo aviso, no cambia el valor.",
-  "2.1.0 (#758): solo cambia la etiqueta textual del estrato evaluado ('no licúa' pasa a 'criterio no activado: FS ≥ 1 …; no descarta licuación'). FS, LPI, clasificación y las métricas de #330 no cambian. Espera revisión humana para pasar a VIGENTE.",
-  "2.1.0 también incorpora la medida preregistrada en Chile (#1678): añade el supuesto MEDIDO_CHILE, la advertencia AVISO_FS_MENOR_1 cuando el FS mínimo es menor que 1 y notas distintas para FS < 1 y FS ≥ 1. Ninguna fórmula, coeficiente ni corte cambia."
+  "2.1.0 (#758): solo cambia la etiqueta textual del estrato evaluado ('no licúa' pasa a 'criterio no activado: FS ≥ 1 …; no descarta licuación'). FS, LPI, clasificación y las métricas de #330 no cambian.",
+  "2.1.0 también incorpora la medida preregistrada en Chile (#1678): añade el supuesto MEDIDO_CHILE, la advertencia AVISO_FS_MENOR_1 cuando el FS mínimo es menor que 1 y notas distintas para FS < 1 y FS ≥ 1. Ninguna fórmula, coeficiente ni corte cambia.",
+  "VIGENTE por la aprobación de Wilmer del 2026-12-29, transcrita en #613 (docs/evidencia/GOBERNANZA.md §4)."
  ]
 }
