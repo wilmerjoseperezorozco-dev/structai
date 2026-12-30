@@ -4288,7 +4288,7 @@
       "type": "number"
      },
      "potencia_instalada_kw": {
-      "description": "Potencia mínima del motor a instalar: 1,15·P_freno / η_motor (kW)",
+      "description": "Potencia nominal mínima del motor, la de su placa (salida en el eje): 1,15·P_freno (kW). La eléctrica que toma de la red es P_freno / η_motor (#724)",
       "title": "Potencia Instalada Kw",
       "type": "number"
      },
@@ -19544,6 +19544,23 @@
       "exclusiveMinimum": 0.0,
       "title": "Relacion Tirante Max",
       "type": "number"
+     },
+     "tipo_sistema": {
+      "anyOf": [
+       {
+        "enum": [
+         "sanitario",
+         "pluvial",
+         "combinado"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Define el esfuerzo cortante mínimo de autolimpieza de la Res. 0330/2017: 1 Pa en sanitario (Art. 141), 2 Pa en pluvial y combinado (Art. 149). Sin él se informa el cortante, sin veredicto (#139)",
+      "title": "Tipo Sistema"
      }
     },
     "required": [
@@ -19572,6 +19589,18 @@
       "title": "Coeficiente Manning N",
       "type": "number"
      },
+     "cumple_autolimpieza": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "τ ≥ mínimo de la Res. 0330/2017 para el tipo_sistema y el caudal dados; null si no se declaró tipo_sistema",
+      "title": "Cumple Autolimpieza"
+     },
      "cumple_tirante": {
       "description": "d/D ≤ relacion_tirante_max",
       "title": "Cumple Tirante",
@@ -19583,7 +19612,7 @@
       "type": "boolean"
      },
      "cumple_velocidad_min": {
-      "description": "V ≥ 0.45 m/s (autolimpieza RAS D.3.5)",
+      "description": "V ≥ 0.45 m/s, criterio del RAS 2000 derogado: se conserva como referencia. La autolimpieza vigente es cumple_autolimpieza (#139)",
       "title": "Cumple Velocidad Min",
       "type": "boolean"
      },
@@ -19594,6 +19623,11 @@
      },
      "diametro_nominal_mm": {
       "title": "Diametro Nominal Mm",
+      "type": "number"
+     },
+     "esfuerzo_cortante_pa": {
+      "description": "τ = γ·R·S con el radio hidráulico real y γ = 9 810 N/m³ (Pa)",
+      "title": "Esfuerzo Cortante Pa",
       "type": "number"
      },
      "estado_diametro": {
@@ -19635,7 +19669,7 @@
       "type": "array"
      },
      "pendiente_minima_m_m": {
-      "description": "Pendiente mínima para V=0.45 m/s con este diámetro",
+      "description": "Pendiente que da V = 0.45 m/s a sección LLENA con este diámetro (criterio histórico). No es la mínima para el caudal dado (#139)",
       "title": "Pendiente Minima M M",
       "type": "number"
      },
@@ -19680,7 +19714,7 @@
       "type": "number"
      },
      "verificaciones_normativas": {
-      "description": "Verificación frente a la Res. 0330/2017 (Art. 142)",
+      "description": "Verificación frente a la Res. 0330/2017 (Arts. 141, 142 y 149)",
       "items": {
        "$ref": "#/components/schemas/VerificacionNormativa"
       },
@@ -19699,6 +19733,8 @@
      "relacion_tirante_d_D",
      "velocidad_real_ms",
      "cumple_velocidad_min",
+     "esfuerzo_cortante_pa",
+     "cumple_autolimpieza",
      "cumple_velocidad_max",
      "cumple_tirante",
      "estado_seleccion",
@@ -46854,8 +46890,8 @@
       "type": "number"
      },
      "coliformes_objetivo_nmp_100ml": {
-      "description": "Objetivo fijado por la autoridad o por el reúso",
-      "exclusiveMinimum": 0.0,
+      "description": "Objetivo fijado por la autoridad o por el reúso; ≥ 1 NMP/100 mL",
+      "minimum": 1.0,
       "title": "Coliformes Objetivo Nmp 100Ml",
       "type": "number"
      },
