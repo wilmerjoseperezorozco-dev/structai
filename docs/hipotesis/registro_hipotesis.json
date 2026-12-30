@@ -3694,6 +3694,42 @@
    "motor": null,
    "regla": null,
    "nota": "No prueba que sean iguales: una diferencia de 1,35 veces se vería el 56 % de las veces."
+  },
+ {
+   "id": "DVT-AZBLA-H1",
+   "titulo": "La fórmula de Azzouz se queda corta al menos 1,2 veces en arcillas con e0 mayor que 2,5",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 136,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_ARCILLAS_MUY_BLANDAS.md",
+    "docs/investigacion/PREREGISTRO_ARCILLAS_MUY_BLANDAS_2026-12.md",
+    "packages/motor-geotecnia/validacion/arcillas_muy_blandas.py"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "1,11 veces; límites del 95 % de 1,04 a 1,1996; 17 zonas de Países Bajos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Se queda corta, pero menos de lo pedido. El margen con el umbral es mínimo. Un solo país; no hay aviso en StructAI."
+  },
+ {
+   "id": "DVT-AZBLA-H2",
+   "titulo": "El defecto de la fórmula de Azzouz es propio de las arcillas muy blandas",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 136,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_ARCILLAS_MUY_BLANDAS.md",
+    "docs/investigacion/PREREGISTRO_ARCILLAS_MUY_BLANDAS_2026-12.md",
+    "packages/motor-geotecnia/validacion/arcillas_muy_blandas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "1,37 veces frente a las normales; límites del 95 % de 1,22 a 1,53; 17 y 55 zonas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Pasa la regla, pero no se usa: en el 96 % de los ensayos normales la pendiente mayor está en la última carga y su Cc puede ser un mínimo, lo que infla el cociente."
   }
  ],
  "fuentes_sin_hipotesis": {

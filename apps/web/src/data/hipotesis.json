@@ -1,20 +1,36 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 187,
- "confirmadas": 82,
- "adversas": 62,
+ "total": 189,
+ "confirmadas": 83,
+ "adversas": 63,
  "por_veredicto": {
-  "CONFIRMADA": 82,
+  "CONFIRMADA": 83,
   "NO_CONFIRMADA": 53,
   "NO_CONCLUYENTE": 16,
-  "EN_CONTRA": 9,
+  "EN_CONTRA": 10,
   "DESCRIPTIVA": 8,
   "EXPLORATORIA": 8,
   "NO_EVALUABLE": 8,
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "DVT-AZBLA-H2",
+   "titulo": "El defecto de la fórmula de Azzouz es propio de las arcillas muy blandas",
+   "veredicto": "CONFIRMADA",
+   "dominio": "geotecnia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/136"
+  },
+  {
+   "id": "DVT-AZBLA-H1",
+   "titulo": "La fórmula de Azzouz se queda corta al menos 1,2 veces en arcillas con e0 mayor que 2,5",
+   "veredicto": "EN_CONTRA",
+   "dominio": "geotecnia",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/136"
+  },
   {
    "id": "DVT-ARCSA-H3",
    "titulo": "La resistencia no drenada de Brasil y Venezuela se aparta del mundo a igual tipo de ensayo",
@@ -43,22 +59,6 @@
    "id": "DVT-LICCL-H4",
    "titulo": "LPI > 5 acierta más que FS < 1 en los sitios de Chile",
    "veredicto": "NO_CONFIRMADA",
-   "dominio": "geotecnia",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/330"
-  },
-  {
-   "id": "DVT-LICCL-H3",
-   "titulo": "El LPI es mayor en los sitios de Chile que licuaron",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "geotecnia",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/330"
-  },
-  {
-   "id": "DVT-LICCL-H2",
-   "titulo": "El motor de licuación reconoce los sitios de Chile que no licuaron",
-   "veredicto": "EN_CONTRA",
    "dominio": "geotecnia",
    "adversa": true,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/330"

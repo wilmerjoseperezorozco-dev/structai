@@ -4,13 +4,13 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**187 hipótesis** · DVT: 141 · RVI: 46 · reglas de abstención: 40
+**189 hipótesis** · DVT: 143 · RVI: 46 · reglas de abstención: 40
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 82 |
+| CONFIRMADA | 83 |
 | DESCRIPTIVA | 8 |
-| EN_CONTRA | 9 |
+| EN_CONTRA | 10 |
 | EXPLORATORIA | 8 |
 | NO_CONCLUYENTE | 16 |
 | NO_CONFIRMADA | 53 |
@@ -106,7 +106,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (102)
+## Resultado informativo (no cambia el comportamiento) (104)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -135,6 +135,8 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-ARCSA-H1` | DVT | El Cc de las arcillas de Brasil se aparta del mundo a igual relación de vacíos | CONFIRMADA | 1,31 veces el del mundo; p = 0,033; 8 zonas | #136 | — | [RESULTADOS_ARCILLAS_SURAMERICA.md](../../docs/investigacion/RESULTADOS_ARCILLAS_SURAMERICA.md) |
 | `DVT-ARCSA-H2` | DVT | La banda de error mundial de Cc cubre el 80 % de las muestras de Brasil | NO_CONCLUYENTE | cobertura 78,8 %; p = 0,15 | #136 | — | [RESULTADOS_ARCILLAS_SURAMERICA.md](../../docs/investigacion/RESULTADOS_ARCILLAS_SURAMERICA.md) |
 | `DVT-ARCSA-H3` | DVT | La resistencia no drenada de Brasil y Venezuela se aparta del mundo a igual tipo de ensayo | NO_CONCLUYENTE | 0,93 veces la del mundo; p = 0,54; 7 zonas | #136 | — | [RESULTADOS_ARCILLAS_SURAMERICA.md](../../docs/investigacion/RESULTADOS_ARCILLAS_SURAMERICA.md) |
+| `DVT-AZBLA-H1` | DVT | La fórmula de Azzouz se queda corta al menos 1,2 veces en arcillas con e0 mayor que 2,5 | EN_CONTRA | 1,11 veces; límites del 95 % de 1,04 a 1,1996; 17 zonas de Países Bajos | #136 | — | [RESULTADOS_ARCILLAS_MUY_BLANDAS.md](../../docs/investigacion/RESULTADOS_ARCILLAS_MUY_BLANDAS.md) |
+| `DVT-AZBLA-H2` | DVT | El defecto de la fórmula de Azzouz es propio de las arcillas muy blandas | CONFIRMADA | 1,37 veces frente a las normales; límites del 95 % de 1,22 a 1,53; 17 y 55 zonas | #136 | — | [RESULTADOS_ARCILLAS_MUY_BLANDAS.md](../../docs/investigacion/RESULTADOS_ARCILLAS_MUY_BLANDAS.md) |
 | `DVT-FREATICO-H1-432` | DVT | Con el agua 0,5 m más arriba, la capacidad portante de una zapata en arena baja 10 % o más en la mayoría de los sondeos | NO_CONCLUYENTE | 53 % [35 %; 72 %] de 58 sondeos en 31 sitios | #432 | — | [RESULTADOS_FREATICO_COSTERO.md](../../docs/investigacion/RESULTADOS_FREATICO_COSTERO.md) |
 | `DVT-FREATICO-H2-432` | DVT | Con el agua 0,5 m más arriba, empeoran por licuación más sondeos de los que dejan de cumplir por capacidad portante | NO_CONCLUYENTE | 17 % frente a 33 %; diferencia [−44; +6] puntos | #432 | — | [RESULTADOS_FREATICO_COSTERO.md](../../docs/investigacion/RESULTADOS_FREATICO_COSTERO.md) |
 | `DVT-LICCL-H1` | DVT | El motor de licuación detecta los sitios de Chile que licuaron | CONFIRMADA | 15 de 16 [74; 100] % | #330 | — | [RESULTADOS_LICUACION_CHILE.md](../../docs/investigacion/RESULTADOS_LICUACION_CHILE.md) |
