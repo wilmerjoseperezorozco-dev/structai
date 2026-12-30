@@ -4,15 +4,15 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**184 hipótesis** · DVT: 138 · RVI: 46 · reglas de abstención: 40
+**187 hipótesis** · DVT: 141 · RVI: 46 · reglas de abstención: 40
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 81 |
+| CONFIRMADA | 82 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 9 |
 | EXPLORATORIA | 8 |
-| NO_CONCLUYENTE | 14 |
+| NO_CONCLUYENTE | 16 |
 | NO_CONFIRMADA | 53 |
 | NO_EVALUABLE | 8 |
 | VALIDACION | 3 |
@@ -106,7 +106,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (99)
+## Resultado informativo (no cambia el comportamiento) (102)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -132,6 +132,9 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-F3B2-ALTURA-307` | DVT | Con edificios al día, en zona baja los pórticos altos tienen más β que los bajos | NO_CONFIRMADA | +0,39 [−0,05; 0,79]; en noviembre era +0,93 | #307 | — | [RESULTADOS_307B_CORPUS_Y_FORM.md](../../docs/memoria_calculo/RESULTADOS_307B_CORPUS_Y_FORM.md) |
 | `DVT-F3B2-ZONA-307` | DVT | Con edificios al día, más β en zona sísmica alta que en baja, y β disperso | CONFIRMADA | Alta menos baja +2,41 [2,04; 2,68], variante central | #307 | — | [RESULTADOS_307B_CORPUS_Y_FORM.md](../../docs/memoria_calculo/RESULTADOS_307B_CORPUS_Y_FORM.md) |
 | `DVT-EDIFICIO-FEMA451-1588` | DVT | El motor 3D reproduce las nueve etapas del edificio de 12 pisos de FEMA 451 (cap. 6) dentro de tolerancias fijadas antes de calcular | NO_CONFIRMADA | Seis de nueve etapas completas. Fallan la carga de la losa en vigas (−67 y −38 %, defecto corregido), una deriva de 12 (−10,5 %) y la separación por Ash (−3,6 %, lado seguro) | #1588 | — | [RESULTADOS_EDIFICIO_FEMA451.md](../../docs/validacion_edificio/RESULTADOS_EDIFICIO_FEMA451.md) |
+| `DVT-ARCSA-H1` | DVT | El Cc de las arcillas de Brasil se aparta del mundo a igual relación de vacíos | CONFIRMADA | 1,31 veces el del mundo; p = 0,033; 8 zonas | #136 | — | [RESULTADOS_ARCILLAS_SURAMERICA.md](../../docs/investigacion/RESULTADOS_ARCILLAS_SURAMERICA.md) |
+| `DVT-ARCSA-H2` | DVT | La banda de error mundial de Cc cubre el 80 % de las muestras de Brasil | NO_CONCLUYENTE | cobertura 78,8 %; p = 0,15 | #136 | — | [RESULTADOS_ARCILLAS_SURAMERICA.md](../../docs/investigacion/RESULTADOS_ARCILLAS_SURAMERICA.md) |
+| `DVT-ARCSA-H3` | DVT | La resistencia no drenada de Brasil y Venezuela se aparta del mundo a igual tipo de ensayo | NO_CONCLUYENTE | 0,93 veces la del mundo; p = 0,54; 7 zonas | #136 | — | [RESULTADOS_ARCILLAS_SURAMERICA.md](../../docs/investigacion/RESULTADOS_ARCILLAS_SURAMERICA.md) |
 | `DVT-FREATICO-H1-432` | DVT | Con el agua 0,5 m más arriba, la capacidad portante de una zapata en arena baja 10 % o más en la mayoría de los sondeos | NO_CONCLUYENTE | 53 % [35 %; 72 %] de 58 sondeos en 31 sitios | #432 | — | [RESULTADOS_FREATICO_COSTERO.md](../../docs/investigacion/RESULTADOS_FREATICO_COSTERO.md) |
 | `DVT-FREATICO-H2-432` | DVT | Con el agua 0,5 m más arriba, empeoran por licuación más sondeos de los que dejan de cumplir por capacidad portante | NO_CONCLUYENTE | 17 % frente a 33 %; diferencia [−44; +6] puntos | #432 | — | [RESULTADOS_FREATICO_COSTERO.md](../../docs/investigacion/RESULTADOS_FREATICO_COSTERO.md) |
 | `DVT-LICCL-H1` | DVT | El motor de licuación detecta los sitios de Chile que licuaron | CONFIRMADA | 15 de 16 [74; 100] % | #330 | — | [RESULTADOS_LICUACION_CHILE.md](../../docs/investigacion/RESULTADOS_LICUACION_CHILE.md) |
