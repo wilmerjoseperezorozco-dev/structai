@@ -28,6 +28,7 @@ _SEG_POR_DIA = 86_400
 def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
     # 1. Dotación neta (tope legal por altura, Art. 43 Tabla 1, o valor manual)
     advertencias: list[str] = []
+    tope = dotacion_neta_maxima(req.altura_msnm)
     if req.dotacion_manual is not None:
         dot_neta = req.dotacion_manual
         origen = "dato_del_usuario"
@@ -35,13 +36,12 @@ def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
             "Res. 0330-2017 Art. 43 — Dotación ingresada manualmente por el "
             "usuario (debe sustentarse en datos históricos reales de consumo)"
         )
-        tope = dotacion_neta_maxima(req.altura_msnm)
-        if dot_neta > tope:
+        if dot_neta > tope:                    # #691: «en todos los casos» el valor no puede superar la Tabla 1
             advertencias.append(
-                f"La dotación neta ingresada ({dot_neta:.0f} L/hab·día) supera el máximo del Art. 43, Tabla 1, para "
-                f"{req.altura_msnm:.0f} m s.n.m. ({tope:.0f} L/hab·día).")
+                f"NO APTO PARA DISEÑO: la dotación neta ingresada ({dot_neta:g} L/hab·día) supera el máximo del Art. 43, Tabla 1, para "
+                f"{req.altura_msnm:g} m s.n.m. ({tope:g} L/hab·día), que rige en todos los casos. Los caudales son solo un escenario.")
     else:
-        dot_neta = dotacion_neta_maxima(req.altura_msnm)
+        dot_neta = tope
         origen = "tope_normativo"
         # Decisión de diseño (#435, 2026-12-09): sin consumo histórico se usa el tope, pero se dice explícitamente.
         advertencias.append(
@@ -93,6 +93,8 @@ def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
     return CaudalesResponse(
         dotacion_lhd=round(dot_neta, 2),
         dotacion_bruta_lhd=round(dot_bruta, 2),
+        dotacion_maxima_lhd=tope,
+        cumple_dotacion_maxima=dot_neta <= tope,
         Qp_ls=round(Qp, 4),
         Qmd_ls=round(Qmd, 4),
         Qmh_ls=round(Qmh, 4),

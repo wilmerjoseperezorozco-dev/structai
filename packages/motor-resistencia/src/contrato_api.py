@@ -89,7 +89,7 @@ def recipiente_contrato(s: SolicitudRecipiente) -> ResultadoRecipiente:
                                ecuacion="cilindro: σθ = pr/t, σL = pr/(2t); esfera: σ = pr/(2t)",
                                referencia_normativa=_REF,
                                supuestos=["Pared delgada (t/r ≤ 0,1), presión interna uniforme, lejos de tapas y "
-                                          "uniones."],
+                                          "uniones. En el cilindro, σL supone extremos cerrados que pasan su empuje a la pared."],
                                en_borde_dominio=bool(v.relacion_t_r > 0.08 and not v.abstencion), advertencias=_adv(v) +
                                ["No verifica eficiencia de juntas soldadas ni los códigos de recipientes a presión."])
 

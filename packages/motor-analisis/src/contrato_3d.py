@@ -44,6 +44,9 @@ class Elemento3DIn(BaseModel):
     eje_ref: Optional[_Terna] = None
 
 
+_PLANTA_MAX = 1.5         # planta declarada / distancia entre nodos extremos; por encima ya no lo explica un voladizo usual
+
+
 class PisoIn(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
     nombre: str = Field(..., min_length=1, max_length=40)
@@ -123,6 +126,28 @@ def _aviso_ejes(modelo: Portico3D, pisos: list[Piso]) -> list[str]:
             "mismo eje vertical)."] if fuera else []
 
 
+def _avisos_modelo(nodos: list, elementos: list[Elemento3DIn], pisos: list[PisoIn]) -> list[str]:
+    """#274: rigidez duplicada y plantas que no corresponden a los nodos. Se avisa sin rechazar: pueden ser intencionales."""
+    vistos: dict[frozenset, int] = {}
+    repetidos = []
+    for k, e in enumerate(elementos):
+        par = frozenset(tuple(round(v, 6) for v in nodos[i]) for i in (e.i, e.j))
+        if par in vistos:
+            repetidos.append(f"{vistos[par]} y {k}")
+        else:
+            vistos[par] = k
+    out = [f"Elementos entre los mismos dos puntos: {'; '.join(repetidos[:5])}{' y otros' if len(repetidos) > 5 else ''}. Cada uno suma su "
+           "rigidez: si es una copia al importar el modelo, el edificio sale más rígido de lo que es."] if repetidos else []
+    for p in pisos:
+        for eje, dim, i in (("x", p.dim_x_m, 0), ("y", p.dim_y_m, 1)):
+            cs = [nodos[k][i] for k in p.nodos]
+            ancho = max(cs) - min(cs)
+            if ancho > 0 and not 0.95 * ancho <= dim <= _PLANTA_MAX * ancho:
+                out.append(f"Piso {p.nombre}: dim_{eje}_m = {dim:g} m, pero sus nodos abarcan {ancho:g} m. Con esa dimensión se calculan la "
+                           "torsión accidental y la inercia de giro de la masa: revísela.")
+    return out
+
+
 def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
     for eje, fs in (("x", [p.fs_x_kn for p in s.pisos]), ("y", [p.fs_y_kn for p in s.pisos])):
         if sum(fs) <= 0:                                                     # #1245: sin sismo la deriva «cumple» sin haberse revisado
@@ -159,7 +184,7 @@ def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
                    "sumado a la deriva cuando 0,10 < Qi ≤ 0,30.",
                    "Se evalúan 4 casos: Ex y Ey, cada uno con la masa corrida a ambos lados (±5 %)."],
         en_borde_dominio=bool(cond > _COND_BORDE or r["Qi_max"] > 0.10),
-        advertencias=adv + ["Efectos ortogonales (A.3.6.3) y análisis dinámico (A.5): próximamente."])
+        advertencias=adv + _avisos_modelo(s.nodos, s.elementos, s.pisos) + ["Efectos ortogonales (A.3.6.3) y análisis dinámico (A.5): próximamente."])
 
 
 # ── F2: análisis dinámico elástico espectral (A.5.4) ───────────────────────────────────────────────────────────────
@@ -253,6 +278,7 @@ def edificio_3d_espectral_contrato(s: SolicitudEspectral3D) -> dict[str, Resulta
                    "no es uniforme en la planta y la inercia rotacional m·(a² + b²)/12 no la representa (A.5.2.2). Los periodos "
                    "y las derivas con torsión son aproximados.")
     adv += _advertencias_p_delta(din["estado_p_delta"]) + _aviso_ejes(modelo, pisos)
+    adv += _avisos_modelo(e.nodos, e.elementos, e.pisos)
     cumple_din = None if din["estado_p_delta"] == "inestable_no_verificado" else uso <= 1.0
     r_mod = ResultadoMotor(
         valor={"periodos_s": din["periodos_s"], "masa_participante": din["masa_participante"], "periodo_por_direccion": T_dir,

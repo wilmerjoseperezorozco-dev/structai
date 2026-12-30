@@ -12,7 +12,7 @@ Tabla comparativa de elementos finitos, volúmenes finitos, diferencias finitas,
 | Normas y métodos |  |
 | Endpoints | 2 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 21 funciones en 2 archivos |
+| Pruebas del paquete | 22 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
