@@ -179,7 +179,8 @@ def test_advertencias_mw_menor_7_finos_y_perfil_corto():
     assert any("64 de 65" in a for a in r.advertencias)
     assert any("cota inferior" in a for a in r.advertencias) and r.en_borde_dominio
     r = licuacion_spt_contrato(_sol(metodo="v2_bi2014", mw=7.5, estratos=[_estrato(z_base_m=20.0)]))
-    assert r.advertencias == []
+    from src.contrato_api import AVISO_FS_MENOR_1
+    assert r.valor["fs_minimo"] < 1.0 and r.advertencias == [AVISO_FS_MENOR_1]      # sin más avisos que el de Chile
 
 
 @pytest.mark.parametrize("metodo", ["v1_nceer", "v2_bi2014"])
@@ -240,3 +241,34 @@ def test_sin_subcapas_evaluables_no_reutiliza_la_etiqueta_del_caso_evaluado():
     r = licuacion_spt_contrato(_sol(estratos=[_estrato(z_top_m=0.0, z_base_m=1.0), _estrato(z_top_m=1.0, z_base_m=10.0, no_plastico=False)]))
     for e in r.valor["estratos"]:
         assert not e["estado"].startswith(("criterio activado", "criterio no activado")) and e["categoria"] != "evaluado"
+
+
+# ── Chile (RESULTADOS_LICUACION_CHILE.md): qué se puede y qué no se puede concluir ─────────────────────────────────
+def test_fs_menor_que_1_pide_estudio_y_no_deja_descartar_con_el_lpi():
+    from src.contrato_api import AVISO_FS_MENOR_1
+    r = licuacion_spt_contrato(_sol(metodo="v2_bi2014"))
+    assert r.valor["fs_minimo"] < 1.0 and AVISO_FS_MENOR_1 in r.advertencias
+    assert AVISO_FS_MENOR_1 in r.valor["memoria_calculo"]["advertencias"]
+    notas = [v["nota"] for el in r.valor["memoria_calculo"]["diseno"] for v in el["verificaciones"] if not v["cumple"]]
+    assert notas and all(n.startswith("FS < 1 no confirma") for n in notas)
+
+
+def test_fs_mayor_que_1_no_lleva_la_alerta_y_su_nota_no_descarta():
+    from src.contrato_api import AVISO_FS_MENOR_1
+    r = licuacion_spt_contrato(_sol(amax_g=0.05, estratos=[_estrato(n1_60=25.0)], metodo="v2_bi2014"))
+    assert r.valor["fs_minimo"] >= 1.0 and AVISO_FS_MENOR_1 not in r.advertencias
+    notas = [v["nota"] for el in r.valor["memoria_calculo"]["diseno"] for v in el["verificaciones"]]
+    assert notas and all(n.startswith("FS ≥ 1 no descarta") for n in notas)
+
+
+def test_las_cifras_del_aviso_son_las_medidas_en_chile():
+    import json
+    from pathlib import Path
+    from src.contrato_api import AVISO_FS_MENOR_1, MEDIDO_CHILE
+    p = json.loads((Path(__file__).resolve().parents[1] / "validacion" / "chile_resultados.json").read_text(encoding="utf-8"))["principal"]
+    si, no, det, rec = p["licuaron"], p["no_licuaron"], p["detectados_fs"], p["reconocidos_fs"]
+    assert f"detectó {det} de {si} sitios" in MEDIDO_CHILE and f"solo {rec} de {no} sin" in MEDIDO_CHILE
+    assert f"{det + no - rec} de {si + no}" in MEDIDO_CHILE and f"{p['auc_lpi']:.2f}".replace(".", ",") in MEDIDO_CHILE
+    assert f"{rec} de {no} sitios en Chile" in AVISO_FS_MENOR_1
+    assert MEDIDO_CHILE in licuacion_spt_contrato(_sol(metodo="v2_bi2014")).supuestos
+    assert MEDIDO_CHILE not in licuacion_spt_contrato(_sol(metodo="v1_nceer")).supuestos
