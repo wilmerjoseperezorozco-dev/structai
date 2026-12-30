@@ -109,6 +109,10 @@ class SolicitudEdificio3D(BaseModel):
         return self
 
 
+AVISO_EXENTO_UN_PISO = ("Edificación de un piso: sin límite de deriva porque se declaró que muros, particiones y cielorrasos la "
+                        "acomodan (A.6.4.1.5); esa condición la verifica y firma el ingeniero.")
+
+
 def _advertencias_p_delta(estado: str) -> list[str]:
     """#747: lo que el contrato dice según el estado de P-Δ (A.6.2.3)."""
     if estado == "incluido":
@@ -168,8 +172,7 @@ def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
                    "Revise si A.3.4.2 exige análisis dinámico (F2, próximamente).")
     adv += _advertencias_p_delta(r["estado_p_delta"]) + _aviso_ejes(modelo, pisos)
     if r["sin_limite_un_piso"]:
-        adv.append("Edificación de un piso: sin límite de deriva porque se declaró que muros, particiones y cielorrasos "
-                   "la acomodan (A.6.4.1.5); esa condición la verifica y firma el ingeniero.")
+        adv.append(AVISO_EXENTO_UN_PISO)
     elif r["un_piso"]:
         adv.append("Edificación de un piso: se aplicó el límite de deriva porque no se declaró que muros, particiones y "
                    "cielorrasos acomoden la deriva (condición de A.6.4.1.5).")
@@ -258,7 +261,8 @@ def edificio_3d_espectral_contrato(s: SolicitudEspectral3D) -> dict[str, Resulta
         T_dir.append({"T_modelo_s": T_mod, "Ta_s": ta, "CuTa_s": cuta, "T_usado_s": T})
         vs.append(sa(T) * W)
         fs.append(list(gp.distribuir_fuerzas(vs[-1], tuple(p.peso_sismico_kn for p in pisos), tuple(alturas), T)))
-    fhe = analizar_fhe(modelo, pisos, fs[0], fs[1], e.sistema_deriva, e.secciones_fisuradas)
+    fhe = analizar_fhe(modelo, pisos, fs[0], fs[1], e.sistema_deriva, e.secciones_fisuradas,
+                       particiones_acomodan_deriva=e.particiones_acomodan_deriva)
     regular = fhe["irregularidad_torsional"] == "ninguna" and not s.otras_irregularidades
     din = espectral(modelo, pisos, sa, (vs[0], vs[1]), "regular" if regular else "irregular", e.sistema_deriva,
                     e.secciones_fisuradas, s.torsion_accidental)
@@ -279,7 +283,14 @@ def edificio_3d_espectral_contrato(s: SolicitudEspectral3D) -> dict[str, Resulta
                    "y las derivas con torsión son aproximados.")
     adv += _advertencias_p_delta(din["estado_p_delta"]) + _aviso_ejes(modelo, pisos)
     adv += _avisos_modelo(e.nodos, e.elementos, e.pisos)
-    cumple_din = None if din["estado_p_delta"] == "inestable_no_verificado" else uso <= 1.0
+    exento = fhe["sin_limite_un_piso"]        # #274: A.6.4 limita la deriva sin importar el método de análisis; la excepción también
+    cumple_din = None if din["estado_p_delta"] == "inestable_no_verificado" else (exento or uso <= 1.0)
+    if exento:
+        adv.append(AVISO_EXENTO_UN_PISO)
+    if s.deriva_con_I_unitario and gp.COEF_IMPORTANCIA[st.grupo_uso] > 1.0:
+        adv.append(f"Vs, Fs y los cortantes de esta respuesta usan I = 1,0 (A.6.2.1.2) y sirven SOLO para la deriva. Para diseñar los "
+                   f"elementos multiplíquelos por I = {gp.COEF_IMPORTANCIA[st.grupo_uso]:g} del grupo {st.grupo_uso} (A.2.5) o repita con "
+                   "deriva_con_I_unitario = false.")
     r_mod = ResultadoMotor(
         valor={"periodos_s": din["periodos_s"], "masa_participante": din["masa_participante"], "periodo_por_direccion": T_dir,
                "peso_base_kn": s.peso_base_kn, "peso_total_kn": W,
@@ -292,7 +303,7 @@ def edificio_3d_espectral_contrato(s: SolicitudEspectral3D) -> dict[str, Resulta
     r_din = ResultadoMotor(
         valor={**{k: din[k] for k in ("direcciones", "torsion_accidental", "limite_deriva", "factor_fisuradas", "Qi_max")},
                "regularidad": "regular" if regular else "irregular", "uso_max_limite": uso, "cumple_deriva": cumple_din,
-               "estado_p_delta": din["estado_p_delta"],
+               "estado_p_delta": din["estado_p_delta"], "sin_limite_un_piso": exento, "coef_importancia_usado": I,
                "regla_deriva": "A.6.3.1.1 (centro de masa)" if regular else "A.6.3-1 (ejes de columna)"},
         unidad_si="kN; m; derivas relativas adimensionales",
         ecuacion="Vt = CQC(Sam·g·M̄mj); factor = máx(1; 0,80 o 0,90·Vs/Vt); derivas por modo combinadas con CQC",

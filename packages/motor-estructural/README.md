@@ -12,7 +12,7 @@ Análisis estructural a partir de modelos BIM con verificación NSR-10.
 | Normas y métodos | NSR-10 |
 | Endpoints | 0 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 47 funciones en 4 archivos |
+| Pruebas del paquete | 50 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

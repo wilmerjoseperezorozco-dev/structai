@@ -265,6 +265,14 @@ class GeometriaTanque:
     relacion_lados: float              # largo / ancho
     fuente: str
 
+    def __post_init__(self):
+        for n, v in (("altura útil", self.altura_util_max_m), ("relación de lados", self.relacion_lados)):
+            if not (math.isfinite(v) and v > 0):
+                raise ValueError(f"tanque: {n} debe ser un número positivo ({v})")
+        for n, v in (("altura no útil", self.altura_no_util_m), ("borde libre", self.borde_libre_m)):
+            if not (math.isfinite(v) and v >= 0):
+                raise ValueError(f"tanque: {n} no puede ser negativo ({v})")
+
 
 @dataclass
 class Tanque:
@@ -282,6 +290,8 @@ class Tanque:
 def dimensionar_tanque(volumen_util_m3: float, g: GeometriaTanque) -> Tanque:
     """Planta con la relación de lados declarada y la altura útil máxima. El tanque es subterráneo, así que se busca
     la menor huella."""
+    if not (math.isfinite(volumen_util_m3) and volumen_util_m3 > 0):
+        raise ValueError(f"tanque: el volumen útil debe ser positivo ({volumen_util_m3})")
     hu = g.altura_util_max_m
     area = volumen_util_m3 / hu
     ancho = math.sqrt(area / g.relacion_lados)

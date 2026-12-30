@@ -18,5 +18,5 @@ def test_pu_es_la_mayor_combinacion_gravitacional(d, l, esperado):
            "analisis": SimpleNamespace(resultado={"valor": {"reaccion_base_max_kn": {"D": d, "L": l}}})}
     p = dict(fc_mpa=21.0, fy_mpa=420.0, q_adm_kpa=250.0, profundidad_desplante_m=1.5, peso_unitario_relleno_kn_m3=17.0,
              asentamiento_max_mm=25.0, ks_kn_m3=None)
-    p = {k: p[k] for k in motores._CAMPOS_ZAPATA}
+    p = {k: p[k] for k in motores._CAMPOS_ZAPATA} | {"calidad_concreto": "3000"}
     assert motores._zapata_fn(p, ent).valor["P_u_kn"] == pytest.approx(esperado)

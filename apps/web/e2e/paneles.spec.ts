@@ -209,3 +209,15 @@ test("no calcula con un valor traído de un módulo que cambió, salvo que se fi
   await expect.poll(() => guardados.length).toBe(2);
   expect(Object.values(guardados[1].notas.origenes)[0]).toMatchObject({ valor: "33.18", fijado: expect.stringMatching(/^\d{4}-/), entradas: { poblacion_diseno: 20000 } });
 });
+
+test("AquAI: un caudal no apto para diseño no se lleva a otro módulo", async ({ page, backend }) => {
+  backend.ruta("POST /aquai/caudales", () => ({ json: { Qmd_ls: 33.18, cumple_dotacion_maxima: false } }));
+  await page.goto("/aquai");
+  await page.getByRole("button", { name: "Ver todos" }).click();
+  await page.getByRole("button", { name: "2. Caudales", exact: true }).click();
+  await page.getByRole("button", { name: "Calcular", exact: true }).click();
+  await expect(page.getByText("Resultado — 2. Caudales")).toBeVisible();
+  await page.getByRole("button", { name: "8. PTAP", exact: true }).click();
+  await expect(page.getByText(/dio 33,18, pero ese resultado no es apto para diseño/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Traer 33,18/ })).toHaveCount(0);
+});

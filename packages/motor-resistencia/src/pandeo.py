@@ -122,6 +122,9 @@ def resolver(s: SolicitudPandeo) -> ValorPandeo:
         elif not completo:
             motivo = ("φcPn de F.2.5.3 es solo el pandeo por flexión; F.2.5.1 exige el menor de todos los estados límite "
                       "aplicables y faltan: " + "; ".join(pend) + ".")
+        elif s.momento_knm:                      # #1239: con flexión, Pu ≤ φcPn no decide si la columna cumple
+            motivo = ("hay momento: la columna es viga-columna y exige la ecuación de interacción de F.2.8.1 con los momentos de "
+                      "segundo orden, que este motor no calcula. Pu y φcPn se entregan solo como el término axial.")
         elif not s.p_es_mayorada:
             motivo = "p_kn no se declaró mayorada (p_es_mayorada = false): Pu ≤ φcPn exige la carga de diseño."
         else:

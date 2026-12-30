@@ -13,7 +13,7 @@ from dag_proyecto.motores import PARAMETROS_REQUERIDOS, nodos_estructurales
 
 PROYECTO = dict(
     luces_m=[6.0], alturas_piso_m=[3.0], carga_muerta_kn_m=22.0, carga_viva_kn_m=8.0, calidad_concreto="3000",
-    fy_mpa=420.0, recubrimiento_mm=40.0, municipio="Pereira", departamento="Risaralda", perfil_suelo="D",
+    fy_mpa=420.0, recubrimiento_mm=40.0, municipio="Pereira", departamento="Risaralda", codigo_dane=None, perfil_suelo="D",
     grupo_uso="I", capacidad="DES", deposito_o_bodega=None, columnas_mm=[400.0, 500.0], b_mm=[300.0, 350.0], h_mm=[500.0, 600.0],
     E_mpa=21000.0, q_adm_kpa=250.0, profundidad_desplante_m=1.5, peso_unitario_relleno_kn_m3=17.0,
     asentamiento_max_mm=25.0, ks_kn_m3=None, fc_mpa=21.0,

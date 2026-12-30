@@ -5,6 +5,7 @@ MotorAPU Engineer | Cálculo Unitario Jerárquico
 Incertidumbre via Monte Carlo Simulation
 ══════════════════════════════════════════════════════════════
 """
+import math
 import numpy as np
 import time
 import uuid
@@ -188,6 +189,9 @@ class MotorAPU:
         for item in items:
             apu: APUResult = item["apu"]
             cant: float    = item["cantidad"]
+            if isinstance(cant, bool) or not isinstance(cant, (int, float)) or not math.isfinite(cant) or cant < 0:      # #688
+                raise ValueError(f"Cantidad de «{item.get('actividad', apu.descripcion)}» no válida ({cant!r}): debe ser un número mayor "
+                                 "o igual que cero. Un descuento o devolución no se registra como cantidad negativa")
             det  = round(apu.precio_unitario * cant, 2)
             simulado = apu.pu_mean is not None
             if not simulado:

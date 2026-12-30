@@ -110,6 +110,9 @@ def _vertical_kn_m2(v: ElementoVertical) -> tuple[float, str]:
     return _por_tabla(valor, por_mm, v.espesor_mm, v.componente, ref) * v.caras, ref
 
 
+REPITE_AFINADO = "podrían contarse dos veces"
+
+
 def no_estructurales(ne, avisos: list[str], hay_piso_en_elementos: bool) -> list[Partida]:
     if ne is None:
         return []
@@ -121,7 +124,7 @@ def no_estructurales(ne, avisos: list[str], hay_piso_en_elementos: bool) -> list
                              "Use el modo 'detallado'.")
         if hay_piso_en_elementos:
             avisos.append("La Tabla B.3.4.3-1 ya incluye el afinado de piso y cubierta; los elementos 'piso.' o "
-                          "'relleno.' declarados aparte podrían contarse dos veces.")
+                          f"'relleno.' declarados aparte {REPITE_AFINADO}: quítelos si son ese mismo afinado.")
         ref = "NSR-10 Tabla B.3.4.3-1 (B.3.4.3)"
         return [Partida(concepto=f"Fachada y particiones, mínimo alternativo ({ne.ocupacion})", carga_kn_m2=fachada,
                         referencia=ref, origen="tabla"),
@@ -248,7 +251,7 @@ def avaluo(req: SolicitudAvaluo) -> ResultadoAvaluo:
         valor=ValorAvaluo(**valor), unidad_si="kN/m²",
         ecuacion="D = Σ partidas (B.3); L₀ = max(L_tabla B.4.2.1-1, L_esperada); L = L₀(0,25 + 4,6/√Aᵢ) (B.4.5-1)",
         referencia_normativa="NSR-10 Título B, capítulos B.2.4, B.3 y B.4",
-        supuestos=supuestos, en_borde_dominio=bool(declaradas) or incompleto, advertencias=avisos)
+        supuestos=supuestos, en_borde_dominio=bool(declaradas) or incompleto or any(REPITE_AFINADO in a for a in avisos), advertencias=avisos)
 
 
 def catalogo() -> CatalogoCargas:

@@ -227,7 +227,8 @@ def influencia_contrato(s: SolicitudInfluencia) -> ResultadoInfluencia:
         if s.carga_movil:
             paso = min(modelo.longitud(e) for e in modelo.elementos) / (2 * s.puntos_por_elemento)
             crit = nudos_x + ([rq.x_m] if rq.x_m is not None else [])
-            cm = influencia.carga_movil(viga, [(e.carga_kn, e.distancia_m) for e in s.carga_movil], f, paso, crit)
+            cm = influencia.carga_movil(viga, [(e.carga_kn, e.distancia_m) for e in s.carga_movil], f, paso, crit,
+                                        saltos=(rq.x_m,) if rq.tipo == "cortante" else ())
             movil = EfectoMovil(maximo=cm["maximo"][0], x_primer_eje_maximo_m=cm["maximo"][1],
                                 minimo=cm["minimo"][0], x_primer_eje_minimo_m=cm["minimo"][1])
         lineas.append(LineaInfluencia(respuesta=rq, x_m=[float(x) for x in xs], ordenada=[float(y) for y in ys],
@@ -240,6 +241,9 @@ def influencia_contrato(s: SolicitudInfluencia) -> ResultadoInfluencia:
                      f"(residuo {res:.1e})" + (f"; carga móvil: máx {movil.maximo:.4g}, mín {movil.minimo:.4g}" if movil else ""))
     adv = ["Las áreas se integran por trapecios en la malla (aproximadas entre puntos); las ordenadas son exactas."]
     if s.carga_movil:
+        if any(rq.tipo == "cortante" for rq in s.respuestas):
+            adv.append("Cortante con carga móvil: el valor salta cuando un eje cruza la sección. El máximo y el mínimo son los límites "
+                       "con el eje justo a un lado de ella.")
         adv.append("La carga móvil la declara quien llama (ejes y separaciones); el motor no aplica el impacto ni el "
                    "carril de CCP-14.")
     return ResultadoInfluencia(valor=ValorInfluencia(lineas=lineas, pasos=pasos),

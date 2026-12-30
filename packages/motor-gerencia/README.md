@@ -12,7 +12,7 @@ Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF,
 | Normas y métodos | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) |
 | Endpoints | 17 (17 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 95 funciones en 8 archivos |
+| Pruebas del paquete | 96 funciones en 9 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

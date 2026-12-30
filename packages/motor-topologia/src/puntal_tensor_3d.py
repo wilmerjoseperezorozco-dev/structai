@@ -71,6 +71,8 @@ class Modelo3D:
         if not all(math.isfinite(x) and x > 0 for x in self.areas_carga_mm2.values()):
             raise ValueError("las áreas de carga deben ser finitas y positivas")
         for b in self.barras:
+            if b.tipo not in ("puntal", "tensor"):             # #1203: un tipo desconocido se saltaba sus verificaciones y salía VERIFICADO
+                raise ValueError(f"barra {b.i}-{b.j}: tipo «{b.tipo}» no válido; use puntal o tensor")
             if b.i not in self.nodos or b.j not in self.nodos or b.i == b.j:
                 raise ValueError(f"barra {b.i}-{b.j}: nodos inexistentes o repetidos")
             if b.tipo == "puntal" and min(b.area_i_mm2, b.area_j_mm2) <= 0:

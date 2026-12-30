@@ -77,6 +77,10 @@ def _limites_no_esbelto(forma: str, fy: float, esbeltez_placa: dict[str, float])
     lim = {"perfil_i": {"aleta": 0.56 * s, "alma": 1.49 * s},
            "tubo_rectangular": {"pared": 1.40 * s},
            "tubo_circular": {"D/t": 0.11 * ES_MPA / fy}}[forma]
+    for k in lim:
+        if k not in esbeltez_placa:
+            raise ValueError(f"falta la relación ancho-espesor «{k}» de {forma}")
+        _positivo(k, esbeltez_placa[k])                        # #490: D/t = −1 pasaba como sección compacta
     return [f"{k} = {esbeltez_placa[k]:.1f} > {v:.1f}" for k, v in lim.items() if esbeltez_placa[k] > v]
 
 
@@ -91,7 +95,7 @@ def acero_laminado(sec: Propiedades, forma: Literal["perfil_i", "tubo_rectangula
     pide para la I de simetría doble los estados límite de pandeo por flexión (F.2.5.3) y por torsión (F.2.5.4), y Pn es
     el menor (F.2.5.1). En tubos no aplica (Tabla F.2.5.1-1: solo pandeo por flexión).
     """
-    for n, v in (("fy", fy), ("K", k), ("L", l_mm)):
+    for n, v in (("fy", fy), ("K", k), ("L", l_mm), ("área", sec.area), ("I mínima", sec.i_min)):
         _positivo(n, v)
     if forma == "perfil_i":
         if kz_lz_mm is None:

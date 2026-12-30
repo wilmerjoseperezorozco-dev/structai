@@ -171,7 +171,7 @@ def _catenaria_simetrica(s: CableCatenaria, L: float) -> ValorCable:
     w0, d = s.w0_kn_m, s.flecha_m
 
     def g(c):
-        return c * (math.cosh(L / (2 * c)) - 1) - d
+        return 2 * c * math.sinh(L / (4 * c)) ** 2 - d          # cosh(x) − 1 = 2·senh²(x/2): no cancela con flechas pequeñas (#1238)
     lo, hi = L / 2 / 700, 1.0                       # cosh(700) es el límite del punto flotante
     while g(hi) > 0:
         hi *= 2
@@ -184,7 +184,7 @@ def _catenaria_simetrica(s: CableCatenaria, L: float) -> ValorCable:
     rb_ = ReaccionCable(rx_kn=h, ry_kn=v, tension_kn=math.hypot(h, v))
     xm = a.x + L / 2
     xs = np.linspace(a.x, b.x, 21)
-    geo = [Punto(x=float(x), y=float(a.y - d + c * (math.cosh((x - xm) / c) - 1))) for x in xs]
+    geo = [Punto(x=float(x), y=float(a.y - d + 2 * c * math.sinh((x - xm) / (2 * c)) ** 2)) for x in xs]
     h_par = (w0 * largo / L) * L ** 2 / (8 * d)
     acc = [(v3(xm, 0), v3(0, -w0 * largo), v3(0, 0)), (v3(a.x, a.y), v3(ra_.rx_kn, ra_.ry_kn), v3(0, 0)),
            (v3(b.x, b.y), v3(rb_.rx_kn, rb_.ry_kn), v3(0, 0))]

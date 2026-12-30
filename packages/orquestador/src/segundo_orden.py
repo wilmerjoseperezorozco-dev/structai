@@ -21,7 +21,8 @@ def q_entrepisos(gravedad_kn, fuerzas_e_kn, ux_m, alturas_m) -> np.ndarray:
     v = np.abs(np.cumsum(fe[..., ::-1], axis=-1)[..., ::-1])     # Q es una magnitud: no depende del sentido del sismo (#559)
     d = np.abs(np.diff(np.concatenate([np.zeros((*ux.shape[:-1], 1)), ux], axis=-1), axis=-1))
     den = v * np.asarray(alturas_m, dtype=float)
-    return np.where(den > 0, p * d / np.where(den > 0, den, 1.0), 0.0)
+    # con deriva y sin cortante Q crece sin límite: no es cero (#559). Infinito lo descarta, porque pasa de Q_MAX
+    return np.where(den > 0, p * d / np.where(den > 0, den, 1.0), np.where(p * d > 0, math.inf, 0.0))
 
 
 def delta_s(q):

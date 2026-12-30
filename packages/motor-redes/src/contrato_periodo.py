@@ -82,7 +82,8 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
     hay_borde_validez, notas_validez = notas_banderas(bd)
     incumple.extend(f"nudo {nid}: presión manométrica negativa en algún paso; {PRESION_NEGATIVA}" for nid in bd["presiones_neg"])
 
-    borde = bool(sim["pasos_divididos_s"]) or borde_lim or hay_borde_validez or bool(fuera) or not sim["completo"]
+    afinada = sim["subpasos_por_paso"] > 1
+    borde = afinada or bool(sim["pasos_divididos_s"]) or borde_lim or hay_borde_validez or bool(fuera) or not sim["completo"]
     for t in s.tanques:
         recorrido = max(t.nivel_max_m - t.nivel_min_m, 1e-9)
         for nivel in series[t.id]:
@@ -108,6 +109,9 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
         "Se reporta el peor paso de cada incumplimiento.",
     ] + notas_validez
     advertencias = list(sin_medir) + aviso_fuera_de_curva(sorted(fuera))
+    if afinada:
+        advertencias.append(f"Con el paso de {s.paso_s:g} s la simulación se detenía en un evento por error acumulado del método. Se repitió desde el "
+                            f"inicio con {sim['subpasos_por_paso']} subpasos por paso y se entrega ese resultado; reduzca paso_s.")
     if sim["pasos_divididos_s"]:
         ts = sim["pasos_divididos_s"]
         advertencias.append(f"El paso de {s.paso_s:g} s es demasiado grande desde t = {ts[0]:g} s ({len(ts)} paso(s)): con él un tanque cruzaría un "

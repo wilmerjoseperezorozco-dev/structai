@@ -358,7 +358,9 @@ class DisenadorPavimentos:
         esal_min, esal_max = min(self.manual.sn_requerido), max(self.manual.sn_requerido)
         # Por encima de la última fila, usarla subdiseña (#969): es error. Por debajo de la primera, redondear
         # hacia arriba a esa fila es conservador: se diseña con ella y se dice.
-        fuera_catalogo = esals > esal_max
+        # La tabla SN es del flexible: el rígido usa su propia ecuación y no hereda ese límite (#106)
+        flexible = params.tipo_pavimento == TipoPavimento.ASFALTICO
+        fuera_catalogo = flexible and esals > esal_max
         if fuera_catalogo:
             aviso = (
                 f"ESAL de diseño {esals:.6g} millones fuera de rango del catálogo "
@@ -369,11 +371,16 @@ class DisenadorPavimentos:
             restricciones.append({"nombre": "Rango del catálogo ESAL", "valor": esals,
                                   "limite_inferior_millones": esal_min, "limite_superior_millones": esal_max,
                                   "cumple": False})
-        elif esals < esal_min:
+        elif flexible and esals < esal_min:
             sugerencias.append(
                 f"ESAL de diseño {esals:.6g} millones por debajo de la primera fila de la tabla SN ({esal_min:g} "
                 "millones): se diseña con esa fila, del lado seguro. Para bajos volúmenes, considere el Manual de "
                 "Bajos Volúmenes de Tránsito.")
+        elif not flexible and esals > esal_max:
+            sugerencias.append(
+                f"ESAL de diseño {esals:.6g} millones: tránsito muy alto. La losa sale de la ecuación AASHTO-93 de pavimento rígido, que "
+                "no tiene el límite de la tabla SN, pero a este nivel una pequeña variación de k, S'c o J cambia varios centímetros: "
+                "confirme los datos de entrada con ensayos.")
         if params.esals_millones == 0:
             sugerencias.append(
                 "ESAL estimado desde el TPD con una fracción de camiones por banda de TPD (0,05 a 0,20) y 1 eje "

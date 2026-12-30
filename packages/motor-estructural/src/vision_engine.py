@@ -82,7 +82,7 @@ class InfracortexVisionSensor:
             dy_mm = dy_px * self.escala
             resultados.append(
                 ResultadoEspaciado(
-                    par=f"E{i}–E{i+1}",
+                    par=f"E{ordenados[i].id}–E{ordenados[i + 1].id}",      # los ID son los de las marcas (#726)
                     separacion_px=dy_px,
                     separacion_mm=round(dy_mm, 1),
                     cumple_nsr10=dy_mm <= self.s_max_mm,

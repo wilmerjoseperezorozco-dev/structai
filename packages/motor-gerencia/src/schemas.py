@@ -87,6 +87,15 @@ class PortfolioRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     projects: list[ProjectInput] = Field(..., min_length=1, max_length=200)
 
+    @model_validator(mode="after")
+    def _sin_repetidos(self):
+        """Un proyecto dos veces suma dos veces su presupuesto y corre el orden de la cartera (#773)."""
+        ids = [p.id for p in self.projects]
+        rep = sorted({i for i in ids if ids.count(i) > 1})
+        if rep:
+            raise ValueError(f"Proyectos repetidos en la cartera: {', '.join(map(str, rep[:5]))}. Cada id va una sola vez")
+        return self
+
 
 class ProjectSeriesRequest(BaseModel):
     """Serie histórica de una sola obra — usada por los endpoints de ML."""
