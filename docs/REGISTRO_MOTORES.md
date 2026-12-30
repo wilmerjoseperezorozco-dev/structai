@@ -39,7 +39,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `suelos` | `motor-suelos` | ? | ? | sí | ? | 54 / 6 | sí | POST /suelos/fases, POST /suelos/perfil, POST /suelos/permeametro, POST /suelos/filtracion, POST /suelos/red-flujo, POST /suelos/empuje-rankine, POST /suelos/empuje-coulomb, POST /suelos/consolidacion, POST /suelos/trayectoria, POST /suelos/envolvente |
 | `topovia` | `motor-topovia` | ? | ? | sí | ? | 53 / 11 | sí | POST /topovia/poligonal-cerrada, POST /topovia/volumenes, POST /topovia/curva-circular |
 | `vias` | `motor-vias` | ? | ? | no | ? | 119 / 4 | sí | POST /vias/geometrico, POST /vias/pavimentos, POST /vias/mantenimiento, POST /vias/topografia/cierre, POST /vias/ntc/2017, POST /vias/ntc/4342, POST /vias/ntc/121, POST /vias/ntc/1299, POST /vias/ntc/1362, POST /vias/ntc/3459, POST /vias/ntc/3493, POST /vias/ntc/3502, POST /vias/ntc/3760, POST /vias/ntc/4018, POST /vias/ntc/4024, POST /vias/ntc/4924/agregado, POST /vias/ntc/4924/mamposteria, POST /vias/ntc/5147, POST /vias/ntc/6008 |
-| `viento` | `motor-viento` | ? | ? | sí | ? | 39 / 5 | sí | POST /viento/presiones-componentes |
+| `viento` | `motor-viento` | ? | ? | sí | ? | 44 / 5 | sí | POST /viento/presiones-componentes |
 | `vulnerabilidad_vivienda` | `motor-vulnerabilidad-vivienda` | ? | ? | no | ? | 21 / 0 | sí | GET /vulnerabilidad-vivienda/checklist, POST /vulnerabilidad-vivienda/evaluar |
 
 El conteo de pruebas son funciones `test_*`; una prueba parametrizada cuenta una vez.

@@ -288,9 +288,11 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | Archivo | Motivo |
 |---|---|
 | scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md | Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT. |
+| packages/motor-viento/validacion/RESULTADOS_FEMA_P55_9_1.md | Validación preregistrada de la cubierta liviana (#331) que NO pasó: el módulo sigue SIN VALIDAR y sin conectar; se registrará como hipótesis cuando se repita. |
 
 ## Informes sin hipótesis
 
 | Informe | Motivo |
 |---|---|
+| packages/motor-viento/validacion/RESULTADOS_FEMA_P55_9_1.md | Validación preregistrada de la cubierta liviana (#331) que NO pasó: el módulo sigue SIN VALIDAR y sin conectar; se registrará como hipótesis cuando se repita. |
 | scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md | Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT. |
