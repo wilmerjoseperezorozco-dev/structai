@@ -231,7 +231,7 @@ export default function DiagnosticoVulnerabilidad() {
       <button
         onClick={handleVerResultado}
         disabled={faltan > 0}
-        className="bg-brand-600 hover:bg-brand-500 disabled:opacity-40 text-ink-950 text-sm font-medium rounded-xl py-3 transition sticky bottom-2"
+        className="bg-brand-600 hover:bg-brand-500 disabled:border disabled:border-concrete-700 disabled:bg-concrete-800 disabled:text-concrete-300 text-ink-950 text-sm font-medium rounded-xl py-3 transition sticky bottom-2"
       >
         {faltan > 0 ? `Responde ${faltan} pregunta${faltan === 1 ? "" : "s"} más` : "Ver resultado"}
       </button>
