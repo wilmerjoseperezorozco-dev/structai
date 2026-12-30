@@ -111,3 +111,13 @@ def test_la_seleccion_publicada_es_la_de_las_reglas():
     p = e["principal"]
     assert (p["sitios"], p["licuaron"], p["no_licuaron"], p["sondeos"]) == (42, 16, 23, 76)
     assert not {(s, k) for s, ks in p["seleccion"].items() for k in ks} & m.COPIAS
+
+
+def test_el_informe_dice_lo_que_dio_la_medida():
+    r = json.load(open(m.AQUI / "chile_resultados.json", encoding="utf-8"))
+    p = r["principal"]
+    assert p["veredictos"] == {"H1": "CONFIRMADA", "H2": "EN_CONTRA", "H3": "NO_CONFIRMADA", "H4": "NO_CONFIRMADA"}
+    assert (p["detectados_fs"], p["licuaron"], p["reconocidos_fs"], p["no_licuaron"]) == (15, 16, 1, 23)
+    assert {v["veredictos"]["H2"] for v in r.values()} == {"EN_CONTRA"}
+    texto = (m.RAIZ / "docs/investigacion/RESULTADOS_LICUACION_CHILE.md").read_text(encoding="utf-8")
+    assert "1 de 23 (4 %)" in texto and "15 de 16 (94 %)" in texto
