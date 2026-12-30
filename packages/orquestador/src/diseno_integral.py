@@ -185,24 +185,24 @@ def anclaje_nudo(cap: str, dv, c: float, mat, rec: float) -> bool:
     return _nudo.anclaje_gancho_nudo(nivel=cap, dia=dv.dia, fy=mat.fy, fc=mat.fc, hc=c, recubrimiento=rec).cumple
 
 
-def _mn_viga(d, m) -> tuple[float, float]:
-    """(Mn⁻ con el acero superior, Mn⁺ con el inferior) nominales, kN·m."""
-    dd = _dv._d(d.h, d.dia, d.estribo_dia, 40.0)
+def _mn_viga(d, m, rec: float) -> tuple[float, float]:
+    """(Mn⁻ con el acero superior, Mn⁺ con el inferior) nominales, kN·m. rec: el recubrimiento del proyecto (#1269)."""
+    dd = _dv._d(d.h, d.dia, d.estribo_dia, rec)
     a = _viga.AREA_MM2[d.dia]
     return (_dv._mn_nominal(d.n_sup * a, d.b, dd, m.fc, m.fy)[0], _dv._mn_nominal(d.n_inf * a, d.b, dd, m.fc, m.fy)[0])
 
 
-def nudos_des(dv, c: float, mat, h_max_m: float, nx: int) -> float:
+def nudos_des(dv, c: float, mat, h_max_m: float, nx: int, rec: float) -> float:
     """Mayor utilización Vu/φVn de los nudos del pórtico plano DES (#418); > 1 = no cumple. nx: número de ejes de columna."""
-    return max(r.utilizacion for _t, _c, r in chequeos_nudo_des(dv, c, mat, h_max_m, nx))
+    return max(r.utilizacion for _t, _c, r in chequeos_nudo_des(dv, c, mat, h_max_m, nx, rec))
 
 
-def chequeos_nudo_des(dv, c: float, mat, h_max_m: float, nx: int) -> list:
+def chequeos_nudo_des(dv, c: float, mat, h_max_m: float, nx: int, rec: float) -> list:
     """[(tipo 'ext'|'int', confinamiento, ResultadoNudo)] de los nudos del pórtico plano DES (#418); los expone la cartilla
     de punta a punta (#1296)."""
     a = _viga.AREA_MM2[dv.dia]
     as_neg, as_pos = dv.n_sup * a, dv.n_inf * a
-    dd = _dv._d(dv.h, dv.dia, dv.estribo_dia, 40.0)
+    dd = _dv._d(dv.h, dv.dia, dv.estribo_dia, rec)
     mpr = [_dv._mn_nominal(x, dv.b, dd, mat.fc, _nudo.FACTOR_FY_PROBABLE * mat.fy)[0] for x in (as_neg, as_pos)]
     out = []
     # #1300: γ sale de la geometría (C.21.7.4.1, regla de ¾ de la cara). En el pórtico plano llegan vigas por las caras
@@ -352,9 +352,9 @@ def diseno_integral(p: _dp.ProyectoPortico, top: int = 5, *, columnas_mm=COLUMNA
             for c_viga, dv in baratos:
                 if not anclaje_nudo(cap, dv, float(c), mat, p.recubrimiento_mm):
                     continue
-                if cap == "DES" and nudos_des(dv, float(c), mat, max(p.alturas_piso_m), nx) > 1.0:
+                if cap == "DES" and nudos_des(dv, float(c), mat, max(p.alturas_piso_m), nx, p.recubrimiento_mm) > 1.0:
                     continue
-                mneg, mpos = _mn_viga(dv, mat)
+                mneg, mpos = _mn_viga(dv, mat, p.recubrimiento_mm)
                 cols = _col.disenar_columna(float(c), float(c), dem_c, cap, mat, recubrimiento=p.recubrimiento_mm,
                                             mnb_int=mneg + mpos, mnb_ext=max(mneg, mpos))
                 if not cols:

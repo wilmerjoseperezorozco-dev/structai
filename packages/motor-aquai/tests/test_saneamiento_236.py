@@ -42,10 +42,10 @@ def test_lagunas_caso_a_mano_25c():
     """Q = 1000 m³/d, Li = 300 mg/L, N0 = 1e7, objetivo 1000, T = 25 °C (cálculo independiente)."""
     q, li, t = 1000.0, 300.0, 25.0
     lam_v = 10 * t + 100                          # 350 g/m³·d
-    theta_a = max(li / lam_v, 1.0)                # 0,857 → 1 d (mínimo del art. 196)
+    theta_a = max(li / lam_v, 1.0)                # 0,857 → 1 d (mínimo del art. 198)
     lf = li * (1 - (2 * t + 20) / 100)            # 70 % → 90 mg/L
     lam_s = 350 * (1.107 - 0.002 * t) ** (t - 25)  # 350 kg/ha·d
-    theta_f = max(10 * lf * q / lam_s * 1.5 / q, 5.0)  # 3,86 → 5 d (mínimo del art. 197)
+    theta_f = max(10 * lf * q / lam_s * 1.5 / q, 5.0)  # 3,86 → 5 d (mínimo del art. 199)
     af = q * theta_f / 1.5
     le = lf / (1 + 0.3 * 1.05 ** (t - 20) * theta_f)
     kt = 2.6 * 1.19 ** (t - 20)
@@ -66,8 +66,8 @@ def test_lagunas_caso_a_mano_25c():
     assert v["lodos"]["periodo_remocion_anos"] == pytest.approx(0.5 * q * theta_a / (5000 * 0.04), rel=1e-4)
     assert v["limites_res0631_mg_l"]["DBO5"] == 90.0 and v["cumple_res0631_dbo5"] is True
     b = v["borde_dominio"]                        # los TRH tocaron los mínimos normativos: debe decirlo
-    assert "TRH anaerobio llevado al mínimo de 1 d del art. 196" in b
-    assert "TRH facultativo llevado al mínimo de 5 d del art. 197" in b and r.en_borde_dominio is True
+    assert "TRH anaerobio llevado al mínimo de 1 d del art. 198" in b
+    assert "TRH facultativo llevado al mínimo de 5 d del art. 199" in b and r.en_borde_dominio is True
     assert r.aviso_responsabilidad_profesional
 
 
@@ -99,11 +99,11 @@ def test_res0631_art8_tramos_y_suelo():
 # ─── Regla 1: fallo explícito ───────────────────────────────────────────────
 
 @pytest.mark.parametrize("cambio, articulo", [
-    (dict(profundidad_anaerobia_m=2.0), "art. 196"),
-    (dict(profundidad_facultativa_m=3.0), "art. 197"),
-    (dict(profundidad_maduracion_m=1.5), "art. 198"),
-    (dict(borde_libre_m=0.6), "art. 199"),
-    (dict(profundidad_anaerobia_m=None), "art. 196"),
+    (dict(profundidad_anaerobia_m=2.0), "art. 198"),
+    (dict(profundidad_facultativa_m=3.0), "art. 199"),
+    (dict(profundidad_maduracion_m=1.5), "art. 200"),
+    (dict(borde_libre_m=0.6), "art. 201"),
+    (dict(profundidad_anaerobia_m=None), "art. 198"),
 ])
 def test_lagunas_fuera_de_rango_cita_la_norma(cambio, articulo):
     with pytest.raises(ValueError, match=articulo):
@@ -138,7 +138,7 @@ def test_ptar_uasb_sin_temperatura_falla():
 
 def test_ptar_laguna_sin_profundidad_falla():
     """Rojo antes de #236: la laguna facultativa usaba 1,5 m fijos."""
-    with pytest.raises(ValueError, match="art. 197"):
+    with pytest.raises(ValueError, match="art. 199"):
         ptar_contrato(_ptar(tecnologia=TecnologiaPTAR.LAGUNA_FACULTATIVA, profundidad_laguna_m=None))
 
 
@@ -243,10 +243,10 @@ def test_lagunas_interiores_sin_borde():
 
 
 def test_lagunas_bordes_de_la_anaerobia_a_10c():
-    """Hallazgo 6: θa = 3 d y λv = 100 g/m³·d (extremos del art. 196) no se marcaban."""
+    """Hallazgo 6: θa = 3 d y λv = 100 g/m³·d (extremos del art. 198) no se marcaban."""
     b = lagunas_contrato(_lagunas(temperatura_agua_c=10.0, profundidad_facultativa_m=1.5)).valor["borde_dominio"]
-    assert "TRH anaerobio en el máximo de 3 d del art. 196" in b
-    assert "carga volumétrica anaerobia en un extremo del art. 196" in b
+    assert "TRH anaerobio en el máximo de 3 d del art. 198" in b
+    assert "carga volumétrica anaerobia en un extremo del art. 198" in b
     assert "temperatura en el extremo del dominio del método de Mara" in b
 
 
@@ -309,8 +309,8 @@ def test_filtro_percolador_declara_borde():
 
 
 def test_ptar_laguna_carga_baja_falla_como_en_lagunas():
-    """Hallazgo 3: la PTAR devolvía 90 kg/ha·d (< 100 del art. 197) donde /lagunas fallaba."""
-    with pytest.raises(ValueError, match="art. 197"):
+    """Hallazgo 3: la PTAR devolvía 90 kg/ha·d (< 100 del art. 199) donde /lagunas fallaba."""
+    with pytest.raises(ValueError, match="art. 199"):
         ptar_contrato(_ptar(tecnologia=TecnologiaPTAR.LAGUNA_FACULTATIVA, dbo5_cruda_mg_l=30.0,
                             profundidad_laguna_m=1.5, temperatura_agua_c=30.0))
 
@@ -319,7 +319,7 @@ def test_uasb_declara_sus_restricciones_activas():
     """Hallazgo 4: H = 4,5 m y v = 0,7 m/h (extremos) daban en_borde_dominio = False."""
     r = ptar_contrato(_ptar(factor_pico=1.5))
     b = r.valor["borde_dominio"]
-    assert "UASB: profundidad en un extremo del art. 189 (4,5–6 m)" in b
+    assert "UASB: profundidad en un extremo del art. 191 (4,5–6 m)" in b
     assert "UASB: velocidad a caudal medio en un extremo de la tabla 32" in b
 
 

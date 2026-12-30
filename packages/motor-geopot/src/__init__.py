@@ -116,7 +116,8 @@ def disenar_mezcla_aci(req: MezclaACIRequest) -> dict:
         asentamiento_mm=req.asentamiento_mm, zona_sismica=req.zona_sismica,
         capacidad_disipacion=req.capacidad_disipacion, muros_carga_hasta_3_pisos=req.muros_carga_hasta_3_pisos,
     )
-    return diseno.calcular(densidad_fino=req.densidad_fino, densidad_grueso=req.densidad_grueso)
+    return diseno.calcular(densidad_fino=req.densidad_fino, densidad_grueso=req.densidad_grueso, modulo_finura=req.modulo_finura,
+                           masa_varillada_kgm3=req.masa_varillada_kgm3)
 
 
 __all__ = [

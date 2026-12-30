@@ -130,11 +130,13 @@ def _consol(sigma, defs):
 
 def test_cv_solo_de_escalones_virgenes_y_monotonos():
     bien = _consol(160, SUBE).valor.para_motores
-    assert bien.cv_m2_dia > 0 and bien.advertencias == []
+    assert bien.cv_m2_dia > 0
+    # del Cv no hay reservas; las de Cr y σ'p de esta curva sí viajan con el dato (#447)
+    assert not any("Cv" in a or "recompresión, y" in a or "misma muestra" in a for a in bien.advertencias)
     recomp = _consol(10, SUBE)
     assert recomp.valor.cv_por_escalon[0].cv_taylor_m2_dia > 0                          # el laboratorio sí lo ve
-    assert recomp.valor.para_motores.cv_m2_dia is None and "recompresión" in recomp.valor.para_motores.advertencias[0]
+    assert recomp.valor.para_motores.cv_m2_dia is None and any("son de recompresión" in a for a in recomp.valor.para_motores.advertencias)
     fuera = _consol(9999, SUBE).valor.para_motores
-    assert fuera.cv_m2_dia > 0 and "misma muestra" in fuera.advertencias[0]
+    assert fuera.cv_m2_dia > 0 and any("misma muestra" in a for a in fuera.advertencias)
     baja = _consol(160, SUBE[:7] + [.31, .33])
     assert baja.valor.para_motores.cv_m2_dia is None and any("No se calcula Cv" in a for a in baja.advertencias)

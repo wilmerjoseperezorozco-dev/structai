@@ -10,8 +10,8 @@ API: **StructAI API v1.17.0**. El contrato completo, legible por máquina, está
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 244 |
-| Con esquema de salida declarado | 211 |
+| Endpoints (sin contar la copia en `/v1`) | 245 |
+| Con esquema de salida declarado | 212 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 7 |
@@ -29,7 +29,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Acero formado en frío | 9 | 9 |
 | Admin | 2 | 0 |
 | Análisis estructural | 10 | 9 |
-| AquAI | 19 | 19 |
+| AquAI | 20 | 20 |
 | Cargas | 3 | 3 |
 | Concreto y excavación | 24 | 21 |
 | Debug | 1 | 0 |
@@ -124,6 +124,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/aquai/hidraulica/manning` | ManningRequest | ManningResponse | Manning — alcantarillado a gravedad |
 | POST | `/aquai/hidrologia` | HidrologiaRequest | HidrologiaResponse | Hidrología — caudal de diseño (Método Racional) |
 | GET | `/aquai/hidrologia/caudal-ideam` | — | CaudalIdeamResponse | Caudal medio mensual reciente de ríos IDEAM (contexto de riesgo de inundación) |
+| POST | `/aquai/hidrologia/caudal-minimo` | SolicitudCaudalMinimo | CaudalMinimo | Caudal mínimo Q95 de TAMIZAJE en ríos permanentes sin aforo (CANDIDATA, #1568) |
 | POST | `/aquai/hidrologia/caudal-regional` | SolicitudCaudalRegional | CaudalRegional | Caudal máximo de TAMIZAJE en sitios sin aforo (caudal específico regional, #151) |
 | GET | `/aquai/hidrologia/estaciones-ideam` | — | EstacionesIdeamResponse | Estaciones IDEAM cercanas al proyecto (dato real de referencia) |
 | GET | `/aquai/hidrologia/precipitacion-ideam` | — | PrecipitacionIdeamResponse | Observaciones recientes de precipitación IDEAM (dato real, sin validar) |

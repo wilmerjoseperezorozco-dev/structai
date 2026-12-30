@@ -37,7 +37,7 @@ class DisenoGeometricoRequest(BaseModel):
     tipo_via: TipoViaGeometrico
     velocidad_diseno: float = Field(..., description="km/h, múltiplo de 10 entre 30 y 120")
     topografia: TopografiaGeometrico
-    volumen_transito: int = Field(..., description="TPD")
+    volumen_transito: int = Field(..., ge=0, le=500_000, description="TPD; no interviene en estas verificaciones")
     radio_curva: Optional[float] = Field(None, le=50_000, gt=0, description="metros")
     pendiente_longitudinal: Optional[float] = Field(None, ge=-100, le=100, description="%")
     peralte: Optional[float] = Field(None, ge=0, description="%; máximo 8 en primarias y secundarias y 6 en terciarias")
@@ -150,6 +150,15 @@ class NTC4342Request(BaseModel):
 
 # ── NTC 121 — Cemento hidráulico ──────────────────────────────────────────────
 
+def _cemento_coherente(resistencias: dict[int, float], inicial: float, final: float) -> None:
+    """Contradicciones del propio informe (#827); no son límites de la norma."""
+    if final < inicial:
+        raise ValueError(f"el fraguado final ({final:g} min) no puede ocurrir antes que el inicial ({inicial:g} min)")
+    for edad, r in resistencias.items():
+        if edad <= 0 or r < 0:
+            raise ValueError(f"resistencia {r:g} MPa a {edad} días: la edad debe ser mayor que 0 y la resistencia ≥ 0")
+
+
 class NTC121Request(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
@@ -161,6 +170,11 @@ class NTC121Request(BaseModel):
     finura_blaine_m2_kg: float = Field(..., gt=0, le=3000, allow_inf_nan=False)
     densidad_g_cm3: float = Field(..., gt=0, le=5, allow_inf_nan=False)
     fabricante: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _coherencia_del_ensayo(self):
+        _cemento_coherente(self.resistencia_compresion_mpa, self.tiempo_fraguado_inicial_min, self.tiempo_fraguado_final_min)
+        return self
 
 
 # ── NTC 1299 — Aditivos químicos para concreto ────────────────────────────────
@@ -190,6 +204,11 @@ class NTC1362Request(BaseModel):
     contenido_alcalis_porcentaje: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     fabricante: Optional[str] = None
 
+    @model_validator(mode="after")
+    def _coherencia_del_ensayo(self):
+        _cemento_coherente(self.resistencia_mpa, self.tiempo_fraguado_inicial_min, self.tiempo_fraguado_final_min)
+        return self
+
 
 # ── NTC 3459 — Agua para elaboración de concreto ──────────────────────────────
 
@@ -203,6 +222,14 @@ class AnalisisAguaInput(BaseModel):
     turbiedad: Optional[float] = None
     iones_comunes_mg_l: Optional[float] = None
     observaciones: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _disueltos_dentro_de_totales(self):
+        # los totales incluyen a los disueltos; 5 % de holgura por incertidumbre analítica (criterio de StructAI, no de la NTC) (#912)
+        if self.solidos_disueltos_mg_l > 1.05 * self.solidos_totales_mg_l:
+            raise ValueError(f"sólidos disueltos ({self.solidos_disueltos_mg_l:g} mg/L) mayores que los totales "
+                             f"({self.solidos_totales_mg_l:g} mg/L): los totales los incluyen; revise el informe")
+        return self
 
 
 class NTC3459Request(BaseModel):
@@ -227,6 +254,14 @@ class AnalisisAditivoMineralInput(BaseModel):
     finura_blaine_m2_kg: Optional[float] = None
     densidad_g_cm3: Optional[float] = None
     observaciones: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _composicion_posible(self):
+        # 2 puntos de holgura por incertidumbre analítica (criterio de StructAI, no de la NTC) (#827)
+        suma = self.sio2_porcentaje + self.al2o3_porcentaje + self.fe2o3_porcentaje
+        if suma > 102:
+            raise ValueError(f"SiO₂ + Al₂O₃ + Fe₂O₃ = {suma:g} %: son partes de la misma muestra y no pueden pasar de 100 %")
+        return self
 
 
 class NTC3493Request(BaseModel):
@@ -378,3 +413,9 @@ class NTC5147Request(BaseModel):
 class NTC6008Request(BaseModel):
     model_config = ConfigDict(extra="forbid")
     termino_busqueda: str
+
+    @model_validator(mode="after")
+    def _no_vacio(self):
+        if not self.termino_busqueda.strip():
+            raise ValueError("escriba el término que busca: una búsqueda vacía coincide con todo el glosario (#906)")
+        return self

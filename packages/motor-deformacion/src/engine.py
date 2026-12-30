@@ -164,23 +164,31 @@ class MotorDeformacion:
         momento_adicional = abs(momento_adicional)      # el signo no alivia: la fibra más comprimida está de un lado o del otro
         material = elemento.material
         seccion = elemento.seccion
-        L = elemento.longitud
-        K = elemento.K
 
-        pandeo = column_theory.analizar_columna(
-            P, material.E, seccion.Ix, seccion.area, material.fy, K, L,
-        )
+        # La columna se pandea por la dirección más débil, no siempre por el eje x (#1669).
+        ejes = {eje: column_theory.analizar_columna(P, material.E, I, seccion.area, material.fy, K, L)
+                for eje, (I, K, L) in elemento.pandeo_por_eje.items()}
+        gobierna = min(ejes, key=lambda e: ejes[e].carga_critica)
+        pandeo = ejes[gobierna]
 
         S_det = min(seccion.modulo_seccion_sup, seccion.modulo_seccion_inf) if seccion.c_inf > 0 else seccion.modulo_seccion_sup
         esfuerzo_comb, factor_amp = column_theory.esfuerzo_combinado_viga_columna(
-            P, seccion.area, momento_adicional, S_det, pandeo.carga_critica,
+            P, seccion.area, momento_adicional, S_det, ejes["x"].carga_critica,      # el momento dado gira alrededor de x
         )
+        if P >= pandeo.carga_critica:
+            esfuerzo_comb = factor_amp = float("inf")
 
         notas = [
             f"Régimen de pandeo: {pandeo.regimen} · esbeltez λ={pandeo.esbeltez:.1f} "
             f"(transición λc={pandeo.esbeltez_transicion:.1f})",
             f"Factor de amplificación P-Δ: {factor_amp:.3f}" if factor_amp != float("inf") else "P ≥ Pcr — columna inestable",
         ]
+        if len({round(v.carga_critica, 3) for v in ejes.values()}) > 1:
+            notas.append(f"Gobierna el pandeo alrededor del eje {gobierna}: " + "; ".join(
+                f"{e}: Pcr = {v.carga_critica / 1e3:.1f} kN, λ = {v.esbeltez:.1f}, {v.regimen}" for e, v in ejes.items())
+                + (". Sin dato de apoyo lateral en la otra dirección se usó la misma longitud."
+                   if elemento.longitud_pandeo_y is None and elemento.k_pandeo_y is None else "."))
+            notas.append("No se revisa el pandeo por torsión, que puede gobernar en ángulos, tes y canales.")
         if len(axiales) > 1:
             notas.append(f"Carga axial total: {P / 1e3:.1f} kN, suma de {len(axiales)} acciones simultáneas.")
 

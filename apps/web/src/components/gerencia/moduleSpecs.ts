@@ -78,12 +78,13 @@ function parseSnapshots(text: string): Record<string, unknown>[] {
     });
     const incidentes = resto[COLUMNAS_SNAPSHOT.length];
     if (incidentes === undefined || incidentes === "") fila.incidents = 0; // columna opcional: sin incidentes declarados
-    else if (!Number.isFinite(Number(incidentes))) malos.push("incidents");
+    else if (!Number.isInteger(Number(incidentes))) malos.push("incidents: debe ser un número entero");
     else fila.incidents = Number(incidentes);
+    if (resto.length > COLUMNAS_SNAPSHOT.length + 1) malos.push(`sobran ${resto.length - COLUMNAS_SNAPSHOT.length - 1} columnas`);
     if (malos.length) errores.push(`línea ${i + 1} (${malos.join(", ")})`);
     else filas.push(fila);
   });
-  if (errores.length) throw new Error(`Revisa los snapshots: falta un número o no es válido en ${errores.join("; ")}.`);
+  if (errores.length) throw new Error(`Revisa los snapshots: falta un número, no es válido o sobra en ${errores.join("; ")}.`);
   if (filas.length === 0) throw new Error("Escribe al menos un snapshot por período.");
   return filas;
 }

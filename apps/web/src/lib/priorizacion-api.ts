@@ -55,9 +55,13 @@ export interface Asignacion {
   tipo?: "vivienda" | "grupo";
 }
 
+/** `no_determinado`: no se encontró asignación, pero tampoco se demostró que no exista. */
+export type EstadoSolucion = "factible" | "inviable" | "no_determinado";
+
 export interface PuntoCurva {
   presupuesto: number;
   factible: boolean;
+  estado?: EstadoSolucion;
   riesgo_reducido: number | null;
   costo: number | null;
 }
@@ -65,6 +69,7 @@ export interface PuntoCurva {
 export interface EscenarioSensibilidad {
   descripcion: string;
   factible: boolean;
+  estado?: EstadoSolucion;
   riesgo_reducido: number | null;
   coincidencia_asignacion: number | null;
 }

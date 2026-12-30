@@ -98,7 +98,14 @@ _ALIAS = {
     "h/h": "h", "hh": "h", "hora hombre": "h", "unid": "un", "unds": "un",
     "m3-km": "m3-km", "m3 km": "m3-km", "m3km": "m3-km", "m2-km": "m2-km", "ml-km": "ml-km", "t-km": "t-km",
     "ton-km": "t-km", "kg-km": "kg-km", "l-km": "L-km", "l- km": "L-km",
+    # unidades SI y de ingeniería (#207): antes salían como «escritura no reconocida». En Colombia "kg/cm2" de una presión es kgf/cm².
+    "pie2": "pie2", "n": "N", "kn": "kN", "kgf": "kgf", "tf": "tf", "lbf": "lbf",
+    "pa": "Pa", "kpa": "kPa", "mpa": "MPa", "kgf/cm2": "kgf/cm2", "kg/cm2": "kgf/cm2", "psi": "psi", "bar": "bar",
+    "mca": "mca", "m.c.a": "mca", "m3/s": "m3/s", "l/s": "L/s", "lps": "L/s", "m3/h": "m3/h", "gpm": "gpm",
+    "w": "W", "kw": "kW", "hp": "HP", "cv": "CV", "m/s2": "m/s2", "gn": "gn",
 }
+# Prefijos SI que solo distingue la mayúscula: mili y mega difieren en 10⁹, así que no se adivina.
+_MILI = {"mPa", "mN", "mW"}
 # Presentaciones comerciales: no son unidades de medida; requieren su contenido (dato puente) para convertir.
 PRESENTACIONES = {"bulto", "bultos", "cunete", "cte", "caja", "rollo", "rl", "pliego", "lamina", "carton", "juego",
                   "viaje", "placa", "caneca"}
@@ -131,6 +138,8 @@ class Normalizada:
 def normalizar(texto: str | None, seccion: str | None = None, descripcion: str | None = None) -> Normalizada:
     """Escritura de la fuente → unidad canónica. `seccion`: materiales, mano_obra, equipo o transporte (si se conoce)."""
     t = _n(texto)
+    if str(texto or "").strip() in _MILI:
+        return Normalizada(None, texto, "prefijo mili (m), no mega (M): escriba la unidad completa", ambigua=True)
     if not t:
         return Normalizada(None, texto or "", "unidad vacía", ambigua=True)
     if t in ("gl", "g l"):
@@ -194,9 +203,16 @@ def convertir(valor: float, de: str, a: str, **datos) -> Resultado:
       contenido_L (gal real del envase), jornada_h (h↔día/jornal), piezas_por_m2 (m²→un), longitud_pieza_m (ml→un),
       factor_expansion (m³ banco→m³ suelto, con estado="banco_a_suelto").
     """
+    dde, da = dimension(de), dimension(a)
+    if not math.isfinite(valor):
+        raise ValueError(f"el valor a convertir debe ser finito; se recibió {valor!r}")
+    for nombre in ("espesor_m", "ancho_m", "densidad_t_m3", "contenido_L", "jornada_h", "piezas_por_m2", "longitud_pieza_m",
+                   "distancia_km"):
+        puente = datos.get(nombre)
+        if puente not in (None, "") and not (math.isfinite(float(puente)) and float(puente) > 0):
+            raise ValueError(f"{nombre} debe ser finito y mayor que 0; se recibió {puente!r} (#207)")
     if de == a:
         return Resultado(valor, a, "misma unidad")
-    dde, da = dimension(de), dimension(a)
     # galón con contenido real declarado por el envase
     if "gal" in (de, a) and "contenido_L" in datos and dde == da == "V":
         litros = float(datos["contenido_L"])
@@ -309,6 +325,9 @@ def convertir(valor: float, de: str, a: str, **datos) -> Resultado:
         return Resultado(n, "un", f"{formula} = {formatear(exacto)} → {n} (se redondea hacia arriba)",
                          datos=dict(datos), exacta=False,
                          advertencias=["unidades indivisibles: se compran piezas enteras"])
+    if {de, a} == {"dia", "jornal"}:
+        raise FaltaDato("regla", "un jornal es el trabajo de UNA persona en un día: días de obra y jornales solo se relacionan "
+                                 "con el número de personas de la cuadrilla")
     raise FaltaDato("regla", f"no hay regla para convertir {CANONICAS[de][0]} ({dde}) a {CANONICAS[a][0]} ({da})")
 
 

@@ -97,6 +97,6 @@ def leer_georef(doc: Drawing) -> PuntoBase | None:
 
 def agregar_polilinea(doc: Drawing, puntos_oficiales, pb: PuntoBase, capa: str, *, cerrada: bool = False):
     """Dibuja una polilínea 3D en coordenadas locales a partir de puntos oficiales (E, N[, H])."""
-    filas = [tuple(p) + (0.0,) * (3 - len(p)) for p in puntos_oficiales]
+    filas = [tuple(p) if len(p) == 3 else (*p, pb.h0) for p in puntos_oficiales]          # sin cota: z local 0 (#211)
     locales = [pb.a_local(e, n, h) for e, n, h in filas]
     return doc.modelspace().add_polyline3d(locales, close=cerrada, dxfattribs={"layer": capa})

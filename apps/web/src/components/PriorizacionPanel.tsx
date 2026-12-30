@@ -226,7 +226,7 @@ export default function PriorizacionPanel() {
                   <span className="w-40 text-concrete-400">{cop(p.presupuesto)}</span>
                   {p.factible ? (
                     <div className="flex-1 bg-concrete-800 rounded h-3"><div className="bg-brand-500 h-3 rounded" style={{ width: `${((p.riesgo_reducido ?? 0) / maxCurva) * 100}%` }} /></div>
-                  ) : <span className="text-concrete-500">no cumple la equidad con este presupuesto</span>}
+                  ) : <span className="text-concrete-500">{p.estado === "no_determinado" ? "no se encontró solución a tiempo; puede existir" : "no cumple la equidad con este presupuesto"}</span>}
                   <span className="w-20 text-right">{p.riesgo_reducido !== null ? num(p.riesgo_reducido) : "—"}</span>
                 </div>
               ))}
@@ -240,7 +240,7 @@ export default function PriorizacionPanel() {
                 <li key={k}>
                   Si {e.descripcion}: {e.factible
                     ? `se reduce ${num(e.riesgo_reducido ?? 0)} y el ${num((e.coincidencia_asignacion ?? 0) * 100, 0)} % de las viviendas intervenidas conserva la misma decisión.`
-                    : "no hay solución que cumpla la equidad."}
+                    : e.estado === "no_determinado" ? "no se encontró solución a tiempo; puede existir." : "no hay solución que cumpla la equidad."}
                 </li>
               ))}
             </ul>

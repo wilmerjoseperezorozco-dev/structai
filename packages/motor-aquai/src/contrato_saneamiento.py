@@ -43,7 +43,7 @@ def ptar_contrato(req: PTARRequest) -> ResultadoMotor:
         valor=valor,
         unidad_si="L/s, m³/d, m², m³, h, d, mg/L, kg/d",
         ecuacion="Q = Qmd·f_retorno; carga = C·Q; C_efluente = C·(1 − η); límite según carga (Res. 0631 art. 8)",
-        referencia_normativa=("Resolución 0330 de 2017, arts. 164, 189, 191, 192 y 197; "
+        referencia_normativa=("Resolución 0330 de 2017, arts. 166, 191, 193, 194 y 199; "
                               "Resolución 0631 de 2015, art. 8"),
         supuestos=supuestos,
         en_borde_dominio=bool(borde),

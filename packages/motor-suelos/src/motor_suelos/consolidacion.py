@@ -4,7 +4,8 @@ Asentamiento primario de un estrato compresible dividido en subcapas, con la cur
 Cc después):
   s = H/(1 + e0) · [Cr·log(min(σ′f, σ′p)/σ′0) + Cc·log(σ′f/max(σ′0, σ′p))]  (cada término solo si aplica).
 Tiempo (Terzaghi): U(Tv) = 1 − Σ 2/M²·exp(−M²·Tv), M = π(2m + 1)/2, Tv = cv·t/Hdr².
-Secundaria: s_s = Cα·H/(1 + ep)·log(t/tp) para t > tp, con tp el tiempo de U = 95 %.
+Secundaria: s_s = Cα·H/(1 + e0)·log(t/tp) para t > tp, con tp el tiempo de U = 95 %. H es el espesor inicial: por conservación de
+sólidos H/(1 + e0) = Hp/(1 + ep), con Hp y ep al final de la primaria. H/(1 + ep) mezclaba los dos estados y daba de más (#1243).
 
 Verificación independiente (#1245):
 - el asentamiento se recalcula caminando la curva e–log σ′ (e en σ′0, en σ′p y en σ′f) y sumando Δe/(1 + e0)·h;
@@ -191,7 +192,7 @@ def _e_curva(e0, Cr, Cc, s0, sp, sigma):
 def resolver_consolidacion(s: SolicitudConsolidacion) -> ResultadoConsolidacion:
     H, n, e0 = s.espesor_m, s.subcapas, s.indice_vacios_inicial
     h = H / n
-    capas, total, por_curva, ef = [], 0.0, 0.0, 0.0
+    capas, total, por_curva, ef, e_min = [], 0.0, 0.0, 0.0, math.inf
     for k in range(n):
         z = (k + 0.5) * h
         s0 = s.esfuerzo_efectivo_inicial_superior_kn_m2 + s.peso_especifico_sumergido_kn_m3 * z
@@ -205,6 +206,7 @@ def resolver_consolidacion(s: SolicitudConsolidacion) -> ResultadoConsolidacion:
                              "índices y este incremento de esfuerzo la recta se sale de su rango: revise Cc, e0 y Δσ.")
         por_curva += (e0 - e_f) / (1 + e0) * h
         ef += e_f * h / H
+        e_min = min(e_min, e_f)
         total += sk
         capas.append(Subcapa(profundidad_media_m=z, esfuerzo_inicial_kn_m2=s0, preconsolidacion_kn_m2=sp,
                              esfuerzo_final_kn_m2=sf, tramo=tramo, asentamiento_m=sk))
@@ -234,9 +236,12 @@ def resolver_consolidacion(s: SolicitudConsolidacion) -> ResultadoConsolidacion:
         pasos.append(f"Hdr = {hdr:g} m (drenaje {s.drenaje}); t50 = {t50:.4g} s, t90 = {t90:.4g} s (Tv 0,197 y 0,848)")
         if s.indice_compresion_secundaria is not None:
             ts = s.tiempo_servicio_s
-            ep = ef
-            s_sec = (s.indice_compresion_secundaria * H / (1 + ep) * math.log10(ts / t95)) if ts > t95 else 0.0
-            pasos.append(f"Secundaria: Cα·H/(1 + ep)·log(t/t95) con t95 = {t95:.4g} s, ep = {ep:.4g}: {s_sec:.4g} m")
+            de = s.indice_compresion_secundaria * math.log10(ts / t95) if ts > t95 else 0.0
+            if e_min - de < 0:
+                raise ValueError(f"Abstención: con Cα = {s.indice_compresion_secundaria:g} hasta {ts:.3g} s el índice de vacíos bajaría "
+                                 f"de {e_min:.3g} a {e_min - de:.3g}. La recta de Cα se sale de su rango: revise Cα o el tiempo de servicio.")
+            s_sec = de * H / (1 + e0)
+            pasos.append(f"Secundaria: Cα·H/(1 + e0)·log(t/t95) con t95 = {t95:.4g} s: {s_sec:.4g} m")
     total_final = total + (s_sec or 0.0)
     return ResultadoConsolidacion(subcapas=tuple(capas), asentamiento_primario_m=total, asentamiento_por_curva_m=por_curva,
                                   residuo_curva=res_c, indice_vacios_final=ef, altura_drenaje_m=hdr, tiempo_50_s=t50,

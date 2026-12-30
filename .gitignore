@@ -90,6 +90,10 @@ scripts/evaluacion/golden/**/_privado/
 # Datos de terceros (APU de colegas, permiso de uso para StructAI, no para publicar)
 scripts/presupuesto/_privado/
 
+# Inventario de cadenas: sale del código con scripts/inventario/cadenas_ejecucion.py; versionado chocaba con toda rama abierta
+docs/CADENAS_EJECUCION.md
+docs/cadenas_ejecucion.json
+
 # Claves locales de seudonimización (SECOP)
 scripts/ingesta/*/_privado/
 

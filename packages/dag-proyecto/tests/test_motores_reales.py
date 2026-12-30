@@ -14,7 +14,7 @@ from dag_proyecto.motores import PARAMETROS_REQUERIDOS, nodos_estructurales
 PROYECTO = dict(
     luces_m=[6.0], alturas_piso_m=[3.0], carga_muerta_kn_m=22.0, carga_viva_kn_m=8.0, calidad_concreto="3000",
     fy_mpa=420.0, recubrimiento_mm=40.0, municipio="Pereira", departamento="Risaralda", perfil_suelo="D",
-    grupo_uso="I", capacidad="DES", columnas_mm=[400.0, 500.0], b_mm=[300.0, 350.0], h_mm=[500.0, 600.0],
+    grupo_uso="I", capacidad="DES", deposito_o_bodega=None, columnas_mm=[400.0, 500.0], b_mm=[300.0, 350.0], h_mm=[500.0, 600.0],
     E_mpa=21000.0, q_adm_kpa=250.0, profundidad_desplante_m=1.5, peso_unitario_relleno_kn_m3=17.0,
     asentamiento_max_mm=25.0, ks_kn_m3=None, fc_mpa=21.0,
 )
@@ -113,3 +113,23 @@ def test_la_version_del_nodo_es_la_huella_de_su_codigo(monkeypatch, tmp_path):
     v2 = m.version_nodo("zapata")
     m.version_nodo.cache_clear()
     assert v1 != v2
+
+
+def test_la_huella_de_los_datos_no_se_trunca(monkeypatch):
+    """#150: dos contenidos cuyas huellas solo coinciden en los 8 primeros caracteres son versiones distintas."""
+    from dag_proyecto import motores as m
+    versiones = []
+    for cola in ("a", "b"):
+        monkeypatch.setattr(m, "huella_de_archivos", lambda *_r, **_k: "0" * 8 + cola * 56)
+        m.version_nodo.cache_clear()
+        versiones.append(m.version_nodo("orquestador"))
+    m.version_nodo.cache_clear()
+    assert versiones[0][:32] != versiones[1][:32] and versiones[0][32:] != versiones[1][32:]
+
+
+def test_bodega_llega_al_diseno_y_cambia_su_artefacto_709(corrida):
+    o, a = corrida
+    b = o.ejecutar({**PROYECTO, "deposito_o_bodega": True})
+    assert b["orquestador"].id != a["orquestador"].id
+    texto = " ".join(b["orquestador"].resultado["supuestos"])
+    assert "bodega" in texto and texto != " ".join(a["orquestador"].resultado["supuestos"])

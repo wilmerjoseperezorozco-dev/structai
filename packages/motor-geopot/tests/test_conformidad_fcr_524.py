@@ -96,5 +96,5 @@ def test_mezcla_se_dosifica_para_fcr_c_5_3_2():
     m = DisenoMezclaACI(21.0, zona_sismica="ALTA").calcular()
     assert m["fcr_MPa"] == pytest.approx(29.3)
     tabla = dict(DisenoMezclaACI.TABLA_AC)
-    esperado = tabla[28.0] + (29.3 - 28.0) / (31.5 - 28.0) * (tabla[31.5] - tabla[28.0])
+    esperado = tabla[28.0] + (29.3 - 28.0) / (35.0 - 28.0) * (tabla[35.0] - tabla[28.0])
     assert m["relacion_a_c"] == pytest.approx(round(esperado, 3))

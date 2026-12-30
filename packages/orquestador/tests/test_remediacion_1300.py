@@ -53,13 +53,13 @@ def _viga(b=300.0):
 @pytest.mark.parametrize("b, gamma", [(300.0, 1.0), (337.5, 1.2), (350.0, 1.2)])
 def test_gamma_del_nudo_interior_sale_de_la_geometria(b, gamma):
     """Vigas en dos caras opuestas que cubren ≥ ¾·c = 337,5 mm → γ = 1,2; si no, 1,0. φVn = 0,85·γ·√f'c·c²."""
-    tipo, _conf, r = [x for x in di.chequeos_nudo_des(_viga(b), 450.0, MAT, 3.0, 3) if x[0] == "int"][0]
+    tipo, _conf, r = [x for x in di.chequeos_nudo_des(_viga(b), 450.0, MAT, 3.0, 3, 40.0) if x[0] == "int"][0]
     assert r.gamma == gamma
     assert r.phi_vn_n == pytest.approx(0.85 * gamma * math.sqrt(28.0) * 450.0 * 450.0, rel=1e-9)
 
 
 def test_nudo_exterior_no_se_confina_con_una_sola_viga():
-    tipo, conf, r = [x for x in di.chequeos_nudo_des(_viga(450.0), 450.0, MAT, 3.0, 3) if x[0] == "ext"][0]
+    tipo, conf, r = [x for x in di.chequeos_nudo_des(_viga(450.0), 450.0, MAT, 3.0, 3, 40.0) if x[0] == "ext"][0]
     assert conf == "otro" and r.gamma == 1.0
 
 
@@ -74,14 +74,14 @@ def test_columna_minima_del_nudo_es_la_menor_que_cumple(caso_nudo):
     r = _remedio(remedios, "columna_mm", "cortante del nudo")
     dv = _viga()
     assert r.verificado is False and r.numeral == "C.21.7.4.1"
-    assert di.nudos_des(dv, r.valor_sugerido, MAT, 3.0, 3) <= 1.0
-    assert di.nudos_des(dv, r.valor_sugerido - 50.0, MAT, 3.0, 3) > 1.0
+    assert di.nudos_des(dv, r.valor_sugerido, MAT, 3.0, 3, 40.0) <= 1.0
+    assert di.nudos_des(dv, r.valor_sugerido - 50.0, MAT, 3.0, 3, 40.0) > 1.0
 
 
 def test_fc_que_resuelve_el_nudo_a_mano(caso_nudo):
     _s, _p, remedios = caso_nudo
     r = _remedio(remedios, "fc_mpa")
-    _t, _c, peor = max(di.chequeos_nudo_des(_viga(), 450.0, MAT, 3.0, 3), key=lambda x: x[2].utilizacion)
+    _t, _c, peor = max(di.chequeos_nudo_des(_viga(), 450.0, MAT, 3.0, 3, 40.0), key=lambda x: x[2].utilizacion)
     assert r.valor_sugerido == pytest.approx(math.ceil((peor.vu_n / (0.85 * peor.gamma * peor.aj_mm2)) ** 2 * 10) / 10)
     assert "4000 psi" in r.mensaje                               # pasa la mayor calidad que acepta la solicitud
 
@@ -90,7 +90,7 @@ def test_ancho_de_viga_para_gamma_1_2(caso_nudo):
     _s, _p, remedios = caso_nudo
     r = _remedio(remedios, "viga_b_mm")
     assert r.valor_actual == 300.0 and r.valor_sugerido == 350.0       # ¾·450 = 337,5 → 350
-    u = di.nudos_des(_viga(350.0), 450.0, MAT, 3.0, 3)
+    u = di.nudos_des(_viga(350.0), 450.0, MAT, 3.0, 3, 40.0)
     assert f"{u:.2f}" in r.mensaje
 
 

@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
-import polars as pl
 from scipy.stats import rankdata
 from scipy.stats import t as t_student
+
+if TYPE_CHECKING:
+    import polars as pl
 
 SEMILLA, N_MIN, Q, RHO_MIN, N_BOOT = 20261223, 10, 0.05, 0.15, 300
 EVENTOS = {"masa": ["MOVIMIENTO EN MASA"], "inundacion": ["INUNDACION"], "vendaval": ["VENDAVAL"],
@@ -25,6 +28,8 @@ FACTORES = ["arcillosa", "arenosa", "vertico", "andico", "mal_drenaje", "pend_fu
 
 
 def tabla(carpeta: Path) -> pl.DataFrame:
+    import polars as pl                                    # aquí, para poder probar las cuentas sin polars
+
     suelos = pl.read_parquet(carpeta / "igac_suelos_ufh.parquet").filter(pl.col("clase_ufh") != "CA")
     area, tex, tax = pl.col("area_ha"), pl.col("textura").str.to_lowercase(), pl.col("taxonomia").str.to_uppercase()
 
@@ -56,18 +61,37 @@ def centrar(v: np.ndarray, grupo: np.ndarray) -> np.ndarray:
 
 
 def rho(d: dict[str, np.ndarray], x: str, y: str, idx: np.ndarray, grupo: np.ndarray, control: str | None = None) -> tuple[float, float, int]:
+    """(correlación, p, n usado). Si no se puede evaluar, correlación y p son nan."""
     vx, vy = d[x][idx], d[y][idx]
-    ok = ~(np.isnan(vx) | np.isnan(vy))
+    ok = np.isfinite(vx) & np.isfinite(vy)
+    if control:                                            # los faltantes del control también salen antes de ordenar (#1664)
+        ok &= np.isfinite(d[control][idx])
+    n = int(ok.sum())
+    gl = n - len(np.unique(grupo[ok])) - 1 - bool(control)
+    if gl < 1:
+        return np.nan, np.nan, n
     a, b = centrar(vx[ok], grupo[ok]), centrar(vy[ok], grupo[ok])
     if control:
         c = centrar(d[control][idx][ok], grupo[ok])
+        if c @ c < 1e-9:                                   # el control no varía dentro de ningún grupo: no hay nada que descontar
+            return np.nan, np.nan, n
         a, b = a - c * (a @ c) / (c @ c), b - c * (b @ c) / (c @ c)
-    r = float(a @ b / np.sqrt((a @ a) * (b @ b)))
-    gl = int(ok.sum()) - len(np.unique(grupo[ok])) - 1 - bool(control)
-    return r, float(2 * t_student.sf(abs(r) * np.sqrt(gl / (1 - r * r)), gl)), int(ok.sum())
+    if min(a @ a, b @ b) < 1e-9:
+        return np.nan, np.nan, n
+    r = float(np.clip(a @ b / np.sqrt((a @ a) * (b @ b)), -1, 1))
+    return r, 0.0 if abs(r) == 1 else float(2 * t_student.sf(abs(r) * np.sqrt(gl / (1 - r * r)), gl)), n
+
+
+def limites(v: list[float]) -> tuple[float, float, int]:
+    """Percentiles 2,5 y 97,5 de las réplicas que se pudieron calcular, y cuántas no."""
+    v = np.asarray(v, float)
+    s = v[np.isfinite(v)]
+    return (*(np.quantile(s, [0.025, 0.975]) if len(s) else (np.nan, np.nan)), len(v) - len(s))
 
 
 def main(carpeta: str) -> None:
+    import polars as pl
+
     t = tabla(Path(carpeta))
     dep = t["dep"].to_numpy()
     d = {c: t[c].cast(pl.Float64).fill_null(np.nan).to_numpy() for c in [*FACTORES, *EVENTOS, "vias"]}
@@ -77,12 +101,16 @@ def main(carpeta: str) -> None:
     descubre = np.isin(dep, nombres[:len(nombres) // 2])
     i_d, i_c = np.flatnonzero(descubre), np.flatnonzero(~descubre)
     pares = [(x, y) for x in FACTORES for y in [*EVENTOS, "vias"]]
-    r_d = [rho(d, x, y, i_d, dep[i_d]) for x, y in pares]
+    todos = [(q, rho(d, *q, i_d, dep[i_d])) for q in pares]
+    for (x, y), (r, _, n) in todos:
+        if np.isnan(r):
+            print(f"{x} con {y}: no evaluable (n={n})")
+    pares, r_d = [q for q, v in todos if np.isfinite(v[0])], [v for _, v in todos if np.isfinite(v[0])]
     orden = np.argsort([r[1] for r in r_d])
     p = np.array([r_d[i][1] for i in orden]) * len(pares) / np.arange(1, len(pares) + 1)
     bh = np.minimum.accumulate(p[::-1])[::-1]
     elegidos = [int(i) for i, q in zip(orden, bh) if q <= Q and abs(r_d[i][0]) >= RHO_MIN]
-    conf = sorted(((i, rho(d, *pares[i], i_c, dep[i_c])) for i in elegidos), key=lambda v: v[1][1])
+    conf = sorted((v for v in ((i, rho(d, *pares[i], i_c, dep[i_c])) for i in elegidos) if np.isfinite(v[1][0])), key=lambda v: v[1][1])
     print(f"municipios {len(dep)}, departamentos {len(nombres)}, pruebas {len(pares)}, pasan al segundo grupo {len(elegidos)}")
     bloques = [i_c[dep[i_c] == z] for z in np.unique(dep[i_c])]
     muestras = []
@@ -93,13 +121,14 @@ def main(carpeta: str) -> None:
     for k, (i, (rc, pc, nc)) in enumerate(conf):
         x, y = pares[i]
         holm = max(holm, min(1.0, pc * (len(conf) - k)))
-        lo, hi = np.quantile([rho(d, x, y, *m)[0] for m in muestras], [0.025, 0.975])
+        lo, hi, malas = limites([rho(d, x, y, *m)[0] for m in muestras])
         fila = f"{x:<12}{y:<11} descubre {r_d[i][0]:+.2f}  confirma {rc:+.2f} [{lo:+.2f}; {hi:+.2f}] n={nc} Holm={holm:.3f} " \
                f"{'SI' if holm <= Q and rc * r_d[i][0] > 0 else 'NO'}"
         if x != "pend_fuerte":
-            lo, hi = np.quantile([rho(d, x, y, *m, "pend_fuerte")[0] for m in muestras], [0.025, 0.975])
+            lo, hi, malas_c = limites([rho(d, x, y, *m, "pend_fuerte")[0] for m in muestras])
+            malas += malas_c
             fila += f"  | sin pendiente {rho(d, x, y, i_c, dep[i_c], 'pend_fuerte')[0]:+.2f} [{lo:+.2f}; {hi:+.2f}]"
-        print(fila)
+        print(fila + (f"  | réplicas sin evaluar: {malas}" if malas else ""))
 
 
 if __name__ == "__main__":

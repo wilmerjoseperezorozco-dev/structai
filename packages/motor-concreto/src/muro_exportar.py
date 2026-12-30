@@ -97,18 +97,12 @@ def contorno(g: GeometriaMuro) -> list[tuple[float, float]]:
         pts += [(xd, 0.0), (xd, -g.dentellon_prof), (xd + g.dentellon_ancho, -g.dentellon_prof), (xd + g.dentellon_ancho, 0.0)]
     pts += [(B, 0.0), (B, hz)]
     y0, y1 = g.bandeja_y, g.bandeja_y + g.bandeja_esp
-    insertada = False
-    for x, y in zip(xs, ys):
-        x, y = float(x), float(y)
-        if g.tiene_bandeja and y < y0 - 1e-9:
-            pts.append((x, hz + y))
-        elif g.tiene_bandeja and y <= y1 + 1e-9:
-            if not insertada:
-                xa, xb = g.b_puntera + float(g.espesor_pantalla(y0)), g.b_puntera + float(g.espesor_pantalla(y1))
-                pts += [(xa, hz + y0), (xa + g.bandeja_vuelo, hz + y0), (xa + g.bandeja_vuelo, hz + y1), (xb, hz + y1)]
-                insertada = True
-        else:
-            pts.append((x, hz + y))
+    perfil = [(float(x), float(y)) for x, y in zip(xs, ys)]
+    if g.tiene_bandeja:                                    # con sus cotas exactas: una bandeja delgada puede caer entre dos puntos de la malla (#1667)
+        xa, xb = g.b_puntera + float(g.espesor_pantalla(y0)), g.b_puntera + float(g.espesor_pantalla(y1))
+        perfil = ([q for q in perfil if q[1] < y0 - 1e-9] + [(xa, y0), (xa + g.bandeja_vuelo, y0), (xa + g.bandeja_vuelo, y1), (xb, y1)]
+                  + [q for q in perfil if q[1] > y1 + 1e-9])
+    pts += [(x, hz + y) for x, y in perfil]
     pts += [(g.b_puntera, hz + g.h_pantalla), (g.b_puntera, hz), (0.0, hz)]
     return pts
 
@@ -116,6 +110,7 @@ def contorno(g: GeometriaMuro) -> list[tuple[float, float]]:
 def exportar_dxf(g: GeometriaMuro, ruta: str | Path) -> Path:
     import ezdxf
     doc = ezdxf.new("R2010")
+    doc.header["$INSUNITS"], doc.header["$MEASUREMENT"] = 4, 1      # milímetros, métrico (#1667)
     doc.layers.add("CONCRETO", color=7)
     msp = doc.modelspace()
     msp.add_lwpolyline([(x * 1000.0, y * 1000.0) for x, y in contorno(g)], close=True, dxfattribs={"layer": "CONCRETO"})

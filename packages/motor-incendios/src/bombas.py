@@ -75,6 +75,9 @@ class Bomba:
                     raise ValueError(f"{self.id}: punto de curva no finito o negativo ({q!r}, {y!r})")
         if any(eta > 1 for _, eta in self.eficiencia):
             raise ValueError(f"{self.id}: eficiencia > 1 (declárela como fracción, no en %)")
+        for q, eta in self.eficiencia:                                # #978: Q·ΔP/η crece sin límite junto a un η = 0
+            if eta == 0 and q > 0 and (_interp(list(self.curva_kpa), q) or 0) > 0:
+                raise ValueError(f"{self.id}: eficiencia 0 a {q:g} L/min, donde la curva todavía da presión: la potencia no se puede acotar")
         for nombre in ("q_nominal_lpm", "p_nominal_kpa", "largo_m", "ancho_m"):
             x = getattr(self, nombre)
             if not math.isfinite(x) or x <= 0:
@@ -115,6 +118,8 @@ class CriteriosBomba:
     def __post_init__(self):
         if not self.fuente.strip():
             raise ValueError("declare la fuente de los criterios de bomba")
+        if not self.curva or not self.q_npsh_frac_nominal:            # #336: sin criterios la bomba «cumplía» sin revisar nada
+            raise ValueError("declare al menos un criterio de curva y un caudal para revisar el NPSH")
         # #336: con un margen de NPSH negativo la bomba «cumplía» aunque cavitara
         for nombre in ("margen_npsh_m", "q_jockey_lpm", "margen_jockey_kpa"):
             h._finito_positivo(nombre, getattr(self, nombre), cero=True)
@@ -284,10 +289,14 @@ def disenar(q_d: float, p_d: float, catalogo: list, s: Succion, c: CriteriosBomb
     ok = [(b, v) for b, v in zip(catalogo, ver) if v.cumple]
     if not ok:
         raise ValueError("ninguna bomba del catálogo cumple: " + "; ".join(f"{v.bomba}: {v.motivos}" for v in ver))
-    b, v = min(ok, key=lambda bv: bv[0].costo)
-    p_jockey = b.curva_kpa[0][1] + c.margen_jockey_kpa     # sobre la presión de cierre de la principal
-    if _interp(list(jockey.curva_kpa), c.q_jockey_lpm) is None or _interp(list(jockey.curva_kpa), c.q_jockey_lpm) < p_jockey:
-        raise ValueError(f"la jockey {jockey.id} no entrega {p_jockey:.0f} kPa a {c.q_jockey_lpm:.0f} L/min")
+    # #336: la jockey se exige sobre la presión de cierre de la principal, así que se elige entre las que esta jockey puede sostener
+    da = _interp(list(jockey.curva_kpa), c.q_jockey_lpm)
+    pares = [(b, v, b.curva_kpa[0][1] + c.margen_jockey_kpa) for b, v in ok]
+    con_jockey = [x for x in pares if da is not None and da >= x[2]]
+    if not con_jockey:
+        raise ValueError(f"la jockey {jockey.id} no entrega {min(x[2] for x in pares):.0f} kPa a {c.q_jockey_lpm:.0f} L/min, lo menos que "
+                         "exigen las principales que cumplen")
+    b, v, p_jockey = min(con_jockey, key=lambda x: x[0].costo)
     largo = b.largo_m + jockey.largo_m + holg.tablero_largo_m + 2 * holg.entre_equipos_m + 2 * holg.perimetral_m
     ancho = max(b.ancho_m, jockey.ancho_m, holg.tablero_ancho_m) + 2 * holg.perimetral_m
     return CuartoBombas(v, ver, p_jockey, c.q_jockey_lpm, largo, ancho)

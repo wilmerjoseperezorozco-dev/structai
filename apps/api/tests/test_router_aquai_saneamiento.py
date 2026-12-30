@@ -45,9 +45,9 @@ def test_lagunas_contrato_y_valor_a_mano(cliente):
     assert j["valor"]["area_espejo_total_m2"] == pytest.approx(1000 / 3 + 1000 * 5 / 1.5 + 6000, rel=1e-4)
 
 
-def test_lagunas_profundidad_fuera_de_rango_422_cita_art_196(cliente):
+def test_lagunas_profundidad_fuera_de_rango_422_cita_art_198(cliente):
     r = cliente.post("/aquai/saneamiento/lagunas", json={**LAGUNAS, "profundidad_anaerobia_m": 6.0})
-    assert r.status_code == 422 and "art. 196" in r.json()["detail"]
+    assert r.status_code == 422 and "art. 198" in r.json()["detail"]
 
 
 def test_ptar_contrato(cliente):

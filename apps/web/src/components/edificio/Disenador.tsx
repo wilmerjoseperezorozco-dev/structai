@@ -202,7 +202,7 @@ export default function Disenador() {
             <Printer size={15} aria-hidden /> Imprimir memoria
           </button>
           <button type="button" className={sutil} disabled={!alDia || !v?.cumple || !completo} title={v && !v.cumple ? "Disponible cuando el edificio cumpla" : undefined}
-            onClick={() => modelo && actual && descargarDxf(edificioDxf(modelo, actual.proyecto.nombre, `${actual.proyecto.municipio}, ${actual.proyecto.departamento}`), actual.proyecto.nombre)}>
+            onClick={() => modelo && actual && descargarDxf(edificioDxf(modelo, actual.proyecto.nombre, `${actual.proyecto.municipio}, ${actual.proyecto.departamento}`, avisos), actual.proyecto.nombre)}>
             <Download size={15} aria-hidden /> Descargar DXF
           </button>
         </div>

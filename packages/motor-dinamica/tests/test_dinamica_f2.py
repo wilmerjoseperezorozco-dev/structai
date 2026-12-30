@@ -33,7 +33,7 @@ def test_aceleracion_promedio_conserva_la_amplitud_sin_amortiguamiento():
     v = integ(metodo="newmark_promedio", paso_s=TN / 10, duracion_s=TN * 10, excitacion="fuerza",
               carga_tabulada=[dict(t_s=0, p_n=0), dict(t_s=1, p_n=0)], desplazamiento_inicial_m=0.01)
     assert v.desplazamiento_max_abs_m == pytest.approx(0.01, rel=1e-9)
-    assert v.estabilidad.alargamiento_periodo_estimado == pytest.approx(math.pi ** 2 / 1200)
+    assert v.estabilidad.alargamiento_periodo_estimado == pytest.approx(math.pi * 0.1 / math.atan(math.pi * 0.1) - 1)      # #1357: exacto; antes π²/12, cuatro veces menor
     assert v.verificacion.residuo_max <= v.verificacion.tolerancia
 
 
@@ -123,3 +123,10 @@ def test_acelerograma_sin_unidad_o_fuera_de_rango_se_rechaza():
         SolicitudEspectro(acelerograma=acel([50.0, 0.0], unidad="g"), razon_amortiguamiento=0.05, periodos_s=[0.5])
     with pytest.raises(ValidationError, match="crecientes"):
         SolicitudEspectro(acelerograma=acel([0.1, 0.2]), razon_amortiguamiento=0.05, periodos_s=[1.0, 0.5])
+
+
+def test_menos_de_un_paso_se_rechaza():
+    """#1241: con 1e-8 s y paso de 1 s la respuesta era un solo punto en t = 0."""
+    with pytest.raises(ValueError, match="múltiplo entero"):
+        integ(paso_s=1.0, duracion_s=1e-8, metodo="newmark_promedio", excitacion="fuerza",
+              carga_tabulada=[dict(t_s=0, p_n=0), dict(t_s=1, p_n=1)])

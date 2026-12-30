@@ -94,3 +94,9 @@ def test_validaciones():
         Modelo3D({"A": (0, 0, 0)}, (Barra3D("A", "B", "tensor"),), {}, {}, 28)
     with pytest.raises(ValueError):
         caso(ancho_tensor_mm=1700)
+
+
+def test_tensor_sin_area_queda_pendiente_con_el_area_requerida():
+    """#1203: sin área el tensor no se comparaba y el resultado no lo decía. T = 1 285,7 kN → 1 285 714/(0,75·420) = 4 082 mm²."""
+    pend = [x for x in verificar_3d(caso().modelo).pendientes if "sin área declarada" in x]
+    assert len(pend) == 4 and all("4082 mm²" in x for x in pend)

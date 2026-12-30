@@ -372,10 +372,10 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
             if not _di.anclaje_nudo(cap, dv, s.c, mat, p.recubrimiento_mm):      # C.21.7.5.1 / C.12.5 (#516)
                 rechazos.append(RECHAZO_ANCLAJE)
                 continue
-            if cap == "DES" and _di.nudos_des(dv, s.c, mat, max(p.alturas_piso_m), nx) > 1.0:   # #418, nudo en la cabeza del piso j
+            if cap == "DES" and _di.nudos_des(dv, s.c, mat, max(p.alturas_piso_m), nx, p.recubrimiento_mm) > 1.0:   # #418, nudo en la cabeza del piso j
                 rechazos.append(RECHAZO_NUDO_CORTANTE)
                 continue
-            mneg, mpos = _di._mn_viga(dv, mat)
+            mneg, mpos = _di._mn_viga(dv, mat, p.recubrimiento_mm)
             cols = _col.disenar_columna(s.c, s.c, dem_c, cap, mat, recubrimiento=p.recubrimiento_mm,
                                         mnb_int=mneg + mpos, mnb_ext=max(mneg, mpos), cv_sup=cv_sup)
             if not cols:

@@ -18,6 +18,8 @@ from .schemas_f3 import (PUNTOS_HISTORIA_MAX, BalanceEnergia, PuntoHistoriaInela
 PASOS_POR_PERIODO = 100
 PASOS_REF_POR_PERIODO = 400
 PASOS_MAX = 600_000
+PERIODOS_LIBRES = 2             # tras el registro; se duplica hasta ver dos cambios de sentido (#1357)
+AMPLIACIONES_MAX = 6
 TOL_ENERGIA = 1e-6
 TOL_REFERENCIA = 0.02
 
@@ -39,6 +41,22 @@ def _interp(ag: List[float], dt: float, t: float) -> float:
     return ag[i] + (ag[i + 1] - ag[i]) * (t / dt - i)
 
 
+def _con_vibracion_libre(m, c, k, alfa, fy, ag, dt, sub, T):
+    """El registro con ceros al final hasta que la oscilación haya cambiado de sentido dos veces (#1357). El pico puede venir
+    después de la última muestra, y el elástico de referencia ya lo incluye: μ comparaba dos horizontes distintos."""
+    n0, cola = len(ag), max(1, math.ceil(PERIODOS_LIBRES * T / dt))
+    for _ in range(AMPLIACIONES_MAX):
+        largo = list(ag) + [0.0] * cola
+        if (len(largo) - 1) * dt / (T / PASOS_REF_POR_PERIODO) > PASOS_MAX:
+            raise ValueError("Registro demasiado largo para este periodo: la verificación pasaría de " f"{PASOS_MAX} pasos")
+        r = _newmark_np(m, c, k, alfa, fy, largo, dt, sub)
+        if r[6](n0 * dt) >= 2:
+            return largo, r[:6]
+        cola *= 2
+    raise ValueError("Abstención: tras el registro el sistema sigue moviéndose en un solo sentido; la fluencia es demasiado baja "
+                     "para dar un desplazamiento máximo")
+
+
 def _newmark_np(m, c, k, alfa, fy, ag, dt, sub):
     h = dt / sub
     a1 = 4 * m / (h * h) + 2 * c / h
@@ -49,6 +67,7 @@ def _newmark_np(m, c, k, alfa, fy, ag, dt, sub):
     t_hist, u_hist, f_hist = [0.0], [0.0], [0.0]
     ek = ed = es = ei = 0.0
     incursiones, en_fluencia = 0, False
+    cambios: List[float] = []                    # instantes en que la velocidad cambia de signo
     umax = 0.0                                   # en todos los pasos, no solo en las muestras (#1357)
     n = (len(ag) - 1) * sub
     for i in range(1, n + 1):
@@ -75,12 +94,14 @@ def _newmark_np(m, c, k, alfa, fy, ag, dt, sub):
         if fluye and not en_fluencia:
             incursiones += 1
         en_fluencia = fluye
+        if v * vn < 0:
+            cambios.append(t)
         u, v, a, f = x, vn, an, fx
         umax = max(umax, abs(u))
         if i % sub == 0:
             t_hist.append(t); u_hist.append(u); f_hist.append(f)
     ek = 0.5 * m * v * v
-    return t_hist, u_hist, f_hist, (ei, ek, ed, es), incursiones, umax
+    return t_hist, u_hist, f_hist, (ei, ek, ed, es), incursiones, umax, lambda t0: sum(x > t0 for x in cambios)
 
 
 def _diferencia_central(m, c, k, alfa, fy, ag, dt, h) -> float:
@@ -120,10 +141,7 @@ def elastoplastico(s: SolicitudElastoplastico) -> ValorElastoplastico:
     alfa = s.rigidez_post_fluencia_relativa
     sub = max(1, math.ceil(dt / (T / PASOS_POR_PERIODO)))
     sub_ref = (T / PASOS_REF_POR_PERIODO)
-    if (len(ag) - 1) * dt / sub_ref > PASOS_MAX:
-        raise ValueError("Registro demasiado largo para este periodo: la verificación pasaría de "
-                         f"{PASOS_MAX} pasos")
-    th, uh, fh, (ei, ek, ed, es), inc, umax = _newmark_np(m, c, k, alfa, fy, ag, dt, sub)
+    ag, (th, uh, fh, (ei, ek, ed, es), inc, umax) = _con_vibracion_libre(m, c, k, alfa, fy, ag, dt, sub, T)
     # Al descargar con la rigidez elástica no vuelve es − f²/2k. De eso, el endurecimiento cinemático guarda ½·H·p² con
     # H = α·k/(1 − α) y p = u − f/k; solo el resto se disipó: es el ∫ fy·|dp| del deslizador (#1241).
     p_final = uh[-1] - fh[-1] / k
@@ -145,6 +163,7 @@ def elastoplastico(s: SolicitudElastoplastico) -> ValorElastoplastico:
         f"fy = {fy:.6g} N (R = f0/fy = {R:.4g}); uy = fy/k = {uy:.6g} m; rigidez tras la fluencia α·k con α = {alfa:g}",
         f"Newmark de aceleración promedio con Newton–Raphson, Δt = {dt / sub:.4g} s; fuerza por retorno a las ramas "
         "α·k·u ± (1 − α)·fy",
+        f"El registro se prolonga con ag = 0 hasta t = {th[-1]:.4g} s para incluir la vibración libre",
         f"max|u| = {umax:.6g} m → μ = {mu:.4g}; igual desplazamiento μ = R = {R:.4g}; igual energía μ = (R² + 1)/2 = "
         f"{(R * R + 1) / 2:.4g}",
         f"Verificación: balance de energía (residuo {res_e:.2g}) y diferencia central con Δt ≤ T/{PASOS_REF_POR_PERIODO} "
