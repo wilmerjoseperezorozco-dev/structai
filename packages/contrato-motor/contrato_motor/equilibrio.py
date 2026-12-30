@@ -42,9 +42,10 @@ def equilibrio_2d(cargas: Iterable[Fuerza2D], reacciones: Iterable[Fuerza2D],
     fx = fy = m = ml = sf = sm = 0.0
     brazo = 0.0
     todas = [*cargas, *reacciones]
-    xs, ys = [t[0] for t in todas] or [0.0], [t[1] for t in todas] or [0.0]
+    con_accion = [t for t in todas if any(t[2:])]             # un punto sin carga no agranda la escala de momentos (#1245)
+    xs, ys = [t[0] for t in con_accion] or [0.0], [t[1] for t in con_accion] or [0.0]
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-    for x, y, px, py, mz in todas:
+    for x, y, px, py, mz in con_accion:
         fx += px
         fy += py
         m += x * py - y * px + mz

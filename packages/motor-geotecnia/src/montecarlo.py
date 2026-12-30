@@ -52,6 +52,8 @@ def simular_asentamiento_primario(*, estrato: dict, cc_mediana: float, cc_cv: fl
     _requerir(h > 0 and s0 > 0 and cc_mediana > 0 and e0_mediana > 0 and limite_m > 0,
               "Espesor, σ'0, Cc, e0 y el límite deben ser positivos")
     _requerir(d >= 0 and cr >= 0 and sp >= s0, "Se requiere Δσ ≥ 0, Cr ≥ 0 y σ'p ≥ σ'0")
+    # #136: como en el cálculo determinista; antes un Cr mayor se recortaba a Cc sin decirlo
+    _requerir(cr <= cc_mediana, f"Cr ({cr:g}) no puede superar la mediana de Cc ({cc_mediana:g})")
     for nombre, cv in (("Cc", cc_cv), ("e0", e0_cv)):
         _requerir(_finito_real(cv) and 0.0 <= cv <= CV_MAX,
                   f"El coeficiente de variación de {nombre} debe estar en [0, {CV_MAX}]")
@@ -76,4 +78,5 @@ def simular_asentamiento_primario(*, estrato: dict, cc_mediana: float, cc_cv: fl
     return {"rho_latente": rho_cc_e0, "correlacion_pearson_inducida": correlacion_fisica_inducida(rho_cc_e0, cc_cv, e0_cv),
             "correlacion_pearson_muestral": muestral,
             "n": n, "semilla": semilla, "media_m": float(s.mean()), "desv_m": float(s.std(ddof=1)), "p5_m": float(p5),
-            "p50_m": float(p50), "p95_m": float(p95), "prob_exceder_limite": float(np.mean(s > limite_m)), "limite_m": limite_m}
+            "p50_m": float(p50), "p95_m": float(p95), "prob_exceder_limite": float(np.mean(s > limite_m)), "limite_m": limite_m,
+            "fraccion_cr_recortado": float(np.mean(cc < cr))}

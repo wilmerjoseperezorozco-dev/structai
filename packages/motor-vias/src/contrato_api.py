@@ -67,16 +67,21 @@ def pavimento_con_contrato(resultado: dict, req) -> dict[str, ResultadoMotor]:
     tipo = str(resultado.get("tipo_pavimento", ""))
     rigido = "concreto" in tipo.lower() or "rigido" in _clave(tipo)
     sup = [f"pavimento {tipo}", f"ESAL = {resultado['transito']['esals_millones']:.6g} millones ({_MODO_TRANSITO[resultado['transito']['modo']]}); CBR subrasante = {req.cbr_subrasante:g} %",
-           ("confiabilidad por defecto según el tipo de vía" if req.confiabilidad is None else f"confiabilidad {req.confiabilidad:g} %") + f"; serviciabilidad final {req.serviciabilidad_final:g}"]
-    adv = (["Pavimento rígido: la conversión SN/0,39 y los espesores mínimos por tránsito no están verificados contra "
-            "el Manual de INVIAS (#106)."] if rigido else [])
+           (("confiabilidad por defecto según el tipo de vía" if req.confiabilidad is None else f"confiabilidad {req.confiabilidad:g} %")
+            + f"; serviciabilidad final {req.serviciabilidad_final:g}") if rigido else
+           "SN requerido de una tabla ESAL–CBR con coeficientes de capa fijos: la confiabilidad y los módulos no intervienen"]
+    adv = (["Pavimento rígido: espesor de losa con la ecuación AASHTO-93, pendiente de validación por un ingeniero de "
+            "pavimentos (#106)."] if rigido else [])
+    adv += [t for t in resultado.get("sugerencias", []) if t.startswith(("No entran en el cálculo", "CBR "))]
+    ecuacion = ("log10 W18 = f(D, Δserviciabilidad, S'c, Cd, J, Ec, k, ZR·So) (AASHTO-93, pavimento rígido); D es el espesor de losa"
+                if rigido else "SN = a1·D1 + a2·m2·D2 + a3·m3·D3 (AASHTO-93), espesores por capa")
     out = {"estructura": ResultadoMotor(
         valor={"rodadura_cm": resultado.get("espesor_rodadura"), "base_cm": resultado.get("espesor_base"),
                "subbase_cm": resultado.get("espesor_subbase"), "total_cm": resultado.get("espesor_total"),
-               "numero_estructural": resultado.get("numero_estructural"),
+               "numero_estructural": None if rigido else resultado.get("numero_estructural"),     # el SN no aplica al rígido
                "espesor_equivalente_concreto_cm": resultado.get("espesor_equivalente_concreto"),
                "cumple": resultado.get("cumple")},
-        unidad_si="cm", ecuacion="SN = a1·D1 + a2·m2·D2 + a3·m3·D3 (AASHTO-93), espesores por capa",
+        unidad_si="cm", ecuacion=ecuacion,
         referencia_normativa="AASHTO Guide for Design of Pavement Structures 1993; INVIAS, Manual de diseño de pavimentos",
         supuestos=sup, en_borde_dominio=rigido, advertencias=adv)}
     out.update(_restricciones(resultado.get("restricciones", []), "INVIAS, Manual de diseño de pavimentos", sup))

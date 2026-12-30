@@ -100,3 +100,32 @@ def test_si_supabase_falla_se_calcula_igual_y_se_declara(cliente, monkeypatch):
     zap = j["artefactos"]["zapata"]["resultado"]["valor"]
     assert j["persistido"] is False and zap["cumple_verificaciones_ejecutadas"] is True
     assert zap["cumple"] is None and zap["estado_asentamiento"] == "no_evaluado"   # #677: sin ks ni geotecnia
+
+
+def test_un_error_de_calculo_no_se_disfraza_de_fallo_de_persistencia(monkeypatch):
+    """#150: antes cualquier excepción del motor se tomaba por una caída de Supabase y se repetía la cuenta en memoria."""
+    import routers.proyecto as rp
+    veces = []
+
+    class Motor:
+        def __init__(self, *_):
+            pass
+
+        def ejecutar(self, _):
+            veces.append(1)
+            raise RuntimeError("fallo del motor")
+    monkeypatch.setattr(rp, "_cliente_supabase", lambda: FakeSB())
+    monkeypatch.setattr(rp, "Orquestador", Motor)
+    with pytest.raises(RuntimeError, match="fallo del motor"):
+        rp._ejecutar({}, "u")
+    assert len(veces) == 1
+
+
+def test_un_artefacto_alterado_se_rechaza_y_no_se_recalcula():
+    import routers.proyecto as rp
+
+    class Alterado:
+        def obtener(self, _):
+            raise ValueError("hash distinto")
+    with pytest.raises(ValueError, match="hash"):
+        rp._AlmacenVigilado(Alterado()).obtener("x")

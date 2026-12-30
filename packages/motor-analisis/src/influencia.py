@@ -20,6 +20,7 @@ import numpy as np
 from .portico import Caso, Portico
 
 TOL = 1e-7
+_MEJORES = 5            # posiciones de la malla con más y con menos efecto, alrededor de las que se busca el extremo exacto
 
 
 def validar_viga(modelo: Portico) -> list[int]:
@@ -130,18 +131,37 @@ def malla(viga: Viga, puntos_por_elemento: int) -> np.ndarray:
 def carga_movil(viga: Viga, ejes: list[tuple[float, float]], resp, paso: float, criticos: list[float]) -> dict:
     """ejes: (carga kN hacia abajo, posición relativa al primer eje en m, ≥ 0). Recorre la viga de izquierda a derecha
     con paso fijo y, además, con cada eje exactamente sobre cada punto crítico (nudos y sección), donde las líneas de
-    influencia tienen sus picos."""
+    influencia tienen sus picos. Entre dos posiciones seguidas cada ordenada es un polinomio cúbico, así que alrededor de las
+    mejores se ajusta el cúbico y se evalúa en su extremo: antes el máximo dependía del paso (#1240)."""
     largo = max(d for _, d in ejes)
     mejor_max, mejor_min = (-math.inf, None), (math.inf, None)
     n = int(math.ceil((viga.x1 - viga.x0 + largo) / paso))
     frentes = {round(viga.x0 + i * paso, 12) for i in range(n + 1)}
     frentes |= {round(c + d, 12) for c in criticos for _, d in ejes}
-    for x_frente in sorted(frentes):
+    frentes = sorted(frentes)
+
+    def efecto(x_frente: float) -> float:
         total = 0.0
         for P, d in ejes:
             xe = x_frente - d
             if viga.x0 - 1e-12 <= xe <= viga.x1 + 1e-12:
                 total += P * resp(min(max(xe, viga.x0), viga.x1))
+        return total
+
+    en_malla = [(efecto(x), x) for x in frentes]
+    orden = sorted(range(len(frentes)), key=lambda i: en_malla[i][0])
+    candidatos = list(en_malla)
+    for i in {j for k in orden[:_MEJORES] + orden[-_MEJORES:] for j in (k - 1, k) if 0 <= j < len(frentes) - 1}:
+        a, b = frentes[i], frentes[i + 1]
+        if b - a < 1e-9:
+            continue
+        u = np.array([0.05, 0.35, 0.65, 0.95])        # puntos interiores: en los bordes el cortante salta
+        c = np.polyfit(u, [efecto(a + v * (b - a)) for v in u], 3)
+        for raiz in np.roots(np.polyder(c)) if np.abs(c[:3]).max() > 1e-12 * max(np.abs(c).max(), 1e-300) else []:
+            if abs(raiz.imag) < 1e-9 and 0 < raiz.real < 1:
+                x = float(a + raiz.real * (b - a))
+                candidatos.append((efecto(x), x))
+    for total, x_frente in candidatos:
         if total > mejor_max[0]:
             mejor_max = (total, x_frente)
         if total < mejor_min[0]:

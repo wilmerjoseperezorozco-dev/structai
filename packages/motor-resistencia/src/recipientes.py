@@ -23,10 +23,12 @@ def resolver(s: SolicitudRecipiente) -> ValorRecipiente:
         vm = st
         pasos = [f"σ = pr/(2t) = {st:.4g} MPa en cualquier dirección tangente."]
     tau = st / 2
-    pasos.append(f"Cara exterior (σr = 0): τmáx absoluto = σmáx/2 = {tau:.4g} MPa; von Mises = {vm:.4g} MPa. En la "
-                 f"cara interior σr = −p, τmáx = (σmáx + p)/2 = {(st + p) / 2:.4g} MPa.")
+    ro = r + t
+    tau_int = p * ro ** 2 / (ro ** 2 - r ** 2) if s.forma == "cilindrico" else 0.75 * p * ro ** 3 / (ro ** 3 - r ** 3)
+    pasos.append(f"Cara exterior (σr = 0), membrana: τmáx = σmáx/2 = {tau:.4g} MPa; von Mises = {vm:.4g} MPa. El mayor cortante de "
+                 f"toda la pared está en la cara interior: τmáx = {tau_int:.4g} MPa (Lamé, sin presión exterior).")
     fs = s.fy_mpa / vm if s.fy_mpa else None
     if fs is not None:
         pasos.append(f"FS (von Mises) = fy/σvm = {fs:.4g}.")
     return ValorRecipiente(relacion_t_r=rel, sigma_circunferencial_mpa=st, sigma_longitudinal_mpa=sl,
-                           tau_max_absoluto_mpa=tau, sigma_von_mises_mpa=vm, factor_seguridad_von_mises=fs, pasos=pasos)
+                           tau_max_absoluto_mpa=tau, tau_max_cara_interior_mpa=tau_int, sigma_von_mises_mpa=vm, factor_seguridad_von_mises=fs, pasos=pasos)

@@ -480,6 +480,8 @@ def multicapa_contrato(s: SolicitudMulticapa) -> ResultadoMotor:
         dif = None
         nota_error = (f"Malla de {r['celdas_totales']} celdas ({s.nodos_por_capa} por capa): con menos de 8 por capa no "
                       "se estima el error espacial.")
+        avisos.append("PRECISIÓN NO VERIFICADA: con menos de 8 celdas por capa no se estima el error de la malla, y en tiempos cortos el "
+                      "grado puede salir muy por debajo del real. Use nodos_por_capa de 8 o más (40 por defecto).")
     r["diferencia_grado_malla_mitad"] = dif
     return ResultadoMotor(
         valor={**r, "asentamiento_mm": [v * 1e3 for v in r["asentamiento_m"]],
@@ -492,7 +494,7 @@ def multicapa_contrato(s: SolicitudMulticapa) -> ResultadoMotor:
                    f"Bordes: superior {'drenado' if s.drenaje_superior else 'impermeable'}, "
                    f"inferior {'drenado' if s.drenaje_inferior else 'impermeable'}.",
                    nota_error],
-        en_borde_dominio=dif is not None and (dif > 0.01 or bool(avisos)), advertencias=avisos,
+        en_borde_dominio=bool(avisos) or (dif is not None and dif > 0.01), advertencias=avisos,
     )
 
 
@@ -526,7 +528,7 @@ def montecarlo_contrato(s: SolicitudMonteCarlo) -> ResultadoMotor:
         n=s.n, semilla=s.semilla, limite_m=limite_mm / 1e3)
     mm = {k.replace("_m", "_mm"): v * 1e3 for k, v in r.items() if k.endswith("_m")}
     p95 = mm["p95_mm"]
-    corr = {k: r[k] for k in ("rho_latente", "correlacion_pearson_inducida", "correlacion_pearson_muestral")}
+    corr = {k: r[k] for k in ("rho_latente", "correlacion_pearson_inducida", "correlacion_pearson_muestral", "fraccion_cr_recortado")}
     return ResultadoMotor(
         valor={**mm, "n": r["n"], "semilla": r["semilla"], "prob_exceder_limite": r["prob_exceder_limite"],
                "limite_total_mm": limite_mm, "cumple_p95": None if p95 <= limite_mm else False, **corr},
@@ -534,7 +536,8 @@ def montecarlo_contrato(s: SolicitudMonteCarlo) -> ResultadoMotor:
         ecuacion="Cc, e0 ~ lognormal(mediana, CV) con cópula gaussiana de ρ latente; S = H/(1+e0)·[Cr·log10(σ'p/σ'0) + Cc·log10(σ'f/σ'p)]",
         referencia_normativa="NSR-10 H.4.8.2 y H.4.9.2 · Terzaghi (1943)",
         supuestos=["Solo el primario último de un estrato; Cr, σ'0, σ'p y Δσ son fijos.",
-                   "La incertidumbre viene de Cc y e0; Cr se acota a Cr ≤ Cc en cada muestra.",
+                   "La incertidumbre viene de Cc y e0; Cr se acota a Cr ≤ Cc en cada muestra "
+                   f"(ocurrió en el {r['fraccion_cr_recortado']:.2%}).",
                    f"ρ = {s.rho_cc_e0:g} es la correlación latente de la cópula; la correlación física Cc–e0 inducida "
                    "se reporta aparte (nula si algún CV es 0).",
                    f"Semilla {s.semilla}: el resultado es reproducible.",

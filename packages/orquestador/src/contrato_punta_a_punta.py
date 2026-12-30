@@ -10,6 +10,7 @@ Cada fase reporta su tiempo, para medir el flujo completo con el mismo protocolo
 from __future__ import annotations
 
 import dataclasses
+import math
 import time
 from typing import Annotated, List, Literal, Optional
 
@@ -217,6 +218,11 @@ def _cabe_en_un_despiece(renglones) -> bool:
             and len(_grupos(renglones)) <= _desp.MAX_GRUPOS)
 
 
+def _techo_mm(largo_m: float) -> float:
+    """Al milímetro hacia arriba: al más cercano, una barra de 3,0004 m se pedía de 3,000 m (#1269)."""
+    return math.ceil(largo_m * 1000 - 1e-6) / 1000
+
+
 def _grupos(renglones) -> list:
     """Agrupa por (barra, longitud de corte) y parte los grupos en lotes del tope por grupo del despiece."""
     tope = _desp.GrupoBarras.model_fields["cantidad"].metadata
@@ -225,7 +231,7 @@ def _grupos(renglones) -> list:
     for r in renglones:
         # C.12.2.4(a): las barras superiores de viga tienen más de 300 mm de concreto fresco debajo (ψt = 1,3).
         superior = r.elemento == "viga" and r.uso in ("superior", "superior_baston")
-        clave = (r.barra, round(r.longitud_corte_m, 3), superior)
+        clave = (r.barra, _techo_mm(r.longitud_corte_m), superior)
         acum[clave] = acum.get(clave, 0) + r.cantidad
     out = []
     for (b, L, sup), c in sorted(acum.items()):

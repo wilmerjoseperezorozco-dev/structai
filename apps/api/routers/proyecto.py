@@ -42,16 +42,43 @@ def _cliente_supabase():
         return None
 
 
+class _FalloAlmacen(Exception):
+    """El almacén no respondió; se distingue de un error de cálculo, que no se debe tapar repitiendo la cuenta (#150)."""
+
+
+class _AlmacenVigilado(Almacen):
+    """Traduce los errores del cliente. Un artefacto alterado (ValueError) sigue siendo un rechazo, no un fallo de conexión."""
+
+    def __init__(self, interno: Almacen) -> None:
+        super().__init__()
+        self._interno = interno
+
+    def _llamar(self, metodo: str, *args):
+        try:
+            return getattr(self._interno, metodo)(*args)
+        except ValueError:
+            raise
+        except Exception as e:
+            raise _FalloAlmacen(f"{type(e).__name__}: {e}") from e
+
+    def obtener(self, id_):
+        return self._llamar("obtener", id_)
+
+    def guardar(self, a):
+        return self._llamar("guardar", a)
+
+    def marcar_obsoleto(self, id_):
+        return self._llamar("marcar_obsoleto", id_)
+
+
 def _ejecutar(solicitud: dict, user_id: str):
     """Corre el DAG persistiendo por usuario; si la persistencia falla se recalcula en memoria y se declara."""
     sb = _cliente_supabase()
     if sb is not None:
         try:
-            arts = Orquestador(nodos_estructurales(), NORMA_VERSION, AlmacenSupabase(sb, user_id)).ejecutar(solicitud)
+            arts = Orquestador(nodos_estructurales(), NORMA_VERSION, _AlmacenVigilado(AlmacenSupabase(sb, user_id))).ejecutar(solicitud)
             return arts, True
-        except ValueError:
-            raise
-        except Exception as e:
+        except _FalloAlmacen as e:
             log.warning(f"proyecto: fallo de persistencia, se calcula sin guardar: {e}")
     return Orquestador(nodos_estructurales(), NORMA_VERSION, Almacen()).ejecutar(solicitud), False
 

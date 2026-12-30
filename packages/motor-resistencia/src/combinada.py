@@ -56,8 +56,8 @@ def resolver(s: SolicitudCombinada) -> ValorCombinada:
                                                 tau_xz_mpa=tzy, tau_yz_mpa=0.0, material=s.material))
     pasos = [f"Sección: {geo}; A = {A:.6g} mm², Ix = {Ix:.6g}, Iy = {Iy:.6g} mm⁴; punto ({x:g}, {y:g}) mm.",
              f"σz = N/A − Mx·y/Ix − My·x/Iy = {sa:.4g} + {sf:.4g} = {sz:.4g} MPa.",
-             f"Torsión τ = {tt:.4g} MPa (componentes {tor_x:.4g}, {tor_y:.4g}); cortante VQ/(Ib): "
+             f"Torsión τ = {abs(tt):.4g} MPa (componentes {tor_x:.4g}, {tor_y:.4g}); cortante VQ/(Ib): "
              f"τx = {tx:.4g}, τy = {ty:.4g} MPa.",
              f"En el punto: σz = {sz:.4g}, τzx = {tzx:.4g}, τzy = {tzy:.4g} MPa."] + est.pasos
     return ValorCombinada(sigma_z_mpa=sz, tau_zx_mpa=tzx, tau_zy_mpa=tzy, sigma_axial_mpa=sa, sigma_flexion_mpa=sf,
-                          tau_torsion_mpa=tt, tau_cortante_x_mpa=tx, tau_cortante_y_mpa=ty, estado=est, pasos=pasos)
+                          tau_torsion_mpa=abs(tt), tau_cortante_x_mpa=tx, tau_cortante_y_mpa=ty, estado=est, pasos=pasos)
