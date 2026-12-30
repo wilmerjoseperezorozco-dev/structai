@@ -1,10 +1,6 @@
-"use client";
-
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { LogoSimbolo } from "@/components/Marca";
-
-const DiagnosticoVulnerabilidad = dynamic(() => import("@/components/DiagnosticoVulnerabilidad"), { ssr: false });
+import DiagnosticoVulnerabilidad from "@/components/DiagnosticoVulnerabilidad";
 
 // Ruta pública, fuera del grupo (app) a propósito: no exige login. Un
 // diagnóstico de vulnerabilidad sísmica debe poder compartirse como link
@@ -17,7 +13,7 @@ export default function DiagnosticoPage() {
         <Link href="/" className="flex items-center gap-3 flex-1 min-w-0">
           <LogoSimbolo size={32} />
           <div className="min-w-0">
-            <h1 className="text-sm font-bold text-concrete-50 leading-none">StructAI</h1>
+            <p className="text-sm font-bold text-concrete-50 leading-none">StructAI</p>
             <p className="text-[10px] text-concrete-500 leading-none mt-0.5">Diagnóstico gratuito · Colombia</p>
           </div>
         </Link>

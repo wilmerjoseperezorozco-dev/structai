@@ -99,7 +99,7 @@ export default function DiagnosticoVulnerabilidad() {
         <div className={clsx("rounded-2xl border p-4", info.bg, info.border)}>
           <div className="flex items-center gap-2 mb-2">
             <Icono size={22} className={info.color} />
-            <h2 className={clsx("text-lg font-bold", info.color)}>{info.label}</h2>
+            <h1 className={clsx("text-lg font-bold", info.color)}>{info.label}</h1>
           </div>
           <p className="text-sm text-concrete-200 leading-relaxed">{info.mensaje}</p>
           <p className="text-[11px] text-concrete-500 mt-2 tabular-nums">
@@ -168,9 +168,9 @@ export default function DiagnosticoVulnerabilidad() {
   return (
     <div className="flex flex-col gap-3 h-full overflow-y-auto px-4 py-4 max-w-xl mx-auto w-full">
       <div>
-        <h2 className="text-lg font-bold text-concrete-50">Diagnóstico de vulnerabilidad sísmica</h2>
+        <h1 className="text-lg font-bold text-concrete-50">Diagnóstico de vulnerabilidad sísmica de tu vivienda</h1>
         <p className="text-xs text-concrete-400 mt-1 leading-relaxed">
-          10 preguntas en lenguaje sencillo, sin necesidad de conocimientos técnicos. Pensado para
+          {PREGUNTAS.length} preguntas en lenguaje sencillo, sin necesidad de conocimientos técnicos. Pensado para
           autoconstrucción y vivienda informal — la vulnerabilidad más documentada en los daños del
           terremoto de agosto de 2026 en Colombia.
         </p>
@@ -231,7 +231,7 @@ export default function DiagnosticoVulnerabilidad() {
       <button
         onClick={handleVerResultado}
         disabled={faltan > 0}
-        className="bg-brand-600 hover:bg-brand-500 disabled:opacity-40 text-ink-950 text-sm font-medium rounded-xl py-3 transition sticky bottom-2"
+        className="bg-brand-600 hover:bg-brand-500 disabled:border disabled:border-concrete-700 disabled:bg-concrete-800 disabled:text-concrete-300 text-ink-950 text-sm font-medium rounded-xl py-3 transition sticky bottom-2"
       >
         {faltan > 0 ? `Responde ${faltan} pregunta${faltan === 1 ? "" : "s"} más` : "Ver resultado"}
       </button>

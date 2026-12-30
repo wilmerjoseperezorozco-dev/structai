@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useLayoutEffect, useSyncExternalStore, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   MessageSquare,
@@ -35,41 +35,63 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
 
 const VALID_TABS: Tab[] = ["chat", "detect", "apu"];
 
-export default function Home() {
-  return (
-    <Suspense fallback={<div className="h-full bg-concrete-900" />}>
-      <HomeContent />
-    </Suspense>
-  );
+// La portada va en el HTML que manda el servidor: es lo que leen los buscadores y lo primero que ve quien llega. Antes
+// llegaba solo un indicador de carga, porque la página esperaba a saber si había sesión. A quien sí puede tenerla (cookie
+// de Supabase) o llega con ?tab= no se le debe mostrar la portada ni un instante: AVISO_APP corre antes de pintar y
+// globals.css la oculta mientras React decide.
+const COOKIE_SESION = /(?:^|; )sb-[^=]+-auth-token(?:\.\d+)?=/;
+const AVISO_APP = `if(${COOKIE_SESION}.test(document.cookie)||/[?&]tab=/.test(location.search))document.documentElement.dataset.app="1"`;
+
+const sinSuscripcion = () => () => {};
+const puedeTenerSesion = () => COOKIE_SESION.test(document.cookie);
+
+/** Lee ?tab= aparte: useSearchParams obliga a dibujar en el navegador todo lo que haya dentro de su Suspense. */
+function LeerTab({ alCambiar }: { alCambiar: (tab: string | null) => void }) {
+  const tab = useSearchParams().get("tab");
+  useLayoutEffect(() => alCambiar(tab), [tab, alCambiar]);
+  return null;
 }
 
-function HomeContent() {
-  const searchParams = useSearchParams();
+export default function Home() {
   const router = useRouter();
-  const tabParam = searchParams.get("tab");
+  const [tabParam, setTabParam] = useState<string | null>(null);
+  const conCookie = useSyncExternalStore(sinSuscripcion, puedeTenerSesion, () => false);
   const tab: Tab = VALID_TABS.includes(tabParam as Tab) ? (tabParam as Tab) : "chat";
 
   const [hasSession, setHasSession] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setHasSession(!!data.session);
-      setCheckingSession(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setHasSession(!!data.session))
+      .catch(() => setHasSession(false))
+      .finally(() => setCheckingSession(false));
   }, []);
 
-  // Mientras se resuelve la sesión (async) no se puede saber todavía si
-  // corresponde mostrar el Hero o la app de tabs — mostrar cualquiera de
-  // los dos a ciegas causaba un flash real: el Hero aparecía primero y
-  // saltaba a la app en cuanto getSession() resolvía para un usuario ya
-  // logueado. Mismo patrón que (app)/cascara-app.tsx: un estado neutral
-  // mientras se verifica, nunca contenido que después se descarta.
-  if (checkingSession) {
+  // Ya se sabe qué mostrar: se quita la marca para que la portada vuelva a verse si la sesión estaba vencida.
+  useEffect(() => {
+    if (!checkingSession) delete document.documentElement.dataset.app;
+  }, [checkingSession]);
+
+  const leerTab = (
+    <Suspense fallback={null}>
+      <LeerTab alCambiar={setTabParam} />
+    </Suspense>
+  );
+
+  // Mientras se resuelve la sesión (async), quien trae cookie de sesión o un
+  // tab ve un estado neutral: mostrarle el Hero causaba un flash real que
+  // saltaba a la app en cuanto getSession() resolvía. Sin cookie no puede
+  // haber sesión, así que el visitante nuevo ve la portada desde el principio.
+  if (checkingSession && (conCookie || tabParam)) {
     return (
-      <div className="flex h-full items-center justify-center bg-concrete-900">
-        <Loader2 size={22} className="animate-spin text-brand-400" />
-      </div>
+      <>
+        {leerTab}
+        <div className="flex h-full items-center justify-center bg-concrete-900">
+          <Loader2 size={22} className="animate-spin text-brand-400" />
+        </div>
+      </>
     );
   }
 
@@ -78,7 +100,16 @@ function HomeContent() {
   // cualquier usuario ya autenticado siguen viendo la app de tabs de siempre
   // — el hero no reemplaza ese flujo, solo cubre la primera impresión.
   if (!hasSession && !tabParam) {
-    return <Hero />;
+    return (
+      <>
+        {leerTab}
+        {/* Contenido fijo de este archivo, sin datos de nadie. */}
+        <script dangerouslySetInnerHTML={{ __html: AVISO_APP }} />
+        <div className="portada-visitante h-full">
+          <Hero />
+        </div>
+      </>
+    );
   }
 
   // La pestaña vive en la dirección y se cambia sin pedir nada al servidor, para que funcione con mala señal. APU tiene su propia pantalla en el menú.
@@ -108,10 +139,11 @@ function HomeContent() {
       </div>
     </div>
   );
-  if (hasSession) return <CascaraApp><h1 className="sr-only">Chat normativo</h1>{contenido}</CascaraApp>;
+  if (hasSession) return <>{leerTab}<CascaraApp><h1 className="sr-only">Chat normativo</h1>{contenido}</CascaraApp></>;
 
   return (
     <div className="flex h-full flex-col bg-concrete-900">
+      {leerTab}
       <header className="flex items-center gap-3 border-b border-concrete-800 px-4 py-3">
         <h1 className="min-w-0 flex-1"><Marca size={28} /></h1>
         <div className="hidden sm:block"><EnlacesProyecto compacto /></div>
