@@ -15,7 +15,7 @@ La meta no es "superar a los humanos más inteligentes". Es que un ingeniero civ
 | Sugerencias | Fijas, y **solo al inicio** (`messages.length <= 1`). Ninguna sugerencia después de una respuesta. | `Chat.tsx`, `GRUPOS_SUGERENCIAS` |
 | Transparencia | Buena base: aviso de responsabilidad determinista, detector de alucinación numérica, avisos de vigencia y «No encontré eso en las normas que tengo cargadas». **Falta medirla.** No hay una tasa de abstención correcta ni de sobre-rechazo, y la cobertura del corpus no se le muestra al usuario. | `_detectar_posible_alucinacion_numerica`, `aviso_vigencia`, `AVISO_RESPONSABILIDAD_PROFESIONAL` |
 | Multimodal | **No existe en el chat.** `/detect` (visión YOLO/RF-DETR) está apagado. No se aceptan PDF ni audio, y no se generan gráficos ni documentos desde el chat. | `ENABLE_YOLO=false`, #222 |
-| Grafo de procesos | Existe y es verificable: 28 nodos que declaran qué magnitud consume y produce cada motor, con evidencia en el código. Solo **1 cadena** está probada de punta a punta. | `docs/coherencia_motores.json`, `docs/cadenas_ejecucion.json` |
+| Grafo de procesos | Existe y es verificable: 28 nodos que declaran qué magnitud consume y produce cada motor, con evidencia en el código. Solo **1 cadena** está probada de punta a punta. | `docs/coherencia_motores.json`, `scripts/inventario/cadenas_ejecucion.py` |
 
 ## 2. Las seis piezas
 

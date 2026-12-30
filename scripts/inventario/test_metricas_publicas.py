@@ -30,7 +30,7 @@ def test_readme_usa_las_mismas_cifras_que_el_resumen_mensual():
            if x["paquete"] in set(cm.paquetes_motor())]
     v = cm.metricas(cat)
     assert int(v["motores"]) == m["motores"]
-    assert int(v["pruebas_badge"].replace("%20", "")) == m["pruebas_motores"]
+    assert v["pruebas_badge"].endswith("%2B") and int(v["pruebas_badge"][:-3].replace("%20", "")) == m["pruebas_motores"] // 100 * 100
     readme = cm.README_RAIZ.read_text(encoding="utf-8")
     assert cm.aplicar_metricas(readme, v) == readme
 
