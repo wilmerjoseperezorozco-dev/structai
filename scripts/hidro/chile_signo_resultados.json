@@ -1,0 +1,176 @@
+{
+ "50": {
+  "ganancia": {
+   "nunca": 0.0,
+   "siempre": 41.1,
+   "F>1": 41.2,
+   "F>2": 41.4,
+   "F>3.84": 41.7,
+   "cresta": 41.6,
+   "placebo": 29.4,
+   "lambda>=0.7": 32.6,
+   "previa": 43.8,
+   "estable": 36.1,
+   "previa_estable": 37.5
+  },
+  "versiones": {
+   "cr2met": {
+    "lambda": 0.94,
+    "ganancia": 70.6,
+    "veces_marcada": 0.03
+   },
+   "chirps": {
+    "lambda": 0.88,
+    "ganancia": 63.7,
+    "veces_marcada": 0.04
+   },
+   "mswep": {
+    "lambda": 0.82,
+    "ganancia": 67.8,
+    "veces_marcada": 0.02
+   },
+   "tmpa": {
+    "lambda": 0.86,
+    "ganancia": 64.9,
+    "veces_marcada": 0.08
+   },
+   "10_dias": {
+    "lambda": 0.66,
+    "ganancia": 60.7,
+    "veces_marcada": 0.25
+   },
+   "30_dias": {
+    "lambda": 0.62,
+    "ganancia": 57.6,
+    "veces_marcada": 0.23
+   },
+   "90_dias": {
+    "lambda": 0.77,
+    "ganancia": 69.4,
+    "veces_marcada": 0.03
+   },
+   "365_dias": {
+    "lambda": 0.8,
+    "ganancia": 63.4,
+    "veces_marcada": 0.07
+   },
+   "a_100_km": {
+    "lambda": 0.75,
+    "ganancia": 56.2,
+    "veces_marcada": 0.67
+   },
+   "a_300_km": {
+    "lambda": 0.5,
+    "ganancia": 38.9,
+    "veces_marcada": 0.15
+   },
+   "a_600_km": {
+    "lambda": 0.04,
+    "ganancia": -14.2,
+    "veces_marcada": 0.52
+   },
+   "a_1000_km": {
+    "lambda": 0.0,
+    "ganancia": -17.7,
+    "veces_marcada": 0.53
+   },
+   "barajada_1": {
+    "lambda": 0.0,
+    "ganancia": -3.0,
+    "veces_marcada": 0.13
+   },
+   "barajada_2": {
+    "lambda": 0.0,
+    "ganancia": -2.8,
+    "veces_marcada": 0.08
+   }
+  }
+ },
+ "75": {
+  "ganancia": {
+   "nunca": -0.0,
+   "siempre": 41.1,
+   "F>1": 41.2,
+   "F>2": 41.3,
+   "F>3.84": 41.6,
+   "cresta": 41.5,
+   "placebo": 29.4,
+   "lambda>=0.7": 32.1,
+   "previa": 43.1,
+   "estable": 35.7,
+   "previa_estable": 36.5
+  },
+  "versiones": {
+   "cr2met": {
+    "lambda": 0.94,
+    "ganancia": 69.6,
+    "veces_marcada": 0.01
+   },
+   "chirps": {
+    "lambda": 0.88,
+    "ganancia": 62.4,
+    "veces_marcada": 0.03
+   },
+   "mswep": {
+    "lambda": 0.82,
+    "ganancia": 66.4,
+    "veces_marcada": 0.0
+   },
+   "tmpa": {
+    "lambda": 0.86,
+    "ganancia": 63.7,
+    "veces_marcada": 0.04
+   },
+   "10_dias": {
+    "lambda": 0.66,
+    "ganancia": 59.1,
+    "veces_marcada": 0.38
+   },
+   "30_dias": {
+    "lambda": 0.62,
+    "ganancia": 56.6,
+    "veces_marcada": 0.25
+   },
+   "90_dias": {
+    "lambda": 0.77,
+    "ganancia": 68.3,
+    "veces_marcada": 0.0
+   },
+   "365_dias": {
+    "lambda": 0.8,
+    "ganancia": 62.4,
+    "veces_marcada": 0.04
+   },
+   "a_100_km": {
+    "lambda": 0.75,
+    "ganancia": 56.0,
+    "veces_marcada": 0.79
+   },
+   "a_300_km": {
+    "lambda": 0.5,
+    "ganancia": 39.1,
+    "veces_marcada": 0.09
+   },
+   "a_600_km": {
+    "lambda": 0.04,
+    "ganancia": -10.2,
+    "veces_marcada": 0.54
+   },
+   "a_1000_km": {
+    "lambda": 0.0,
+    "ganancia": -13.9,
+    "veces_marcada": 0.65
+   },
+   "barajada_1": {
+    "lambda": 0.0,
+    "ganancia": -1.6,
+    "veces_marcada": 0.12
+   },
+   "barajada_2": {
+    "lambda": 0.0,
+    "ganancia": -2.1,
+    "veces_marcada": 0.08
+   }
+  }
+ }
+}

@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1202,
- "funciones": 6209,
+ "modulos": 1207,
+ "funciones": 6235,
  "resolucion": {
-  "externo": 1523,
+  "externo": 1529,
   "import": 579,
   "local": 959,
   "por_nombre": 203
@@ -40837,6 +40837,42 @@
    ]
   },
   {
+   "entrada": "scripts/hidro/eeuu_bajar_picos.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/eeuu_bajar_picos.py::main",
+   "pasos": 2,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "urllib.request.urlopen",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/eeuu_bajar_picos.py:30",
+     "norma": false
+    },
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/eeuu_bajar_picos.py:39",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/hidro/f1_filo_de_agua_analisis.py",
    "clase": "pipeline",
    "familia": "scripts/hidro",
@@ -42516,6 +42552,31 @@
    ]
   },
   {
+   "entrada": "scripts/hidro/brasil_confiabilidad.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/brasil_confiabilidad.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/brasil_confiabilidad.py:258",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/hidro/causa_falla_intervalo.py",
    "clase": "pipeline",
    "familia": "scripts/hidro",
@@ -42611,6 +42672,31 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/chile_exploratorio.py:50",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/chile_signo.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/chile_signo.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/chile_signo.py:27",
      "norma": false
     }
    ]
@@ -42741,6 +42827,31 @@
    ]
   },
   {
+   "entrada": "scripts/hidro/eeuu_confiabilidad.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/eeuu_confiabilidad.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/eeuu_confiabilidad.py:127",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/hidro/exportar_cuencas_156.py",
    "clase": "pipeline",
    "familia": "scripts/hidro",
@@ -42786,6 +42897,31 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/ic90_regional.py:182",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/lluvia_clave.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/lluvia_clave.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/lluvia_clave.py:47",
      "norma": false
     }
    ]
