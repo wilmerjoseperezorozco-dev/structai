@@ -146,10 +146,28 @@ class ElementoEstructural:
     condicion_apoyo: CondicionApoyo = CondicionApoyo.SIMPLE
     k_pandeo: Optional[float] = None            # si None, se toma de K_PANDEO[condicion_apoyo]
     deflexion_limite_razon: float = 360.0        # límite servicio L/360 (NSR-10 C.9 / ACI 318 típico)
+    # Columnas: apoyo lateral en la otra dirección (giro alrededor del eje y). Sin dato, los mismos K y L en ambas (#1669).
+    longitud_pandeo_y: Optional[float] = None    # m
+    k_pandeo_y: Optional[float] = None
 
     @property
     def K(self) -> float:
         return self.k_pandeo if self.k_pandeo is not None else K_PANDEO[self.condicion_apoyo]
+
+    @property
+    def pandeo_por_eje(self) -> dict[str, tuple[float, float, float]]:
+        """{eje: (I, K, L)} de cada dirección de pandeo. En secciones sin simetría cuenta la inercia principal menor."""
+        s = self.seccion
+        Ky = self.k_pandeo_y if self.k_pandeo_y is not None else self.K
+        Ly = self.longitud_pandeo_y if self.longitud_pandeo_y is not None else self.longitud
+        if not (math.isfinite(Ky) and Ky > 0 and math.isfinite(Ly) and Ly > 0):
+            raise ValueError("k_pandeo_y y longitud_pandeo_y deben ser números mayores que cero")
+        ejes = {"x": (s.Ix, self.K, self.longitud), "y": (s.Iy, Ky, Ly)}
+        if abs(s.Ixy) > 1e-6 * max(s.Ix, s.Iy):
+            menor = (s.Ix + s.Iy) / 2 - math.hypot((s.Ix - s.Iy) / 2, s.Ixy)
+            K, L = max(((self.K, self.longitud), (Ky, Ly)), key=lambda v: v[0] * v[1])
+            ejes["principal menor"] = (menor, K, L)
+        return ejes
 
     @property
     def deflexion_admisible(self) -> float:
