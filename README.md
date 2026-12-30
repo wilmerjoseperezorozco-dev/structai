@@ -11,7 +11,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-34-b45309)
 ![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20630-15803d)
-![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-161-7c3aed)
+![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-164-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -58,11 +58,11 @@ Los dos marcos que sostienen el proyecto:
 
 ## Hallazgos que se pueden reproducir
 
-Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 161 hipótesis evaluadas:
+Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 164 hipótesis evaluadas:
 - 69 confirmadas;
-- 48 no confirmadas;
+- 49 no confirmadas;
 - 8 con evidencia en contra;
-- las demás 36: 9 no concluyentes, 8 descriptivas, 8 exploratorias, 8 no evaluables, 3 de validación.
+- las demás 38: 11 no concluyentes, 8 descriptivas, 8 exploratorias, 8 no evaluables, 3 de validación.
 
 Cada fila enlaza su protocolo, sus datos y su resultado.
 

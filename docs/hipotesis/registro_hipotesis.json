@@ -3203,6 +3203,60 @@
    "motor": null,
    "regla": null,
    "nota": "Vista después de abrir los datos. Falta preregistrarla en Colombia."
+  },
+ {
+   "id": "DVT-LLUVIA-MAX-COL-H1",
+   "titulo": "En Colombia, el máximo diario de lluvia estima la creciente mejor que la lluvia media anual",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md",
+    "docs/investigacion/PREREGISTRO_LLUVIA_MAXIMA_COLOMBIA_2026-12.md",
+    "scripts/hidro/lluvia_maxima_colombia.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Quita 8,8 % del error; diferencia −0,040 [−0,105; +0,022] en 266 estaciones",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Potencia de 56 % para un efecto moderado. Frente a la lluvia media que ya usa M1, quita solo 1,1 %."
+  },
+ {
+   "id": "DVT-LLUVIA-MAX-COL-H2",
+   "titulo": "Usar la lluvia media y la máxima juntas mejora frente a usar solo la media",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md",
+    "docs/investigacion/PREREGISTRO_LLUVIA_MAXIMA_COLOMBIA_2026-12.md",
+    "scripts/hidro/lluvia_maxima_colombia.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Quita 9,0 % del error; diferencia −0,041 [−0,093; +0,010]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No se prueban otras lluvias con estas estaciones."
+  },
+ {
+   "id": "DVT-LLUVIA-MAX-COL-H3",
+   "titulo": "La mejora está confirmada y quita al menos 5 % del error",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md",
+    "docs/investigacion/PREREGISTRO_LLUVIA_MAXIMA_COLOMBIA_2026-12.md",
+    "scripts/hidro/lluvia_maxima_colombia.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Ni H1 ni H2 se confirmaron",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "M1 sigue igual."
   }
  ],
  "fuentes_sin_hipotesis": {

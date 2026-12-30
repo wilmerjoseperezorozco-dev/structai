@@ -4,7 +4,7 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**161 hipótesis** · DVT: 115 · RVI: 46 · reglas de abstención: 39
+**164 hipótesis** · DVT: 118 · RVI: 46 · reglas de abstención: 39
 
 | Veredicto | n |
 |---|---:|
@@ -12,8 +12,8 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 8 |
 | EXPLORATORIA | 8 |
-| NO_CONCLUYENTE | 9 |
-| NO_CONFIRMADA | 48 |
+| NO_CONCLUYENTE | 11 |
+| NO_CONFIRMADA | 49 |
 | NO_EVALUABLE | 8 |
 | VALIDACION | 3 |
 
@@ -104,7 +104,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (78)
+## Resultado informativo (no cambia el comportamiento) (81)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -159,6 +159,9 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-CHILE-H1` | DVT | La cuenta entre R² parcial, confiabilidad y número de casos acierta la ganancia de agregar una variable | CONFIRMADA | Desvío medio de 5,0 a 6,3 puntos en 14 versiones de la lluvia y 158 cuencas | #631 | — | [RESULTADOS_CONFIABILIDAD_CHILE.md](../../docs/investigacion/RESULTADOS_CONFIABILIDAD_CHILE.md) |
 | `DVT-CHILE-H2` | DVT | Con 15 y 25 casos, decidir por una confiabilidad fijada antes da menos error que siete reglas usuales | CONFIRMADA | 2,0 puntos [0,8; 3,3] con n = 15 y 2,7 [1,8; 4,0] con n = 25 frente a la mejor rival | #631 | — | [RESULTADOS_CONFIABILIDAD_CHILE.md](../../docs/investigacion/RESULTADOS_CONFIABILIDAD_CHILE.md) |
 | `DVT-CHILE-H3` | DVT | Con 75 casos ninguna variable empeora de forma demostrada más de 5 puntos | NO_CONFIRMADA | La lluvia tomada a 1.000 km empeora 11,2 % [6,4; 16,4] | #631 | — | [RESULTADOS_CONFIABILIDAD_CHILE.md](../../docs/investigacion/RESULTADOS_CONFIABILIDAD_CHILE.md) |
+| `DVT-LLUVIA-MAX-COL-H1` | DVT | En Colombia, el máximo diario de lluvia estima la creciente mejor que la lluvia media anual | NO_CONCLUYENTE | Quita 8,8 % del error; diferencia −0,040 [−0,105; +0,022] en 266 estaciones | #1568 | — | [RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md](../../docs/investigacion/RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md) |
+| `DVT-LLUVIA-MAX-COL-H2` | DVT | Usar la lluvia media y la máxima juntas mejora frente a usar solo la media | NO_CONCLUYENTE | Quita 9,0 % del error; diferencia −0,041 [−0,093; +0,010] | #1568 | — | [RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md](../../docs/investigacion/RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md) |
+| `DVT-LLUVIA-MAX-COL-H3` | DVT | La mejora está confirmada y quita al menos 5 % del error | NO_CONFIRMADA | Ni H1 ni H2 se confirmaron | #1568 | — | [RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md](../../docs/investigacion/RESULTADOS_LLUVIA_MAXIMA_COLOMBIA.md) |
 | `DVT-LLUVIA-MAXIMA-631` | DVT | El máximo diario anual de lluvia explica mejor la creciente que la lluvia media anual | EXPLORATORIA | Error quitado en zonas no vistas: Brasil 36,6 % frente a 20,6 %; Chile 72,6 % frente a 65,5 % | #631 | — | [RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md](../../docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md) |
 | `DVT-AGREGADOS-B1` | DVT | El precio de agregados se asocia con canteras ANM | NO_CONFIRMADA | Nulo en 140 provincias | — | — | [RESULTADOS_AGREGADOS_CANTERAS.md](../../scripts/precios/RESULTADOS_AGREGADOS_CANTERAS.md) |
 | `DVT-P3P4` | DVT | Transmisión TRM/WTI e intervalo Monte Carlo del costo (ICOCIV) | CONFIRMADA | Cobertura 0,79 del intervalo 80 % a 6 meses; costo en riesgo 6-8 %; transmisión no significativa | #113 | — | [RESULTADOS_P3_P4.md](../../scripts/precios/RESULTADOS_P3_P4.md) |

@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1207,
- "funciones": 6235,
+ "modulos": 1209,
+ "funciones": 6247,
  "resolucion": {
-  "externo": 1529,
+  "externo": 1530,
   "import": 579,
   "local": 959,
   "por_nombre": 203
@@ -42922,6 +42922,31 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/lluvia_clave.py:47",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/lluvia_maxima_exploratorio.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/lluvia_maxima_exploratorio.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/lluvia_maxima_exploratorio.py:35",
      "norma": false
     }
    ]
