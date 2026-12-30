@@ -140,6 +140,8 @@ class CaudalesRequest(EntradaSinBooleanos):
 class CaudalesResponse(BaseModel):
     dotacion_lhd: float            = Field(description="Dotación neta L/hab/día (Res. 0330/2017 Art. 43, Tabla 1)")
     dotacion_bruta_lhd: float      = Field(description="Dotación bruta incluyendo pérdidas")
+    dotacion_maxima_lhd: float     = Field(description="Máximo de la Tabla 1 del Art. 43 para la altura dada")
+    cumple_dotacion_maxima: bool   = Field(description="false: la dotación neta supera el Art. 43 y los caudales no sirven para diseño (#691)")
     Qp_ls: float                   = Field(description="Caudal promedio diario (L/s)")
     Qmd_ls: float                  = Field(description="Caudal máximo diario (L/s)")
     Qmh_ls: float                  = Field(description="Caudal máximo horario (L/s)")

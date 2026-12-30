@@ -10,6 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
+import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -90,6 +92,18 @@ class Almacen:
             self.guardar(replace(a, estado="obsoleto"))
 
 
+def _reemplazar(origen: Path, destino: Path, intentos: int = 20) -> None:
+    """Windows niega el reemplazo mientras otro hilo tiene abierto el destino: se reintenta un momento."""
+    for i in range(intentos):
+        try:
+            origen.replace(destino)
+            return
+        except PermissionError:
+            if i == intentos - 1:
+                raise
+            time.sleep(0.01)
+
+
 class AlmacenJSON(Almacen):
     """Almacén persistente: un archivo ``<id>.json`` por artefacto, verificado por hash al leer."""
 
@@ -110,9 +124,15 @@ class AlmacenJSON(Almacen):
     def guardar(self, a: Artefacto) -> None:
         texto = json.dumps(a.a_dict(), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         ruta = self._ruta(a.id)
-        temporal = ruta.with_name(f"{ruta.name}.{os.getpid()}.tmp")
-        temporal.write_text(texto, encoding="utf-8")
-        temporal.replace(ruta)
+        # un temporal por escritura: con uno por proceso, dos hilos que guardaban el mismo artefacto se lo quitaban (#150)
+        fd, nombre = tempfile.mkstemp(prefix=f"{ruta.name}.", suffix=".tmp", dir=self._dir)
+        temporal = Path(nombre)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(texto)
+            _reemplazar(temporal, ruta)
+        finally:
+            temporal.unlink(missing_ok=True)
 
     def marcar_obsoleto(self, id_: str) -> None:
         a = self.obtener(id_)

@@ -11,9 +11,9 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Mapping, Optional
+from typing import Annotated, Any, Mapping, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from . import Artefacto, Nodo
 from .flujo import huella_de_archivos
@@ -31,7 +31,7 @@ _FUENTES = {
     "analisis": ("motor-analisis/src", "orquestador/src"),
     "zapata": ("motor-concreto/src",),
 }
-_DATOS = {"orquestador": ("motor-geopot/data", "motor-apu/data")}
+_DATOS = {"orquestador": ("motor-geopot/data", "motor-apu/data", "../data/factores_emision")}
 _CAMPOS_ORQUESTADOR = ("luces_m", "alturas_piso_m", "carga_muerta_kn_m", "carga_viva_kn_m", "calidad_concreto", "fy_mpa",
                        "recubrimiento_mm", "municipio", "departamento", "perfil_suelo", "grupo_uso", "capacidad",
                        "columnas_mm", "b_mm", "h_mm", "deposito_o_bodega")
@@ -45,11 +45,25 @@ _FACTOR_CM, _FACTOR_CV = 1.2, 1.6      # NSR-10 B.2.4.2, combinación 1,2D + 1,6
 _FACTOR_SOLO_CM = 1.4                  # NSR-10 B.2.4.2, combinación 1,4D: gobierna con poca carga viva (#150)
 
 
+_Positivo = Annotated[float, Field(gt=0)]
+
+
 class SolicitudProyectoEstructural(BaseModel):
     """Proyecto de entrada del DAG estructural. Sin valores por defecto físicos; rejilla acotada como en el orquestador."""
     model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
-    luces_m: list[float] = Field(..., min_length=1, max_length=6)
-    alturas_piso_m: list[float] = Field(..., min_length=1, max_length=8)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _sin_booleanos(cls, datos):
+        """Pydantic convierte verdadero/falso en 1 y 0: E_mpa = true se calculaba como 1 MPa (#150)."""
+        if isinstance(datos, dict):
+            for k, v in datos.items():
+                if k != "deposito_o_bodega" and any(isinstance(x, bool) for x in (v if isinstance(v, (list, tuple)) else [v])):
+                    raise ValueError(f"{k}: se esperaba un número o un texto, no verdadero/falso")
+        return datos
+
+    luces_m: list[_Positivo] = Field(..., min_length=1, max_length=6)
+    alturas_piso_m: list[_Positivo] = Field(..., min_length=1, max_length=8)
     carga_muerta_kn_m: float = Field(..., ge=0)
     carga_viva_kn_m: float = Field(..., ge=0)
     calidad_concreto: str
@@ -61,15 +75,15 @@ class SolicitudProyectoEstructural(BaseModel):
     grupo_uso: str
     capacidad: Optional[str] = None
     deposito_o_bodega: Optional[bool] = Field(None, description="True suma 25 % de la viva a la masa sísmica; null = no declarado, y se avisa (#709)")
-    columnas_mm: list[float] = Field(..., min_length=1, max_length=8)
-    b_mm: list[float] = Field(..., min_length=1, max_length=8)
-    h_mm: list[float] = Field(..., min_length=1, max_length=12)
+    columnas_mm: list[_Positivo] = Field(..., min_length=1, max_length=8)
+    b_mm: list[_Positivo] = Field(..., min_length=1, max_length=8)
+    h_mm: list[_Positivo] = Field(..., min_length=1, max_length=12)
     E_mpa: float = Field(..., gt=0)
     q_adm_kpa: float = Field(..., gt=0)
     profundidad_desplante_m: float = Field(..., gt=0)
     peso_unitario_relleno_kn_m3: float = Field(..., gt=0)
     asentamiento_max_mm: float = Field(..., gt=0)
-    ks_kn_m3: Optional[float] = Field(...)
+    ks_kn_m3: Optional[float] = Field(..., gt=0)
     fc_mpa: float = Field(..., gt=0)
 
 

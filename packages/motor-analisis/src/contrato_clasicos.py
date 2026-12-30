@@ -199,7 +199,7 @@ def influencia_contrato(s: SolicitudInfluencia) -> ResultadoInfluencia:
             f = lambda p, rq=rq: viga.respuesta(p, rq.tipo, x=rq.x_m)  # noqa: E731
         xs = xs0
         if rq.x_m is not None:       # la sección y un punto justo a su izquierda (el cortante salta en ella)
-            xs = np.array(sorted(set(xs0.tolist()) | {rq.x_m, rq.x_m - 1e-9 * (viga.x1 - viga.x0)}))
+            xs = np.array(sorted(set(xs0.tolist()) | {rq.x_m, max(viga.x0, rq.x_m - 1e-9 * (viga.x1 - viga.x0))}))
         ys = np.array([f(float(x)) for x in xs])
         if rq.tipo == "reaccion":
             mb = influencia.muller_breslau(viga, rq.nudo, rq.gdl, xs)

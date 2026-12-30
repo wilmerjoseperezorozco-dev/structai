@@ -20,6 +20,16 @@ Familia = Literal["elementos_finitos", "volumenes_finitos", "diferencias_finitas
 class _Base(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
+    @model_validator(mode="before")
+    @classmethod
+    def _sin_booleanos(cls, datos):
+        """Pydantic convierte verdadero/falso en 1 y 0: un nivel `false` se leía como lecho seco (#559)."""
+        if isinstance(datos, dict):
+            for nombre, campo in cls.model_fields.items():
+                if campo.annotation is float and isinstance(datos.get(nombre), bool):
+                    raise ValueError(f"{nombre}: se esperaba un número, no verdadero/falso")
+        return datos
+
 
 class PlacaSobreSuelo(_Base):
     familia: Literal["elementos_finitos"]

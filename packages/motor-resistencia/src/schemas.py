@@ -319,7 +319,9 @@ class ValorRecipiente(_Salida):
     relacion_t_r: float
     sigma_circunferencial_mpa: Optional[float] = None
     sigma_longitudinal_mpa: Optional[float] = None
-    tau_max_absoluto_mpa: Optional[float] = None
+    tau_max_absoluto_mpa: Optional[float] = Field(None, description=(
+        "Máximo sobre todas las orientaciones en la cara exterior (σr = 0), con esfuerzos de membrana; el de toda la pared es tau_max_cara_interior_mpa"))
+    tau_max_cara_interior_mpa: Optional[float] = Field(None, description="Cortante máximo de la pared, en la cara interior, por Lamé (#1239)")
     sigma_von_mises_mpa: Optional[float] = None
     factor_seguridad_von_mises: Optional[float] = None
     pasos: List[str]

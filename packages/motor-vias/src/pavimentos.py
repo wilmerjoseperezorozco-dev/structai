@@ -157,6 +157,20 @@ class ParametrosPavimento:
                 raise ValueError("ESAL=0 exige n+r o factor_proyeccion para derivar tránsito desde TPD")
 
 
+# Datos que se validan pero el método de cada rama no usa: se declaran en la respuesta en vez de callarlos (#106)
+_SIN_USAR_SIEMPRE = ("modulo_subrasante", "modulo_base", "modulo_subbase", "temperatura_media")
+_SIN_USAR_FLEXIBLE = _SIN_USAR_SIEMPRE + ("modulo_reaccion_k", "modulo_rotura_concreto", "modulo_elastico_concreto", "confiabilidad")
+_DEFECTOS_RIGIDO = {"coeficiente_transferencia_j": 3.2, "coeficiente_drenaje_cd": 1.0, "serviciabilidad_final": 2.5}
+
+
+def parametros_sin_usar(p: ParametrosPavimento) -> List[str]:
+    """Entradas que el usuario dio y que no cambian el resultado del tipo de pavimento pedido."""
+    if p.tipo_pavimento != TipoPavimento.ASFALTICO:
+        return [c for c in _SIN_USAR_SIEMPRE if getattr(p, c) is not None]
+    return ([c for c in _SIN_USAR_FLEXIBLE if getattr(p, c) is not None]
+            + [c for c, v in _DEFECTOS_RIGIDO.items() if getattr(p, c) != v])
+
+
 @dataclass
 class ResultadoDisenoPavimento:
     """Resultado del diseño de pavimento."""
@@ -332,6 +346,9 @@ class DisenadorPavimentos:
 
         # 1. Validar parámetros de entrada
         self._validar_entradas(params, errores, sugerencias)
+        sin_usar = parametros_sin_usar(params)
+        if sin_usar:
+            sugerencias.append("No entran en el cálculo de este tipo de pavimento: " + ", ".join(sin_usar) + ".")
 
         # 2. Determinar ESALs de diseño
         transito = self.derivar_transito(params)
@@ -374,6 +391,10 @@ class DisenadorPavimentos:
             # se calcula la estructura mínima solo para devolver un resultado
             # no aprobable, con la advertencia explícita ya registrada.
             sn_requerido = 0.0 if fuera_catalogo else self._calcular_sn(esals, params.cbr_subrasante)
+            cbr_max = max(self.manual.sn_requerido[esal_max])
+            if params.cbr_subrasante > cbr_max:
+                sugerencias.append(f"CBR {params.cbr_subrasante:g} % por encima de la tabla de SN (máximo {cbr_max:g} %): se diseña con "
+                                   f"{cbr_max:g} %, del lado seguro. Un CBR mayor no reduce el espesor.")
             restricciones.append({
                 "nombre": "Número Estructural Requerido (SN)",
                 "valor": ("no disponible fuera del catálogo" if fuera_catalogo else f"{sn_requerido:.2f}"),
@@ -615,14 +636,15 @@ class DisenadorPavimentos:
                     "numero_estructural": 0.0, "espesor_concreto": 0.0}
 
         # Hacia arriba a 1 cm (el catálogo INVIAS da espesores en cm enteros); nunca por debajo del mínimo
-        d_concreto = _techo(max(min_rodadura, losa.D_cm), 1.0)
+        # El espesor que fija el ingeniero es un mínimo, igual que la rodadura del flexible (#106)
+        d_concreto = _techo(max(min_rodadura, losa.D_cm, params.espesor_rodadura or 0.0), 1.0)
         w18_adm = rig.w18_admisible_millones(d_concreto, **entradas)
 
         restricciones.append({
             "nombre": "Espesor de losa (ecuación AASHTO-93 de pavimento rígido)",
             "valor": f"{d_concreto:g} cm",
             "requerido": f"{losa.D_cm:.2f} cm",
-            "requerido_minimo": f"{min_rodadura} cm",
+            "requerido_minimo": f"{max(min_rodadura, params.espesor_rodadura or 0.0):g} cm",
             "cumple": d_concreto >= losa.D_cm and d_concreto >= min_rodadura
         })
         restricciones.append({

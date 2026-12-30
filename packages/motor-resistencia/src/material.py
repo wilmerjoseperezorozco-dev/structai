@@ -11,6 +11,7 @@ from .schemas import SolicitudMaterial, ValorMaterial
 
 DESFASE = 0.002
 UMBRAL_DUCTIL = 0.05
+TOL_LINEAL = 0.05          # desvío máximo de un punto respecto a la recta, como fracción del mayor esfuerzo del tramo
 
 
 def resolver(s: SolicitudMaterial) -> ValorMaterial:
@@ -23,13 +24,27 @@ def resolver(s: SolicitudMaterial) -> ValorMaterial:
     fu = float(sg.max())
     if fu <= 0:
         raise ValueError("La curva no tiene esfuerzos positivos")
-    tramo = (sg <= 0.5 * fu) & (e > 0)
-    if tramo.sum() >= 1:
-        E = float((e[tramo] * sg[tramo]).sum() / (e[tramo] ** 2).sum())
-        metodo = f"mínimos cuadrados por el origen con los {int(tramo.sum())} punto(s) bajo 0,5·fu"
+    # Tramo elástico: los puntos seguidos desde el origen bajo 0,5·fu, sin los del final que ya se apartan de la recta. Con un
+    # endurecimiento grande, 0,5·fu puede quedar por encima de la fluencia y la meseta bajaba E hasta 85 % (#1239).
+    sobre = np.nonzero(sg > 0.5 * fu)[0]
+    bajo = int(sobre[0]) - 1                          # cuántos puntos después del origen quedan bajo 0,5·fu
+    n = bajo
+    while n >= 1:
+        x, y = e[1:n + 1], sg[1:n + 1]
+        E = float((x * y).sum() / (x ** 2).sum())
+        if n == 1 or float(np.abs(y - E * x).max()) <= TOL_LINEAL * float(y.max()):
+            break
+        n -= 1
+    if n >= 1:
+        metodo = f"mínimos cuadrados por el origen con los {n} punto(s) lineales bajo 0,5·fu"
+        if n < bajo:
+            metodo += f"; {bajo - n} descartado(s) por apartarse de la recta"
     else:
         E = float(sg[1] / e[1])
         metodo = "pendiente del primer tramo"
+    if not E > 0:
+        raise ValueError("Abstención: el comienzo de la curva no toma carga (holgura del ensayo), así que no hay tramo elástico para "
+                         "calcular E. Corrija el origen de las deformaciones")
     g = sg - E * (e - DESFASE)
     fy = ey_int = None
     for i in range(len(e) - 1):

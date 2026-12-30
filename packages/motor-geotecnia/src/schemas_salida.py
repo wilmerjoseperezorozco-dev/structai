@@ -220,6 +220,7 @@ class ValorMonteCarlo(_Valor):
     rho_latente: float
     correlacion_pearson_inducida: Optional[float]
     correlacion_pearson_muestral: Optional[float]
+    fraccion_cr_recortado: float = Field(description="Parte de las muestras con Cc < Cr, donde Cr se recortó a Cc (#136)")
 
 
 class ResultadoMonteCarlo(ResultadoMotor):

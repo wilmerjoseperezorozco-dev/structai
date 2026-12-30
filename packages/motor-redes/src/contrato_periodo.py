@@ -82,7 +82,7 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
     hay_borde_validez, notas_validez = notas_banderas(bd)
     incumple.extend(f"nudo {nid}: presión manométrica negativa en algún paso; {PRESION_NEGATIVA}" for nid in bd["presiones_neg"])
 
-    borde = borde_lim or hay_borde_validez or bool(fuera) or not sim["completo"]
+    borde = bool(sim["pasos_divididos_s"]) or borde_lim or hay_borde_validez or bool(fuera) or not sim["completo"]
     for t in s.tanques:
         recorrido = max(t.nivel_max_m - t.nivel_min_m, 1e-9)
         for nivel in series[t.id]:
@@ -108,6 +108,10 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
         "Se reporta el peor paso de cada incumplimiento.",
     ] + notas_validez
     advertencias = list(sin_medir) + aviso_fuera_de_curva(sorted(fuera))
+    if sim["pasos_divididos_s"]:
+        ts = sim["pasos_divididos_s"]
+        advertencias.append(f"El paso de {s.paso_s:g} s es demasiado grande desde t = {ts[0]:g} s ({len(ts)} paso(s)): con él un tanque cruzaría un "
+                            "límite de nivel que al dividir el paso en 64 no cruza. Se usó el paso dividido; reduzca paso_s.")
     cota_nudo = {n.id: n.cota_m for n in s.nodos}
     for t in s.tanques:
         dif = cota_nudo[t.id] - t.cota_fondo_m
