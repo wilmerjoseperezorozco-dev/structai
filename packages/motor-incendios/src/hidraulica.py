@@ -40,6 +40,7 @@ if _RUTA not in sys.path:
 from contrato_motor import hazen_williams as _hw  # noqa: E402
 
 GAMMA_AGUA_KPA_M = 9.81
+P_REQ_MAX_KPA = 10_000.0      # 100 bar: cota de cordura de la entrada, no un límite de norma
 
 
 def _finito_positivo(nombre: str, v, *, cero: bool = False) -> float:
@@ -79,7 +80,12 @@ class Demanda:
 
     @property
     def p_requerida_kpa(self) -> float:
-        return max(self.p_min_kpa, 100.0 * (self.q_min_lpm / self.k_lpm_bar05) ** 2)
+        r = self.q_min_lpm / self.k_lpm_bar05
+        # #336: con K ≈ 0 el cuadrado desborda (OverflowError) y la red «pedía» presiones sin sentido
+        if not r <= math.sqrt(P_REQ_MAX_KPA / 100.0):
+            raise ValueError(f"con K = {self.k_lpm_bar05:g} L/(min·√bar) y q_min = {self.q_min_lpm:g} L/min el rociador necesitaría más de "
+                             f"{P_REQ_MAX_KPA:g} kPa: revise K y q_min")
+        return max(self.p_min_kpa, 100.0 * r ** 2)
 
     def caudal_lpm(self, p_kpa: float) -> float:
         return self.k_lpm_bar05 * math.sqrt(max(p_kpa, 0.0) / 100.0)
@@ -118,9 +124,36 @@ class Resultado:
     def v_max_m_s(self) -> float:
         return max(t.v_m_s for t in self.tramos)
 
+    @property
+    def nodo_p_min(self) -> tuple:
+        """(nodo, kPa manométricos) de la presión más baja de TODA la red, no solo de los rociadores (#336: una cumbre
+        intermedia podía quedar bajo cero sin que nada lo dijera)."""
+        return min(presiones(self).items(), key=lambda x: x[1])
 
-def _dir(a, b):
-    return tuple((bi > ai) - (bi < ai) for ai, bi in zip(a, b))
+
+def presiones(res: "Resultado") -> dict:
+    """Presión manométrica en cada nodo, recalculada con la energía de cada tramo desde la alimentación."""
+    p = {res.tramos[0].a: res.p_alimentacion_kpa}
+    for t in res.tramos:
+        p[t.b] = p[t.a] - perdida_hw_kpa(t.q_lpm, t.tuberia.d_int_m, t.tuberia.c_hw, t.largo_m + t.largo_eq_m, res.gamma_kpa_m) \
+                 - res.gamma_kpa_m * (t.b[2] - t.a[2])
+    return p
+
+
+_SEN_MIN_GIRO = math.sin(math.radians(1.0))      # hasta 1° de desvío se trata como dibujo, no como accesorio
+
+
+def _gira(pa: tuple, a: tuple, b: tuple) -> bool:
+    """True si el agua gira 90° en `a`; False si sigue recto. #336: antes cualquier cambio de signo (5,7° o 45°) recibía la longitud
+    equivalente de un codo de 90°. Solo hay longitudes de codo90 y te_lateral, así que otro ángulo se rechaza en vez de adivinarse."""
+    u, w = [x - y for x, y in zip(a, pa)], [x - y for x, y in zip(b, a)]
+    cos = sum(x * y for x, y in zip(u, w)) / (math.hypot(*u) * math.hypot(*w))
+    if cos >= math.cos(math.radians(1.0)):
+        return False
+    if abs(cos) > _SEN_MIN_GIRO:
+        raise ValueError(f"giro de {math.degrees(math.acos(max(-1.0, min(1.0, cos)))):.1f}° en {a}: el cálculo solo admite tramos rectos o "
+                         "giros de 90° (codo90, te_lateral); no hay longitud equivalente declarada para otro ángulo")
+    return True
 
 
 def _orientar(tramos: list, raiz: tuple) -> tuple[list, dict]:
@@ -165,6 +198,8 @@ def calcular(tramos: list, alimentacion: tuple, operan: list, demanda: Demanda,
     orden, ady = _orientar(tramos, alimentacion)
     padre = {b: a for a, b in orden}
     ops = set(operan)
+    if any(math.dist(a, b) <= 0 for a, b in orden):
+        raise ValueError("hay un tramo de longitud cero")
     faltan = [p for p in ops if p not in padre]
     if faltan:
         raise ValueError(f"rociadores que no son nodos de la red: {faltan[:3]}")
@@ -173,7 +208,7 @@ def calcular(tramos: list, alimentacion: tuple, operan: list, demanda: Demanda,
         tub = tuberias if isinstance(tuberias, Tuberia) else tuberias[frozenset((a, b))]
         t = TramoH(a, b, tub, math.dist(a, b))
         pa = padre.get(a)
-        if pa is not None and _dir(pa, a) != _dir(a, b):
+        if pa is not None and _gira(pa, a, b):
             t.accesorios.append("codo90" if len(ady[a]) == 2 else "te_lateral")
         for acc in t.accesorios:
             if (acc, tub.dn) not in long_equivalente:
@@ -268,6 +303,12 @@ def verificar(res: Resultado, demanda: Demanda, v_max_m_s: Optional[float] = Non
     """Revisión independiente: requisito en cada rociador, balance de caudal en cada nodo, energía tramo a tramo y,
     si se declara, la velocidad máxima."""
     err = []
+    # #336: con NaN toda comparación es falsa y la verificación «pasaba»: primero se exige que todo sea finito
+    numeros = [res.p_alimentacion_kpa, res.q_rociadores_lpm, res.q_total_lpm, res.gamma_kpa_m,
+               *(x for _, P, Q in res.rociadores for x in (P, Q)),
+               *(x for t in res.tramos for x in (t.q_lpm, t.v_m_s, t.largo_m, t.largo_eq_m, t.dp_friccion_kpa))]
+    if not all(math.isfinite(x) for x in numeros):
+        return ["la salida contiene valores no finitos: no se puede verificar"]
     nodos_rociadores = [n for n, _, _ in res.rociadores]
     if len(nodos_rociadores) != len(set(nodos_rociadores)):
         err.append("la salida contiene puntos de rociador duplicados")
@@ -294,15 +335,14 @@ def verificar(res: Resultado, demanda: Demanda, v_max_m_s: Optional[float] = Non
     for n, qin in entra.items():
         if abs(qin - sale[n] - qroc[n]) > tol:
             err.append(f"balance de caudal no cierra en {n}")
-    p = {res.tramos[0].a: res.p_alimentacion_kpa}
-    for t in res.tramos:
-        p[t.b] = p[t.a] - perdida_hw_kpa(t.q_lpm, t.tuberia.d_int_m, t.tuberia.c_hw, t.largo_m + t.largo_eq_m, res.gamma_kpa_m) \
-                 - res.gamma_kpa_m * (t.b[2] - t.a[2])
+    p = presiones(res)
     for n, P in pres.items():
         if abs(p[n] - P) > 1e-2:
             err.append(f"energía no cierra en {n}: {p[n]:.3f} vs {P:.3f}")
-    if v_max_m_s is not None:
-        for t in res.tramos:
-            if t.v_m_s > v_max_m_s + 1e-9:
-                err.append(f"velocidad {t.v_m_s:.2f} m/s > máxima en {t.a}–{t.b}")
+    for t in res.tramos:                                       # #336: la velocidad se recalcula, no se cree la guardada
+        v = t.q_lpm / 60000.0 / (math.pi * t.tuberia.d_int_m ** 2 / 4)
+        if abs(v - t.v_m_s) > tol:
+            err.append(f"v declarada {t.v_m_s:.4g} m/s no es Q/A = {v:.4g} en {t.a}–{t.b}")
+        if v_max_m_s is not None and v > v_max_m_s + 1e-9:
+            err.append(f"velocidad {v:.2f} m/s > máxima en {t.a}–{t.b}")
     return err

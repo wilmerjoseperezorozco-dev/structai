@@ -5,7 +5,8 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .contrato_api import PRESION_NEGATIVA, SolicitudRed, banderas, limites_detalle, limites_evaluados, notas_banderas, unir_banderas
+from .contrato_api import (PRESION_NEGATIVA, SolicitudRed, aviso_fuera_de_curva, banderas, bombas_fuera_de_curva, limites_detalle,
+                           limites_evaluados, notas_banderas, unir_banderas)
 from .periodo import simular_periodo
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
@@ -66,6 +67,7 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
     peor: dict = {}
     borde_lim = False
     lista_banderas = []
+    fuera: set = set()
     for p in pasos:
         res = {"nodos": p["nodos"], "tramos": p["tramos"], "bombas": p["bombas"], "valvulas": p["valvulas"]}
         items, b = limites_detalle(res, sin_tanques)
@@ -73,13 +75,14 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
         for clave, exceso, msg in items:
             if clave not in peor or exceso > peor[clave][0]:
                 peor[clave] = (exceso, f"t = {p['t_s']:g} s, {msg}")
+        fuera.update(bombas_fuera_de_curva(res))
         lista_banderas.append(banderas(s, res, excluir_nudos=ids_tanque))
     incumple = [m for _, m in peor.values()]
     bd = unir_banderas(lista_banderas)
     hay_borde_validez, notas_validez = notas_banderas(bd)
     incumple.extend(f"nudo {nid}: presión manométrica negativa en algún paso; {PRESION_NEGATIVA}" for nid in bd["presiones_neg"])
 
-    borde = borde_lim or hay_borde_validez or not sim["completo"]
+    borde = borde_lim or hay_borde_validez or bool(fuera) or not sim["completo"]
     for t in s.tanques:
         recorrido = max(t.nivel_max_m - t.nivel_min_m, 1e-9)
         for nivel in series[t.id]:
@@ -87,7 +90,8 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
                 borde = True
     hay_limites, sin_medir = limites_evaluados(sin_tanques)
     # #967: un incumplimiento basta para negar todo el horizonte; que no lo haya solo vale para los pasos simulados.
-    cumple_tramo = (not incumple) if (hay_limites or incumple) else None
+    # #138: con una bomba fuera de su curva en algún paso no se puede afirmar que cumple.
+    cumple_tramo = False if incumple else (True if hay_limites and not fuera else None)
     cumple = None if (cumple_tramo and not sim["completo"]) else cumple_tramo
     supuestos = [
         "Secuencia de estados permanentes: en cada paso se resuelve la red con Hazen-Williams y las demandas del paso; "
@@ -103,7 +107,7 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
         "Los límites de presión y velocidad los fija quien consulta; el motor no asume valores de norma (verificar en la Res. 0330/2017, arts. 61 y 62, y sus modificaciones; derogó el RAS 2000). "
         "Se reporta el peor paso de cada incumplimiento.",
     ] + notas_validez
-    advertencias = list(sin_medir)
+    advertencias = list(sin_medir) + aviso_fuera_de_curva(sorted(fuera))
     cota_nudo = {n.id: n.cota_m for n in s.nodos}
     for t in s.tanques:
         dif = cota_nudo[t.id] - t.cota_fondo_m

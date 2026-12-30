@@ -243,7 +243,13 @@ def hidraulica_contrato(s: SolicitudHidraulica) -> ResultadoHidraulica:
     if s.v_max_m_s is None:
         adv.append("No se declaró velocidad máxima: no se verificó.")
     vacio = res.p_alimentacion_kpa < 0
-    if vacio:                                # #336: la energía cierra, pero la red no trabaja llena y a presión
+    nodo, p_min = res.nodo_p_min
+    if p_min < 0 and nodo != tuple(s.alimentacion):          # #336: la cumbre de la red, no solo sus extremos
+        adv.append(f"La presión más baja de la red es {p_min:.1f} kPa manométricos en el nodo {tuple(nodo)}, por debajo de la atmosférica: "
+                   "el modelo de tubería llena a presión no representa ese punto (cerca de −100 kPa el agua se evapora). Baje la "
+                   "cumbre o suba la presión de alimentación. No use este resultado para elegir la bomba.")
+        vacio = True
+    if res.p_alimentacion_kpa < 0:           # #336: la energía cierra, pero la red no trabaja llena y a presión
         adv.append(f"La presión de alimentación sale negativa ({res.p_alimentacion_kpa:.1f} kPa manométricos): los rociadores "
                    "quedan muy por debajo de la alimentación y el modelo de tubería llena a presión no representa ese caso. "
                    "Cerca de −100 kPa el agua se evapora. No use este resultado para elegir la bomba.")

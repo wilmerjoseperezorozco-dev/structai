@@ -72,7 +72,7 @@ def test_la_energia_no_incluye_el_margen_del_motor_y_la_reserva_es_n_mas_1():
                 eficiencia_bomba_pct=75, eficiencia_motor_pct=90)
     r = calcular_bombeo(BombeoRequest(**base))
     assert r.consumo_kwh_mes == pytest.approx(r.potencia_al_freno_kw / 0.9 * 600, rel=1e-3)
-    assert r.potencia_instalada_kw == pytest.approx(1.15 * r.potencia_al_freno_kw / 0.9, abs=0.01)
+    assert r.potencia_instalada_kw == pytest.approx(1.15 * r.potencia_al_freno_kw, abs=0.01)   # #724: placa = salida en el eje
     assert "100 %" in r.configuracion
     seis = calcular_bombeo(BombeoRequest(**base, n_bombas_paralelo=6, tramo_succion="colector_comun", tramo_descarga="colector_comun"))
     assert "17 %" in seis.configuracion and "100" not in seis.configuracion

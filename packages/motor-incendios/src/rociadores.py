@@ -178,12 +178,22 @@ def verificar(d: Distribucion, c: Criterios) -> list[str]:
     incumplimientos."""
     errores = []
     pts = d.puntos
+    niveles = [(m.pano.z_piso, m.pano.z_techo) for m in d.mallas for _ in m.puntos]
     for a in range(len(pts)):
         for b in range(a + 1, len(pts)):
+            # #336: dos paños que no comparten altura (piso a techo) están en pisos distintos: su distancia en planta no cuenta
+            if niveles[a][1] <= niveles[b][0] + 1e-9 or niveles[b][1] <= niveles[a][0] + 1e-9:
+                continue
             dist = math.dist(pts[a][:2], pts[b][:2])
             if dist < c.s_min_m - 1e-9:
                 errores.append(f"separación {dist:.3f} m < mínima entre {pts[a][:2]} y {pts[b][:2]}")
     for m in d.mallas:
+        # #336: el área y la separación salen de nx·ny; si falta un punto, la malla declarada ya no es la que hay
+        esperados = {(round(m.pano.xmin + (i + 0.5) * m.sx, 6), round(m.pano.ymin + (j + 0.5) * m.sy, 6))
+                     for i in range(m.nx) for j in range(m.ny)}
+        reales = [(round(x, 6), round(y, 6)) for x, y, _ in m.puntos]
+        if len(reales) != len(esperados) or set(reales) != esperados:
+            errores.append(f"{m.pano.id}: los {len(reales)} rociadores no son la malla declarada de {m.nx} × {m.ny}")
         if m.nx > 1 and m.sx > c.s_max_m + 1e-9 or m.ny > 1 and m.sy > c.s_max_m + 1e-9:
             errores.append(f"{m.pano.id}: separación mayor que la máxima")
         if m.area_por_rociador_m2 > c.area_max_m2 + 1e-9:

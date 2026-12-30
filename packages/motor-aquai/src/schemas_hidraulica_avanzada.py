@@ -67,6 +67,9 @@ class ManningRequest(EntradaSinBooleanos):
         None, le=5, ge=0, strict=True, allow_inf_nan=False,
         description="Pendiente del terreno (m/m). Si supera 0.30, la Res. 0330/2017 Art. 142 permite velocidades > 5 m/s con disipación de energía."
     )
+    tipo_sistema: Optional[Literal["sanitario", "pluvial", "combinado"]] = Field(
+        None, description=("Define el esfuerzo cortante mínimo de autolimpieza de la Res. 0330/2017: 1 Pa en sanitario (Art. 141), 2 Pa en "
+                           "pluvial y combinado (Art. 149). Sin él se informa el cortante, sin veredicto (#139)"))
 
 
     @model_validator(mode="after")
@@ -111,18 +114,23 @@ class ManningResponse(BaseModel):
     relacion_q_qf: float                = Field(description="Q/Qf — fracción de la sección utilizada")
     relacion_tirante_d_D: float         = Field(description="d/D — relación de tirante real")
     velocidad_real_ms: float            = Field(description="Velocidad real en el tubo (m/s)")
-    cumple_velocidad_min: bool          = Field(description="V ≥ 0.45 m/s (autolimpieza RAS D.3.5)")
+    cumple_velocidad_min: bool          = Field(description=("V ≥ 0.45 m/s, criterio del RAS 2000 derogado: se conserva como referencia. "
+                                                             "La autolimpieza vigente es cumple_autolimpieza (#139)"))
+    esfuerzo_cortante_pa: float         = Field(description="τ = γ·R·S con el radio hidráulico real y γ = 9 810 N/m³ (Pa)")
+    cumple_autolimpieza: Optional[bool] = Field(description=("τ ≥ mínimo de la Res. 0330/2017 para el tipo_sistema y el caudal dados; "
+                                                             "null si no se declaró tipo_sistema"))
     cumple_velocidad_max: bool          = Field(description="V ≤ límite del material del motor Y ≤ máximo de la Res. 0330/2017 Art. 142 (5 m/s, o la excepción acreditada hasta el tope absoluto); coherente con verificaciones_normativas (#1058)")
     cumple_tirante: bool                = Field(description="d/D ≤ relacion_tirante_max")
     estado_seleccion: Literal["cumple_capacidad_y_tirante", "sin_diametro_que_cumpla_tirante",
                               "capacidad_insuficiente"] = Field(
         description=("Por qué se eligió el diámetro: cumple ambos; hay capacidad pero ningún diámetro evaluado cumple "
                      "d/D ≤ relacion_tirante_max; o el caudal supera Qf del diámetro evaluado (#1022)"))
-    pendiente_minima_m_m: float         = Field(description="Pendiente mínima para V=0.45 m/s con este diámetro")
+    pendiente_minima_m_m: float         = Field(description=("Pendiente que da V = 0.45 m/s a sección LLENA con este diámetro (criterio "
+                                                             "histórico). No es la mínima para el caudal dado (#139)"))
     coeficiente_manning_n: float
     normas_aplicadas: list[str]
     advertencias: list[str]
-    verificaciones_normativas: list[VerificacionNormativa] = Field(default_factory=list, description="Verificación frente a la Res. 0330/2017 (Art. 142)")
+    verificaciones_normativas: list[VerificacionNormativa] = Field(default_factory=list, description="Verificación frente a la Res. 0330/2017 (Arts. 141, 142 y 149)")
 
 
 # ─── Golpe de ariete ──────────────────────────────────────────────────────────
@@ -247,7 +255,7 @@ class BombeoResponse(BaseModel):
     # Potencia
     potencia_hidraulica_kw: float
     potencia_al_freno_kw: float = Field(description="Potencia en el eje de la bomba (kW)")
-    potencia_instalada_kw: float= Field(description="Potencia mínima del motor a instalar: 1,15·P_freno / η_motor (kW)")
+    potencia_instalada_kw: float= Field(description="Potencia nominal mínima del motor, la de su placa (salida en el eje): 1,15·P_freno (kW). La eléctrica que toma de la red es P_freno / η_motor (#724)")
     consumo_kwh_mes: float      = Field(description="Consumo eléctrico en el punto de operación, P_freno / η_motor, sin el margen del motor; supone 20 h/día y 30 días (#724)")
     caudal_succion_ls: float    = Field(description="Caudal con el que se calcularon las pérdidas de succión (L/s)")
     caudal_descarga_ls: float   = Field(description="Caudal con el que se calcularon las pérdidas de impulsión y accesorios (L/s)")
