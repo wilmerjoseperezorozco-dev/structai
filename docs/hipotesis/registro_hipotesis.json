@@ -3091,6 +3091,118 @@
    "motor": null,
    "regla": null,
    "nota": "Exploratorio: su relación con la creciente cambia de signo entre norte y sur; apunta a una condición de estabilidad."
+  },
+ {
+   "id": "DVT-BRUS-H1",
+   "titulo": "La cuenta de la ganancia acierta también en Brasil y Estados Unidos, con lluvias de confiabilidad intermedia",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_BRASIL_2026-12.md",
+    "scripts/hidro/brasil_confiabilidad.py",
+    "scripts/hidro/eeuu_confiabilidad.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Desvío medio de 4,3 a 4,9 puntos en Brasil y 1,8 a 2,3 en Estados Unidos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Estadística conocida; el R² de referencia sale de las mismas cuencas."
+  },
+ {
+   "id": "DVT-BRUS-H2",
+   "titulo": "Decidir por una confiabilidad fijada antes nunca pierde más de 1 punto y gana a las reglas usuales",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_BRASIL_2026-12.md",
+    "scripts/hidro/brasil_confiabilidad.py",
+    "scripts/hidro/eeuu_confiabilidad.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Falla en los dos países. En Estados Unidos con n = 25 gana a «siempre» por 2,2 [1,1; 3,8], pero no a «nunca»",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La confiabilidad se midió contra la lluvia media anual, que no es lo que gobierna la creciente."
+  },
+ {
+   "id": "DVT-BRUS-H3",
+   "titulo": "El peso de la lluvia se pronostica sin caudales a ±0,10 en los dos países",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_BRASIL_2026-12.md",
+    "scripts/hidro/brasil_confiabilidad.py",
+    "scripts/hidro/eeuu_confiabilidad.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Brasil: 0,08 pronosticado y 0,25 real; Estados Unidos: 0,26 y 0,16",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El exponente de la lluvia no se transporta: 2,0 en Brasil y 1,0 en Colombia."
+  },
+ {
+   "id": "DVT-BRUS-H4",
+   "titulo": "Una lluvia lejana daña más que una barajada",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_BRASIL_2026-12.md",
+    "scripts/hidro/brasil_confiabilidad.py",
+    "scripts/hidro/eeuu_confiabilidad.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Estados Unidos: +1,4 puntos [−1,2; +3,5]; Brasil: +2,5 [−1,5; +5,4]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El daño visto en Chile no se repitió. Poca potencia según la simulación."
+  },
+ {
+   "id": "DVT-BRUS-H5",
+   "titulo": "Sacar las variables que cambian de signo entre zonas mejora la predicción",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "docs/investigacion/PREREGISTRO_CONFIABILIDAD_BRASIL_2026-12.md",
+    "scripts/hidro/brasil_confiabilidad.py",
+    "scripts/hidro/eeuu_confiabilidad.py"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "Brasil: empeora 2,6 puntos [0,3; 4,1] con n = 100; Estados Unidos: +0,3 [−0,4; +0,9]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La alarma también marca variables útiles. Regla descartada."
+  },
+ {
+   "id": "DVT-LLUVIA-MAXIMA-631",
+   "titulo": "El máximo diario anual de lluvia explica mejor la creciente que la lluvia media anual",
+   "ciclo": "DVT",
+   "dominio": "metodo",
+   "issue": 631,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CONFIABILIDAD_BRASIL_EEUU.md",
+    "scripts/hidro/lluvia_clave.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "Error quitado en zonas no vistas: Brasil 36,6 % frente a 20,6 %; Chile 72,6 % frente a 65,5 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Vista después de abrir los datos. Falta preregistrarla en Colombia."
   }
  ],
  "fuentes_sin_hipotesis": {
