@@ -1,0 +1,39 @@
+{
+ "particiones": 57,
+ "H1": {
+  "confirmada": 1.0,
+  "efecto_mediano": 0.12890586281155336
+ },
+ "H2": {
+  "confirmada": 0.7368421052631579,
+  "efecto_mediano": 0.029209620025744787
+ },
+ "H3": {
+  "confirmada": 0.2982456140350877,
+  "efecto_mediano": 0.21379893469339606
+ },
+ "H4": {
+  "confirmada": 0.2807017543859649,
+  "efecto_mediano": 0.08487422646262233
+ },
+ "H5a": {
+  "confirmada": 0.17543859649122806,
+  "efecto_mediano": -0.20532273760784314
+ },
+ "H5b": {
+  "confirmada": 0.17543859649122806,
+  "efecto_mediano": 0.2523657450887592
+ },
+ "H5c": {
+  "confirmada": 0.45614035087719296,
+  "efecto_mediano": 0.37755339586812586
+ },
+ "H5d": {
+  "confirmada": 0.42105263157894735,
+  "efecto_mediano": -0.3178465860635689
+ },
+ "H5e": {
+  "confirmada": 0.43859649122807015,
+  "efecto_mediano": 0.34688031449754075
+ }
+}
