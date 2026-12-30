@@ -3,6 +3,7 @@ import { ArrowLeft, HardHat } from "lucide-react";
 
 export const metadata = {
   title: "Términos de Uso — StructAI",
+  description: "Condiciones de uso de StructAI: qué ofrece, sus límites y la responsabilidad del profesional que firma.",
   alternates: { canonical: "/terminos" },
 };
 

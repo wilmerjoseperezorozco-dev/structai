@@ -113,6 +113,11 @@
   }
 }
 
+/* La marca la pone app/page.tsx antes de pintar si puede haber sesión o viene ?tab=: evita ver la portada un instante. */
+html[data-app] .portada-visitante {
+  display: none;
+}
+
 /* En pantallas táctiles: iOS amplía la página sola al tocar un campo con letra menor de 16 px, y el doble toque retrasa los
    botones. Va con !important porque las clases de tamaño de cada campo ganarían. */
 @media (pointer: coarse) {

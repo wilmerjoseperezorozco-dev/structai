@@ -32,7 +32,7 @@ const fraunces = localFont({
   display: "swap",
 });
 
-const TITULO = "StructAI: calcula estructuras y consulta normas";
+const TITULO = "StructAI: cálculo estructural y NSR-10 en Colombia";
 const DESCRIPCION =
   "Diseña pórticos de concreto, verifica vigas y pregunta por la NSR-10. Cada cálculo muestra la ecuación, las unidades y la norma, y se abstiene fuera de lo que sabe resolver.";
 
@@ -107,6 +107,16 @@ const JSON_LD = {
       ],
     },
     {
+      // Hay otros productos llamados StructAI: el nombre alterno le dice al buscador cuál es este sitio.
+      "@type": "WebSite",
+      "@id": "https://www.structai.online/#sitio",
+      name: "StructAI",
+      alternateName: ["structai.online", "StructAI Colombia"],
+      url: "https://www.structai.online/",
+      inLanguage: "es-CO",
+      publisher: { "@id": "https://www.structai.online/#persona" },
+    },
+    {
       "@type": "SoftwareApplication",
       "@id": "https://www.structai.online/#software",
       name: "StructAI",
@@ -125,8 +135,9 @@ const UMAMI_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 const UMAMI_SRC = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // suppressHydrationWarning: app/page.tsx puede marcar data-app en <html> antes de que React arranque.
   return (
-    <html lang="es" className={`h-full ${inter.variable} ${jetbrainsMono.variable} ${fraunces.variable}`}>
+    <html lang="es" suppressHydrationWarning className={`h-full ${inter.variable} ${jetbrainsMono.variable} ${fraunces.variable}`}>
       <head>
         <script
           type="application/ld+json"

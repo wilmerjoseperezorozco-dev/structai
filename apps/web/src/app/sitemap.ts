@@ -7,7 +7,7 @@ import type { MetadataRoute } from "next";
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://www.structai.online";
   // Fecha fija de la última revisión del contenido público: si cambia en cada petición, Google aprende a ignorarla.
-  const ahora = new Date("2026-12-02");
+  const ahora = new Date("2026-12-30");
   return [
     { url: `${base}/`, lastModified: ahora, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/diagnostico`, lastModified: ahora, changeFrequency: "monthly", priority: 0.9 },
