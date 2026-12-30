@@ -92,7 +92,7 @@
    "endpoints": 20,
    "endpoints_con_salida_declarada": 20,
    "contrato_uniforme": true,
-   "pruebas": 233,
+   "pruebas": 244,
    "despliegue_verificado": false,
    "limites": [
     "Las curvas IDF embebidas son ilustrativas, sin fuente citable: el resultado sale NO_DIMENSIONABLE. Con la curva de una estación, la procedencia la declara el usuario y StructAI no la comprueba (#1198).",
@@ -246,7 +246,7 @@
    "endpoints": 1,
    "endpoints_con_salida_declarada": 1,
    "contrato_uniforme": true,
-   "pruebas": 131,
+   "pruebas": 146,
    "despliegue_verificado": false,
    "limites": [
     "Solo la hidráulica tiene endpoint, con alcance tipado: no incluye la verificación de resistencia al fuego ni la de los Títulos J y K hasta que el responsable del proyecto cierre las 6 celdas pendientes de la fase F0 (#336).",
@@ -299,7 +299,7 @@
    "endpoints": 4,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 125,
+   "pruebas": 128,
    "despliegue_verificado": false,
    "limites": []
   },
