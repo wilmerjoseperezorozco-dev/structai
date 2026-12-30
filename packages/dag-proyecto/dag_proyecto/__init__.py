@@ -171,12 +171,14 @@ class Orquestador:
                 art = Artefacto(id_, nombre, nodo.version, self.norma_version, h_in,
                                 hash_canonico(dump), ids_in, dump)
                 self.almacen.guardar(art)
-            elif art.estado == "obsoleto":                 # el proyecto volvió a unos datos anteriores: su resultado rige otra vez
-                art = replace(art, estado="vigente")
+            arts[nombre] = art
+        # La vigencia cambia solo con la corrida completa: si un nodo falla, sigue vigente la anterior entera, no una mezcla (#221)
+        for nombre, art in arts.items():
+            if art.estado == "obsoleto":                   # el proyecto volvió a unos datos anteriores: su resultado rige otra vez
+                art = arts[nombre] = replace(art, estado="vigente")
                 self.almacen.guardar(art)
             previo = self._vigente.get(nombre)
-            if previo is not None and previo != id_:
+            if previo is not None and previo != art.id:
                 self.almacen.marcar_obsoleto(previo)
-            self._vigente[nombre] = id_
-            arts[nombre] = art
+            self._vigente[nombre] = art.id
         return arts

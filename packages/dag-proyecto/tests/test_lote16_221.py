@@ -88,3 +88,25 @@ def test_no_borra_la_fila_vigente_que_puso_otra_instancia():
         return fila
     a._leer = leer_y_ceder
     assert a.registrar("L", art(3)).resultado == 2 and db.filas["L"]["artefacto"]["id"] == "id-2"
+
+
+def test_un_nodo_que_falla_no_mezcla_la_vigencia():
+    """A→B: con x=2, B falla. Sigue vigente la corrida de x=1 entera; al volver a x=1 no se recalcula nada."""
+    from dag_proyecto import Almacen, Nodo, Orquestador
+    roto = {"b": False}
+
+    def fb(p, ent):
+        if roto["b"]:
+            raise RuntimeError("B")
+        return ent["a"].resultado + 1
+    alm = Almacen()
+    o = Orquestador([Nodo("a", "1", (), ("x",), lambda p, e: p["x"]), Nodo("b", "1", ("a",), (), fb)], norma_version="N", almacen=alm)
+    r1 = o.ejecutar({"x": 1})
+    roto["b"] = True
+    with pytest.raises(RuntimeError):
+        o.ejecutar({"x": 2})
+    assert o._vigente == {n: a.id for n, a in r1.items()} and all(alm.obtener(a.id).estado == "vigente" for a in r1.values())
+    roto["b"] = False
+    r2 = o.ejecutar({"x": 2})
+    assert all(alm.obtener(a.id).estado == "obsoleto" for a in r1.values()) and o._vigente["b"] == r2["b"].id
+    assert all(a.estado == "vigente" for a in o.ejecutar({"x": 1}).values()) and alm.obtener(r2["b"].id).estado == "obsoleto"
