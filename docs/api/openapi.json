@@ -5994,6 +5994,153 @@
     "title": "CaudalIdeamResponse",
     "type": "object"
    },
+   "CaudalMinimo": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "clase_estiaje": {
+      "enum": [
+       "seco",
+       "humedo"
+      ],
+      "title": "Clase Estiaje",
+      "type": "string"
+     },
+     "cobertura_ic90_comprobada": {
+      "title": "Cobertura Ic90 Comprobada",
+      "type": "number"
+     },
+     "cobertura_ic95": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Cobertura Ic95",
+      "type": "array"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "estaciones_calibracion": {
+      "title": "Estaciones Calibracion",
+      "type": "integer"
+     },
+     "estaciones_comprobacion": {
+      "title": "Estaciones Comprobacion",
+      "type": "integer"
+     },
+     "estaciones_comprobacion_en_region": {
+      "title": "Estaciones Comprobacion En Region",
+      "type": "integer"
+     },
+     "estado_evidencia": {
+      "const": "CANDIDATA",
+      "default": "CANDIDATA",
+      "title": "Estado Evidencia",
+      "type": "string"
+     },
+     "factor_error_tipico": {
+      "description": "exp(mediana |ln Q̂ − ln Q|) en las estaciones de comprobación",
+      "title": "Factor Error Tipico",
+      "type": "number"
+     },
+     "ic90_inferior_m3s": {
+      "title": "Ic90 Inferior M3S",
+      "type": "number"
+     },
+     "ic90_superior_m3s": {
+      "title": "Ic90 Superior M3S",
+      "type": "number"
+     },
+     "limite_superior_recortado": {
+      "description": "El límite superior se bajó a toda la lluvia de la cuenca",
+      "title": "Limite Superior Recortado",
+      "type": "boolean"
+     },
+     "lluvia_anual_mm": {
+      "title": "Lluvia Anual Mm",
+      "type": "number"
+     },
+     "lluvia_tres_meses_secos_mm": {
+      "title": "Lluvia Tres Meses Secos Mm",
+      "type": "number"
+     },
+     "meses_secos": {
+      "description": "Números de los tres meses más secos (1 = enero)",
+      "items": {
+       "type": "integer"
+      },
+      "title": "Meses Secos",
+      "type": "array"
+     },
+     "q95_l_s_km2": {
+      "title": "Q95 L S Km2",
+      "type": "number"
+     },
+     "q95_m3s": {
+      "description": "Valor central del caudal que se supera el 95 % de los días",
+      "title": "Q95 M3S",
+      "type": "number"
+     },
+     "referencia": {
+      "title": "Referencia",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "const": "m³/s",
+      "default": "m³/s",
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "uso": {
+      "const": "tamizaje",
+      "default": "tamizaje",
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "q95_m3s",
+     "ic90_inferior_m3s",
+     "ic90_superior_m3s",
+     "q95_l_s_km2",
+     "lluvia_anual_mm",
+     "lluvia_tres_meses_secos_mm",
+     "meses_secos",
+     "clase_estiaje",
+     "limite_superior_recortado",
+     "en_borde_dominio",
+     "factor_error_tipico",
+     "cobertura_ic90_comprobada",
+     "cobertura_ic95",
+     "estaciones_calibracion",
+     "estaciones_comprobacion",
+     "estaciones_comprobacion_en_region",
+     "ecuacion",
+     "referencia",
+     "supuestos",
+     "advertencias"
+    ],
+    "title": "CaudalMinimo",
+    "type": "object"
+   },
    "CaudalRegional": {
     "additionalProperties": false,
     "properties": {
@@ -42438,6 +42585,66 @@
     "title": "SolicitudCargaGeneral",
     "type": "object"
    },
+   "SolicitudCaudalMinimo": {
+    "additionalProperties": false,
+    "properties": {
+     "area_km2": {
+      "description": "Área de la cuenca hasta el punto, en km². Rango calibrado: 25 a 17 008 km²",
+      "maximum": 17008.09,
+      "minimum": 24.99,
+      "title": "Area Km2",
+      "type": "number"
+     },
+     "lluvia_mensual_mm": {
+      "description": "Lluvia media de la CUENCA en cada mes, de enero a diciembre, en mm/mes. Promedio de muchos años, no de un año solo",
+      "items": {
+       "maximum": 2000.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "maxItems": 12,
+      "minItems": 12,
+      "title": "Lluvia Mensual Mm",
+      "type": "array"
+     },
+     "region": {
+      "description": "Región natural de la cuenca",
+      "enum": [
+       "Andina",
+       "Caribe",
+       "Pacifica",
+       "Orinoquia",
+       "Amazonia"
+      ],
+      "title": "Region",
+      "type": "string"
+     },
+     "regulacion_aguas_arriba": {
+      "description": "¿Hay embalses, trasvases o captaciones grandes aguas arriba?",
+      "enum": [
+       "no",
+       "si",
+       "desconocida"
+      ],
+      "title": "Regulacion Aguas Arriba",
+      "type": "string"
+     },
+     "se_seca": {
+      "description": "¿El río se seca algún año? Si se seca, el motor se abstiene",
+      "title": "Se Seca",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "area_km2",
+     "lluvia_mensual_mm",
+     "region",
+     "se_seca",
+     "regulacion_aguas_arriba"
+    ],
+    "title": "SolicitudCaudalMinimo",
+    "type": "object"
+   },
    "SolicitudCaudalRegional": {
     "additionalProperties": false,
     "properties": {
@@ -66747,6 +66954,48 @@
     ]
    }
   },
+  "/aquai/hidrologia/caudal-minimo": {
+   "post": {
+    "description": "Caudal que el río supera el 95 % de los días, con área, lluvia anual y lluvia de los tres meses más secos. Su intervalo del 90 % cubrió el 90 % en 161 estaciones no usadas. No es el caudal ambiental y no reemplaza el aforo ni lo que exija la autoridad ambiental. Se abstiene (422) si el río se seca o la cuenca se sale del rango calibrado.",
+    "operationId": "endpoint_caudal_minimo_aquai_hidrologia_caudal_minimo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCaudalMinimo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaudalMinimo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal mínimo Q95 de TAMIZAJE en ríos permanentes sin aforo (CANDIDATA, #1568)",
+    "tags": [
+     "AquAI"
+    ]
+   }
+  },
   "/aquai/hidrologia/caudal-regional": {
    "post": {
     "description": "Orden de magnitud para cuencas de 5,05 a 18 624 km² sin aforo: Q_T = q_T·A con su IC90 de validación ciega en 257 estaciones del IDEAM. No es un caudal de diseño. En la Amazonía se abstiene (422) porque no hay estaciones calibradas. Para áreas < 80 ha use /aquai/hidrologia (método racional, Res. 0330 Art. 135).",
@@ -75330,6 +75579,48 @@
      }
     },
     "summary": "Caudal medio mensual reciente de ríos IDEAM (contexto de riesgo de inundación)",
+    "tags": [
+     "AquAI"
+    ]
+   }
+  },
+  "/v1/aquai/hidrologia/caudal-minimo": {
+   "post": {
+    "description": "Caudal que el río supera el 95 % de los días, con área, lluvia anual y lluvia de los tres meses más secos. Su intervalo del 90 % cubrió el 90 % en 161 estaciones no usadas. No es el caudal ambiental y no reemplaza el aforo ni lo que exija la autoridad ambiental. Se abstiene (422) si el río se seca o la cuenca se sale del rango calibrado.",
+    "operationId": "endpoint_caudal_minimo_v1_aquai_hidrologia_caudal_minimo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCaudalMinimo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaudalMinimo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal mínimo Q95 de TAMIZAJE en ríos permanentes sin aforo (CANDIDATA, #1568)",
     "tags": [
      "AquAI"
     ]
