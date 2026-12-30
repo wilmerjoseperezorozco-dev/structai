@@ -71,7 +71,7 @@ class Estabilidad(_M):
     condicional: bool
     limite_paso_sobre_tn: Optional[float] = Field(description="Δt/Tn máximo: 1/π (diferencia central), √3/π (aceleración lineal)")
     paso_sobre_tn: float
-    alargamiento_periodo_estimado: Optional[float] = Field(description="ΔT/T ≈ (π²/12)(Δt/Tn)² para aceleración promedio")
+    alargamiento_periodo_estimado: Optional[float] = Field(description="ΔT/T = (πΔt/Tn)/atan(πΔt/Tn) − 1 ≈ (π²/3)(Δt/Tn)² para aceleración promedio")
 
 
 class ValorIntegracion(_M):

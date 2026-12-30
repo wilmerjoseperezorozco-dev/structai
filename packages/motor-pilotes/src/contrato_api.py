@@ -179,6 +179,9 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
 LIMITES_ASENT_TOTAL_MM = {"aislada": 300.0, "medianera": 150.0}
 
 
+TOL_HUECO_M = 0.05       # diferencias de redondeo entre topes y bases de estratos
+
+
 class EstratoCompresible(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     z_tope_m: MagnitudFinita = Field(..., ge=0, description="Profundidad del tope bajo la zapata equivalente")
@@ -207,6 +210,18 @@ class SolicitudAsentamientoPilotes(BaseModel):
     n1_60_bajo_zapata: Optional[MagnitudFinita] = Field(default=None, gt=0, le=100,
                                                description="N1_60 promediado en una profundidad B bajo la zapata equivalente")
     tipo_cimentacion: Literal["aislada", "medianera"] = Field(..., description="Límite de H.4.9.2: 30 cm o 15 cm")
+    huecos_no_compresibles: Optional[str] = Field(
+        default=None, min_length=15, max_length=400, description="Si entre los estratos hay tramos sin describir: con qué sondeo o "
+                                                                 "ensayo se sabe que no son compresibles")
+
+    def huecos_m(self) -> list[tuple[float, float]]:
+        """Tramos bajo la zapata equivalente, hasta el estrato más hondo, que nadie describió (#118, #559)."""
+        z, out = 0.0, []
+        for e in sorted(self.estratos_compresibles or [], key=lambda e: e.z_tope_m):
+            if e.z_tope_m - z > TOL_HUECO_M:
+                out.append((z, e.z_tope_m))
+            z = e.z_tope_m + e.espesor_m
+        return out
 
     @model_validator(mode="after")
     def _coherencia(self):
@@ -248,6 +263,13 @@ def asentamiento_pilotes_contrato(s: SolicitudAsentamientoPilotes) -> ResultadoM
     if s.filas * s.columnas == 1:
         advertencias.append("Pilote individual: la zapata equivalente de un solo pilote es una aproximación; el CCP-14 "
                             "la plantea para grupos (§10.7.2.3.1).")
+    huecos = s.huecos_m() if s.suelo_bajo_zapata == "cohesivo" else []
+    sin_describir = bool(huecos) and not (s.huecos_no_compresibles or "").strip()
+    if sin_describir:
+        tramos = ", ".join(f"{a:g}–{b:g} m" for a, b in huecos)
+        advertencias.append(f"Sin describir bajo la zapata equivalente: {tramos}. Su asentamiento no está sumado y puede aumentar el total. "
+                            "Agregue esos estratos o declare en huecos_no_compresibles con qué se sabe que no se comprimen."
+                            + (" El cumplimiento queda sin evaluar." if total_mm <= limite else ""))
     supuestos = [
         "H.4.4.2 no fija fórmulas: se usa la zapata equivalente del CCP-14 §10.7.2.3 (Hannigan et al., 2006).",
         "Zapata equivalente a z = (L − Db) + f·Db con f = 1 (a), 2/3 (b), 8/9 (c) o 2/3 (d) según la "
@@ -258,9 +280,11 @@ def asentamiento_pilotes_contrato(s: SolicitudAsentamientoPilotes) -> ResultadoM
         "No incluye fricción negativa, excentricidad, asentamiento por sismo ni consolidación secundaria (H.4.4.2 los pide: próximamente).",
         "Los parámetros de compresibilidad (Cc, Cr, e0, σ'0, σ'p) y N1_60 los entrega el estudio geotécnico.",
     ]
+    if huecos and not sin_describir:
+        supuestos.append(f"Tramos sin estrato tomados como no compresibles por declaración: {s.huecos_no_compresibles.strip()}")
     return ResultadoMotor(
         valor={"asentamiento_total_mm": total_mm, "limite_total_mm": limite, "utilizacion": utilizacion,
-               "cumple": total_mm <= limite, "acortamiento_mm": r["acortamiento_m"] * 1000.0,
+               "cumple": None if sin_describir and total_mm <= limite else total_mm <= limite, "acortamiento_mm": r["acortamiento_m"] * 1000.0,
                "asentamiento_suelo_mm": r["asentamiento_suelo_m"] * 1000.0,
                "zapata_equivalente": {"B_m": r["B_m"], "L_m": r["L_m"], "z_m": r["z_zapata_equivalente_m"],
                                       "q_kpa": r["q_kpa"]},

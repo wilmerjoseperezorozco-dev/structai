@@ -122,7 +122,7 @@ def espectro_diseno(req: EspectroRequest) -> EspectroResponse:
     codigo = municipio = departamento = None
     if req.municipio or req.codigo_dane:
         cod = req.codigo_dane or _ALIAS_CODIGO.get(a4._norm(req.municipio or ""))
-        fila = a4.buscar(codigo=cod) if cod else a4.buscar(municipio=req.municipio, departamento=req.departamento)
+        fila = a4.buscar(municipio=req.municipio, departamento=req.departamento, codigo=cod)      # coteja también el alias (#135)
         codigo, municipio, departamento = fila["codigo"], fila["municipio"], fila["departamento"]
         aa, av, origen = float(fila["aa"]), float(fila["av"]), "apendice_a4"
     else:

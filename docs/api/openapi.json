@@ -5806,6 +5806,7 @@
       "description": "ΣFx, ΣFy y ΣM de cargas + reacciones (#1245)"
      },
      "flecha_max_m": {
+      "description": "Mayor desplazamiento vertical, en nudos o dentro de los tramos (#1240)",
       "title": "Flecha Max M",
       "type": "number"
      },
@@ -13312,7 +13313,7 @@
         "type": "null"
        }
       ],
-      "description": "ΔT/T ≈ (π²/12)(Δt/Tn)² para aceleración promedio",
+      "description": "ΔT/T = (πΔt/Tn)/atan(πΔt/Tn) − 1 ≈ (π²/3)(Δt/Tn)² para aceleración promedio",
       "title": "Alargamiento Periodo Estimado"
      },
      "condicional": {
@@ -42100,6 +42101,20 @@
       "title": "Filas",
       "type": "integer"
      },
+     "huecos_no_compresibles": {
+      "anyOf": [
+       {
+        "maxLength": 400,
+        "minLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si entre los estratos hay tramos sin describir: con qué sondeo o ensayo se sabe que no son compresibles",
+      "title": "Huecos No Compresibles"
+     },
      "longitud_m": {
       "exclusiveMinimum": 0.0,
       "maximum": 80.0,
@@ -42206,6 +42221,20 @@
       "minItems": 1,
       "title": "Estratos",
       "type": "array"
+     },
+     "huecos_no_compresibles": {
+      "anyOf": [
+       {
+        "maxLength": 400,
+        "minLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si entre los estratos hay tramos sin describir: con qué sondeo o ensayo se sabe que no son compresibles",
+      "title": "Huecos No Compresibles"
      },
      "metodo": {
       "enum": [

@@ -12,7 +12,7 @@
    "endpoints": 9,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 77,
+   "pruebas": 78,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -53,7 +53,7 @@
    "endpoints": 10,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 179,
+   "pruebas": 185,
    "despliegue_verificado": false,
    "limites": [
     "Cargas tributarias: solo gravitacionales (B.2.4-1 y B.2.4-2), losa con D y L uniformes, paneles con líneas a 45°; en dos direcciones quien llama elige uniforme de igual carga total (subestima el momento de tramo) o de igual momento (sobrestima reacciones).",
@@ -187,7 +187,7 @@
    "endpoints": 17,
    "endpoints_con_salida_declarada": 17,
    "contrato_uniforme": true,
-   "pruebas": 204,
+   "pruebas": 207,
    "despliegue_verificado": false,
    "limites": [
     "USCS (ASTM D2487) y AASHTO M145 responden 422 si falta un dato que la norma pide (límites de Atterberg, D10–D60, tamices N.º 10 y 40); la condición de orgánico solo se evalúa con el LL secado al horno (src/lab_suelos.py).",
@@ -208,7 +208,7 @@
    "endpoints": 8,
    "endpoints_con_salida_declarada": 8,
    "contrato_uniforme": true,
-   "pruebas": 205,
+   "pruebas": 208,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -282,7 +282,7 @@
    "endpoints": 3,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 89,
+   "pruebas": 93,
    "despliegue_verificado": false,
    "limites": [
     "La fricción negativa y las tablestacas no están implementadas (#118)."
@@ -471,7 +471,7 @@
    "endpoints": 7,
    "endpoints_con_salida_declarada": 7,
    "contrato_uniforme": true,
-   "pruebas": 48,
+   "pruebas": 50,
    "despliegue_verificado": false,
    "limites": [
     "Sistema lineal elástico de 1 GDL con amortiguamiento viscoso; m, k y ξ los declara quien llama.",
@@ -541,7 +541,7 @@
    "endpoints": 9,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 56,
+   "pruebas": 59,
    "despliegue_verificado": false,
    "limites": [
     "Elástico lineal y prismático: se abstiene sobre fluencia declarada, con pared gruesa (t/r > 0,1) o pared delgada abierta con L/t < 10.",
@@ -631,7 +631,7 @@
    "endpoints": 7,
    "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 361,
+   "pruebas": 365,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -646,7 +646,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 49,
+   "pruebas": 50,
    "despliegue_verificado": false,
    "limites": [
     "El DAG todavía no está conectado a todos los motores (docs/REGISTRO_MOTORES.md)."
