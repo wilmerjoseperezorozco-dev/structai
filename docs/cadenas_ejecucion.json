@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1216,
- "funciones": 6328,
+ "modulos": 1215,
+ "funciones": 6304,
  "resolucion": {
-  "externo": 1539,
+  "externo": 1538,
   "import": 580,
   "local": 960,
   "por_nombre": 203
@@ -44913,31 +44913,6 @@
      ],
      "via": "externo",
      "linea": "scripts/satelite/hipotesis_h6_satelite_ml.py:102",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/satelite/humedad_deslizamientos.py",
-   "clase": "pipeline",
-   "familia": "scripts/satelite",
-   "funcion": "scripts/satelite/humedad_deslizamientos.py::main",
-   "pasos": 1,
-   "puntual": false,
-   "candidata": false,
-   "etiquetas": [
-    "con_efectos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "?.write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/satelite/humedad_deslizamientos.py:311",
      "norma": false
     }
    ]

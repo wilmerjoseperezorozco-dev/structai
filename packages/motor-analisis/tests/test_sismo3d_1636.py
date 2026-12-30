@@ -165,3 +165,25 @@ def test_cortante_cero_con_deriva_no_es_estable_786():
     with pytest.raises(ValueError, match="cortante es cero"):
         combinar_variantes_piso(1e4, 3.0, [("c", 0.1, 0.0, 0.1)])
     assert combinar_variantes_piso(1e4, 3.0, [("c", 0.0, 0.0, 0.0)])["Qi"] == 0.0
+
+
+@pytest.mark.parametrize("signo", [1, -1])
+def test_pisos_que_se_mueven_en_sentidos_opuestos_suman_deriva_1643(signo, monkeypatch):
+    """Traslación +0,01 m abajo y −0,01 m arriba: la deriva real es 0,02 m; restar magnitudes da 0."""
+    from types import SimpleNamespace
+
+    from src import sismo3d as s3
+    m, p = _edificio(n=2)
+    giro = 0.002 * signo                                    # el mismo giro en los dos pisos: activa la regla por ejes y no agrega deriva
+    r = SimpleNamespace(maestros={"P1": (0.01 * signo, 0.0, giro), "P2": (-0.01 * signo, 0.0, giro)})
+    k = 8
+    a, b = s3._desplazamientos(m, r, p[1], k), s3._desplazamientos(m, r, p[0], k)
+    fa, fb = s3._con_signo(m, r, p[1], k), s3._con_signo(m, r, p[0], k)
+    assert a[0] - b[0] == pytest.approx(0) and math.hypot(fa[0] - fb[0], fa[1] - fb[1]) == pytest.approx(0.02)
+    monkeypatch.setattr(Portico3D, "resolver", lambda self, caso: r)
+    monkeypatch.setattr(s3, "_ejes", lambda modelo, pisos: [[4, 5, 6, 7], [8, 9, 10, 11]])
+    monkeypatch.setattr(s3, "RAZON_1AP", 0.5)               # fuerza la regla por ejes con este campo sintético
+    monkeypatch.setattr(s3, "AX_MAX", 1.0)
+    monkeypatch.setattr(s3, "RAZON_1BP", 99.0)
+    filas = analizar_fhe(m, p, [10.0, 10.0], [10.0, 10.0], "general", True)["derivas"]
+    assert max(f["deriva_m"] for f in filas if f["piso"] == "P2") >= 0.02 - 1e-12

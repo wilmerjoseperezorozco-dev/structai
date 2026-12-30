@@ -120,12 +120,15 @@ class MotorAPU:
         pu_samples = np.zeros(N)
 
         # ── Materiales vectorizados ───────────────────────────
+        # Dos líneas con el mismo código son el mismo material: comparten la variación del precio (#1619).
+        # Si cada una sorteara la suya, partir una cantidad en varias líneas bajaría la incertidumbre sin razón.
+        z_precio: dict[str, np.ndarray] = {}
         for mat in materiales:
-            precio_sim = rng.normal(
-                mat.precio_unit,
-                mat.precio_unit * mat.variacion_precio,
-                N
-            )
+            z = z_precio.get(mat.codigo) if mat.codigo else None
+            if z is None:
+                z = rng.standard_normal(N)
+                z_precio[mat.codigo] = z
+            precio_sim = mat.precio_unit + mat.precio_unit * mat.variacion_precio * z
             cant_sim = rng.normal(
                 mat.cantidad,
                 mat.cantidad * mat.variacion_cant,

@@ -55,9 +55,10 @@ class ResultadosAPU(_Valor):
 
 # #751: P05–P95 es la banda central del 90 % de la distribución simulada del PU, no un intervalo de confianza.
 NOTA_BANDA_P05_P95 = (
-    "P05–P95: intervalo central que cubre el 90 % de la distribución simulada del PU (Monte Carlo, N = {n}). No es un "
+    "P05–P95: intervalo central que cubre el 90 % de la distribución simulada del PU (Monte Carlo, N = {n}, semilla 42; las líneas "
+    "con el mismo código comparten la variación del precio y los materiales distintos varían por separado). No es un "
     "intervalo de confianza: refleja solo las variaciones supuestas de rendimientos, precios y cantidades (normales, "
-    "independientes, con COV por defecto que son hipótesis, no calibradas con datos de obra) y no incluye la "
+    "independientes salvo lo dicho, con COV por defecto que son hipótesis, no calibradas con datos de obra) y no incluye la "
     "incertidumbre de esas distribuciones. Error de Monte Carlo de la media ≈ σ/√N = {emc:,.0f} COP."
 )
 
