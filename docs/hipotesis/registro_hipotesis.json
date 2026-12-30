@@ -3640,6 +3640,60 @@
    "motor": null,
    "regla": null,
    "nota": "No se propone leer el LPI en vez del FS."
+  },
+ {
+   "id": "DVT-ARCSA-H1",
+   "titulo": "El Cc de las arcillas de Brasil se aparta del mundo a igual relación de vacíos",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 136,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_ARCILLAS_SURAMERICA.md",
+    "docs/investigacion/PREREGISTRO_ARCILLAS_SURAMERICA_2026-12.md",
+    "packages/motor-geotecnia/validacion/arcillas_suramerica.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "1,31 veces el del mundo; p = 0,033; 8 zonas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Pasa la regla, pero no se usa: depende de filas sin estudio de origen, leídas de gráficas. Solo con origen conocido da 0,88 (p = 0,31)."
+  },
+ {
+   "id": "DVT-ARCSA-H2",
+   "titulo": "La banda de error mundial de Cc cubre el 80 % de las muestras de Brasil",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 136,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_ARCILLAS_SURAMERICA.md",
+    "docs/investigacion/PREREGISTRO_ARCILLAS_SURAMERICA_2026-12.md",
+    "packages/motor-geotecnia/validacion/arcillas_suramerica.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "cobertura 78,8 %; p = 0,15",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Con origen conocido, 96 % en 5 zonas (solo descriptivo)."
+  },
+ {
+   "id": "DVT-ARCSA-H3",
+   "titulo": "La resistencia no drenada de Brasil y Venezuela se aparta del mundo a igual tipo de ensayo",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 136,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_ARCILLAS_SURAMERICA.md",
+    "docs/investigacion/PREREGISTRO_ARCILLAS_SURAMERICA_2026-12.md",
+    "packages/motor-geotecnia/validacion/arcillas_suramerica.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "0,93 veces la del mundo; p = 0,54; 7 zonas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No prueba que sean iguales: una diferencia de 1,35 veces se vería el 56 % de las veces."
   }
  ],
  "fuentes_sin_hipotesis": {

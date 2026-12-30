@@ -1,0 +1,52 @@
+{
+ "brasilia · con origen": {
+  "n": 10,
+  "parte_en_rejilla": 0.0,
+  "parte_cc_mayor_que_e0": 0.0
+ },
+ "jacarepaguá lowlands · con origen": {
+  "n": 45,
+  "parte_en_rejilla": 0.022,
+  "parte_cc_mayor_que_e0": 0.0
+ },
+ "minas gerais · sin origen": {
+  "n": 5,
+  "parte_en_rejilla": 1.0,
+  "parte_cc_mayor_que_e0": 0.0
+ },
+ "ouro preto, minas gerais · con origen": {
+  "n": 7,
+  "parte_en_rejilla": 0.0,
+  "parte_cc_mayor_que_e0": 0.0
+ },
+ "recife · con origen": {
+  "n": 13,
+  "parte_en_rejilla": 0.077,
+  "parte_cc_mayor_que_e0": 0.0
+ },
+ "resto del mundo": {
+  "n": 2527,
+  "parte_en_rejilla": 0.048,
+  "parte_cc_mayor_que_e0": 0.108
+ },
+ "rio de janeiro · con origen": {
+  "n": 6,
+  "parte_en_rejilla": 0.333,
+  "parte_cc_mayor_que_e0": 0.0
+ },
+ "rio de janeiro · sin origen": {
+  "n": 73,
+  "parte_en_rejilla": 0.767,
+  "parte_cc_mayor_que_e0": 0.068
+ },
+ "santos · sin origen": {
+  "n": 66,
+  "parte_en_rejilla": 0.773,
+  "parte_cc_mayor_que_e0": 0.03
+ },
+ "sao paulo · sin origen": {
+  "n": 28,
+  "parte_en_rejilla": 1.0,
+  "parte_cc_mayor_que_e0": 0.0
+ }
+}

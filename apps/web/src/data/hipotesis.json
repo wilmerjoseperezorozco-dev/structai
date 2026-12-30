@@ -1,13 +1,13 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 184,
- "confirmadas": 81,
+ "total": 187,
+ "confirmadas": 82,
  "adversas": 62,
  "por_veredicto": {
-  "CONFIRMADA": 81,
+  "CONFIRMADA": 82,
   "NO_CONFIRMADA": 53,
-  "NO_CONCLUYENTE": 14,
+  "NO_CONCLUYENTE": 16,
   "EN_CONTRA": 9,
   "DESCRIPTIVA": 8,
   "EXPLORATORIA": 8,
@@ -15,6 +15,30 @@
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "DVT-ARCSA-H3",
+   "titulo": "La resistencia no drenada de Brasil y Venezuela se aparta del mundo a igual tipo de ensayo",
+   "veredicto": "NO_CONCLUYENTE",
+   "dominio": "geotecnia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/136"
+  },
+  {
+   "id": "DVT-ARCSA-H2",
+   "titulo": "La banda de error mundial de Cc cubre el 80 % de las muestras de Brasil",
+   "veredicto": "NO_CONCLUYENTE",
+   "dominio": "geotecnia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/136"
+  },
+  {
+   "id": "DVT-ARCSA-H1",
+   "titulo": "El Cc de las arcillas de Brasil se aparta del mundo a igual relación de vacíos",
+   "veredicto": "CONFIRMADA",
+   "dominio": "geotecnia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/136"
+  },
   {
    "id": "DVT-LICCL-H4",
    "titulo": "LPI > 5 acierta más que FS < 1 en los sitios de Chile",
@@ -38,30 +62,6 @@
    "dominio": "geotecnia",
    "adversa": true,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/330"
-  },
-  {
-   "id": "DVT-LICCL-H1",
-   "titulo": "El motor de licuación detecta los sitios de Chile que licuaron",
-   "veredicto": "CONFIRMADA",
-   "dominio": "geotecnia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/330"
-  },
-  {
-   "id": "DVT-HUMMM-H4",
-   "titulo": "El balance de humedad da menos falsas alarmas que la lluvia de los 15 días anteriores",
-   "veredicto": "NO_CONCLUYENTE",
-   "dominio": "amenaza",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/153"
-  },
-  {
-   "id": "DVT-HUMMM-H3",
-   "titulo": "Sumar la lluvia de los 15 días anteriores baja las falsas alarmas de movimientos en masa",
-   "veredicto": "CONFIRMADA",
-   "dominio": "amenaza",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/153"
   }
  ]
 }

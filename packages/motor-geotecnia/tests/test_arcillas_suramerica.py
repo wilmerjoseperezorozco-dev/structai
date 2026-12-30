@@ -83,3 +83,21 @@ def test_lo_publicado_antes_de_medir_es_lo_que_dice_el_preregistro():
     assert (len(cc["zonas_objetivo"]), len(su["zonas_objetivo"])) == (8, 7)
     assert (cc["zonas_mundo"], su["zonas_mundo"]) == (130, 153)
     assert cc["potencia"]["potencia"]["1.35"] >= 0.8 > cc["potencia"]["potencia"]["1.2"]
+
+
+def test_rejilla_distingue_puntos_leidos_de_una_grafica():
+    from arcillas_suramerica_calidad import parte_en_rejilla
+    rng = np.random.default_rng(4)
+    assert parte_en_rejilla([k / 236 for k in range(90, 400)]) == 1.0
+    assert parte_en_rejilla(rng.uniform(0.4, 3, 5000)) == pytest.approx(0.04, abs=0.015)
+
+
+def test_veredictos_publicados_salen_de_las_reglas():
+    base = Path(a.__file__).parent
+    d = json.loads((base / "arcillas_suramerica_resultados.json").read_text(encoding="utf-8"))
+    antes = json.loads((base / "arcillas_suramerica_mundo.json").read_text(encoding="utf-8"))
+    cc, su = d["compresibilidad"], d["resistencia"]
+    assert d["veredictos"] == {"H1": a.veredicto_desfase(cc["contraste"]), "H2": a.veredicto_cobertura(cc["contraste"]), "H3": a.veredicto_desfase(su["contraste"])}
+    assert d["veredictos"] == {"H1": "CONFIRMADA", "H2": "NO_CONCLUYENTE", "H3": "NO_CONCLUYENTE"}
+    for k in ("compresibilidad", "resistencia"):                 # la referencia es la publicada antes de medir
+        assert d[k]["referencia"] == antes[k]["referencia"] and d[k]["zonas_objetivo"] == antes[k]["zonas_objetivo"]
