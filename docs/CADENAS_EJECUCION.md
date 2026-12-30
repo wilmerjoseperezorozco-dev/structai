@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,215 módulos, 6,304 funciones (sin pruebas).
-- Puntos de entrada: 247 endpoints y 531 pipelines fuera de línea.
+- Código analizado: 1,216 módulos, 6,331 funciones (sin pruebas).
+- Puntos de entrada: 247 endpoints y 532 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 152** (19 endpoints, 133 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1538, import 580, local 960, por_nombre 203 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1539, import 580, local 960, por_nombre 203 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -27,7 +27,7 @@ Con caché ya existente en la secuencia: 37 de 152.
 |---|---|---|---|---|
 | scripts/ingesta | 242 | 49 | 0 | 235 |
 | motor | 225 | 6 | 0 | 2 |
-| scripts/satelite | 73 | 25 | 0 | 69 |
+| scripts/satelite | 74 | 25 | 0 | 70 |
 | scripts/hidro | 53 | 10 | 0 | 50 |
 | scripts/evaluacion | 40 | 16 | 10 | 28 |
 | scripts/memorias_sinteticas | 19 | 2 | 0 | 19 |
@@ -195,4 +195,4 @@ Un motor futuro que aparece en muchas cadenas desbloquea más flujos al implemen
 
 ## Cadenas cortas (< 4 pasos)
 
-626 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
+627 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
