@@ -1,13 +1,13 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 161,
+ "total": 164,
  "confirmadas": 69,
- "adversas": 56,
+ "adversas": 57,
  "por_veredicto": {
   "CONFIRMADA": 69,
-  "NO_CONFIRMADA": 48,
-  "NO_CONCLUYENTE": 9,
+  "NO_CONFIRMADA": 49,
+  "NO_CONCLUYENTE": 11,
   "DESCRIPTIVA": 8,
   "EN_CONTRA": 8,
   "EXPLORATORIA": 8,
@@ -15,6 +15,30 @@
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "DVT-LLUVIA-MAX-COL-H3",
+   "titulo": "La mejora está confirmada y quita al menos 5 % del error",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "metodo",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-LLUVIA-MAX-COL-H2",
+   "titulo": "Usar la lluvia media y la máxima juntas mejora frente a usar solo la media",
+   "veredicto": "NO_CONCLUYENTE",
+   "dominio": "metodo",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-LLUVIA-MAX-COL-H1",
+   "titulo": "En Colombia, el máximo diario de lluvia estima la creciente mejor que la lluvia media anual",
+   "veredicto": "NO_CONCLUYENTE",
+   "dominio": "metodo",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
   {
    "id": "DVT-LLUVIA-MAXIMA-631",
    "titulo": "El máximo diario anual de lluvia explica mejor la creciente que la lluvia media anual",
@@ -37,30 +61,6 @@
    "veredicto": "NO_CONFIRMADA",
    "dominio": "metodo",
    "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
-  },
-  {
-   "id": "DVT-BRUS-H3",
-   "titulo": "El peso de la lluvia se pronostica sin caudales a ±0,10 en los dos países",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
-  },
-  {
-   "id": "DVT-BRUS-H2",
-   "titulo": "Decidir por una confiabilidad fijada antes nunca pierde más de 1 punto y gana a las reglas usuales",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
-  },
-  {
-   "id": "DVT-BRUS-H1",
-   "titulo": "La cuenta de la ganancia acierta también en Brasil y Estados Unidos, con lluvias de confiabilidad intermedia",
-   "veredicto": "CONFIRMADA",
-   "dominio": "metodo",
-   "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
   }
  ]
