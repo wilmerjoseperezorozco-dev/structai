@@ -117,6 +117,8 @@ def _parsear_float(valor: str) -> float | None:
 
 def cargar_scorecard(nombre_archivo: str, fecha: str) -> list[Ejemplo]:
     ruta = EVAL_DIR / nombre_archivo
+    if not ruta.exists():  # las corridas de precios no se versionan: copia privada
+        ruta = PROJECT_ROOT / "_privado" / "evaluacion_precios" / nombre_archivo
     ejemplos = []
     with open(ruta, encoding="utf-8") as f:
         for fila in csv.DictReader(f):
