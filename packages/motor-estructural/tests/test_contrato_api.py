@@ -50,7 +50,7 @@ def test_sin_cuatro_caras_pide_el_refuerzo_completo_c_21_7_3_1():
 def test_nudo_que_no_cumple_el_cortante_c_21_7_4_1():
     # caso C de F1: viga excéntrica en columna ancha, 1000 mm² a un lado, γ 1,0 → φVn 467,4 kN < Vu 525 kN
     e = EntradaNudo(fc=21, fy=420, fyt=420, hc=400, bc=600, bw=250, h_viga=500, confinamiento="otro",
-                    as_neg_izq=1000, as_pos_izq=0, x_mm=150)
+                    as_neg_izq=1000, as_pos_izq=500, x_mm=150)
     ch = verificar_nudo(e)
     assert ch["Vu_nudo_kN"] == pytest.approx(525.0) and ch["phi_Vn_kN"] == pytest.approx(467.42, abs=0.01)
     assert not ch["cumple_cortante"] and not ch["cumple"]
