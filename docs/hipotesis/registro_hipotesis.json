@@ -469,24 +469,10 @@
    ],
    "veredicto": "VALIDACION",
    "efecto": "Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,88 (corregida en #855; antes 0,90); tan bueno como M2, sin ventaja de calibración",
-   "destino": "MOTOR",
-   "motor": "packages/motor-aquai/src/caudal_regional.py",
-   "endpoints": [
-    "POST /aquai/hidrologia/caudal-regional"
-   ],
-   "regla": {
-    "accion": "ABSTENERSE",
-    "cuando": {
-     "tema": [
-      "caudal_especifico_regional"
-     ],
-     "region": [
-      "amazonia"
-     ]
-    },
-    "mensaje": "No doy un caudal de tamizaje en la Amazonía: ninguna de las 257 estaciones calibradas está en esa región (#151)."
-   },
-   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07). Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07); lo sustituye la versión 2.0.0 (#1562). Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-REG-PEND",
@@ -1659,7 +1645,7 @@
    "regla": null,
    "nota": ""
   },
- {
+  {
    "id": "RVI-PIL-BRASIL",
    "titulo": "motor-pilotes frente a 168 pruebas de carga de Brasil (SPT)",
    "ciclo": "RVI",
@@ -1675,7 +1661,7 @@
    "regla": null,
    "nota": ""
   },
- {
+  {
    "id": "RVI-GEO-ARCILLAS-NC",
    "titulo": "Costo de suponer normalmente consolidada una arcilla (2.138 registros)",
    "ciclo": "RVI",
@@ -2276,7 +2262,7 @@
    "regla": null,
    "nota": "Curva antigua no es caudal falso. 57 de 121 activas no se pudieron evaluar. Función: contrato_motor.curva_gasto."
   },
- {
+  {
    "id": "DVT-EN25B-1512",
    "titulo": "En las 635 estaciones no vistas en EN25, más del 10 % de las activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más",
    "ciclo": "DVT",
@@ -2294,7 +2280,7 @@
    "regla": null,
    "nota": "Curva antigua no es caudal falso. 162 de 371 activas no se pudieron evaluar; con todas en el denominador, 15 % [11 %; 19 %]."
   },
- {
+  {
    "id": "DVT-EN25B-H2-1512",
    "titulo": "Lo mismo en las 935 estaciones, sumando con el método por sesgo las que el nivel diario no permite evaluar",
    "ciclo": "DVT",
@@ -2312,7 +2298,7 @@
    "regla": null,
    "nota": "Función edad_curva_por_sesgo: solo para repetir el censo, ningún motor decide con ella."
   },
- {
+  {
    "id": "DVT-EN25C-1512",
    "titulo": "Entre las 162 estaciones que el nivel diario no permitió evaluar, más del 10 % de las evaluables con datos horarios usa una curva sin cambio detectable en 10 años o más",
    "ciclo": "DVT",
@@ -2330,7 +2316,7 @@
    "regla": null,
    "nota": "Exploratorio: en los 9 desacuerdos falló el método diario; 18 de 39 años que dio por distintos no eran un cambio. Falta confirmarlo en estaciones no vistas."
   },
- {
+  {
    "id": "DVT-EN25D-H4-1512",
    "titulo": "Más del 20 % de los años que el método diario da por distintos cumple la curva actual hora por hora",
    "ciclo": "DVT",
@@ -2348,7 +2334,7 @@
    "regla": null,
    "nota": "edad_curva da una edad mínima con promedios diarios; avisado en su documentación."
   },
- {
+  {
    "id": "DVT-EN25D-H5-1512",
    "titulo": "El método horario acierta en 90 % o más cuando se le esconden las horas anteriores al último año",
    "ciclo": "DVT",
@@ -2367,7 +2353,7 @@
    "regla": null,
    "nota": "El total del país es descriptivo: la compuerta se fijó después de ver el conteo de las 162. Curva antigua no es caudal falso."
   },
- {
+  {
    "id": "DVT-EN25E-H6-1582",
    "titulo": "Al renovar la curva nivel–caudal, el caudal de aguas altas para el mismo nivel cambia más del 10 % en la estación mediana",
    "ciclo": "DVT",
@@ -2385,7 +2371,7 @@
    "regla": null,
    "nota": "No es el error de las curvas sin renovar: las curvas se cambian cuando los aforos se apartan."
   },
- {
+  {
    "id": "DVT-EN25E-H7-1582",
    "titulo": "El cambio de caudal al renovar la curva crece con los años que duró la anterior",
    "ciclo": "DVT",
@@ -2403,7 +2389,7 @@
    "regla": null,
    "nota": "La predicción era que no pasaría. Sin las curvas de un solo año, ρ = 0,10 (p = 0,08): no permite calcular un error por año."
   },
- {
+  {
    "id": "DVT-FREATICO-H1-432",
    "titulo": "Con el agua 0,5 m más arriba, la capacidad portante de una zapata en arena baja 10 % o más en la mayoría de los sondeos",
    "ciclo": "DVT",
@@ -2421,7 +2407,7 @@
    "regla": null,
    "nota": "Cálculo con motores, no medición. La pérdida salta cuando el agua sobrepasa la base de la zapata (visto después)."
   },
- {
+  {
    "id": "DVT-FREATICO-H2-432",
    "titulo": "Con el agua 0,5 m más arriba, empeoran por licuación más sondeos de los que dejan de cumplir por capacidad portante",
    "ciclo": "DVT",
@@ -2439,7 +2425,7 @@
    "regla": null,
    "nota": "Suelos de otros países; faltan perfiles del Caribe (#329)."
   },
- {
+  {
    "id": "DVT-AK-H1-307",
    "titulo": "El kriging con aprendizaje activo da β a ±0,05 en 95 % de los pórticos",
    "ciclo": "DVT",
@@ -2455,7 +2441,7 @@
    "regla": null,
    "nota": "Cuando converge, error máximo 0,025. Los 28 elementos sin converger son columnas."
   },
- {
+  {
    "id": "DVT-AK-H2-307",
    "titulo": "El kriging usa 10 veces menos llamadas al estado límite",
    "ciclo": "DVT",
@@ -2471,7 +2457,7 @@
    "regla": null,
    "nota": "Frente a FORM con muestreo por importancia de 200.000 puntos."
   },
- {
+  {
    "id": "DVT-AK-H3-307",
    "titulo": "El kriging usa 10 veces menos procesador",
    "ciclo": "DVT",
@@ -2487,7 +2473,7 @@
    "regla": null,
    "nota": "El estado límite es una fórmula. No se probó con análisis costosos."
   },
- {
+  {
    "id": "DVT-AK-H4-307",
    "titulo": "FORM solo da β a ±0,05 en 95 % de los pórticos",
    "ciclo": "DVT",
@@ -2503,7 +2489,7 @@
    "regla": null,
    "nota": "Sesgo optimista de 0,05 en vigas."
   },
- {
+  {
    "id": "DVT-F3B2-ZONA-307",
    "titulo": "Con edificios al día, más β en zona sísmica alta que en baja, y β disperso",
    "ciclo": "DVT",
@@ -2519,7 +2505,7 @@
    "regla": null,
    "nota": "H-F3b-1 y H-F3b-2 repetidas; no ciega. Cumplen en las tres variantes."
   },
- {
+  {
    "id": "DVT-F3B2-ALTURA-307",
    "titulo": "Con edificios al día, en zona baja los pórticos altos tienen más β que los bajos",
    "ciclo": "DVT",
@@ -2535,7 +2521,7 @@
    "regla": null,
    "nota": "H-F3b-3 repetida. La ventaja venía de secciones sobredimensionadas del optimizador anterior."
   },
- {
+  {
    "id": "DVT-EDIFICIO-FEMA451-1588",
    "titulo": "El motor 3D reproduce las nueve etapas del edificio de 12 pisos de FEMA 451 (cap. 6) dentro de tolerancias fijadas antes de calcular",
    "ciclo": "DVT",
@@ -2737,7 +2723,7 @@
    "regla": null,
    "nota": "No se refiere a las réplicas cercanas."
   },
- {
+  {
    "id": "DVT-IC90-H1-1566",
    "titulo": "El intervalo del 90 % del caudal específico nacional cubre menos de 80 % en el Caribe (T = 10)",
    "ciclo": "DVT",
@@ -2755,7 +2741,7 @@
    "regla": null,
    "nota": "La causa son cuencas mal delineadas, no la región: ver DVT-IC90-AREAS-1566."
   },
- {
+  {
    "id": "DVT-IC90-H2-1566",
    "titulo": "Un intervalo que mezcla residuos de la región y del país cubre al menos 85 % en Andina, Caribe y Pacífica (T = 10)",
    "ciclo": "DVT",
@@ -2773,7 +2759,7 @@
    "regla": null,
    "nota": "No se adopta: ensancharía el intervalo para tapar áreas erróneas."
   },
- {
+  {
    "id": "DVT-IC90-H3-1566",
    "titulo": "El intervalo mixto es más angosto que el puramente regional",
    "ciclo": "DVT",
@@ -2791,7 +2777,7 @@
    "regla": null,
    "nota": ""
   },
- {
+  {
    "id": "DVT-IC90-AREAS-1566",
    "titulo": "En parte de las 257 cuencas de #151 sale más agua de la que llueve: el área está mal medida o la lluvia se queda corta",
    "ciclo": "DVT",
@@ -2804,26 +2790,12 @@
    ],
    "veredicto": "EXPLORATORIA",
    "efecto": "48 de 257 (35 de 59 en el Caribe); frente a CAMELS-COL, de 12 comparables 9 tienen el área mal y 3 bien. Sin ellas el límite superior a 10 años baja de 25,3 a 3,8 veces el valor central y el central baja 15 %",
-   "destino": "ABSTENCION",
+   "destino": "INFORMATIVA",
    "motor": null,
-   "regla": {
-    "accion": "ADVERTIR",
-    "cuando": {
-     "tema": [
-      "caudal_especifico_regional"
-     ],
-     "region": [
-      "andina",
-      "caribe",
-      "pacifica",
-      "orinoquia"
-     ]
-    },
-    "mensaje": "Calibración en revisión: 48 de las 257 cuencas usadas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. Eso infla el límite superior del intervalo; el valor central casi no cambia al corregirlas. Tómelo solo como orden de magnitud (#1566, #1568)."
-   },
-   "nota": "Posterior a los datos (enmienda 1). La baja del central no se sostuvo al corregir las áreas (#1568). Guarda: contrato_motor.balance_hidrico. Las constantes del motor esperan la versión 1.1.0 (#1562)."
+   "regla": null,
+   "nota": "Posterior a los datos (enmienda 1). La baja del central no se sostuvo al corregir las áreas (#1568). Guarda: contrato_motor.balance_hidrico. El aviso del motor se retiró con la versión 2.0.0, que usa otras cuencas (#1562)."
   },
- {
+  {
    "id": "DVT-CUENCAS-H1-1568",
    "titulo": "El intervalo nacional de B0 con cuencas corregidas cubre entre 85 y 97 % de estaciones aparte (T = 10)",
    "ciclo": "DVT",
@@ -2841,7 +2813,7 @@
    "regla": null,
    "nota": "No se proponen constantes nuevas para el motor."
   },
- {
+  {
    "id": "DVT-CUENCAS-H2-1568",
    "titulo": "Con cuencas corregidas el límite superior del intervalo queda por debajo de 8 veces el valor central (T = 10)",
    "ciclo": "DVT",
@@ -2859,7 +2831,7 @@
    "regla": null,
    "nota": ""
   },
- {
+  {
    "id": "DVT-CUENCAS-H3-1568",
    "titulo": "Con cuencas corregidas el factor de error típico de B0 baja de 1,70 (T = 10)",
    "ciclo": "DVT",
@@ -2877,7 +2849,7 @@
    "regla": null,
    "nota": "En las estaciones aparte es 2,06."
   },
- {
+  {
    "id": "DVT-CUENCAS-H4-1568",
    "titulo": "Con cuencas corregidas el intervalo nacional cubre al menos 85 % en el Caribe (T = 10)",
    "ciclo": "DVT",
@@ -2895,7 +2867,7 @@
    "regla": null,
    "nota": ""
   },
- {
+  {
    "id": "DVT-CUENCAS-H5-1568",
    "titulo": "Área y lluvia (M1) estiman mejor la creciente que el caudal específico constante (B0)",
    "ciclo": "DVT",
@@ -2913,7 +2885,7 @@
    "regla": null,
    "nota": "Contradice la conclusión de #151, hecha con cuencas mal delineadas. M1 no se gradúa aquí."
   },
- {
+  {
    "id": "DVT-M1LLUVIA-H1-1568",
    "titulo": "El modelo de área y lluvia (M1) se equivoca menos que el caudal específico constante (B0) en estaciones que no se usaron para ajustarlo (T = 10)",
    "ciclo": "DVT",
@@ -2931,7 +2903,7 @@
    "regla": null,
    "nota": "En las nuevas solas la mejora no es concluyente. Línea base nueva; el motor no cambia porque H2 falla."
   },
- {
+  {
    "id": "DVT-M1LLUVIA-H2-1568",
    "titulo": "El intervalo de M1 cubre entre 85 y 97 % de las estaciones nuevas y al menos 80 % por región (T = 10)",
    "ciclo": "DVT",
@@ -2949,7 +2921,7 @@
    "regla": null,
    "nota": "El intervalo de M1 no se publica. Las 8 fallas andinas por debajo son ríos donde sale menos del 20 % de la lluvia (exploratorio); el ruido de los registros cortos no lo explica."
   },
- {
+  {
    "id": "DVT-REAJUSTE-H1-1568",
    "titulo": "Con las 470 estaciones de área revisada, M1 se equivoca menos que B0 en validación ciega por zonas (T = 10)",
    "ciclo": "DVT",
@@ -2967,7 +2939,7 @@
    "regla": null,
    "nota": "Datos reutilizados: no es una confirmación independiente."
   },
- {
+  {
    "id": "DVT-REAJUSTE-H2-1568",
    "titulo": "El intervalo de M1 reajustado cubre 85 a 97 % en validación ciega por zonas y al menos 80 % por región, tercio de área y tercio de lluvia (T = 10)",
    "ciclo": "DVT",
@@ -2980,12 +2952,26 @@
    ],
    "veredicto": "CONFIRMADA",
    "efecto": "90,2 % (424 de 470); grupo más bajo, Orinoquia 84,4 %",
-   "destino": "ABIERTA",
-   "motor": null,
-   "regla": null,
-   "nota": "Datos reutilizados. En ríos donde sale menos del 20 % de la lluvia cubre 6 de 20 (exploratorio). Se propone para la evidencia 1.1.0 (#1562); el motor no cambia sin revisión humana."
+   "destino": "MOTOR",
+   "motor": "packages/motor-aquai/src/caudal_regional.py",
+   "endpoints": [
+    "POST /aquai/hidrologia/caudal-regional"
+   ],
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "caudal_area_lluvia"
+     ],
+     "region": [
+      "amazonia"
+     ]
+    },
+    "mensaje": "No doy un caudal de tamizaje en la Amazonía: solo hay 20 estaciones de esa región y el error del modelo no se pudo medir allí (#1568)."
+   },
+   "nota": "Datos reutilizados. En ríos donde sale menos del 20 % de la lluvia cubre 6 de 20 (exploratorio). Motor caudal_regional@2.0.0, CANDIDATA hasta la revisión humana (#1562)."
   },
- {
+  {
    "id": "DVT-PRECIOS-2018-528",
    "titulo": "El índice del DANE por insumo con nivel corregido actualiza los precios de 2018 con menos error que dejarlos quietos o usar 1,82",
    "ciclo": "DVT",

@@ -75,6 +75,13 @@
     "texto": "en distribución, el mínimo de presión del Art. 61, que depende de la población"
    }
   },
+  "/aquai/hidrologia/caudal-regional": {
+   "caudal_medio_m3s": {
+    "nombre": "Caudal medio del río",
+    "tipo": "no_revisa",
+    "texto": "si al río le falta agua por captaciones, embalses o un área mal medida (#1568)"
+    }
+   },
   "/aquai/hidraulica/manning": {
    "diametro_interior_mm": {
     "nombre": "Diámetro interior real",

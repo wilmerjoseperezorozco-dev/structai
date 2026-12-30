@@ -98,7 +98,7 @@
   {"area_km2": 500, "lluvia_mensual_mm": [60, 80, 120, 210, 250, 180, 150, 160, 210, 260, 200, 100], "region": "Andina", "se_seca": false, "regulacion_aguas_arriba": "no"}
 ],
 "/aquai/hidrologia/caudal-regional": [
-  {"area_km2": 100, "periodo_retorno_anios": 10, "region": "Andina"}
+  {"area_km2": 100, "lluvia_media_anual_mm": 2000, "caudal_medio_m3s": 3.5, "periodo_retorno_anios": 10, "region": "Andina"}
 ],
 "/aquai/poblacion": [
   {"anio_censo": 2018, "anio_diseno": 2050, "nivel_complejidad": "medio", "poblacion_censal": 5000, "tasa_crecimiento": 0.015},
