@@ -6373,6 +6373,11 @@
       "title": "Advertencias",
       "type": "array"
      },
+     "cumple_dotacion_maxima": {
+      "description": "false: la dotación neta supera el Art. 43 y los caudales no sirven para diseño (#691)",
+      "title": "Cumple Dotacion Maxima",
+      "type": "boolean"
+     },
      "dotacion_bruta_lhd": {
       "description": "Dotación bruta incluyendo pérdidas",
       "title": "Dotacion Bruta Lhd",
@@ -6381,6 +6386,11 @@
      "dotacion_lhd": {
       "description": "Dotación neta L/hab/día (Res. 0330/2017 Art. 43, Tabla 1)",
       "title": "Dotacion Lhd",
+      "type": "number"
+     },
+     "dotacion_maxima_lhd": {
+      "description": "Máximo de la Tabla 1 del Art. 43 para la altura dada",
+      "title": "Dotacion Maxima Lhd",
       "type": "number"
      },
      "fmd": {
@@ -6433,6 +6443,8 @@
     "required": [
      "dotacion_lhd",
      "dotacion_bruta_lhd",
+     "dotacion_maxima_lhd",
+     "cumple_dotacion_maxima",
      "Qp_ls",
      "Qmd_ls",
      "Qmh_ls",
@@ -50539,6 +50551,7 @@
      },
      "alturas_piso_m": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 8,
@@ -50553,6 +50566,7 @@
      },
      "b_mm": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 8,
@@ -50587,6 +50601,7 @@
      },
      "columnas_mm": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 8,
@@ -50633,6 +50648,7 @@
      },
      "h_mm": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 12,
@@ -50643,6 +50659,7 @@
      "ks_kn_m3": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -50653,6 +50670,7 @@
      },
      "luces_m": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 6,
@@ -60557,6 +60575,11 @@
       "title": "Desv Mm",
       "type": "number"
      },
+     "fraccion_cr_recortado": {
+      "description": "Parte de las muestras con Cc < Cr, donde Cr se recortó a Cc (#136)",
+      "title": "Fraccion Cr Recortado",
+      "type": "number"
+     },
      "limite_mm": {
       "title": "Limite Mm",
       "type": "number"
@@ -60612,7 +60635,8 @@
      "cumple_p95",
      "rho_latente",
      "correlacion_pearson_inducida",
-     "correlacion_pearson_muestral"
+     "correlacion_pearson_muestral",
+     "fraccion_cr_recortado"
     ],
     "title": "ValorMonteCarlo",
     "type": "object"
@@ -62194,7 +62218,20 @@
         "type": "null"
        }
       ],
+      "description": "Máximo sobre todas las orientaciones en la cara exterior (σr = 0), con esfuerzos de membrana; el de toda la pared es tau_max_cara_interior_mpa",
       "title": "Tau Max Absoluto Mpa"
+     },
+     "tau_max_cara_interior_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cortante máximo de la pared, en la cara interior, por Lamé (#1239)",
+      "title": "Tau Max Cara Interior Mpa"
      }
     },
     "required": [
