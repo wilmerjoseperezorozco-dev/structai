@@ -221,3 +221,17 @@ test("AquAI: un caudal no apto para diseño no se lleva a otro módulo", async (
   await expect(page.getByText(/dio 33,18, pero ese resultado no es apto para diseño/)).toBeVisible();
   await expect(page.getByRole("button", { name: /^Traer 33,18/ })).toHaveCount(0);
 });
+
+test("alcantarillado: el tipo de red viaja al motor solo si se elige (#139)", async ({ page, backend }) => {
+  backend.ruta("POST /aquai/hidraulica/manning", () => ({ json: { diametro_nominal_mm: 315, advertencias: [] } }));
+  await page.goto("/aquai");
+  await page.getByRole("button", { name: /Manning \(alcantarillado\)/ }).click();
+  const envios = () => backend.peticiones.filter((p) => p.ruta === "/aquai/hidraulica/manning");
+  await page.getByRole("button", { name: "Calcular" }).click();
+  await expect.poll(() => envios().length).toBe(1);
+  expect((envios()[0].cuerpo as Record<string, unknown>).tipo_sistema ?? null).toBeNull();
+  await page.getByLabel("Tipo de red").selectOption("pluvial");
+  await page.getByRole("button", { name: "Calcular" }).click();
+  await expect.poll(() => envios().length).toBe(2);
+  expect(envios()[1].cuerpo).toMatchObject({ tipo_sistema: "pluvial" });
+});
