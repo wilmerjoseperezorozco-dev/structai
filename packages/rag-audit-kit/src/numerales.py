@@ -19,9 +19,17 @@ from dataclasses import dataclass
 # encontrados en nsr10_chunks, ver docs/CATALOGO_DATOS.md), seguido de 1 a 7
 # grupos "punto+dígitos". Exige al menos un grupo con punto -- una letra
 # sola ("A") no cuenta como numeral, evita capturar cada inicial de oración.
+# El sufijo es parte del numeral: "A.1.1a" no es "A.1.1", y "J.3.4-1" es una tabla o ecuación de "J.3.4" (#851).
+# Un punto final cierra la frase: "según A.1.1." también cita A.1.1.
 PATRON_NUMERAL_DEFAULT = re.compile(
-    r"(?<![\w.])([A-Z]{1,3}\d{0,2}(?:\.\d{1,3}){1,7})(?![\d.])"
+    r"(?<![\w.])([A-Z]{1,3}\d{0,2}(?:\.\d{1,3}){1,7}(?:-\d{1,3}(?!\d)|[a-z](?!\w))?)(?!\d|\.\d|-\d)"
 )
+_TABLA_O_ECUACION = re.compile(r"-\d{1,3}$")
+
+
+def es_tabla_o_ecuacion(numeral: str) -> bool:
+    """"J.3.4-1": identifica una tabla, figura o ecuación, no un artículo."""
+    return bool(_TABLA_O_ECUACION.search(numeral))
 
 
 @dataclass(frozen=True)

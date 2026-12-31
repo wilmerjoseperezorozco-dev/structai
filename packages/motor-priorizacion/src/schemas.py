@@ -113,6 +113,8 @@ class PuntoCurva(BaseModel):
     estado: EstadoSolucion
     riesgo_reducido: Optional[float] = None
     costo: Optional[float] = None
+    exacta: Optional[bool] = Field(None, description="True: óptimo demostrado. False: heurística o tiempo agotado; vea brecha. null: sin solución")
+    brecha: Optional[float] = Field(None, description="Cuánto puede quedar por debajo del óptimo, como fracción (0 si es exacta)")
 
 
 class EscenarioSensibilidad(BaseModel):
@@ -122,6 +124,8 @@ class EscenarioSensibilidad(BaseModel):
     riesgo_reducido: Optional[float] = None
     coincidencia_asignacion: Optional[float] = Field(None, description="De las viviendas intervenidas en la base o en el "
                                                       "escenario, fracción que recibe lo mismo en los dos (1 = asignación idéntica; #701).")
+    exacta: Optional[bool] = Field(None, description="True: óptimo demostrado de ese escenario. null: sin solución")
+    brecha: Optional[float] = Field(None, description="Cuánto puede quedar por debajo del óptimo, como fracción")
 
 
 class PriorizacionResponse(BaseModel):

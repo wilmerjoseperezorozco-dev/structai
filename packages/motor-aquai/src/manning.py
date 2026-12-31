@@ -22,7 +22,7 @@ Restricciones RAS D.3:
 
 import math
 from .schemas_hidraulica_avanzada import ManningRequest, ManningResponse, MaterialTuberia, SensibilidadDiametro
-from .verificador_res0330 import verificar_autolimpieza, verificar_velocidad
+from .verificador_res0330 import diametro_interior_minimo_mm, verificar_autolimpieza, verificar_diametro_minimo, verificar_velocidad
 
 # ─── Coeficientes de Manning (n) ─────────────────────────────────────────────
 MANNING_N = {
@@ -194,6 +194,8 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
             "(criterio de diseño heredado del RAS 2000 D.3.4 (Res. 1096/2000, derogada por la Res. 0330/2017 Art. 258), no norma vigente). Justifique el límite de diseño aplicable; el motor no lo valida como norma."
         )
 
+    minimo_mm = None if req.diametro_nominal_mm else diametro_interior_minimo_mm(req.tipo_sistema)
+    pequeno = None                     # el menor con capacidad, si el mínimo de la Res. 0330 lo descarta (#139)
     primero = None                     # el menor que cumple capacidad y tirante, aunque su velocidad se pase
     for D_nom_mm in candidatos:
         D_int_mm = _diametro_interior_mm(req, D_nom_mm)
@@ -205,6 +207,10 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
         if d_D > req.relacion_tirante_max:
             continue   # tirante excedido
 
+        if minimo_mm is not None and D_int_mm < minimo_mm:
+            pequeno = pequeno or D_nom_mm
+            continue
+
         # #818: se elige el menor que además respeta la velocidad máxima. Si ninguno la respeta, vale el primero, con su aviso.
         if not req.diametro_nominal_mm and (
                 V_real > V_MAX[req.material] or verificar_velocidad(
@@ -212,17 +218,20 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
             primero = primero or (D_nom_mm, (D_int_mm, Qf, Vf, q_qf, d_D, V_real))
             continue
 
-        # Diámetro mínimo RAS D.3.3
-        if D_nom_mm < 200:
+        # Sin tipo de red no se sabe qué mínimo rige: se avisa con el criterio histórico
+        if D_nom_mm < 200 and req.tipo_sistema is None:
             advertencias.append(
-                f"Diámetro nominal {D_nom_mm} mm < 200 mm mínimo para colectores (RAS D.3.3). "
-                "Usar 200 mm como mínimo."
+                f"Diámetro nominal {D_nom_mm} mm < 200 mm, el mínimo histórico para colectores (RAS 2000 D.3.3, derogado). "
+                "Declare tipo_sistema para comprobar el mínimo vigente de la Res. 0330/2017."
             )
 
         diametro_elegido  = D_nom_mm
         resultado_elegido = (D_int_mm, Qf, Vf, q_qf, d_D, V_real)
         break
 
+    if pequeno:
+        advertencias.append(f"Con {pequeno:g} mm nominales alcanzan la capacidad y el tirante, pero la Res. 0330/2017 exige al menos "
+                            f"{minimo_mm:g} mm de diámetro interior en alcantarillado {req.tipo_sistema}: no se ofrece ese tubo.")
     if primero and diametro_elegido is not None:
         advertencias.append(
             f"Con {primero[0]:g} mm alcanzan la capacidad y el tirante, pero la velocidad sería {primero[1][5]:.2f} m/s, sobre "
@@ -279,6 +288,9 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
         advertencias.append(f"⚠ Autolimpieza: {ver_autolimpieza.detalle} ({ver_autolimpieza.fuente}). Aumente la pendiente.")
     elif req.tipo_sistema is None:
         advertencias.append(f"Autolimpieza sin veredicto: {ver_autolimpieza.detalle}")
+    ver_diametro = verificar_diametro_minimo(D_int_mm, req.tipo_sistema)
+    if ver_diametro.estado in ("no_cumple", "requiere_criterio"):
+        advertencias.append(f"⚠ Diámetro interior mínimo: {ver_diametro.detalle} ({ver_diametro.fuente}).")
     if V_real <= v_max and ver_velocidad.estado == "no_cumple":
         advertencias.append(
             f"⚠ Velocidad {V_real:.2f} m/s dentro del límite del material ({v_max} m/s) pero por encima del máximo de la "
@@ -341,5 +353,5 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
             "RAS 2000 Título D (Res. 1096/2000, derogada por la Res. 0330/2017, Art. 258) — solo como referencia metodológica histórica",
         ],
         advertencias=advertencias,
-        verificaciones_normativas=[ver_velocidad, ver_autolimpieza],
+        verificaciones_normativas=[ver_velocidad, ver_autolimpieza, ver_diametro],
     )

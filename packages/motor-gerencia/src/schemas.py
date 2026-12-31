@@ -6,6 +6,7 @@ de CivilDS_Symbiont (verificado byte a byte por CRC contra el ZIP fuente).
 """
 from __future__ import annotations
 
+import calendar
 import re
 from collections import Counter
 from typing import Literal, Optional
@@ -33,8 +34,24 @@ def _en_orden(snapshots: list["SnapshotInput"]) -> None:
     repetidas = sorted({e for e, n in Counter(etiquetas).items() if n > 1})
     if repetidas:
         raise ValueError(f"Hay períodos repetidos: {', '.join(repetidas[:5])}. Cada período va una sola vez.")
-    if len({len(e) for e in etiquetas}) == 1 and all(_ISO.fullmatch(e) for e in etiquetas) and etiquetas != sorted(etiquetas):
+    iso = [e for e in etiquetas if _ISO.fullmatch(e)]
+    for e in iso:                                                  # 2026-02-31 no existe (#773)
+        if len(e) == 10 and int(e[8:]) > calendar.monthrange(int(e[:4]) or 4, int(e[5:7]))[1]:
+            raise ValueError(f"El período {e} no es una fecha del calendario.")
+    if len(iso) == len(etiquetas) and len({len(e) for e in iso}) > 1:
+        raise ValueError("Los períodos mezclan meses (2026-12) y días (2026-12-31): use el mismo formato en todos para poder ordenarlos.")
+    if len(iso) == len(etiquetas) and etiquetas != sorted(etiquetas):
         raise ValueError("Los períodos no están en orden de fecha: póngalos del más antiguo al más reciente, porque el último es el que se reporta.")
+
+
+def _acumulados(snapshots: list["SnapshotInput"]) -> None:
+    """PV, EV y AC son acumulados: no bajan de un corte al siguiente (#773)."""
+    for a, b in zip(snapshots, snapshots[1:]):
+        for campo in ("pv", "ev", "ac"):
+            antes, ahora = getattr(a, campo), getattr(b, campo)
+            if ahora < antes * (1 - 1e-9):
+                raise ValueError(f"Período {b.period}: {campo.upper()} baja de {antes:g} a {ahora:g} y es un valor acumulado. Si es una "
+                                 "rectificación, corrija también los cortes anteriores; si escribió el valor del mes, súmelo al acumulado.")
 
 
 class SnapshotInput(BaseModel):
@@ -68,6 +85,7 @@ class ProjectInput(BaseModel):
     def _ev(self):
         _ev_en_presupuesto(self.bac, *self.snapshots)
         _en_orden(self.snapshots)
+        _acumulados(self.snapshots)
         return self
 
 

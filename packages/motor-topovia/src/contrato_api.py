@@ -211,13 +211,17 @@ class SolicitudCurva(BaseModel):
     radio_m: float = Field(..., gt=0, le=10_000, allow_inf_nan=False)
     deflexion_deg: float = Field(..., gt=0, lt=180, allow_inf_nan=False, description="Ángulo de deflexión Δ en el PI")
     pi_abscisa_m: float = Field(..., ge=0, le=1_000_000, allow_inf_nan=False)
-    intervalo_m: float = Field(..., gt=0, le=50, allow_inf_nan=False, description="Longitud de arco entre estacas")
+    intervalo_m: float = Field(..., ge=0.01, le=50, allow_inf_nan=False,
+                               description="Longitud de arco entre estacas; mínimo 1 cm, porque las abscisas salen al milímetro (#443)")
 
     @model_validator(mode="after")
     def _pc_no_negativo(self):
         if self.pi_abscisa_m - self.radio_m * math.tan(math.radians(self.deflexion_deg) / 2) < 0:
             raise ValueError("La tangente es mayor que la abscisa del PI: el PC quedaría en abscisa negativa.")
-        n = self.radio_m * math.radians(self.deflexion_deg) / self.intervalo_m
+        largo = self.radio_m * math.radians(self.deflexion_deg)
+        if largo < 0.01:
+            raise ValueError(f"La curva mide {largo * 1000:.2g} mm: no se puede replantear. Revise el radio y la deflexión.")
+        n = largo / self.intervalo_m
         if n > MAX_ESTACAS:                                      # #737: un intervalo diminuto pedía hasta 1e14 puntos
             raise ValueError(f"El intervalo pide {n:,.0f} estacas y el máximo es {MAX_ESTACAS}: aumente intervalo_m.")
         return self

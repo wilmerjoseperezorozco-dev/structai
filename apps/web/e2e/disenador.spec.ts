@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import datos from "../src/data/edificio_portada.json";
 import { MODELO_PORTADA } from "../src/components/portada/edificio";
 import { edificioDxf } from "../src/lib/edificio-dxf";
-import { PLANTILLAS, aEnlace, deEnlace } from "../src/lib/edificio-api";
+import { PLANTILLAS, RECUBRIMIENTO_MM, aEnlace, deEnlace, modeloDe, solicitudDe, type Diseno } from "../src/lib/edificio-api";
 
 /** Diseñador de edificios (#210). La respuesta falsa se arma con el edificio de la portada, que generó el motor. */
 
@@ -153,6 +153,22 @@ test("el DXF dibuja las barras y las piezas que dio el motor", async ({}, info) 
   expect(conAviso).toContain("ADVERTENCIAS DEL MOTOR");
   expect(conAviso).toContain("- Viento no evaluado");
   expect(dxf).not.toContain("ADVERTENCIAS DEL MOTOR");
+});
+
+test("el dibujo toma el veredicto y el recubrimiento del cálculo (#559)", async ({}, info) => {
+  test.skip(info.project.name !== "escritorio", "sin navegador");
+  const p = PLANTILLAS[0].proyecto;
+  const cuerpo = solicitudDe(p);
+  expect(cuerpo.recubrimiento_mm).toBe(RECUBRIMIENTO_MM);
+  const d = respuesta(cuerpo as unknown as Cuerpo) as unknown as Diseno;
+  expect(modeloDe(p, d).recubrimiento_mm).toBe(cuerpo.recubrimiento_mm);
+  expect(modeloDe(p, d).columnas.every((c) => c.cumple)).toBe(true);
+  d.valor.columnas[0].diseno!.verificaciones[0].cumple = false;
+  d.valor.columnas[1].biaxial = 1.2;
+  d.valor.vigas[0].diseno!.verificaciones[0].cumple = false;
+  const m = modeloDe(p, d);
+  expect(m.columnas.map((c) => c.cumple).slice(0, 2)).toEqual([false, false]);
+  expect(m.vigas[0].cumple).toBe(false);
 });
 
 test("quitar pisos con el último seleccionado no rompe la vista", async ({ page }) => {

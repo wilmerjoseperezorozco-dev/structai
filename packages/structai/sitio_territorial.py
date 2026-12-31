@@ -179,15 +179,28 @@ def distancia_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def estacion_ideam_cercana(sb, lat: float, lon: float) -> Optional[dict]:
+    """La estación más cercana de todas, no solo de la caja: una de la esquina (77 km) le ganaba a otra fuera de la caja a 57 km. Si la
+    mejor queda más lejos que el borde, se repite con una caja que contiene ese círculo (#1101)."""
+    def en_caja(dlat: float, dlon: float) -> tuple[list, bool]:
+        filas = (sb.table("ideam_estaciones_caudal").select("codigo,nombre,corriente,municipio,estado,latitud,longitud")
+                 .gte("latitud", lat - dlat).lte("latitud", lat + dlat).gte("longitud", lon - dlon).lte("longitud", lon + dlon)
+                 .limit(_PAGINA).execute().data or [])
+        return [f for f in filas if f.get("latitud") is not None and f.get("longitud") is not None], len(filas) >= _PAGINA
+
+    def lejos(f: dict) -> float:
+        return distancia_km(lat, lon, f["latitud"], f["longitud"])
+
     r = RADIO_IDEAM_GRADOS
-    filas = (sb.table("ideam_estaciones_caudal").select("codigo,nombre,corriente,municipio,estado,latitud,longitud")
-             .gte("latitud", lat - r).lte("latitud", lat + r).gte("longitud", lon - r).lte("longitud", lon + r)
-             .limit(_PAGINA).execute().data or [])
-    truncado = len(filas) >= _PAGINA
-    filas = [f for f in filas if f.get("latitud") is not None and f.get("longitud") is not None]
+    filas, truncado = en_caja(r, r)
     if not filas:
         return None
-    mejor = min(filas, key=lambda f: distancia_km(lat, lon, f["latitud"], f["longitud"]))
+    mejor = min(filas, key=lejos)
+    km_grado = math.radians(1) * 6371.0
+    grados = lejos(mejor) / km_grado * 1.001
+    coseno = max(math.cos(math.radians(min(abs(lat) + grados, 89.0))), 0.01)
+    if grados > r * coseno:
+        otras, cortada = en_caja(max(r, grados), max(r, grados / coseno))
+        mejor, truncado = min([mejor, *otras], key=lejos), truncado or cortada
     return {"codigo": mejor["codigo"], "nombre": mejor["nombre"], "corriente": mejor.get("corriente"),
             "estado": mejor.get("estado"), "truncado": truncado, "distancia_km": round(distancia_km(lat, lon, mejor["latitud"],
                                                                                 mejor["longitud"]), 1)}

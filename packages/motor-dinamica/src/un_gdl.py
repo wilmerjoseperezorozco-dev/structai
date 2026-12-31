@@ -43,12 +43,14 @@ def _limite_duracion(duracion: float, tn: float) -> None:
 
 
 def rk4(m: float, c: float, k: float, carga: Callable[[float, int], float], cortes: Sequence[float],
-        u0: float, v0: float, saltos_v: Sequence[float], dt_max: float) -> Tuple[List[Tuple[float, float, float]], int]:
+        u0: float, v0: float, saltos_v: Sequence[float], dt_max: float,
+        pico: Optional[List[float]] = None) -> Tuple[List[Tuple[float, float, float]], int]:
     """Integra m·ü + c·u̇ + k·u = p(t) con RK4 entre cortes consecutivos (la carga es suave dentro de cada tramo).
 
     `carga(t, i)` evalúa p en el tramo i (entre cortes[i] y cortes[i+1]); `saltos_v[j]` es el Δv = I/m en el corte j
     (una entrada por corte, 0 donde no hay impulso).
-    Devuelve (t, u, v) en cada corte y el número de pasos.
+    Devuelve (t, u, v) en cada corte y el número de pasos. Si se da `pico` = [t, |u|], queda ahí el máximo de TODOS los pasos, no solo
+    de los cortes (#1241).
     """
     if len(saltos_v) != len(cortes):
         raise ValueError("saltos_v debe traer un valor por corte")
@@ -69,6 +71,8 @@ def rk4(m: float, c: float, k: float, carga: Callable[[float, int], float], cort
             u += h / 6 * (k1u + 2 * k2u + 2 * k3u + k4u)
             v += h / 6 * (k1v + 2 * k2v + 2 * k3v + k4v)
             t += h
+            if pico is not None and abs(u) > pico[1]:
+                pico[0], pico[1] = t, abs(u)
         pasos += n
         v += saltos_v[i + 1]
         salida.append((b, u, v))
@@ -100,8 +104,9 @@ def vibracion_libre(s: SolicitudVibracionLibre) -> ValorVibracionLibre:
     _limite_duracion(s.duracion_s, tn)
     ts = _tiempos(s.duracion_s, s.puntos)
     hist = [PuntoHistoria(t_s=t, u_m=_libre_cerrada(w, xi, u0, v0, t)) for t in ts]
+    pico = [0.0, abs(u0)]
     num, pasos = rk4(sis.masa_kg, pr.amortiguamiento_n_s_m, sis.rigidez_n_m, lambda t, i: 0.0, ts, u0, v0, [0.0] * len(ts),
-                     tn / PASOS_POR_PERIODO)
+                     tn / PASOS_POR_PERIODO, pico)
     escala = max(abs(u0), abs(v0) / w)
     residuo = max(abs(h.u_m - x[1]) for h, x in zip(hist, num))
     tol = TOL_REL * escala + 1e-300
@@ -137,7 +142,7 @@ def vibracion_libre(s: SolicitudVibracionLibre) -> ValorVibracionLibre:
     pasos_txt.append(f"Verificación: RK4 con Δt ≤ Tn/{PASOS_POR_PERIODO}, residuo máximo {residuo:.3g} m")
     return ValorVibracionLibre(
         propiedades=pr, decremento_logaritmico=delta, decremento_logaritmico_integrado=delta_num, historia=hist,
-        desplazamiento_max_abs_m=max(abs(h.u_m) for h in hist),
+        desplazamiento_max_abs_m=max(pico[1], max(abs(h.u_m) for h in hist)),
         verificacion=Verificacion(metodo="Integración Runge–Kutta 4 de m·ü + c·u̇ + k·u = 0 y decremento por u(t)/u(t+Td)",
                                   residuo_max=residuo, tolerancia=tol, pasos_integracion=pasos),
         pasos=pasos_txt)
@@ -284,7 +289,8 @@ def carga_general(s: SolicitudCargaGeneral) -> ValorCargaGeneral:
     saltos = [0.0] * len(cortes)
     if imp is not None:  # el impulso del modelo actúa en t = 0, que siempre es el primer corte
         saltos[cortes.index(imp[0])] = imp[1] / m
-    num, pasos = rk4(m, pr.amortiguamiento_n_s_m, k, p_tramo, cortes, 0.0, 0.0, saltos, tn / PASOS_POR_PERIODO)
+    pico = [0.0, 0.0]
+    num, pasos = rk4(m, pr.amortiguamiento_n_s_m, k, p_tramo, cortes, 0.0, 0.0, saltos, tn / PASOS_POR_PERIODO, pico)
     en_salida = {t: u for t, u, _ in num}
     pmax = max((abs(p) for _, p in pts), default=0.0)
     escala = max(max(abs(h.u_m) for h in hist), (pmax / k) if pmax else abs(imp[1]) / (m * w) if imp else 0.0)
@@ -293,21 +299,23 @@ def carga_general(s: SolicitudCargaGeneral) -> ValorCargaGeneral:
     if residuo > tol:
         raise ValueError(f"Abstención: la superposición cerrada no coincide con la integración RK4 (residuo {residuo:g} m, "
                          f"tolerancia {tol:g} m)")
-    imax = max(range(len(hist)), key=lambda i: abs(hist[i].u_m))
+    # El máximo es el de la respuesta, no el de los puntos pedidos: con 2 puntos y un impulso salía 0 (#1241)
+    en_puntos = max(hist, key=lambda h: abs(h.u_m))
+    t_max, u_max = (en_puntos.t_s, abs(en_puntos.u_m)) if abs(en_puntos.u_m) >= pico[1] * (1 - 1e-6) else (pico[0], pico[1])
     ust = pmax / k if pmax else None
-    rd = abs(hist[imax].u_m) / ust if ust else None
+    rd = u_max / ust if ust else None
     pasos_txt = [
         f"ωn = {w:.6g} rad/s, Tn = {tn:.6g} s, ξ = {xi:g}, ωd = {pr.frecuencia_amortiguada_rad_s:.6g} rad/s",
         "La carga se descompone en saltos (respuesta a escalón), cambios de pendiente (respuesta a rampa) e impulsos; "
         "la suma es la integral de Duhamel exacta para una carga lineal por tramos",
         "Escalón unitario: g(τ) = [1 − e^(−ξωn τ)(cos ωd τ + ξ/√(1−ξ²)·sin ωd τ)]/k",
         "Rampa unitaria: r(τ) = [τ − 2ξ/ωn + e^(−ξωn τ)((2ξ/ωn)·cos ωd τ + ((2ξ²−1)/ωd)·sin ωd τ)]/k",
-        f"max|u| = {abs(hist[imax].u_m):.6g} m en t = {hist[imax].t_s:.6g} s" + (f"; Rd = {rd:.6g}" if rd else ""),
+        f"max|u| = {u_max:.6g} m en t = {t_max:.6g} s, buscado cada Tn/{PASOS_POR_PERIODO} o menos" + (f"; Rd = {rd:.6g}" if rd else ""),
         f"Verificación: RK4 con Δt ≤ Tn/{PASOS_POR_PERIODO} y cortes en los quiebres de la carga; residuo {residuo:.3g} m",
     ]
     return ValorCargaGeneral(
         propiedades=pr, desplazamiento_estatico_ref_m=ust, historia=hist,
-        desplazamiento_max_abs_m=abs(hist[imax].u_m), tiempo_desplazamiento_max_s=hist[imax].t_s,
+        desplazamiento_max_abs_m=u_max, tiempo_desplazamiento_max_s=t_max,
         factor_respuesta_dinamica=rd,
         verificacion=Verificacion(metodo="Integración Runge–Kutta 4 de m·ü + c·u̇ + k·u = p(t) por tramos de la carga",
                                   residuo_max=residuo, tolerancia=tol, pasos_integracion=pasos),

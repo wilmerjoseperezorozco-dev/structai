@@ -98,6 +98,12 @@ def integrar(s: SolicitudIntegracion) -> ValorIntegracion:
     ts = [i * dt for i in range(n + 1)]
     p, quiebres = _carga(s)
     ps = [p(t) for t in ts]
+    # #1241: la carga entra al método solo en los instantes de la malla. Un pulso entre dos pasos desaparecía y el equilibrio cerraba en 0.
+    en_malla = max(abs(x) for x in ps)
+    real = max([abs(p(q)) for q in quiebres if q <= ts[-1] * (1 + 1e-12)] + [en_malla])
+    if en_malla < 0.5 * real:
+        raise ValueError(f"Abstención (resolución de la carga): el pico de la carga es {real:.4g} N y con Δt = {dt:g} s el método solo ve "
+                         f"{en_malla:.4g} N. Use un Δt que caiga en los quiebres de la carga")
     u0, v0 = s.desplazamiento_inicial_m, s.velocidad_inicial_m_s
     if s.metodo == "diferencia_central":
         u, v, a = _diferencia_central(m, c, k, ps, dt, u0, v0, p(ts[-1] + dt))

@@ -78,6 +78,30 @@ def verificar_autolimpieza(tau_pa: float, tipo_sistema: str | None) -> Verificac
                              "inicial y con el final del período de diseño: repita el cálculo con el otro.")
 
 
+def diametro_interior_minimo_mm(tipo_sistema: str | None) -> float | None:
+    """Arts. 140 y 148. None si no se declaró el tipo de red."""
+    if tipo_sistema is None:
+        return None
+    return regla("diametro_min_sanitario" if tipo_sistema == "sanitario" else "diametro_min_pluvial_combinado").valor
+
+
+def verificar_diametro_minimo(diametro_interior_mm: float, tipo_sistema: str | None) -> VerificacionNormativa:
+    """El mínimo es del diámetro interior REAL, no del nominal (#139)."""
+    san, plu = regla("diametro_min_sanitario").valor, regla("diametro_min_pluvial_combinado").valor
+    if tipo_sistema is None:
+        return _v("diametro_min_sanitario", "no_evaluado",
+                  f"Interior {diametro_interior_mm:.1f} mm. Falta tipo_sistema: el mínimo es {san:g} mm si es sanitario (Art. 140) y {plu:g} mm "
+                  "si es pluvial o combinado (Art. 148).")
+    id_ = "diametro_min_sanitario" if tipo_sistema == "sanitario" else "diametro_min_pluvial_combinado"
+    minimo = regla(id_).valor
+    if diametro_interior_mm >= minimo:
+        return _v(id_, "cumple", f"Interior {diametro_interior_mm:.1f} mm ≥ {minimo:g} mm.")
+    if tipo_sistema == "sanitario" and diametro_interior_mm >= 140.0:
+        return _v(id_, "requiere_criterio", f"Interior {diametro_interior_mm:.1f} mm < {minimo:g} mm: solo se permite en poblaciones de menos de "
+                                            "2.500 habitantes (mínimo 140 mm). El motor no conoce la población.")
+    return _v(id_, "no_cumple", f"Interior {diametro_interior_mm:.1f} mm < {minimo:g} mm exigidos.")
+
+
 def diametro_camara_minimo(diametro_entrada_mm: float) -> float | None:
     """Diámetro interno real mínimo de la tubería de la cámara de caída (Tabla 20). None si la entrada supera 900 mm (exige transición)."""
     for hasta, minimo in TABLA_20:

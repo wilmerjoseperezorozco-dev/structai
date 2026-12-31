@@ -3,6 +3,7 @@ from .numerales import (
     Numeral,
     capitulo_de,
     dedup_preservando_orden,
+    es_tabla_o_ecuacion,
     extraer_numerales,
 )
 from .cobertura import CoberturaCapitulo, ReporteCobertura, comparar_cobertura
@@ -14,6 +15,7 @@ __all__ = [
     "Numeral",
     "capitulo_de",
     "dedup_preservando_orden",
+    "es_tabla_o_ecuacion",
     "extraer_numerales",
     "CoberturaCapitulo",
     "ReporteCobertura",

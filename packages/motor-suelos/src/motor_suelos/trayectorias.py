@@ -123,7 +123,7 @@ class EnsayoFalla(_Modelo):
 
 class SolicitudEnvolvente(_Modelo):
     ensayos: tuple[EnsayoFalla, ...] = Field(min_length=1, max_length=50)
-    cohesion_nula_declarada: bool = Field(description="Solo con un ensayo: suelo granular, c′ = 0 declarado")
+    cohesion_nula_declarada: bool = Field(description="True: suelo granular con c′ = 0 declarado. Obligatorio con un solo ensayo; con dos o más se avisa si los datos no encajan")
     fuente_datos: str = Field(min_length=3, max_length=240)
 
     @model_validator(mode="after")

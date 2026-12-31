@@ -46,6 +46,7 @@ def test_economia_indexar_a_aplica_cada_factor(ruta):
     assert n.p_encofrado == pytest.approx(e.p_encofrado * 1.10) and n.p_perforacion_m == pytest.approx(e.p_perforacion_m * 1.05)
     assert n.p_cabeza_anclaje == pytest.approx(e.p_cabeza_anclaje * 1.05)
     assert n.p_ceniza == e.p_ceniza and n.fe_cemento == e.fe_cemento and n.fecha_precios == "2026-07"
+    assert e.sin_indexar == () and "ceniza" in n.sin_indexar and "ajuste por cemento de la mezcla" in n.sin_indexar      # #113
 
 
 def test_economia_sin_fecha_no_se_puede_indexar(ruta):

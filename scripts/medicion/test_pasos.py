@@ -116,5 +116,20 @@ def test_lo_no_atribuido_sale_de_medias():
     reg = ps.Registro()
     for s in (0.001, 0.001, 0.1):
         reg.peticiones["c"].append((s, False))
+        reg.cubierto["c"].append(s)
         reg.llamadas.append(("c", "x", s, s, False))
     assert abs(reg.resumen()["c"]["no_atribuido_ms"]) < 0.002
+
+
+def test_pasos_en_otros_hilos_no_dejan_tiempo_sin_atribuir_negativo(modulos):
+    """#221: el hilo no hereda la variable de contexto. Antes, un padre que espera a tres hilos daba un no atribuido negativo."""
+    from concurrent.futures import ThreadPoolExecutor
+    raiz, a, _b = modulos
+    reg = ps.Registro()
+    deshacer, _, _ = ps.instrumentar(reg, ["mod_a.py::hoja"], raiz)
+    with reg.peticion("c"):
+        with ThreadPoolExecutor(3) as ex:
+            list(ex.map(lambda _: a.hoja(), range(3)))
+    deshacer()
+    r = reg.resumen()["c"]
+    assert r["no_atribuido_ms"] >= 0 and r["solape_ms"] > 20

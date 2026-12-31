@@ -92,6 +92,8 @@ class SolicitudProyectoEstructural(BaseModel):
 
 @lru_cache(maxsize=None)
 def version_nodo(nombre: str) -> str:
+    """Huella del código y los datos del nodo, fija mientras viva el proceso. Los motores también cargan sus datos una sola vez, así que
+    huella y cálculo son siempre de la misma generación: para cambiar código o datos hay que reiniciar el proceso (#914)."""
     comunes = (_PAQUETES / "contrato-motor" / "contrato_motor", Path(__file__))
     h = huella_de_archivos(*(_PAQUETES / r for r in _FUENTES[nombre]), *comunes)
     datos = [_PAQUETES / r for r in _DATOS.get(nombre, ())]

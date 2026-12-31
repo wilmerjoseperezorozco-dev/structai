@@ -241,3 +241,12 @@ def test_indice_hidrico_real_bien_formado():
     assert len(d["municipios"]) >= 900
     m = next(iter(d["municipios"].values()))
     assert 0 <= m["percentil"] <= 1 and "indice" in m
+
+
+def test_la_estacion_mas_cercana_puede_estar_fuera_de_la_caja():
+    """#1101: a 77 km en la esquina de la caja (±0,5°) y a 57 km fuera de ella: gana la segunda."""
+    t = _tablas()
+    t["ideam_estaciones_caudal"] = [{"codigo": "ESQ", "nombre": "e", "latitud": 5.09, "longitud": -73.59, "estado": "Activa"},
+                                    {"codigo": "FUERA", "nombre": "f", "latitud": 4.6, "longitud": -73.57, "estado": "Activa"}]
+    assert st.estacion_ideam_cercana(_SB(t), 4.6, -74.08)["codigo"] == "FUERA"
+    assert st.estacion_ideam_cercana(_SB({"ideam_estaciones_caudal": []}), 4.6, -74.08) is None

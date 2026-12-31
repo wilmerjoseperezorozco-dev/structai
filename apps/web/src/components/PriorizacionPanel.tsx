@@ -228,6 +228,7 @@ export default function PriorizacionPanel() {
                     <div className="flex-1 bg-concrete-800 rounded h-3"><div className="bg-brand-500 h-3 rounded" style={{ width: `${((p.riesgo_reducido ?? 0) / maxCurva) * 100}%` }} /></div>
                   ) : <span className="text-concrete-500">{p.estado === "no_determinado" ? "no se encontró solución a tiempo; puede existir" : "no cumple la equidad con este presupuesto"}</span>}
                   <span className="w-20 text-right">{p.riesgo_reducido !== null ? num(p.riesgo_reducido) : "—"}</span>
+                  {p.exacta === false && <span className="text-amber-800">aproximado, hasta {num((p.brecha ?? 0) * 100, 1)} % por debajo</span>}
                 </div>
               ))}
             </div>

@@ -76,6 +76,9 @@ class ResultadoFlujo:
     artefactos: dict[str, Artefacto]
     reutilizados: list[str] = field(default_factory=list)     # pasos servidos desde el almacén o el registro de efectos
     ejecutados: list[str] = field(default_factory=list)       # pasos calculados en esta ejecución
+    # Efectos servidos que hizo otra versión del paso o de la norma. No se repiten (la llave es del efecto, no de la versión: repetirlo
+    # duplicaría la escritura externa), pero quien llama debe saber que el contenido es de la versión anterior (#221).
+    de_otra_version: list[str] = field(default_factory=list)
 
 
 class AlmacenAcotado(Almacen):
@@ -249,6 +252,8 @@ class Flujo:
                     hecho = self.registro_efectos.registrar(llave, a, flujo=self.nombre)
             if hecho.hash_entrada != h_in:             # también si ganó otra instancia mientras este efecto corría
                 raise ConflictoIdempotencia(f"La idempotency_key ya se usó en {self.nombre!r}/{nombre!r} con otras entradas.")
+            if (hecho.version_motor, hecho.norma_version) != (paso.version, self.norma_version):
+                out.de_otra_version.append(nombre)
             arts[nombre] = hecho
             (out.reutilizados if reusado else out.ejecutados).append(nombre)
         with self._lock_commit:                    # commit: solo con el flujo completo

@@ -329,6 +329,11 @@ class SolicitudPantallaMultinivel(CasoIn):
     def _niveles(self):
         if any(n >= self.altura_m for n in self.niveles_apoyo_m) or len(set(self.niveles_apoyo_m)) != len(self.niveles_apoyo_m):
             raise ValueError("niveles de apoyo distintos y sobre el fondo de la excavación")
+        if list(self.niveles_apoyo_m) != sorted(self.niveles_apoyo_m):       # anclaje.nivel = 1 es el más alto (#547)
+            raise ValueError("escriba los niveles de apoyo del más alto al más profundo (profundidades crecientes): anclaje.nivel los "
+                             "numera en ese orden")
+        if self.etapas is not None and self.niveles_apoyo_m[0] + self.etapas.sobreexcavacion_m <= 0:
+            raise ValueError("con un apoyo en la superficie, la primera etapa no excava nada: dé una sobreexcavación mayor que cero")
         if any(a.nivel > len(self.niveles_apoyo_m) for a in self.anclajes):
             raise ValueError("anclaje.nivel debe existir entre los niveles de apoyo")
         return self
@@ -403,6 +408,9 @@ def _envolvente(s: SolicitudPantallaMultinivel, caso: ts.CasoPantalla) -> tuple[
         if e.m is None:
             raise ValueError("arcilla_blanda: indique m (Peck), sin valor por defecto")
         return pm.envolvente_arcilla_blanda(h, gamma, su, caso.sobrecarga_kpa, e.m, caso.nf_activo_m), {}
+    if caso.sobrecarga_kpa > 0:                                              # #547: se ignoraba en silencio
+        raise ValueError(f"la envolvente «{e.tipo}» no incluye la sobrecarga ({caso.sobrecarga_kpa:g} kPa) y el resultado quedaría del lado "
+                         "inseguro: calcule con sobrecarga 0 y sume aparte el empuje de la sobrecarga con un método justificado")
     if e.tipo == "arcilla_firme":
         if e.coef is None:
             raise ValueError("arcilla_firme: indique coef entre 0,2 y 0,4")
