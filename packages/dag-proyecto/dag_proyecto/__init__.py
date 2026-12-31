@@ -171,6 +171,7 @@ class Orquestador:
         self.norma_version = norma_version
         self.almacen = almacen if almacen is not None else Almacen()
         self._vigente: dict[str, str] = {}
+        self._por_marcar: set[str] = set()       # reemplazados que el almacén todavía no tiene como obsoletos
 
     def ejecutar(self, proyecto: Mapping[str, Any]) -> dict[str, Artefacto]:
         arts: dict[str, Artefacto] = {}
@@ -197,8 +198,13 @@ class Orquestador:
             if art.estado == "obsoleto":                   # el proyecto volvió a unos datos anteriores: su resultado rige otra vez
                 art = arts[nombre] = replace(art, estado="vigente")
                 self.almacen.guardar(art)
-            previo = self._vigente.get(nombre)
-            if previo is not None and previo != art.id:
-                self.almacen.marcar_obsoleto(previo)
-            self._vigente[nombre] = art.id
+        # Primero cambia la corrida vigente, entera y de una vez; marcar las anteriores es limpieza. Si el almacén falla a mitad, la vigente
+        # ya es la nueva completa y lo que faltó marcar se reintenta en la próxima corrida (#221).
+        nueva = {nombre: art.id for nombre, art in arts.items()}
+        self._por_marcar |= {previo for previo in self._vigente.values()}
+        self._por_marcar -= set(nueva.values())
+        self._vigente = nueva
+        for previo in sorted(self._por_marcar):
+            self.almacen.marcar_obsoleto(previo)
+            self._por_marcar.discard(previo)
         return arts

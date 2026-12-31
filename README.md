@@ -123,36 +123,36 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Columnas multimaterial (compresión axial)](packages/motor-columnas/README.md) | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 | 0 | sí | 58 | sin endpoint |
 | [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal); NSR-10 B.2.4.2 (combinaciones gravitacionales de las cargas tributarias) | 10 | sí | 191 | con endpoint |
 | [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo de precios StructAI 2026 (Barranquilla) | 7 | sí | 129 | con endpoint |
-| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 20 | sí | 249 | con endpoint |
-| [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 24 | sí | 768 | con endpoint |
+| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 20 | sí | 253 | con endpoint |
+| [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 24 | sí | 772 | con endpoint |
 | [Deformación y pandeo](packages/motor-deformacion/README.md) | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) | 1 | sí | 91 | con endpoint |
 | [Motor estructural (BIM)](packages/motor-estructural/README.md) | NSR-10 | 0 | sí | 50 | apagado en producción |
 | [Exploración geotécnica](packages/motor-exploracion/README.md) | NSR-10 Título H.3 | 2 | sí | 34 | con endpoint |
 | [GeoPot — laboratorio y sísmica](packages/motor-geopot/README.md) | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E | 17 | sí | 207 | con endpoint |
 | [Cimentaciones superficiales](packages/motor-geotecnia/README.md) | NSR-10 Título H.4 | 8 | sí | 212 | con endpoint |
-| [Gerencia de obra](packages/motor-gerencia/README.md) | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) | 17 | sí | 96 | con endpoint |
+| [Gerencia de obra](packages/motor-gerencia/README.md) | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) | 17 | sí | 101 | con endpoint |
 | [Protección contra incendios](packages/motor-incendios/README.md) | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) | 1 | sí | 148 | con endpoint |
 | [Potencial de licuación](packages/motor-licuacion/README.md) | NSR-10 Título H; Procedimiento simplificado NCEER con SPT; LPI de Iwasaki | 2 | sí | 94 | con endpoint |
 | [Cimentaciones profundas](packages/motor-pilotes/README.md) | NSR-10 Título H.4.4 y H.4.7; CCP-14 §10.7 | 3 | sí | 93 | con endpoint |
 | [Redes hidráulicas](packages/motor-redes/README.md) | Resolución 0330 de 2017 | 4 | sí | 133 | con endpoint |
-| [TopoVía — topografía vial](packages/motor-topovia/README.md) | Topografía clásica (poligonales, áreas medias, Brückner); MAGNA-SIRGAS / IGAC; INVIAS; AASHTO-93 | 4 | sí | 59 | con endpoint |
+| [TopoVía — topografía vial](packages/motor-topovia/README.md) | Topografía clásica (poligonales, áreas medias, Brückner); MAGNA-SIRGAS / IGAC; INVIAS; AASHTO-93 | 4 | sí | 64 | con endpoint |
 | [Diseño vial INVIAS](packages/motor-vias/README.md) | INVIAS 2008; AASHTO-93; NTC de materiales | 20 | sí | 125 | con endpoint |
 | [Cargas de viento](packages/motor-viento/README.md) | NSR-10 Título B.6 | 2 | sí | 39 | con endpoint |
 | [Vulnerabilidad de vivienda](packages/motor-vulnerabilidad-vivienda/README.md) | NSR-10 Título E; AIS (2004), manual de evaluación de vivienda | 3 | sí | 21 | con endpoint |
-| [Priorización de vivienda](packages/motor-priorizacion/README.md) | Sin norma que fije el método (literatura de carteras de reforzamiento) | 2 | sí | 52 | con endpoint |
-| [Escombros y plantas de trituración](packages/motor-escombros/README.md) | Res. 0472 de 2017 modificada por la Res. 1257 de 2021; Ley 1968 de 2019 (asbesto) | 2 | sí | 21 | con endpoint |
+| [Priorización de vivienda](packages/motor-priorizacion/README.md) | Sin norma que fije el método (literatura de carteras de reforzamiento) | 2 | sí | 54 | con endpoint |
+| [Escombros y plantas de trituración](packages/motor-escombros/README.md) | Res. 0472 de 2017 modificada por la Res. 1257 de 2021; Ley 1968 de 2019 (asbesto) | 2 | sí | 23 | con endpoint |
 | [Geometría (ángulos, triángulos, semejanza y componentes)](packages/motor-geometria/README.md) | Geometría y trigonometría plana: ley de senos, ley de cosenos, ley de tangentes, Mollweide, Herón; 360° = 400 gon = 2π rad | 4 | sí | 29 | con endpoint |
 | [Estática (cuerpos rígidos, armaduras, cables, secciones y fricción)](packages/motor-estatica/README.md) | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos (planos y espaciales); teorema general del cable; ejes paralelos; fricción de Coulomb | 7 | sí | 65 | con endpoint |
-| [Dinámica estructural (1 GDL)](packages/motor-dinamica/README.md) | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal; NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro | 7 | sí | 50 | con endpoint |
+| [Dinámica estructural (1 GDL)](packages/motor-dinamica/README.md) | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal; NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro | 7 | sí | 53 | con endpoint |
 | [Mecánica de fluidos (hidrostática, energía, tuberías, medidores y similitud)](packages/motor-fluidos/README.md) | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁); IAPWS SR6-08(2011), SR1-86(1992) y R1-76(2014); Teorema π de Buckingham; similitud de Froude y Reynolds; Darcy-Weisbach, Colebrook-White, Swamee-Jain, Hazen-Williams; Torricelli, Francis y Cipolletti; Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados | 19 | sí | 43 | con endpoint |
-| [Mecánica de suelos (fases, esfuerzos, flujo, empujes, consolidación y resistencia)](packages/motor-suelos/README.md) | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi; Rankine, Coulomb, Jaky y Mononobe-Okabe; Consolidación de Terzaghi, Skempton y Mohr-Coulomb | 10 | sí | 54 | con endpoint |
+| [Mecánica de suelos (fases, esfuerzos, flujo, empujes, consolidación y resistencia)](packages/motor-suelos/README.md) | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi; Rankine, Coulomb, Jaky y Mononobe-Okabe; Consolidación de Terzaghi, Skempton y Mohr-Coulomb | 10 | sí | 56 | con endpoint |
 | [Resistencia de materiales (axial, torsión, flexión, esfuerzos y falla)](packages/motor-resistencia/README.md) | Mecánica de sólidos elástica lineal: σ = N/A, δ = NL/EA + αΔTL, τ = Tr/J, Bredt, Navier, VQ/Ib, Mohr, Tresca, von Mises, Rankine, Coulomb-Mohr, pr/t; NSR-10 F.2.3.2, F.2.5.1–F.2.5.3, F.2.21.2.3, C.10.10.1, C.10.10.6.3, C.10.10.7.2; Comentario AISC 360 Tabla C-A-7.1 y ecuaciones del nomograma | 9 | sí | 65 | con endpoint |
 | [Modelos numéricos (siete familias)](packages/motor-numerico/README.md) | — | 2 | sí | 22 | con endpoint |
 | [Edificaciones existentes (NSR-10 A.10)](packages/motor-existentes/README.md) | NSR-10 Capítulo A.10 (A.10.2.2, A.10.4, A.10.9.2) | 1 | sí | 20 | con endpoint |
 | [Avalúo de cargas](packages/motor-cargas/README.md) | NSR-10 Título B, capítulos B.2.4, B.3 y B.4 | 3 | sí | 31 | con endpoint |
-| [Optimización topológica 2D (SIMP)](packages/motor-topologia/README.md) | NSR-10 Apéndice C-A (C-A.2.2, C-A.2.5, C-A.3, C-A.4.1, C-A.4.3 y C-A.5); NSR-10 C.12.2 y C.12.5 (anclaje de tensores); NSR-10 C.11.8 y C.15.5.3 (solo en el catálogo) | 0 | no | 66 | sin endpoint |
+| [Optimización topológica 2D (SIMP)](packages/motor-topologia/README.md) | NSR-10 Apéndice C-A (C-A.2.2, C-A.2.5, C-A.3, C-A.4.1, C-A.4.3 y C-A.5); NSR-10 C.12.2 y C.12.5 (anclaje de tensores); NSR-10 C.11.8 y C.15.5.3 (solo en el catálogo) | 0 | no | 68 | sin endpoint |
 | [Orquestador y diseño inverso](packages/orquestador/README.md) | NSR-10 (vía los motores que encadena) | 7 | sí | 370 | con endpoint |
-| [Grafo del proyecto](packages/dag-proyecto/README.md) | No aplica (infraestructura de trazabilidad) | 2 | sí | 63 | con endpoint |
+| [Grafo del proyecto](packages/dag-proyecto/README.md) | No aplica (infraestructura de trazabilidad) | 2 | sí | 65 | con endpoint |
 
 34 motores; 33 entregan el contrato uniforme. Los límites conocidos de cada uno están en su ficha y en [`docs/motores.json`](docs/motores.json).
 

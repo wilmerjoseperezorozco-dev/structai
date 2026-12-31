@@ -87,7 +87,7 @@ def test_poligonal_rechaza_ids_repetidos_y_pocos_vertices():
 
 def test_area_tramo_que_cruza_la_rasante_no_compensa():
     # De +1 a −1 en 2 m: 0,5 m² de corte y 0,5 m² de relleno (antes daba 0 y 0)
-    assert area_seccion([(0.0, 1.0), (2.0, -1.0)], 0) == pytest.approx((0.5, 0.5))
+    assert area_seccion([(0.0, 1.0), (2.0, -1.0)]) == pytest.approx((0.5, 0.5))
 
 
 def test_volumenes_por_areas_medias_y_masas():

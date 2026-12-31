@@ -36,7 +36,7 @@ def armonica_contrato(s: SolicitudArmonica) -> ResultadoArmonica:
 @con_procedencia
 def carga_general_contrato(s: SolicitudCargaGeneral) -> ResultadoCargaGeneral:
     v = un_gdl.carga_general(s)
-    adv = ["El máximo se toma en los puntos de salida: con pocos puntos puede quedar por debajo del pico real."]
+    adv = ["El máximo es el de la respuesta dentro de la duración pedida; la historia trae solo los puntos pedidos y puede no mostrarlo."]
     return ResultadoCargaGeneral(valor=v, unidad_si="u en m, t en s, cargas en N",
                                  ecuacion="m·ü + c·u̇ + k·u = p(t); u(t) = ∫ p(τ)·h(t − τ) dτ (Duhamel)",
                                  referencia_normativa=_REF, supuestos=_SUP + ["Condiciones iniciales nulas."],
@@ -69,7 +69,7 @@ def integracion_contrato(s: SolicitudIntegracion) -> ResultadoIntegracion:
 @con_procedencia
 def espectro_contrato(s: SolicitudEspectro) -> ResultadoEspectro:
     v = _espectro.espectro(s)
-    adv = ["Sd se toma durante el registro; con periodos largos el máximo puede ocurrir después de que termina.",
+    adv = ["Sd incluye la vibración libre después del registro: con periodos largos el máximo puede ocurrir ahí.",
            "PSv y PSa son pseudoespectros (ωn·Sd y ωn²·Sd), no la velocidad relativa ni la aceleración absoluta máximas."]
     if s.acelerograma.paso_s > 0.1 * s.periodos_s[0]:
         adv.append("El paso del registro es mayor que T/10 en los periodos cortos: la recurrencia es exacta para la "

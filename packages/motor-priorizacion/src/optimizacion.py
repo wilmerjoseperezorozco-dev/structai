@@ -133,7 +133,10 @@ def _modelo(grupos: list[GrupoVivienda], presupuesto: float, alfa: float, efecti
     base_zona = {z: sum(g.viviendas * g.ocupantes_por_vivienda * g.riesgo_base for g in grupos if g.zona == z) for z in zonas}
     if alfa > 0:
         for z in zonas:
-            fila([(i, benef[i]) for i, r in enumerate(ref) if grupos[r[0]].zona == z], alfa * base_zona[z], np.inf)
+            # #733: en fracción del riesgo de la zona. En unidades de riesgo, con índices pequeños (1e-6) la tolerancia del optimizador
+            # daba por cumplida una equidad del 100 % sin intervenir nada.
+            if base_zona[z] > 0:
+                fila([(i, benef[i] / base_zona[z]) for i, r in enumerate(ref) if grupos[r[0]].zona == z], alfa, np.inf)
     A = csr_matrix((val, (fil, col)), shape=(len(lb), n))
     return _Modelo(tipo, ref, np.array(costo, float), np.array(benef, float), np.array(cota, float), A, lb, ub), zonas, base_zona
 
@@ -149,6 +152,12 @@ def _factible(m: _Modelo, v: np.ndarray) -> bool:
     return bool(np.all(ax >= lb - tol_l) and np.all(ax <= ub + tol_u))
 
 
+def _escala(m: _Modelo) -> float:
+    """El objetivo se resuelve normalizado: la brecha absoluta de HiGHS (1e-6) no depende así de la unidad del riesgo (#733)."""
+    s = float(m.beneficio.max(initial=0.0))
+    return s if s > 0 else 1.0
+
+
 def _heuristica(m: _Modelo, grupos: list[GrupoVivienda], presupuesto: float):
     """Relajación lineal redondeada hacia abajo y completada por eficiencia. Devuelve (v, cota_superior) o (None, cota).
 
@@ -156,8 +165,8 @@ def _heuristica(m: _Modelo, grupos: list[GrupoVivienda], presupuesto: float):
     Después de redondear se completan obras de grupo en grupos todavía sin intervenir y luego opciones por vivienda,
     siempre por riesgo reducido por peso y en la rama que corresponde (sin obra o con la obra elegida).
     """
-    n = len(m.tipo)
-    lp = milp(-m.beneficio, integrality=np.zeros(n), bounds=Bounds(np.zeros(n), m.cota),
+    n, esc = len(m.tipo), _escala(m)
+    lp = milp(-m.beneficio / esc, integrality=np.zeros(n), bounds=Bounds(np.zeros(n), m.cota),
               constraints=LinearConstraint(m.A, m.lb, m.ub))
     if lp.status == 2:                                           # demostrado: ni la relajación lineal tiene solución
         return None, None
@@ -190,8 +199,8 @@ def _heuristica(m: _Modelo, grupos: list[GrupoVivienda], presupuesto: float):
         if k > 0:
             v[i] += k; usadas[gi] += k; restante -= k * m.costo[i]
     if not _factible(m, v):
-        return None, -lp.fun
-    return v, -lp.fun
+        return None, -lp.fun * esc
+    return v, -lp.fun * esc
 
 
 def resolver(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_por_zona: float = 0.0,
@@ -206,7 +215,7 @@ def resolver(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_p
     n = len(m.tipo)
     v, exacta, brecha, infactible = None, False, 0.0, False
     if exacto and n <= MAX_VARIABLES_EXACTO:
-        r = milp(-m.beneficio, integrality=np.ones(n), bounds=Bounds(np.zeros(n), m.cota),
+        r = milp(-m.beneficio / _escala(m), integrality=np.ones(n), bounds=Bounds(np.zeros(n), m.cota),
                  constraints=LinearConstraint(m.A, m.lb, m.ub),
                  options={"mip_rel_gap": 0.0, "presolve": True, "time_limit": LIMITE_SEGUNDOS})
         if r.status == 0 and _factible(m, np.rint(r.x)):
@@ -260,19 +269,23 @@ def resolver(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_p
 
 def curva(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_por_zona: float, puntos: int,
           exacto: bool = True) -> list[dict]:
-    """Riesgo reducido óptimo para presupuestos de B/(p−1) hasta B. Un punto sin solución lleva factible=False, y su
+    """Riesgo reducido para presupuestos de B/(p−1) hasta B. Cada punto dice si es el óptimo demostrado (`exacta`) o cuánto puede
+    quedar por debajo (`brecha`, #559). Un punto sin solución lleva factible=False, y su
     `estado` dice si se demostró que no hay («inviable») o si solo no se encontró («no_determinado»)."""
     salida = []
     for k in range(1, puntos):
         b = presupuesto * k / (puntos - 1)
         try:
             s = resolver(grupos, b, reduccion_minima_por_zona, exacto=exacto)
-            salida.append({"presupuesto": b, "factible": True, "estado": "factible", "riesgo_reducido": s.riesgo_reducido_total, "costo": s.costo_total})
+            salida.append({"presupuesto": b, "factible": True, "estado": "factible", "riesgo_reducido": s.riesgo_reducido_total, "costo": s.costo_total,
+                           "exacta": s.exacta, "brecha": s.brecha})
         except SinSolucion as e:
-            salida.append({"presupuesto": b, "factible": False, "estado": e.estado, "riesgo_reducido": None, "costo": None})
+            salida.append({"presupuesto": b, "factible": False, "estado": e.estado, "riesgo_reducido": None, "costo": None,
+                           "exacta": None, "brecha": None})
     return [{"presupuesto": 0.0, "factible": reduccion_minima_por_zona == 0,
              "estado": "factible" if reduccion_minima_por_zona == 0 else "inviable", "riesgo_reducido": 0.0 if reduccion_minima_por_zona == 0 else None,
-             "costo": 0.0 if reduccion_minima_por_zona == 0 else None}] + salida
+             "costo": 0.0 if reduccion_minima_por_zona == 0 else None, "exacta": True if reduccion_minima_por_zona == 0 else None,
+             "brecha": 0.0 if reduccion_minima_por_zona == 0 else None}] + salida
 
 
 def _conteos(s: Solucion) -> dict[tuple[str, str], int]:
@@ -321,8 +334,9 @@ def sensibilidad(grupos: list[GrupoVivienda], presupuesto: float, reduccion_mini
         try:
             s = resolver(grupos, presupuesto, reduccion_minima_por_zona, fe, fc, exacto=exacto)
             salida[nombre] = {"descripcion": ESCENARIOS_SENSIBILIDAD[nombre], "factible": True, "estado": "factible",
-                              "riesgo_reducido": s.riesgo_reducido_total, "coincidencia_asignacion": coincidencia(grupos, base, s)}
+                              "riesgo_reducido": s.riesgo_reducido_total, "coincidencia_asignacion": coincidencia(grupos, base, s),
+                              "exacta": s.exacta, "brecha": s.brecha}
         except SinSolucion as e:
             salida[nombre] = {"descripcion": ESCENARIOS_SENSIBILIDAD[nombre], "factible": False, "estado": e.estado,
-                              "riesgo_reducido": None, "coincidencia_asignacion": None}
+                              "riesgo_reducido": None, "coincidencia_asignacion": None, "exacta": None, "brecha": None}
     return salida

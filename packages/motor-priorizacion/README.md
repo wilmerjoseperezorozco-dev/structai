@@ -12,7 +12,7 @@ Qué viviendas intervenir primero y con qué intervención cuando el presupuesto
 | Normas y métodos | Sin norma que fije el método (literatura de carteras de reforzamiento) |
 | Endpoints | 2 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 52 funciones en 8 archivos |
+| Pruebas del paquete | 54 funciones en 9 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

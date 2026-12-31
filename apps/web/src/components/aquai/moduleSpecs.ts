@@ -316,7 +316,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "n_accesorios_codos", label: "N° codos en la impulsión", type: "number", default: 2 },
       { key: "n_accesorios_valvulas", label: "N° juegos de válvulas en la impulsión", type: "number", default: 2, help: "Cada juego: cheque + compuerta." },
       { key: "suma_k_succion", label: "ΣK de la succión", type: "number", required: false, help: "Entrada, codos, válvula de pie y colador de la succión. Sin él no se evalúa la cavitación." },
-      { key: "altitud_msnm", label: "Altitud de la estación (msnm)", type: "number", default: 15 },
+      { key: "altitud_msnm", label: "Altitud de la estación (msnm)", type: "number", help: "Fija la presión atmosférica con que se revisa la cavitación: escriba la del sitio." },
       { key: "tipo_fluido", label: "Tipo de fluido", type: "select", options: TIPO_FLUIDO, default: "agua_potable" },
       { key: "eficiencia_bomba_pct", label: "Eficiencia hidráulica bomba (%)", type: "number", default: 75 },
       { key: "eficiencia_motor_pct", label: "Eficiencia motor eléctrico (%)", type: "number", default: 92 },

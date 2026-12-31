@@ -99,6 +99,15 @@ class EspectroNSR10(_M):
     fv: float = Field(gt=0, le=4.0)
     coef_importancia: float = Field(ge=1.0, le=1.5)
 
+    @model_validator(mode="after")
+    def _periodos_en_orden(self):
+        """A.2.6 define la rama 1/T entre TC y TL. Con TC > TL esa rama no existe y el espectro saltaba en TC (#1241)."""
+        tc, tl = 0.48 * self.av * self.fv / (self.aa * self.fa), 2.4 * self.fv
+        if tc > tl:
+            raise ValueError(f"TC = {tc:.3g} s queda después de TL = {tl:.3g} s y el espectro de A.2.6 no está definido así. Pasa cuando Av "
+                             "supera 5·Aa·Fa: revise Aa, Av y Fa del sitio")
+        return self
+
 
 class SolicitudEspectro(_M):
     acelerograma: Acelerograma

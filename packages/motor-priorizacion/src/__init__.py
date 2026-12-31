@@ -41,7 +41,10 @@ def priorizar(req: PriorizacionRequest) -> dict:
         "aviso_priorizacion": AVISO_PRIORIZACION,
         "resultados": {k: v.model_dump() for k, v in resultados_con_contrato(s, req.presupuesto, sens, curva_aproximada=s.exacta and not rapido,
                                                                      extra=advertencias_demolicion(req.grupos, s)).items()},
-        "metodologia": ("Programación lineal entera (scipy.optimize.milp / HiGHS, brecha 0): mochila con opciones excluyentes "
+        "metodologia": ("Programación lineal entera (scipy.optimize.milp / HiGHS), "
+                        + ("con el óptimo demostrado (brecha 0)" if s.exacta else
+                           f"sin demostrar el óptimo: heurística de la relajación lineal, con brecha de hasta {s.brecha:.2%}")
+                        + ": mochila con opciones excluyentes "
                         "por grupo de viviendas, obras opcionales que cubren todo un grupo (linealizadas), presupuesto y equidad opcional por zona. Las asignaciones se ordenan por "
                         "riesgo reducido por millón de pesos."),
     }

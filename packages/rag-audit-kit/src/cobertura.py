@@ -36,7 +36,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .numerales import Numeral, capitulo_de, dedup_preservando_orden
+from .numerales import Numeral, capitulo_de, dedup_preservando_orden, es_tabla_o_ecuacion
 
 _PATRON_RANGO = re.compile(
     r"^([A-Z]{1,3}\d{0,2}(?:\.\d{1,3})*)\s+a\s+([A-Z]{1,3}\d{0,2}(?:\.\d{1,3})*)\b"
@@ -94,6 +94,9 @@ class ReporteCobertura:
     total_cubiertos: int
     faltantes: list[Numeral]
     por_capitulo: dict[str, CoberturaCapitulo] = field(default_factory=dict)
+    # Tablas, figuras y ecuaciones ("J.3.4-1") sin etiqueta propia en el corpus. No entran en el porcentaje: suelen ir dentro del
+    # artículo y la etiqueta `seccion` no lo dice. Son para revisar a mano (#851).
+    tablas_y_ecuaciones_sin_etiqueta: list[Numeral] = field(default_factory=list)
 
     @property
     def pct_cobertura(self) -> float | None:
@@ -113,7 +116,9 @@ def comparar_cobertura(
     no acoplar este paquete a ningún backend concreto (idea 1 del roadmap:
     "mismo método, distinto dominio" -- otra base de conocimiento trae sus
     propios valores cubiertos de donde sea que los tenga)."""
-    unicos = dedup_preservando_orden(numerales_fuente)
+    todos = dedup_preservando_orden(numerales_fuente)
+    unicos = [n for n in todos if not es_tabla_o_ecuacion(n.valor)]
+    sin_etiqueta = [n for n in todos if es_tabla_o_ecuacion(n.valor) and not _cubierto(n.valor, valores_cubiertos)]
 
     faltantes = [n for n in unicos if not _cubierto(n.valor, valores_cubiertos)]
     total_cubiertos = len(unicos) - len(faltantes)
@@ -137,4 +142,5 @@ def comparar_cobertura(
         total_cubiertos=total_cubiertos,
         faltantes=faltantes,
         por_capitulo=reporte_capitulos,
+        tablas_y_ecuaciones_sin_etiqueta=sin_etiqueta,
     )

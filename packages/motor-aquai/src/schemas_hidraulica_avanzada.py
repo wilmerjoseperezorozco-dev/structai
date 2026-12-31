@@ -69,7 +69,8 @@ class ManningRequest(EntradaSinBooleanos):
     )
     tipo_sistema: Optional[Literal["sanitario", "pluvial", "combinado"]] = Field(
         None, description=("Define el esfuerzo cortante mínimo de autolimpieza de la Res. 0330/2017: 1 Pa en sanitario (Art. 141), 2 Pa en "
-                           "pluvial y combinado (Art. 149). Sin él se informa el cortante, sin veredicto (#139)"))
+                           "pluvial y combinado (Art. 149), y el diámetro interior mínimo: 170 mm (Art. 140) o 260 mm (Art. 148). Sin él "
+                           "se informan los valores, sin veredicto (#139)"))
 
 
     @model_validator(mode="after")
@@ -130,7 +131,7 @@ class ManningResponse(BaseModel):
     coeficiente_manning_n: float
     normas_aplicadas: list[str]
     advertencias: list[str]
-    verificaciones_normativas: list[VerificacionNormativa] = Field(default_factory=list, description="Verificación frente a la Res. 0330/2017 (Arts. 141, 142 y 149)")
+    verificaciones_normativas: list[VerificacionNormativa] = Field(default_factory=list, description="Verificación frente a la Res. 0330/2017 (Arts. 140, 141, 142, 148 y 149)")
 
 
 # ─── Golpe de ariete ──────────────────────────────────────────────────────────
@@ -204,8 +205,9 @@ class BombeoRequest(EntradaSinBooleanos):
         description="ΣK de las pérdidas locales de la succión con su velocidad: entrada, codos, válvula de pie, "
                     "colador, reducciones (#1059). Sin él la cavitación NO se evalúa y en la TDH se usa solo la "
                     "entrada (K = 0,5). 0 = sin accesorios (también sin entrada).")
-    altitud_msnm: float         = Field(default=1000.0, ge=0, le=6000,
-                                        description="Altitud de la estación (msnm) — afecta NPSH y presión de vapor")
+    altitud_msnm: Optional[float] = Field(
+        None, ge=0, le=6000, allow_inf_nan=False,
+        description="Altitud de la estación (msnm): fija la presión atmosférica del NPSH. Sin ella la cavitación NO se evalúa (#722).")
     tipo_fluido: TipoFluidoBombeo = TipoFluidoBombeo.AGUA_POTABLE
     eficiencia_bomba_pct: float  = Field(default=75.0, ge=40.0, le=95.0,
                                          description="Eficiencia hidráulica de la bomba (%)")
@@ -266,7 +268,7 @@ class BombeoResponse(BaseModel):
     npsh_recomendado_min_m: Optional[float] = Field(
         description="NPSHr del fabricante + margen adoptado (m); null si no se dio NPSHr")
     estado_cavitacion: Literal["no_evaluable", "riesgo_cavitacion", "margen_suficiente"] = Field(
-        description="no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua, la temperatura (#722) "
+        description="no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua, la temperatura, la altitud (#722) "
                     "o la ΣK de la succión (#1059)")
     alerta_cavitacion: Optional[bool] = Field(description="True si NPSHa < NPSHr + margen; null si no es evaluable")
     # Configuración

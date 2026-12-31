@@ -22,7 +22,6 @@ from scipy.sparse import coo_matrix
 
 from .schemas import AÑO_PROHIBICION_ASBESTO, EscombrosRequest
 
-TOL = 1e-6
 MASA_MINIMA_T = 1e-4                  # 100 g por edificación
 CELDA = "celda de seguridad"          # destino del asbesto en los flujos; no es una escombrera ni una planta de la solicitud
 
@@ -99,12 +98,12 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
     for b, m in enumerate(masas):
         pet = m.petreo_t if mina else m.petreo_t + m.acero_t + m.resto_t
         res = m.resto_t if mina else 0.0
-        if pet > TOL:
+        if pet > 0:
             for j, p in enumerate(P):
                 var.append(("f_p", b, j)); costo.append(tau * _d((m.x, m.y), pp[j]) + p.costo_proceso_t - p.rendimiento * p.valor_agregado_t)
             for j, e in enumerate(E):
                 var.append(("f_e", b, j)); costo.append(tau * _d((m.x, m.y), pe[j]) + e.costo_disposicion_t)
-        if res > TOL:
+        if res > 0:
             for j, e in enumerate(E):
                 var.append(("r", b, j)); costo.append(tau * _d((m.x, m.y), pe[j]) + e.costo_disposicion_t)
     for i, p in enumerate(P):
@@ -127,10 +126,10 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
 
     for b, m in enumerate(masas):
         pet = m.petreo_t if mina else m.petreo_t + m.acero_t + m.resto_t
-        if pet > TOL:
+        if pet > 0:
             ks = [k for k, v in enumerate(var) if v[0] in ("f_p", "f_e") and v[1] == b]
             fila({k: 1.0 for k in ks}, pet, pet)
-        if mina and m.resto_t > TOL:
+        if mina and m.resto_t > 0:
             ks = [k for k, v in enumerate(var) if v[0] == "r" and v[1] == b]
             fila({k: 1.0 for k in ks}, m.resto_t, m.resto_t)
     petreo_total = sum(m.petreo_t for m in masas)
@@ -171,7 +170,7 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
     if r.x is None or r.status != 0:                             # #739: agotar el tiempo no demuestra que sea inviable
         raise SinResolver(f"el optimizador no resolvió la estrategia «{nombre}» ({r.message}). No significa que sea inviable: "
                           "reduzca el número de edificaciones, plantas o escombreras")
-    x = r.x
+    x = _conservar(r.x, var, costo, masas, P, mina)
     y_abierta = [i for i in range(len(P)) if x[idx[("y", i, 0)]] > 0.5]
 
     area = sum(m.area for m in masas)
@@ -185,7 +184,7 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
     flujos: defaultdict[tuple, float] = defaultdict(float)
     for k, (tipo, i, j) in enumerate(var):
         t = x[k]
-        if tipo == "y" or t <= TOL:
+        if tipo in ("y", "nulo") or t <= 0:
             continue
         if tipo == "f_p":
             p = P[j]; o = masas[i]
@@ -202,7 +201,7 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
             clave = (P[i].id, e.id, "rechazo de planta")
         flujos[clave] += t
     for m in masas:
-        if m.asbesto_t > TOL:
+        if m.asbesto_t > 0:
             flujos[(m.id, CELDA, "asbesto a celda de seguridad")] += m.asbesto_t
     util = agregado + (acero if mina else 0.0)
     aprov = float(util / total) if total > 0 else 0.0
@@ -213,6 +212,38 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
         None if meta is None else bool(aprov + 1e-9 >= meta),
         [P[i].id for i in y_abierta],
         [{"origen": a, "destino": b, "material": m_, "toneladas": float(t)} for (a, b, m_), t in sorted(flujos.items())])
+
+
+def _conservar(x: np.ndarray, var: list[tuple], costo: list[float], masas: list[Masa], P: list, mina: bool) -> np.ndarray:
+    """Flujos que suman exactamente la masa de su origen (#391). El optimizador trabaja con tolerancia absoluta: sin esto un material
+    de menos de 1 g desaparecía del balance, y los demás quedaban con un residuo. Lo que no asignó va al destino más barato."""
+    x = np.array(x, float)
+    cerradas = {i for k, (tipo, i, _) in enumerate(var) if tipo == "y" and x[k] <= 0.5}
+    for k, (tipo, _, j) in enumerate(var):
+        if tipo == "f_p" and j in cerradas:
+            x[k] = 0.0
+    grupos: defaultdict[tuple, list[int]] = defaultdict(list)
+    for k, (tipo, i, _) in enumerate(var):
+        if tipo not in ("y", "nulo"):
+            grupos[("f" if tipo in ("f_p", "f_e") else tipo, i)].append(k)
+
+    def ajustar(ks: list[int], total: float) -> None:
+        v = np.where(x[ks] > 1e-9 * total, x[ks], 0.0)
+        if v.sum() <= 0 and total > 0:                                      # una planta sin abrir no recibe nada
+            v[min((n for n, k in enumerate(ks) if var[k][0] != "f_p"), key=lambda n: costo[ks[n]])] = total
+        x[ks] = v * (total / v.sum()) if total > 0 else 0.0
+
+    for (clase, i), ks in grupos.items():
+        if clase == "f":
+            m = masas[i]
+            ajustar(ks, m.petreo_t if mina else m.petreo_t + m.acero_t + m.resto_t)
+        elif clase == "r":
+            ajustar(ks, masas[i].resto_t)
+    for (clase, i), ks in grupos.items():                                   # el rechazo depende de lo que entró a la planta
+        if clase == "g":
+            entra = sum(x[k] for k, v in enumerate(var) if v[0] == "f_p" and v[2] == i)
+            ajustar(ks, (1 - P[i].rendimiento) * entra)
+    return x
 
 
 def sensibilidad(req: EscombrosRequest) -> dict[str, dict]:

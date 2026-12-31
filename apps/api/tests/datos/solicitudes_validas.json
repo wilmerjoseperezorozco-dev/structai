@@ -106,7 +106,8 @@
 ],
 "/aquai/reporte/memoria": [
   {"ingeniero": {"nombre": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "meta": {"municipio": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "modulos": {"caudales": {"altura_msnm": 50, "poblacion_diseno": 13784}}},
-  {"modulos": {"tarifas": {"clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "tipo_prestador": "pequeno"}}}
+  {"modulos": {"tarifas": {"clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "tipo_prestador": "pequeno"}}},
+  {"modulos": {"bombeo": {"altitud_msnm": 100.0, "altura_eje_sobre_agua_min_m": 1.0, "altura_geometrica_m": 25.0, "caudal_diseno_ls": 30.0, "diametro_descarga_mm": 200.0, "diametro_succion_mm": 250.0, "longitud_descarga_m": 300.0, "longitud_succion_m": 5.0, "npshr_fabricante_m": 3.0, "suma_k_succion": 1.0, "temperatura_agua_c": 25.0}}}
 ],
 "/aquai/saneamiento/lagunas": [
   {"alta_turbulencia_atmosferica": false, "area_disponible_m2": null, "borde_libre_m": 0.4, "caudal_medio_m3_dia": 1000.0, "coliformes_afluente_nmp_100ml": 10000000.0, "coliformes_objetivo_nmp_100ml": 1000.0, "cuerpo_receptor": "rio", "dbo5_afluente_mg_l": 300.0, "incluir_anaerobia": true, "poblacion_equivalente": 5000, "profundidad_anaerobia_m": 3.0, "profundidad_facultativa_m": 1.5, "profundidad_maduracion_m": 1.0, "tasa_acumulacion_lodos_m3_hab_ano": 0.04, "temperatura_agua_c": 25.0}

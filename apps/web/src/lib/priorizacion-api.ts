@@ -64,6 +64,9 @@ export interface PuntoCurva {
   estado?: EstadoSolucion;
   riesgo_reducido: number | null;
   costo: number | null;
+  /** Falta mientras la API no se haya actualizado. */
+  exacta?: boolean | null;
+  brecha?: number | null;
 }
 
 export interface EscenarioSensibilidad {

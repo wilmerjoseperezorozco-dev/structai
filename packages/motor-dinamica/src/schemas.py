@@ -172,7 +172,7 @@ class ValorCargaGeneral(_M):
     historia: List[PuntoHistoria]
     desplazamiento_max_abs_m: float
     tiempo_desplazamiento_max_s: float
-    factor_respuesta_dinamica: Optional[float] = Field(description="Rd = max|u| / u_st,ref, en los puntos de salida")
+    factor_respuesta_dinamica: Optional[float] = Field(description="Rd = max|u| / u_st,ref, con el máximo de toda la respuesta en la duración pedida")
     verificacion: Verificacion
     pasos: List[str]
 

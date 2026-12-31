@@ -12,6 +12,8 @@ const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replac
 
 export const MAX_PISOS = 10;
 export const MAX_VANOS = 6;
+/** Va en la solicitud y en el dibujo: así la escena no muestra un recubrimiento distinto del calculado (#559). */
+export const RECUBRIMIENTO_MM = 40;
 
 export type Piso = { altura_m: number; columna_mm: number; viga_b_mm: number; viga_h_mm: number };
 /** Lo que escribe el ingeniero. `pisos[0]` es el primero. */
@@ -96,7 +98,7 @@ export function solicitudDe(p: Proyecto) {
     luces_x_m: p.luces_x_m, luces_y_m: p.luces_y_m, alturas_piso_m: p.pisos.map((q) => q.altura_m),
     columnas_mm: p.pisos.map((q) => q.columna_mm), vigas_mm: p.pisos.map((q) => [q.viga_b_mm, q.viga_h_mm]),
     carga_muerta_kpa: p.carga_muerta_kpa, carga_viva_kpa: p.carga_viva_kpa, aa: p.aa, av: p.av, perfil_suelo: p.perfil_suelo,
-    capacidad: p.capacidad, fc_mpa: p.fc_mpa,
+    capacidad: p.capacidad, fc_mpa: p.fc_mpa, recubrimiento_mm: RECUBRIMIENTO_MM,
     viento: p.viento_m_s === null ? null : { v_m_s: p.viento_m_s, exposicion: "C" },
     ...(p.losa ? { losa: p.losa } : {}),
   };
@@ -124,6 +126,9 @@ function resistencia(vs: Verif[], cuales: [string, string][]): Comprobacion[] {
   });
 }
 
+/** Que haya armado no basta: vale el veredicto de cada verificación del motor, y sin ninguna no hay veredicto (#559). */
+const cumplen = (vs: Verif[]) => vs.length > 0 && vs.every((v) => v.cumple);
+
 const SIN_ARMADO = { cumple: false, barra: "0", estribo: "0", s_extremos: 0, s_centro: 0, verificaciones: [], u: 0 };
 
 export function modeloDe(p: Proyecto, d: Diseno): ModeloEdificio {
@@ -132,7 +137,7 @@ export function modeloDe(p: Proyecto, d: Diseno): ModeloEdificio {
   const cubierta = (ns: Nivel[]) => { const n = ns[ns.length - 1]; return Math.hypot(n.ux, n.uy); };
   const s = v.desplazamientos;
   return {
-    luces_x: p.luces_x_m, luces_y: p.luces_y_m, alturas: p.pisos.map((q) => q.altura_m), recubrimiento_mm: 40,
+    luces_x: p.luces_x_m, luces_y: p.luces_y_m, alturas: p.pisos.map((q) => q.altura_m), recubrimiento_mm: RECUBRIMIENTO_MM,
     columnas: v.columnas.map((c) => {
       const base = { piso: c.piso, cantidad: c.n, cx: c.c, cy: c.c_y ?? c.c };
       if (!c.diseno) return { ...base, ...SIN_ARMADO, barras: 0, por_cara: 0, lo: 0 };
@@ -140,14 +145,14 @@ export function modeloDe(p: Proyecto, d: Diseno): ModeloEdificio {
         ...(c.biaxial !== null ? [{ nombre: "Carga axial y flexión biaxial", demanda: c.biaxial, capacidad: 1, unidad: "", norma: "C.10.3", u: c.biaxial }] : []),
         ...resistencia(c.diseno.verificaciones, DE_COLUMNA),
       ];
-      return { ...base, cumple: true, barras: c.diseno.n_barras, por_cara: c.diseno.n_por_cara, barra: c.diseno.barra, estribo: c.diseno.estribo,
+      return { ...base, cumple: cumplen(c.diseno.verificaciones) && (c.biaxial ?? 0) <= 1 + 1e-6, barras: c.diseno.n_barras, por_cara: c.diseno.n_por_cara, barra: c.diseno.barra, estribo: c.diseno.estribo,
                s_extremos: c.diseno.s_confinamiento_mm, s_centro: c.diseno.s_fuera_mm, lo: c.diseno.lo_mm, verificaciones: checks, u: mayor(checks) };
     }),
     vigas: v.vigas.map((g) => {
       const base = { nivel: g.nivel, cantidad: g.n, b: g.b, h: g.h };
       if (!g.diseno) return { ...base, ...SIN_ARMADO, superiores: 0, inferiores: 0 };
       const checks = resistencia(g.diseno.verificaciones, DE_VIGA);
-      return { ...base, cumple: true, superiores: g.diseno.n_superior, inferiores: g.diseno.n_inferior, barra: g.diseno.barra, estribo: g.diseno.estribo,
+      return { ...base, cumple: cumplen(g.diseno.verificaciones), superiores: g.diseno.n_superior, inferiores: g.diseno.n_inferior, barra: g.diseno.barra, estribo: g.diseno.estribo,
                s_extremos: g.diseno.s_confinamiento_mm, s_centro: g.diseno.s_centro_mm, verificaciones: checks, u: mayor(checks) };
     }),
     sismo: s ? { centros: s.centros, casos: s.casos, cubierta_mm: { x: cubierta(s.casos.x), y: cubierta(s.casos.y) } } : null,

@@ -148,9 +148,9 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
     advertencias.append(f"El consumo supone {horas_dia:g} h/día de bombeo, 30 días al mes; ajústelo a la operación real.")
 
     # ── NPSH (#722): sin NPSHr del fabricante, cota del eje ni temperatura no hay veredicto ──────────────
-    P_atm = presion_atmosferica_pa(req.altitud_msnm)
+    P_atm = None if req.altitud_msnm is None else presion_atmosferica_pa(req.altitud_msnm)
     geometria = (req.altura_eje_sobre_agua_min_m is not None and req.temperatura_agua_c is not None
-                 and req.suma_k_succion is not None)
+                 and req.suma_k_succion is not None and P_atm is not None)
     NPSHd = ((P_atm - presion_vapor_pa(req.temperatura_agua_c)) / (RHO * G) - req.altura_eje_sobre_agua_min_m
              - hf_suc - hl_suc if geometria else None)
     NPSHr_min = None if req.npshr_fabricante_m is None else req.npshr_fabricante_m + req.margen_npsh_m
@@ -159,7 +159,8 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
         faltan = [n for n, v in (("npshr_fabricante_m", req.npshr_fabricante_m),
                                  ("altura_eje_sobre_agua_min_m", req.altura_eje_sobre_agua_min_m),
                                  ("temperatura_agua_c", req.temperatura_agua_c),
-                                 ("suma_k_succion", req.suma_k_succion)) if v is None]
+                                 ("suma_k_succion", req.suma_k_succion),
+                                 ("altitud_msnm", req.altitud_msnm)) if v is None]
         advertencias.append(f"Cavitación NO evaluada: faltan {', '.join(faltan)}. NPSHr es propio de la bomba "
                             "elegida (curva del fabricante) y NPSHa depende de cotas reales, no de la longitud (#722).")
     else:
@@ -172,7 +173,7 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
                 "otra bomba.")
         if req.margen_npsh_m == 0:
             advertencias.append("Margen NPSH = 0: verifique el margen recomendado para la aplicación (ANSI/HI 9.6.1).")
-    if req.altitud_msnm > 2000:
+    if req.altitud_msnm is not None and req.altitud_msnm > 2000:
         advertencias.append(
             f"Altitud {req.altitud_msnm:.0f} msnm: P_atm reducida a "
             f"{P_atm/1e5:.3f} bar. El NPSHd disminuye significativamente "

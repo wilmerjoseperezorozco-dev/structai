@@ -175,14 +175,15 @@ def calcular_poligonal_cerrada(
 # 2. MOTOR DE VOLÚMENES
 # ═══════════════════════════════════════════════════════════════
 
-def area_seccion(puntos: list[tuple[float, float]], ancho_corona: float) -> tuple[float, float]:
+def area_seccion(puntos: list[tuple[float, float]]) -> tuple[float, float]:
     """
-    Calcula área de corte y relleno de una sección transversal.
+    Calcula área de corte y relleno de una sección transversal, en todo el ancho que cubren los puntos.
+
+    No recorta a la corona ni agrega taludes: los puntos deben llegar hasta los chaflanes (#443).
 
     Args:
         puntos: lista de (distancia_al_eje, cota_relativa_a_rasante)
                 cota positiva = corte, negativa = relleno
-        ancho_corona: ancho total de la corona (m)
 
     Returns:
         (area_corte, area_relleno) en m²
@@ -220,7 +221,6 @@ def area_seccion(puntos: list[tuple[float, float]], ancho_corona: float) -> tupl
 
 def calcular_volumenes(
     secciones: list[SeccionTransversal],
-    ancho_corona: float = 7.3,
     factor_compactacion: float = 0.90,
 ) -> tuple[list[ResultadoVolumen], list[DiagramaMasas]]:
     """
@@ -229,13 +229,14 @@ def calcular_volumenes(
 
     Args:
         secciones: lista de secciones transversales ordenadas por abscisa
-        ancho_corona: ancho de corona de la vía (m)
         factor_compactacion: volumen de terraplén compactado que da 1 m³ de corte en banco. Todo el diagrama queda en m³
             compactados (#793): el relleno ya lo está y no se multiplica por el abundamiento, que solo sirve para acarreo.
 
     Returns:
         (lista de volúmenes, diagrama de masas)
     """
+    if not secciones:
+        return [], []
     secciones_ord = sorted(secciones, key=lambda s: s.abscisa)
     resultados: list[ResultadoVolumen] = []
     diagrama: list[DiagramaMasas] = []
@@ -267,8 +268,8 @@ def calcular_volumenes(
             for d, c in s2.puntos
         ] if s2.cota_eje_rasante is not None else s2.puntos
 
-        ac1, ar1 = area_seccion(puntos_1, ancho_corona)
-        ac2, ar2 = area_seccion(puntos_2, ancho_corona)
+        ac1, ar1 = area_seccion(puntos_1)
+        ac2, ar2 = area_seccion(puntos_2)
 
         vol_corte = dist * (ac1 + ac2) / 2.0
         vol_relleno = dist * (ar1 + ar2) / 2.0

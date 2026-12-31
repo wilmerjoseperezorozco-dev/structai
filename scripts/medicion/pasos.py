@@ -31,6 +31,10 @@ class Registro:
     def __init__(self) -> None:
         self.llamadas: list[tuple[str, str, float, float, bool]] = []     # (cadena, paso, inclusivo_s, propio_s, error)
         self.peticiones: dict[str, list[tuple[float, bool]]] = defaultdict(list)
+        # Por petición: segundos cubiertos por al menos un paso. Un paso en otro hilo no ve a su padre (la variable de contexto no pasa al
+        # hilo) y los dos cuentan como propios: restando la suma, lo no atribuido salía negativo (#221).
+        self.cubierto: dict[str, list[float]] = defaultdict(list)
+        self._raices: list[tuple[float, float]] = []
         # Intervalos de los pasos hijos del paso en curso. Es una variable de contexto, no una pila por hilo: dos corrutinas hermanas
         # del mismo hilo comparten al padre, pero ninguna es hija de la otra (#221).
         self._hijos: contextvars.ContextVar[Optional[list]] = contextvars.ContextVar("hijos", default=None)
@@ -54,6 +58,8 @@ class Registro:
             self._hijos.reset(ficha)
             if padre is not None:
                 padre.append((t0, t1))
+            else:
+                self._raices.append((t0, t1))
             if self.cadena is not None:
                 self.llamadas.append((self.cadena, nombre, t1 - t0, max(t1 - t0 - _union(hijos), 0.0), error))
 
@@ -67,6 +73,7 @@ class Registro:
         if self._cadena is not None:
             raise RuntimeError(f"Petición anidada ({cadena} dentro de {self._cadena}): la medición es una petición a la vez")
         self._cadena = cadena
+        self._raices = []
         t0, error = time.perf_counter(), False
         try:
             yield
@@ -74,7 +81,9 @@ class Registro:
             error = True
             raise
         finally:
-            self.peticiones[cadena].append((time.perf_counter() - t0, error))
+            t1 = time.perf_counter()
+            self.peticiones[cadena].append((t1 - t0, error))
+            self.cubierto[cadena].append(_union([(max(a, t0), min(b, t1)) for a, b in list(self._raices) if b > t0]))
             self._cadena = None
 
     def envolver(self, nombre: str, fn: Callable) -> Callable:
@@ -113,11 +122,14 @@ class Registro:
                               "propio_p50_ms": _r(np.percentile(prop, 50)), "propio_p95_ms": _r(np.percentile(prop, 95)),
                               "propio_total_por_peticion_ms": _r(prop.sum() / n_pet)})
             pasos.sort(key=lambda p: -p["propio_total_por_peticion_ms"])
+            cubierto = float(np.mean(self.cubierto[cadena])) * 1000
             salida[cadena] = {"peticiones": {"n": n_pet, "tasa_error": round(sum(e for _, e in pets) / n_pet, 4),
                                              "p50_ms": _r(np.percentile(tot, 50)), "p95_ms": _r(np.percentile(tot, 95)),
                                              "media_ms": _r(tot.mean())},
                               # media con media: el p50 menos una suma de medias daba negativo con una petición lenta (#221)
-                              "no_atribuido_ms": _r(tot.mean() - sum(p["propio_total_por_peticion_ms"] for p in pasos)),
+                              "no_atribuido_ms": _r(tot.mean() - cubierto),
+                              # trabajo hecho a la vez en varios hilos: la suma de tiempos propios supera al reloj en esto
+                              "solape_ms": _r(max(0.0, sum(p["propio_total_por_peticion_ms"] for p in pasos) - cubierto)),
                               "pasos": pasos}
         return salida
 

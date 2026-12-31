@@ -13,24 +13,21 @@ import statistics
 
 def linear_regression(x: List[float], y: List[float]) -> Tuple[float, float, float]:
     """
-    Retorna (slope, intercept, r_squared).
+    Retorna (slope, intercept, r_squared). Las sumas van centradas: con x grande (fechas en segundos, por ejemplo) restar nΣx² y (Σx)²
+    perdía todas las cifras y la pendiente salía 0 (#446). Con x constante la pendiente no existe y se rechaza.
     """
     n = len(x)
     if n < 2:
         return 0.0, y[0] if y else 0.0, 0.0
-    sx  = sum(x)
-    sy  = sum(y)
-    sxx = sum(xi**2 for xi in x)
-    sxy = sum(xi*yi for xi, yi in zip(x, y))
-    denom = n*sxx - sx**2
-    if denom == 0:
-        return 0.0, sy/n, 0.0
-    slope     = (n*sxy - sx*sy) / denom
-    intercept = (sy - slope*sx) / n
+    if min(x) == max(x):
+        raise ValueError("la pendiente no se puede identificar: todos los valores de x son iguales")
+    x_mean, y_mean = math.fsum(x) / n, math.fsum(y) / n
+    dx, dy = [xi - x_mean for xi in x], [yi - y_mean for yi in y]
+    slope     = math.fsum(a*b for a, b in zip(dx, dy)) / math.fsum(a*a for a in dx)
+    intercept = y_mean - slope*x_mean
     # R²
-    y_mean = sy / n
-    ss_tot = sum((yi - y_mean)**2 for yi in y)
-    ss_res = sum((yi - (slope*xi + intercept))**2 for yi, xi in zip(y, x))
+    ss_tot = math.fsum(b*b for b in dy)
+    ss_res = math.fsum((b - slope*a)**2 for a, b in zip(dx, dy))
     r2 = 1 - ss_res/ss_tot if ss_tot else 1.0
     return slope, intercept, max(0.0, min(1.0, r2))
 

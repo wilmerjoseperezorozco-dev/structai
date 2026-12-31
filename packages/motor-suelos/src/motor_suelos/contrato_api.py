@@ -221,6 +221,27 @@ def trayectoria_contrato(s: SolicitudTrayectoria) -> ResultadoTrayectoriaMotor:
         en_borde_dominio=False, advertencias=adv)
 
 
+DESAJUSTE_TANGENCIA = 0.05          # criterio propio: residuo mayor que el 5 % del radio del círculo
+
+
+def _cohesion_nula_no_encaja(s: SolicitudEnvolvente, v: ResultadoEnvolvente) -> str | None:
+    """c′ = 0 es una restricción que declara el ingeniero: si los círculos la contradicen se dice, con el ajuste libre al lado (#1243)."""
+    if not s.cohesion_nula_declarada or len(s.ensayos) < 2:
+        return None
+    peor = max(abs(r) / ((e.sigma1_efectivo_kn_m2 - e.sigma3_efectivo_kn_m2) / 2) for r, e in zip(v.residuos_tangencia_kn_m2, s.ensayos))
+    if peor <= DESAJUSTE_TANGENCIA:
+        return None
+    texto = (f"Los ensayos no encajan con c′ = 0: la envolvente se separa de un círculo hasta el {peor:.0%} de su radio "
+             f"(φ′ = {v.angulo_friccion_grados:.1f}°).")
+    try:
+        libre = resolver_envolvente(s.model_copy(update={"cohesion_nula_declarada": False}))
+        texto += (f" Sin esa restricción los mismos ensayos dan c′ = {libre.cohesion_kn_m2:.3g} kPa y φ′ = "
+                  f"{libre.angulo_friccion_grados:.1f}°. Justifique c′ = 0 o quite la declaración.")
+    except ValueError:
+        texto += " Tampoco hay un ajuste libre válido: revise los ensayos."
+    return texto
+
+
 @con_procedencia
 def envolvente_contrato(s: SolicitudEnvolvente) -> ResultadoEnvolventeMotor:
     v = resolver_envolvente(s)
@@ -232,7 +253,10 @@ def envolvente_contrato(s: SolicitudEnvolvente) -> ResultadoEnvolventeMotor:
                    "ensayo anómalo (lo usual son tres).")
     if len(s.ensayos) >= 3 and v.coeficiente_determinacion is None:
         adv.append("R² no definido: el radio de los círculos no cambia entre ensayos. Mire los residuos de tangencia.")
-    if v.coeficiente_determinacion is not None and v.coeficiente_determinacion < 0.95:
+    fuera = _cohesion_nula_no_encaja(s, v)
+    if fuera:
+        adv.append(fuera)
+    elif v.coeficiente_determinacion is not None and v.coeficiente_determinacion < 0.95:
         adv.append(f"R² = {v.coeficiente_determinacion:.3f}: los ensayos se apartan de una envolvente recta.")
     return ResultadoEnvolventeMotor(
         valor=v, unidad_si="esfuerzos en kPa, ángulos en grados",

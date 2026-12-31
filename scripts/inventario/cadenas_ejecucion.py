@@ -72,7 +72,9 @@ SUMIDEROS = [
     # Escritura en BD solo si la cadena pasa por una tabla/colección (dict.update o sys.path.insert NO son efectos)
     ("efecto", re.compile(r"(\.table\(\)|\.from_\(\)|collection\w*\(\)|qdrant\w*)\S*\.(insert|upsert|update|delete)\b|"
                           r"\.upsert$|smtplib|send_mail|sendmail|enviar_correo|\.write_text$|\.write_bytes$|\.to_csv$|"
-                          r"\.writerows?$|\.savefig$|\.to_parquet$|\.dump$")),
+                          r"\.writerows?$|\.savefig$|\.to_parquet$|\.dump$|\[escribe\]$")),
+    # Archivo temporal local: no es un efecto fuera del proceso, pero tampoco una función pura (#221)
+    ("temporal", re.compile(r"(^|\.)(NamedTemporaryFile|TemporaryFile|TemporaryDirectory|mkstemp|mkdtemp|SpooledTemporaryFile)$")),
     ("bd", re.compile(r"\.table\(\)|\.table$|\.rpc\(\)|\.rpc$|\.from_\(\)|create_client|qdrant|psycopg|"
                       r"\.query_points$")),
     ("red", re.compile(r"^(httpx|requests|urllib\.request)\.|\.urlopen$|^(cli|client|session|http)\.(get|post)$|"
@@ -125,6 +127,16 @@ def _texto(n: ast.AST) -> str:
     return "?"
 
 
+def _escribe(texto: str, n: ast.Call) -> str:
+    """«[escribe]» si es un open/fdopen con modo de escritura: el nombre solo no distingue leer de escribir (#221)."""
+    if not re.search(r"(^|\.)(open|fdopen)$", texto):
+        return ""
+    posicion = 0 if texto.endswith(".open") and texto not in ("io.open", "os.open", "codecs.open", "gzip.open") else 1
+    modos = [k.value for k in n.keywords if k.arg == "mode"] + n.args[posicion:posicion + 1]
+    return "[escribe]" if any(isinstance(m, ast.Constant) and isinstance(m.value, str) and set(m.value) & set("wax+")
+                              and set(m.value) <= set("rwaxbt+U") for m in modos) else ""
+
+
 class _Llamadas(ast.NodeVisitor):
     def __init__(self):
         self.salida: List[Tuple[str, int, bool]] = []
@@ -168,7 +180,7 @@ class _Llamadas(ast.NodeVisitor):
             destino = n.args[1] if texto.endswith("run_in_executor") and len(n.args) > 1 else n.args[0]
             if isinstance(destino, (ast.Name, ast.Attribute)):
                 self.salida.append((_texto(destino), n.lineno, self._except > 0))
-        self.salida.append((texto, n.lineno, self._except > 0))
+        self.salida.append((texto + _escribe(texto, n), n.lineno, self._except > 0))
 
 
 def archivos() -> List[Path]:
@@ -446,7 +458,9 @@ def etiquetas(pasos: List[dict]) -> List[str]:
         e.append("dependiente_de_norma")
     if {"bd", "red"} & t or ("motor" in t and not any(x["norma"] for x in pasos)):
         e.append("dependiente_de_datos")
-    if not ({"efecto", "llm", "bd", "red"} & t) and "dependiente_de_norma" not in e:
+    if "temporal" in t:
+        e.append("con_temporales")
+    if not ({"efecto", "llm", "bd", "red", "temporal"} & t) and "dependiente_de_norma" not in e:
         e.append("pura")
     return e or ["sin_clasificar"]
 

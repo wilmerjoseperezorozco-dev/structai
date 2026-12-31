@@ -95,3 +95,12 @@ def test_llamadas_seguidas_al_mismo_paso_conservan_sus_lineas():
     p = [{"paso": "consultar", "linea": "m:10"}, {"paso": "consultar", "linea": "m:11"}, {"paso": "otro", "linea": "m:12"}]
     assert ce._sin_repetidos(p) == [{"paso": "consultar", "linea": "m:10", "lineas": ["m:10", "m:11"]}, p[2]]
     assert "lineas" not in p[0]
+
+
+def test_open_de_escritura_es_efecto_y_el_de_lectura_no():
+    ll = _llamadas("def f():\n    open(r, 'w')\n    open(r)\n    open(r, 'rb')\n    ruta.open('a')\n    ruta.open()\n    open(r, mode='x')\n")
+    assert ["efecto" in ce.sumidero(t) for t in ll] == [True, False, False, True, False, True]
+
+
+def test_archivos_temporales_no_son_puros():
+    assert "temporal" in ce.sumidero("tempfile.NamedTemporaryFile") and "efecto" not in ce.sumidero("tempfile.NamedTemporaryFile")

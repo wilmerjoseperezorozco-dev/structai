@@ -106,6 +106,33 @@
     "texto": "el porcentaje de muestras conformes"
    }
   },
+  "/aquai/hidraulica/bombeo": {
+   "altitud_msnm": {
+    "nombre": "Altitud de la estación de bombeo",
+    "tipo": "no_revisa",
+    "texto": "la cavitación de la bomba (NPSH)"
+   },
+   "temperatura_agua_c": {
+    "nombre": "Temperatura del agua",
+    "tipo": "no_revisa",
+    "texto": "la cavitación de la bomba (NPSH)"
+   },
+   "suma_k_succion": {
+    "nombre": "Pérdidas locales de la succión (ΣK)",
+    "tipo": "no_revisa",
+    "texto": "la cavitación de la bomba (NPSH)"
+   },
+   "npshr_fabricante_m": {
+    "nombre": "NPSH requerido por el fabricante",
+    "tipo": "no_revisa",
+    "texto": "la cavitación de la bomba (NPSH)"
+   },
+   "altura_eje_sobre_agua_min_m": {
+    "nombre": "Altura del eje de la bomba sobre el agua",
+    "tipo": "no_revisa",
+    "texto": "la cavitación de la bomba (NPSH)"
+   }
+  },
   "/aquai/tarifas/calcular": {
    "altitud_msnm": {
     "nombre": "Altitud del municipio",

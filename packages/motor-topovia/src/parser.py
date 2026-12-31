@@ -59,6 +59,21 @@ def _exigir_filas(ruta: Path, malas: list[str]) -> None:
         raise ValueError(f"{Path(ruta).name}: {len(malas)} fila(s) sin leer. " + "; ".join(malas[:10]) + resto)
 
 
+_COL_NORTE = re.compile(r"^(n|norte|nort[a-z]*|north[a-z]*|y|lat[a-z]*|(coord[a-z]*[ ._]*)(n|norte|y))(_m)?\b", re.I)
+_COL_ESTE = re.compile(r"^(e|este|east[a-z]*|x|lon[a-z]*|(coord[a-z]*[ ._]*)(e|este|x))(_m)?\b", re.I)
+
+
+def _es_encabezado(campos: list[str]) -> bool:
+    """La segunda y la tercera columna traen los NOMBRES de las coordenadas. Que no tengan dígitos no basta: un primer punto con las
+    coordenadas dañadas se tomaba por encabezado y se perdía sin aviso (#443)."""
+    if len(campos) < 3:
+        return False
+    a, b = campos[1].strip(), campos[2].strip()
+    if (_COL_ESTE.match(a) and _COL_NORTE.match(b)) and not {a.lower()[:1], b.lower()[:1]} <= {"x", "y"}:
+        raise ValueError(f"el encabezado trae «{a}» antes que «{b}» y el orden es ID, Norte, Este, Cota: cambie las columnas")
+    return bool((_COL_NORTE.match(a) and _COL_ESTE.match(b)) or (_COL_ESTE.match(a) and _COL_NORTE.match(b)))
+
+
 def leer_csv(ruta: Path, cota_si_falta: Optional[float] = None) -> list[Punto]:
     """
     Lee CSV con columnas: ID, Norte, Este, Cota[, Descripción]
@@ -78,8 +93,8 @@ def leer_csv(ruta: Path, cota_si_falta: Optional[float] = None) -> list[Punto]:
             continue
         if primera:
             primera = False
-            if len(campos) >= 3 and not any(re.search(r"\d", c) for c in campos[1:3]):
-                continue                                          # encabezado
+            if _es_encabezado(campos):
+                continue
         try:
             if len(campos) < 3:
                 raise ValueError("tiene menos de 3 columnas")

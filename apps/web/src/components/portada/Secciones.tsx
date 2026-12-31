@@ -236,12 +236,13 @@ export function SeccionHipotesis() {
   return (
     <Seccion
       id="titulo-hipotesis"
-      titulo="Hipótesis escritas antes de mirar los datos"
+      titulo="Registro de hipótesis e investigaciones"
       entrada={
         <>
-          Antes de cambiar un método, la pregunta y el criterio para aceptarla quedan registrados. Hay{" "}
-          {hipotesis.total} en el registro: {hipotesis.confirmadas} se confirmaron y {hipotesis.adversas} no, o salieron
-          en contra. Las que fallan se publican igual, porque también dicen qué no hay que construir.
+          Para cambiar un método, la pregunta y el criterio para aceptarla se escriben antes de la prueba que decide. Hay{" "}
+          {hipotesis.total} en el registro: {hipotesis.confirmadas} se confirmaron, {hipotesis.adversas} no, o salieron en
+          contra, y {hipotesis.por_veredicto.EXPLORATORIA + hipotesis.por_veredicto.DESCRIPTIVA} son exploratorias o
+          descriptivas. Las que fallan se publican igual, porque también dicen qué no hay que construir.
         </>
       }
     >

@@ -104,6 +104,13 @@ class Problema:
             raise ValueError("Apoyos vacíos o fuera de la malla")
         if set(self.gdl_fijos) & {g for g, _ in self.cargas}:
             raise ValueError("Hay una carga aplicada en un grado de libertad fijo")
+        # #1195: con un movimiento de cuerpo rígido libre la matriz es singular y salía un cumplimiento enorme (1e15) como si valiera.
+        xy = np.array([(g // 2 // (self.nely + 1), -(g // 2 % (self.nely + 1))) for g in self.gdl_fijos], float)
+        en_x = np.array([g % 2 == 0 for g in self.gdl_fijos])
+        rigidos = np.stack([en_x * 1.0, ~en_x * 1.0, np.where(en_x, -xy[:, 1], xy[:, 0])], axis=1)
+        if np.linalg.matrix_rank(rigidos) < 3:
+            raise ValueError("Los apoyos no impiden todos los movimientos de cuerpo rígido (dos desplazamientos y el giro): la estructura es "
+                             "inestable")
 
 
 def media_viga_mbb(nelx: int, nely: int, fraccion_volumen: float = 0.5, penalizacion: float = 3.0,
@@ -211,7 +218,12 @@ def optimizar(p: Problema) -> ResultadoSIMP:
     # El cumplimiento de la última vuelta es el de la densidad anterior: se recalcula con la que se entrega (#1195)
     rig = EMIN + x_fis ** p.penalizacion * (E0 - EMIN)
     k = coo_matrix(((ke.ravel()[None, :] * rig[:, None]).ravel(), (ik, jk)), shape=(n_gdl, n_gdl)).tocsc()
-    c = float(f[libres] @ spsolve(k[libres][:, libres], f[libres]))
+    kl = k[libres][:, libres]
+    ul = spsolve(kl, f[libres])
+    residuo = float(np.linalg.norm(kl @ ul - f[libres]) / np.linalg.norm(f[libres]))
+    if not residuo < 1e-6:
+        raise ValueError(f"Abstención: el equilibrio final no cierra (residuo relativo {residuo:.2g})")
+    c = float(f[libres] @ ul)
     return ResultadoSIMP(
         densidades=x_fis.reshape(p.nelx, p.nely).T.copy(),
         cumplimiento=c, iteraciones=it, convergio=cambio <= TOLERANCIA_CAMBIO, cambio_final=cambio,
