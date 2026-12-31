@@ -88,8 +88,8 @@ def test_concreto_c1010():
     assert v.limite == 40 and v.puede_ignorar_esbeltez is False
     d = pan(criterio_k="nomograma", g_a=0, g_b=0, desplazable=True, material_columna="concreto").valor
     assert d.k >= 1.0 and d.esbeltez_concreto.limite == 22
-    c = pan(apoyos="empotrado_empotrado", desplazable=True, material_columna="concreto").valor
-    assert c.k == 1.0 and c.esbeltez_concreto.k_llevado_a_1
+    with pytest.raises(ValueError, match="no se desplaza"):          # #1239: dos datos que se contradicen
+        pan(apoyos="empotrado_empotrado", desplazable=True, material_columna="concreto")
 
 
 # ───────────── alcance de F.2.5.3 (#1259) y concreto solo C.10.10.1 (#1260) ─────────────

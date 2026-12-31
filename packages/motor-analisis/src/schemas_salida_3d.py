@@ -139,6 +139,8 @@ class ValorEspectral3D(_Valor):
     uso_max_limite: float
     cumple_deriva: Optional[bool] = Field(description="null si algún Qi > 0,30: la deriva queda NO VERIFICADA")
     estado_p_delta: Literal["no_requerido", "incluido", "inestable_no_verificado"]
+    sin_limite_un_piso: bool = Field(description="A.6.4.1.5: un piso con particiones que acomodan la deriva")
+    coef_importancia_usado: float = Field(description="I del espectro de esta respuesta: 1,0 si se pidió solo para deriva (A.6.2.1.2)")
     regla_deriva: str
 
 

@@ -144,8 +144,11 @@ function Campo({ field, value, onChange }: { field: CampoSpec; value: string; on
 
 const conComa = (x: unknown) => String(x).replace(".", ",");
 
-function TraerDeOtroModulo({ etiqueta, origen, vencido, disponible, onTraer, onFijar }: {
-  etiqueta: string; origen?: Origen; vencido: boolean; disponible: unknown; onTraer: () => void; onFijar: () => void;
+/** Un resultado que el propio motor marca como no apto se puede ver, pero no se lleva al diseño de otra obra. */
+const noApto = (d: Record<string, unknown> | undefined): boolean => d?.apto_para_diseno === false || d?.cumple_dotacion_maxima === false;
+
+function TraerDeOtroModulo({ etiqueta, origen, vencido, disponible, rechazado, onTraer, onFijar }: {
+  etiqueta: string; origen?: Origen; vencido: boolean; disponible: unknown; rechazado: boolean; onTraer: () => void; onFijar: () => void;
 }) {
   const hay = typeof disponible === "number";
   if (origen && !vencido && !origen.fijado) return <p role="status" className="mt-1 text-xs text-green-800">Traído de «{etiqueta}».</p>;
@@ -160,7 +163,9 @@ function TraerDeOtroModulo({ etiqueta, origen, vencido, disponible, onTraer, onF
           </button>
         </>
       )}
-      {hay ? (
+      {hay && rechazado ? (
+        <p role="alert" className="text-amber-800">«{etiqueta}» dio {conComa(disponible)}, pero ese resultado no es apto para diseño. Corrige sus datos y tráelo.</p>
+      ) : hay ? (
         <button type="button" onClick={onTraer} className="min-h-10 text-left text-navy-600 underline underline-offset-2 hover:text-navy-900">
           Traer {conComa(disponible)} de «{etiqueta}»
         </button>
@@ -424,6 +429,7 @@ export default function PanelModulos({
                   vencido={vencido(origenes[activeId]?.[f.key])}
                   onFijar={() => fijar(f.key)}
                   disponible={vigente(f.desde.modulo)?.datos[f.desde.resultado]}
+                  rechazado={noApto(vigente(f.desde.modulo)?.datos)}
                   onTraer={() => traer(f, vigente(f.desde!.modulo)!)}
                 />
               )}

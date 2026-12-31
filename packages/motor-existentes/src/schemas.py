@@ -76,6 +76,15 @@ class SolicitudEvaluacionExistente(_Entrada):
     deflexiones: List[DeflexionEvaluada] = Field(default_factory=list, max_length=2000)
 
     @model_validator(mode="after")
+    def _sin_repetidos(self):
+        """Dos pisos con el mismo nombre suelen ser un piso que falta (#549)."""
+        for que, ids in (("pisos", [p.piso for p in self.pisos]), ("deflexiones", [d.id for d in self.deflexiones])):
+            rep = sorted({i for i in ids if ids.count(i) > 1}) if len(set(ids)) < len(ids) else []
+            if rep:
+                raise ValueError(f"{que} repetidos: {', '.join(rep[:5])}. Cada uno va una sola vez")
+        return self
+
+    @model_validator(mode="after")
     def _r_prima_coherente(self):
         if self.mamposteria_no_reforzada or self.informacion_diseno_original == "ninguna":
             if self.r_prima_ingeniero is not None:

@@ -142,6 +142,9 @@ class CaudalesResponse(BaseModel):
     dotacion_bruta_lhd: float      = Field(description="Dotación bruta incluyendo pérdidas")
     dotacion_maxima_lhd: float     = Field(description="Máximo de la Tabla 1 del Art. 43 para la altura dada")
     cumple_dotacion_maxima: bool   = Field(description="false: la dotación neta supera el Art. 43 y los caudales no sirven para diseño (#691)")
+    cumple_factores_maximos: bool  = Field(description="false: K1 o K2 supera el máximo del Art. 47, parágrafo 2")
+    apto_para_diseno: bool         = Field(description="Dotación y factores dentro de los máximos de los Art. 43 y 47. false: no lleve estos "
+                                                       "caudales al diseño de otra obra. No certifica el resto del proyecto")
     Qp_ls: float                   = Field(description="Caudal promedio diario (L/s)")
     Qmd_ls: float                  = Field(description="Caudal máximo diario (L/s)")
     Qmh_ls: float                  = Field(description="Caudal máximo horario (L/s)")
@@ -237,7 +240,9 @@ class HazenWilliamsResponse(BaseModel):
         description="verificada: presión calculada y comparada; sin_carga_inicial: falta cota_inicio_m; sin_cota_nodo: no hay presión, solo carga piezométrica; "
                     "sin_minimo_normativo: distribución sin población ni criterio declarado")
     coeficiente_C: int
-    cumple_velocidad: bool
+    esfuerzo_cortante_pa: float    = Field(description="Esfuerzo cortante en la pared, τ = γ·(D/4)·(hf/L)")
+    cumple_velocidad: bool         = Field(description="Aducción o conducción: V ≥ 0,5 m/s o τ ≥ 1,50 Pa (Res. 0330 Art. 56, mod. Res. 799/2021). "
+                                                       "Distribución: V ≥ 0,45 m/s del RAS 2000 derogado, como referencia. Ambas con V ≤ 5 m/s")
     cumple_presion: Optional[bool] = Field(description="None si la presión no se pudo verificar (ver estado_presion)")
     advertencias: list[str]
     norma_ref: str

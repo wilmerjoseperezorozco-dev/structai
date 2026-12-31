@@ -323,6 +323,18 @@ def _nudos(p, ev) -> list[NudoVerificado]:
     return out
 
 
+def nudos_que_no_cumplen(nudos: list[NudoVerificado]) -> list[str]:
+    """El diseño por pisos ya descarta estas secciones; aquí se vuelve a exigir para no entregar una cartilla si algo cambia (#1269)."""
+    out = []
+    for n in nudos:
+        faltas = [t for t, mal in (("cortante", n.utilizacion_cortante is not None and n.utilizacion_cortante > 1.0 + 1e-9),
+                                   ("refuerzo transversal", not n.refuerzo_cumple),
+                                   ("anclaje de la viga", n.tipo == "exterior" and not n.anclaje_cumple)) if mal]
+        if faltas:
+            out.append(f"piso {n.piso} {n.tipo} ({', '.join(faltas)})")
+    return out
+
+
 def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
     t0 = time.perf_counter()
     estados: dict[str, EstadoFasePuntaAPunta] = {f: EstadoFasePuntaAPunta(fase=f, estado="no_ejecutada", tiempo_s=0.0)
@@ -358,8 +370,11 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
         t = time.perf_counter()
         vigas, cols = _refuerzo(p, ev)
         nudos = _nudos(p, ev)
+        fc = FC_MPA_POR_CALIDAD[p.calidad_concreto]
         try:
-            fc = FC_MPA_POR_CALIDAD[p.calidad_concreto]
+            malos = nudos_que_no_cumplen(nudos)
+            if malos:
+                raise ValueError("nudos que no cumplen: " + "; ".join(malos))
             a = cart.arranque(p, ev.pisos[0], fc, s.altura_cimentacion_mm)
             arr = ArranqueCartilla(barra=a.barra, embebido_mm=a.embebido_mm, ldh_traccion_mm=a.ldh_mm,
                                    ldc_compresion_mm=a.ldc_mm, tramo_recto_mm=a.tramo_recto_mm,

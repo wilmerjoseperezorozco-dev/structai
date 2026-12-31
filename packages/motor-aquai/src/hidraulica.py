@@ -16,7 +16,8 @@ Donde:
     L  = longitud del tramo (m)
 
 El motor calcula el diámetro mínimo que cumpla:
-    - Velocidad mínima (0.45 m/s) — evitar sedimentación
+    - Autolimpieza: en aducción o conducción, V ≥ 0,5 m/s o τ ≥ 1,50 Pa en la pared (Res. 0330 Art. 56, mod. Res. 799/2021);
+      en distribución se conserva 0,45 m/s del RAS 2000 derogado como referencia
     - Velocidad máxima (5.0 m/s)  — evitar erosión
     - Presión mínima en el punto de entrega
 """
@@ -52,6 +53,9 @@ def _velocidad(Q_m3s: float, D_m: float) -> float:
 
 PRESION_MIN_DISTRIBUCION_MCA = {"hasta_12500": 10.0, "mas_de_12500": 15.0}   # Res. 0330/2017 Art. 61 (leído)
 PRESION_MIN_ADUCCION_MCA = 5.0                                                # Art. 56 (mod. Res. 799/2021), cota clave
+VELOCIDAD_MIN_ADUCCION_MS = 0.5                                               # Art. 56 (mod. Res. 799/2021 art. 15) ...
+CORTANTE_MIN_ADUCCION_PA = 1.50                                               # ... o este esfuerzo en la pared
+PESO_ESPECIFICO_AGUA_N_M3 = 9810.0
 PRESION_ESTATICA_MAX_MCA = 50.0                                               # Art. 62 (mod. Res. 799/2021 art. 17)
 
 
@@ -71,6 +75,17 @@ def _minimo_presion(req: HazenWilliamsRequest) -> tuple[float | None, str]:
     if req.presion_minima_mca > norma:
         return req.presion_minima_mca, f"criterio del proyecto, mayor que {fuente} ({norma:g} m.c.a.)"
     return norma, fuente
+
+
+def _cortante_pared_pa(hf_m: float, D_m: float, L_m: float) -> float:
+    """τ = γ·R·S con R = D/4 a tubo lleno."""
+    return PESO_ESPECIFICO_AGUA_N_M3 * D_m / 4 * hf_m / L_m
+
+
+def _autolimpia(componente: str, V: float, tau_pa: float) -> bool:
+    if componente == "aduccion_conduccion":
+        return V >= VELOCIDAD_MIN_ADUCCION_MS or tau_pa >= CORTANTE_MIN_ADUCCION_PA
+    return V >= VELOCIDAD_MIN_MS
 
 
 def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
@@ -120,7 +135,7 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
             hf_try   = _hazen_perdida_total(Q_m3s, C, D_try_m, L)
             ok_p = (not verifica_p) or (z_ini - hf_try - z_nodo >= p_min)
 
-            if VELOCIDAD_MIN_MS <= V_try <= VELOCIDAD_MAX_MS and ok_p:
+            if _autolimpia(req.componente, V_try, _cortante_pared_pa(hf_try, D_try_m, L)) and V_try <= VELOCIDAD_MAX_MS and ok_p:
                 D_nom_mm = D_try_mm
                 D_m      = D_try_m
                 V        = V_try
@@ -148,7 +163,8 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
     P_salida = carga_salida - z_nodo if (z_nodo is not None and carga_salida is not None) else None
     P_est = (req.cota_estatica_m - z_nodo) if (z_nodo is not None and req.cota_estatica_m is not None) else None
 
-    cumple_v = VELOCIDAD_MIN_MS <= V_final <= VELOCIDAD_MAX_MS
+    tau = _cortante_pared_pa(hf_total, D_m, L)
+    cumple_v = _autolimpia(req.componente, V_final, tau) and V_final <= VELOCIDAD_MAX_MS
     if carga_salida is None:
         estado_p, cumple_p = "sin_carga_inicial", None
         advertencias.append(
@@ -174,7 +190,15 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
         advertencias.append("Presión estática máxima (50 m.c.a., Res. 0330/2017 Art. 62 mod. Res. 799/2021) no verificada: "
                             "declare cota_estatica_m (nivel sin flujo).")
 
-    if not cumple_v:
+    if req.componente == "aduccion_conduccion" and not _autolimpia(req.componente, V_final, tau):
+        advertencias.append(
+            f"Velocidad {V_final:.2f} m/s < {VELOCIDAD_MIN_ADUCCION_MS:g} m/s y esfuerzo cortante {tau:.2f} Pa < {CORTANTE_MIN_ADUCCION_PA:g} Pa: "
+            "la tubería no se autolimpia (Res. 0330/2017 Art. 56, mod. Res. 799/2021). Reduzca el diámetro."
+        )
+    elif V_final > VELOCIDAD_MAX_MS and req.componente == "aduccion_conduccion":
+        advertencias.append(f"Velocidad {V_final:.2f} m/s > {VELOCIDAD_MAX_MS:g} m/s, tope de referencia del motor. El Art. 56 remite al límite "
+                            "del fabricante para el material y los accesorios.")
+    elif not cumple_v:
         advertencias.append(
             f"Velocidad {V_final:.2f} m/s fuera del rango RAS [{VELOCIDAD_MIN_MS}–{VELOCIDAD_MAX_MS}] m/s."
         )
@@ -218,6 +242,7 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
         fuente_presion_minima=fuente_min,
         estado_presion=estado_p,
         coeficiente_C=C,
+        esfuerzo_cortante_pa=round(tau, 3),
         cumple_velocidad=cumple_v,
         cumple_presion=cumple_p,
         advertencias=advertencias,

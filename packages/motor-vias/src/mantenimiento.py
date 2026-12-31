@@ -470,12 +470,12 @@ class DiagnosticadorMantenimiento:
         intervencion: str,
     ) -> List[str]:
         """Obtiene las actividades específicas de mantenimiento."""
+        # Primero la reparación del deterioro, en su orden de ejecución; después las generales del tipo de mantenimiento (#110)
         actividades: List[str] = []
-
-        # Actividades base según tipo de mantenimiento
+        generales: List[str] = []
         if tipo_mantenimiento in self.manual.clasificacion_mantenimiento:
             base = self.manual.clasificacion_mantenimiento[tipo_mantenimiento]
-            actividades.extend(base["actividades_tipicas"][:3])
+            generales.extend(base["actividades_tipicas"][:3])
 
         # Actividades específicas según deterioro
         if params.deterioro_tipo == TipoDeterioro.BACHE:
@@ -491,7 +491,7 @@ class DiagnosticadorMantenimiento:
             actividades.append("Colocación de nueva capa")
             actividades.append("Compactación")
 
-        return list(set(actividades))  # Eliminar duplicados
+        return list(dict.fromkeys(actividades + generales))  # sin duplicados y en orden: un set lo cambiaba en cada proceso
 
     def _determinar_urgencia(self, prioridad: PrioridadIntervencion) -> str:
         """Determina el nivel de urgencia basado en la prioridad."""

@@ -78,7 +78,8 @@ def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
             if v > tope:
                 advertencias.append(
                     f"{nombre} = {v:g} supera el máximo de {tope:g} del Art. 47 (parágrafo 2) para {req.poblacion_diseno} "
-                    "habitantes: revise la macromedición o el valor adoptado.")
+                    "habitantes («en ningún caso»): NO APTO PARA DISEÑO. Revise la macromedición o el valor adoptado.")
+    cumple_k = fmd <= tope_k1 and fmh <= tope_k2
     Qmd = Qp * fmd
     Qmh = Qmd * fmh
 
@@ -95,6 +96,8 @@ def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
         dotacion_bruta_lhd=round(dot_bruta, 2),
         dotacion_maxima_lhd=tope,
         cumple_dotacion_maxima=dot_neta <= tope,
+        cumple_factores_maximos=cumple_k,
+        apto_para_diseno=dot_neta <= tope and cumple_k,
         Qp_ls=round(Qp, 4),
         Qmd_ls=round(Qmd, 4),
         Qmh_ls=round(Qmh, 4),

@@ -7,7 +7,8 @@ Es una herramienta de MEDICIÓN, no de diseño:
   - losa rígida: presión lineal q = P/A ± M/S (sin interacción suelo-estructura), sin despegue en servicio;
   - momentos de la losa por franja con coeficiente declarado m_u = q_u,máx·L²/10 en las dos caras y las dos direcciones
     (refuerzo uniforme: cota superior del acero);
-  - punzonamiento C.11.11.2.1 sin transferencia de momento (C.11.11.7 no modelado), con la presión media mínima;
+  - punzonamiento C.11.11.2.1 sin transferencia de momento (C.11.11.7 no modelado); el suelo descuenta la presión
+    lineal de la misma combinación bajo el perímetro crítico, no la media de la losa (#333);
   - una columna con P_u < 0 se revisa a punzonamiento hacia arriba (|P_u| más la presión máxima del suelo); el anclaje
     de su refuerzo en la losa NO se verifica;
   - contacto completo también con cargas últimas (C.15.4): sin él la losa no se acepta, no hay modelo de contacto parcial;
@@ -78,6 +79,18 @@ def presiones_losa(res: list, Bx: float, By: float) -> tuple[float, float]:
     return max(q[0] for q in qs), min(q[1] for q in qs)
 
 
+def presion_bajo(res: tuple[float, float, float], Bx: float, By: float, x: float, y: float) -> float:
+    """Presión lineal de contacto en (x, y), medidos desde el centro de la losa; kPa. En el centroide de un área es su media."""
+    P, My, Mx = res
+    return P / (Bx * By) + My * x / (By * Bx ** 3 / 12) + Mx * y / (Bx * By ** 3 / 12)
+
+
+def _hacia_adentro(u: float, us: list, abierto: bool, d: float, v: float) -> float:
+    """Coordenada del centroide del área punzonada: con un lado abierto (voladizo v < d/2) se corre (d/2 − v)/2 al interior."""
+    corr = (d / 2 - v) / 2000 if abierto else 0.0
+    return u + corr if u == us[0] else u - corr
+
+
 def punzonamiento(Pu: float, q_ref: float, c: float, d: float, lados_abiertos: int, v: float, fc: float) -> tuple[float, float]:
     """(Vu, φVc) en kN; c, d, v en mm. Un lado del perímetro crítico queda abierto si el voladizo desde la cara < d/2."""
     b_int = c + d
@@ -105,7 +118,6 @@ def disenar_losa(p: de.ProyectoEdificio3D, q_adm_kpa: float, *, desplante_m: flo
     serv = [resultantes(nodos, r, cs, xc, yc) for _n, cs, _cu in combs]
     ult = [resultantes(nodos, r, cu, xc, yc) for _n, _cs, cu in combs]
     pu_todas = {n["k"]: [float(ci._comb(r, cu, n["k"])[0]) for _n, _cs, cu in combs] for n in nodos}
-    pu_col = {k: max(v) for k, v in pu_todas.items()}
     pu_tr = {k: max(-min(v), 0.0) for k, v in pu_todas.items()}                 # tracción última de cada columna
     n_tr = sum(t > 0 for t in pu_tr.values())
     despegue: Optional[tuple[float, str]] = None                               # peor despegue que descartó una losa
@@ -117,7 +129,6 @@ def disenar_losa(p: de.ProyectoEdificio3D, q_adm_kpa: float, *, desplante_m: flo
         q_s = presiones_losa(serv, Bx, By)
         qu_max, _ = presiones_losa(ult, Bx, By)
         qu_min, nom_min = min((presiones_losa([u], Bx, By)[1], combs[i][0]) for i, u in enumerate(ult))
-        q_ref = max(min(P / A for P, _a, _b in ult), 0.0)
         candidatos = []
         for h in H_LOSA_MM:
             extra = GAMMA_CONCRETO * h / 1000 + GAMMA_RELLENO * max(desplante_m - h / 1000, 0.0)
@@ -132,8 +143,13 @@ def disenar_losa(p: de.ProyectoEdificio3D, q_adm_kpa: float, *, desplante_m: flo
             d = h - 75.0 - 19.0
             punz = True
             for n in nodos:
-                abiertos = int(n["x"] in (xs[0], xs[-1]) and v * 1000 < d / 2) + int(n["y"] in (ys[0], ys[-1]) and v * 1000 < d / 2)
-                vu, fvc = punzonamiento(pu_col[n["k"]], q_ref, c, d, abiertos, v * 1000, fc)
+                ab_x = n["x"] in (xs[0], xs[-1]) and v * 1000 < d / 2
+                ab_y = n["y"] in (ys[0], ys[-1]) and v * 1000 < d / 2
+                abiertos = int(ab_x) + int(ab_y)
+                xp = _hacia_adentro(n["x"], xs, ab_x, d, v * 1000) - xc
+                yp = _hacia_adentro(n["y"], ys, ab_y, d, v * 1000) - yc
+                vu, fvc = max(punzonamiento(pu, presion_bajo(u, Bx, By, xp, yp), c, d, abiertos, v * 1000, fc)
+                              for pu, u in zip(pu_todas[n["k"]], ult))         # φVc es la misma en todas
                 if pu_tr[n["k"]] > 0:                      # la columna hala hacia arriba y el suelo empuja en el mismo sentido
                     menos_area, _ = punzonamiento(0.0, 1.0, c, d, abiertos, v * 1000, fc)
                     vu = max(vu, pu_tr[n["k"]] - max(qu_max, 0.0) * menos_area)

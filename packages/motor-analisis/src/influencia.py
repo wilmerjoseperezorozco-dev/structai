@@ -128,16 +128,22 @@ def malla(viga: Viga, puntos_por_elemento: int) -> np.ndarray:
     return np.array(xs)
 
 
-def carga_movil(viga: Viga, ejes: list[tuple[float, float]], resp, paso: float, criticos: list[float]) -> dict:
+def carga_movil(viga: Viga, ejes: list[tuple[float, float]], resp, paso: float, criticos: list[float],
+                saltos: tuple[float, ...] = ()) -> dict:
     """ejes: (carga kN hacia abajo, posición relativa al primer eje en m, ≥ 0). Recorre la viga de izquierda a derecha
     con paso fijo y, además, con cada eje exactamente sobre cada punto crítico (nudos y sección), donde las líneas de
     influencia tienen sus picos. Entre dos posiciones seguidas cada ordenada es un polinomio cúbico, así que alrededor de las
-    mejores se ajusta el cúbico y se evalúa en su extremo: antes el máximo dependía del paso (#1240)."""
+    mejores se ajusta el cúbico y se evalúa en su extremo: antes el máximo dependía del paso (#1240).
+
+    saltos: secciones donde la línea de influencia es discontinua (el cortante en su propia sección). Ahí el extremo es un límite
+    lateral: cada eje se pone también a una distancia despreciable a la izquierda y a la derecha, con los demás donde les toca."""
     largo = max(d for _, d in ejes)
     mejor_max, mejor_min = (-math.inf, None), (math.inf, None)
     n = int(math.ceil((viga.x1 - viga.x0 + largo) / paso))
     frentes = {round(viga.x0 + i * paso, 12) for i in range(n + 1)}
     frentes |= {round(c + d, 12) for c in criticos for _, d in ejes}
+    junto = 1e-9 * (viga.x1 - viga.x0)
+    frentes |= {c + d + lado * junto for c in saltos for _, d in ejes for lado in (-1, 1)}
     frentes = sorted(frentes)
 
     def efecto(x_frente: float) -> float:

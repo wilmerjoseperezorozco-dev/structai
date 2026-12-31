@@ -72,6 +72,13 @@ def _verifs(vs) -> list[dict]:
 def verificar_nudo(e: EntradaNudo, nivel: str = "DES") -> dict:
     """DES: cortante (C.21.7.4.1) y refuerzo transversal (C.21.7.3). DMO: refuerzo transversal (C.21.3.5.12 → C.11.10.2).
     Ambos: anclaje con gancho en el nudo exterior (C.21.7.5.1 / C.12.5). ValueError si una entrada no es válida."""
+    # #418: el cero solo quiere decir «no hay viga» en el otro lado; en la viga que sí llega, un nudo sin acero daba Vu = 0 y pasaba
+    if not (e.as_neg_izq > 0 and e.as_pos_izq > 0):
+        raise ValueError("as_neg_izq y as_pos_izq deben ser mayores que cero: son el refuerzo de la viga que llega al nudo. Sin ese "
+                         "dato no se puede verificar (para un nudo exterior deje en cero as_neg_der y as_pos_der)")
+    if (e.as_neg_der > 0) != (e.as_pos_der > 0):
+        raise ValueError("as_neg_der y as_pos_der van juntos: la viga del otro lado tiene acero arriba y abajo, o no hay viga (los dos "
+                         "en cero)")
     nd = _nudo_mod()
     if nivel == "DES":
         vigas = e.vigas(nd)

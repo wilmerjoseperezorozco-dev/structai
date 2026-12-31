@@ -97,6 +97,9 @@ class SolicitudPandeo(_Entrada):
         if self.criterio_k == "nsr10_arriostrado" and self.apoyos is not None and CASOS[self.apoyos][2]:      # #1239
             raise ValueError(f"apoyos = {self.apoyos} se desplaza lateralmente y no admite el K = 1,0 de pórtico arriostrado: quite "
                              "apoyos o use criterio_k = teorico o recomendado")
+        if self.apoyos is not None and self.desplazable is not None and CASOS[self.apoyos][2] != self.desplazable:
+            raise ValueError(f"apoyos = {self.apoyos} {'se desplaza' if CASOS[self.apoyos][2] else 'no se desplaza'} lateralmente y "
+                             f"desplazable = {str(self.desplazable).lower()} dice lo contrario: quite uno de los dos datos")
         if self.material_columna != "concreto" and self.fy_mpa is None:
             raise ValueError(f"material_columna = {self.material_columna} necesita fy_mpa")
         if self.material_columna == "concreto" and (self.p_kn is not None or self.momento_knm is not None):
@@ -122,7 +125,8 @@ class ResistenciaAceroF253(_Salida):
                     "Tabla F.2.5.1-1); si no, φcPn es solo el pandeo por flexión y puede no ser el menor (F.2.5.1)")
     estados_limite_sin_verificar: List[str] = Field(description="Estados límite de la Tabla F.2.5.1-1 que no se "
                                                                 "calcularon")
-    cumple: Optional[bool] = Field(None, description="Pu ≤ φcPn; solo con alcance = resistencia_de_diseno y p_kn mayorada")
+    cumple: Optional[bool] = Field(None, description="Pu ≤ φcPn, solo compresión axial: exige alcance = resistencia_de_diseno, "
+                                                         "p_kn mayorada y que no haya momento (con momento rige F.2.8.1)")
     motivo_sin_veredicto: Optional[str] = None
 
 

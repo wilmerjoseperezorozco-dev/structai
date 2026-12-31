@@ -12,7 +12,7 @@
 | Normas y métodos | NSR-10 Capítulo A.10 (A.10.2.2, A.10.4, A.10.9.2) |
 | Endpoints | 1 (1 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 19 funciones en 1 archivos |
+| Pruebas del paquete | 20 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

@@ -3,8 +3,10 @@
 En cada paso se resuelve la red en estado permanente con la carga de cada tanque fija en (cota de fondo + nivel); con el
 caudal neto del tanque al inicio del paso se actualiza su nivel por Euler explícito (como EPANET): V' = Q_entrada.
 Si en un paso el tanque cruzaría su nivel mínimo o máximo, ese paso se repite dividido en 4, 16 y 64 partes (#559): con un paso
-largo, Euler mantiene el caudal inicial y puede anunciar un vaciado que no ocurre. Si el cruce se confirma, la simulación se
-detiene y se informa el evento; no se simula el cierre de tuberías ni la inversión de flujo que ocurriría después."""
+largo, Euler mantiene el caudal inicial y puede anunciar un vaciado que no ocurre. El error de los pasos ANTERIORES también puede
+llevar el tanque al límite, así que un evento se comprueba además repitiendo toda la simulación con 8 subpasos por paso y el método
+del punto medio (segundo orden); vale ese resultado. Si el evento se confirma, la simulación se detiene y se informa; no se simula el
+cierre de tuberías ni la inversión de flujo que ocurriría después."""
 import math
 import time
 from typing import Any, Dict, List, Optional
@@ -16,6 +18,7 @@ _MAX_TRABAJO = 200_000       # pasos × (nudos + tramos + bombas + válvulas): a
 _PLAZO_S = 25.0              # tiempo de cómputo máximo de una simulación
 _RAZON_OSCILACION = -0.3     # cociente de caudales de tanque entre pasos consecutivos; dos seguidos por debajo = oscilación numérica
 _DIVISIONES = (4, 16, 64)    # partes en que se repite un paso que cruzaría un límite de nivel
+_SUBPASOS = 8                # subpasos por paso con que se repite toda la simulación si aparece un evento
 _CLAVES_TANQUE = ("id", "cota_fondo_m", "area_m2", "nivel_inicial_m", "nivel_min_m", "nivel_max_m")
 
 
@@ -88,14 +91,30 @@ def _paso_dividido(niveles: Dict[str, float], paso_s: float, partes: int, por_ta
 def simular_periodo(nodos: List[dict], tramos: List[dict], *, tanques: List[dict], paso_s: float, n_pasos: int,
                     patron_demanda: Optional[List[float]] = None, bombas: Optional[List[dict]] = None,
                     valvulas: Optional[List[dict]] = None) -> Dict[str, Any]:
-    """Devuelve estados en t = 0, Δt, …, n_pasos·Δt (o hasta el evento que detenga la simulación)."""
+    """Devuelve estados en t = 0, Δt, …, n_pasos·Δt (o hasta el evento que detenga la simulación).
+
+    `subpasos_por_paso` > 1: con el paso pedido salía un evento que al afinar el paso desde el inicio no ocurre."""
     patron = _validar_tiempo(paso_s, n_pasos, patron_demanda)
     _validar_tanques(nodos, tanques)
     trabajo = n_pasos * (len(nodos) + len(tramos) + len(bombas or []) + len(valvulas or []))
     if trabajo > _MAX_TRABAJO:
         raise ValueError(f"la simulación pide un trabajo de {trabajo} (pasos × elementos), sobre el máximo de {_MAX_TRABAJO}: "
                          "reduzca n_pasos o el tamaño de la red")
-    inicio = time.monotonic()
+    datos = (nodos, tramos, tanques, float(paso_s), n_pasos, patron, bombas, valvulas, time.monotonic())
+    sim = _correr(*datos, sub=1)
+    if not sim["completo"]:
+        try:
+            return _correr(*datos, sub=_SUBPASOS)
+        except ValueError:                          # sin plazo, o un estado intermedio sin solución: queda el evento ya hallado
+            sim["eventos"].append("no se pudo confirmar con un paso de tiempo más fino")
+    return sim
+
+
+def _correr(nodos, tramos, tanques, paso_pedido_s: float, n_pasos_pedidos: int, patron: List[float], bombas, valvulas,
+            inicio: float, *, sub: int) -> Dict[str, Any]:
+    """Una pasada con `sub` subpasos por paso pedido (con sub > 1, por punto medio); solo guarda los estados de los instantes pedidos."""
+    paso_s, n_pasos = paso_pedido_s / sub, n_pasos_pedidos * sub
+    factor_en = lambda k: patron[(k // sub) % len(patron)]  # noqa: E731
     previo: Dict[str, float] = {}
     racha: Dict[str, int] = {}
     niveles = {t["id"]: float(t["nivel_inicial_m"]) for t in tanques}
@@ -119,7 +138,7 @@ def simular_periodo(nodos: List[dict], tramos: List[dict], *, tanques: List[dict
         return resolver_red(nodos_k, tramos, bombas=bombas, valvulas=valvulas)
 
     for k in range(n_pasos + 1):
-        factor = patron[k % len(patron)]
+        factor = factor_en(k)
         try:
             res = resolver_en(niveles, factor, k)
         except PlazoAgotado:
@@ -136,7 +155,7 @@ def simular_periodo(nodos: List[dict], tramos: List[dict], *, tanques: List[dict
         entrada = {tid: -res["nodos"][tid]["caudal_neto_m3s"] for tid in niveles}
         for tid, q_in in entrada.items():
             q_prev = previo.get(tid)
-            patron_estable = k >= 2 and patron[k % len(patron)] == patron[(k - 1) % len(patron)] == patron[(k - 2) % len(patron)]
+            patron_estable = k >= 2 and factor == factor_en(k - 1) == factor_en(k - 2)
             if q_prev is not None and abs(q_prev) > 1e-12 and patron_estable and q_in / q_prev < _RAZON_OSCILACION:
                 racha[tid] = racha.setdefault(tid, 0) + 1
                 if racha[tid] >= 2:
@@ -145,12 +164,21 @@ def simular_periodo(nodos: List[dict], tramos: List[dict], *, tanques: List[dict
             else:
                 racha[tid] = 0
             previo[tid] = q_in
-        pasos.append({"t_s": k * paso_s, "factor_demanda": factor, "nodos": res["nodos"], "tramos": res["tramos"],
-                      "bombas": res.get("bombas", {}), "valvulas": res.get("valvulas", {}),
-                      "tanques": {tid: {"nivel_m": niveles[tid], "caudal_entrada_m3s": entrada[tid]} for tid in niveles}})
+        if k % sub == 0:
+            pasos.append({"t_s": k // sub * paso_pedido_s, "factor_demanda": factor, "nodos": res["nodos"], "tramos": res["tramos"],
+                          "bombas": res.get("bombas", {}), "valvulas": res.get("valvulas", {}),
+                          "tanques": {tid: {"nivel_m": niveles[tid], "caudal_entrada_m3s": entrada[tid]} for tid in niveles}})
         if k == n_pasos:
             break
         nuevos = {tid: niveles[tid] + entrada[tid] * paso_s / por_tanque[tid]["area_m2"] for tid in niveles}
+        if sub > 1:
+            try:
+                r = resolver_en({tid: (niveles[tid] + nuevos[tid]) / 2 for tid in niveles}, factor, k)
+                nuevos = {tid: niveles[tid] - r["nodos"][tid]["caudal_neto_m3s"] * paso_s / por_tanque[tid]["area_m2"] for tid in niveles}
+            except PlazoAgotado:
+                raise
+            except ValueError:
+                pass                                 # sin solución a medio paso: se queda con Euler
         cruces, cuando = _cruces(nuevos, por_tanque), None
         if cruces:
             def entrada_en(nivel: Dict[str, float], factor=factor, k=k) -> Dict[str, float]:
@@ -176,5 +204,5 @@ def simular_periodo(nodos: List[dict], tramos: List[dict], *, tanques: List[dict
             completo = False
             break
         niveles = nuevos
-    return {"pasos": pasos, "eventos": eventos, "completo": completo, "paso_s": float(paso_s),
-            "pasos_divididos_s": pasos_divididos}
+    return {"pasos": pasos, "eventos": eventos, "completo": completo, "paso_s": paso_pedido_s,
+            "pasos_divididos_s": pasos_divididos, "subpasos_por_paso": sub}
