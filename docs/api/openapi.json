@@ -3962,12 +3962,18 @@
     "additionalProperties": false,
     "properties": {
      "altitud_msnm": {
-      "default": 1000.0,
-      "description": "Altitud de la estación (msnm) — afecta NPSH y presión de vapor",
-      "maximum": 6000.0,
-      "minimum": 0.0,
-      "title": "Altitud Msnm",
-      "type": "number"
+      "anyOf": [
+       {
+        "maximum": 6000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Altitud de la estación (msnm): fija la presión atmosférica del NPSH. Sin ella la cavitación NO se evalúa (#722).",
+      "title": "Altitud Msnm"
      },
      "altura_eje_sobre_agua_min_m": {
       "anyOf": [
@@ -4208,7 +4214,7 @@
       "type": "number"
      },
      "estado_cavitacion": {
-      "description": "no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua, la temperatura (#722) o la ΣK de la succión (#1059)",
+      "description": "no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua, la temperatura, la altitud (#722) o la ΣK de la succión (#1059)",
       "enum": [
        "no_evaluable",
        "riesgo_cavitacion",
@@ -12748,6 +12754,18 @@
    },
    "EscenarioSensibilidad": {
     "properties": {
+     "brecha": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cuánto puede quedar por debajo del óptimo, como fracción",
+      "title": "Brecha"
+     },
      "coincidencia_asignacion": {
       "anyOf": [
        {
@@ -12772,6 +12790,18 @@
       ],
       "title": "Estado",
       "type": "string"
+     },
+     "exacta": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "True: óptimo demostrado de ese escenario. null: sin solución",
+      "title": "Exacta"
      },
      "factible": {
       "title": "Factible",
@@ -19590,7 +19620,7 @@
         "type": "null"
        }
       ],
-      "description": "Define el esfuerzo cortante mínimo de autolimpieza de la Res. 0330/2017: 1 Pa en sanitario (Art. 141), 2 Pa en pluvial y combinado (Art. 149). Sin él se informa el cortante, sin veredicto (#139)",
+      "description": "Define el esfuerzo cortante mínimo de autolimpieza de la Res. 0330/2017: 1 Pa en sanitario (Art. 141), 2 Pa en pluvial y combinado (Art. 149), y el diámetro interior mínimo: 170 mm (Art. 140) o 260 mm (Art. 148). Sin él se informan los valores, sin veredicto (#139)",
       "title": "Tipo Sistema"
      }
     },
@@ -19745,7 +19775,7 @@
       "type": "number"
      },
      "verificaciones_normativas": {
-      "description": "Verificación frente a la Res. 0330/2017 (Arts. 141, 142 y 149)",
+      "description": "Verificación frente a la Res. 0330/2017 (Arts. 140, 141, 142, 148 y 149)",
       "items": {
        "$ref": "#/components/schemas/VerificacionNormativa"
       },
@@ -26012,6 +26042,18 @@
    },
    "PuntoCurva": {
     "properties": {
+     "brecha": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cuánto puede quedar por debajo del óptimo, como fracción (0 si es exacta)",
+      "title": "Brecha"
+     },
      "costo": {
       "anyOf": [
        {
@@ -26031,6 +26073,18 @@
       ],
       "title": "Estado",
       "type": "string"
+     },
+     "exacta": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "True: óptimo demostrado. False: heurística o tiempo agotado; vea brecha. null: sin solución",
+      "title": "Exacta"
      },
      "factible": {
       "title": "Factible",
@@ -44171,9 +44225,9 @@
       "type": "number"
      },
      "intervalo_m": {
-      "description": "Longitud de arco entre estacas",
-      "exclusiveMinimum": 0.0,
+      "description": "Longitud de arco entre estacas; mínimo 1 cm, porque las abscisas salen al milímetro (#443)",
       "maximum": 50.0,
+      "minimum": 0.01,
       "title": "Intervalo M",
       "type": "number"
      },
@@ -45278,7 +45332,7 @@
     "additionalProperties": false,
     "properties": {
      "cohesion_nula_declarada": {
-      "description": "Solo con un ensayo: suelo granular, c′ = 0 declarado",
+      "description": "True: suelo granular con c′ = 0 declarado. Obligatorio con un solo ensayo; con dos o más se avisa si los datos no encajan",
       "title": "Cohesion Nula Declarada",
       "type": "boolean"
      },
@@ -56645,7 +56699,7 @@
         "type": "null"
        }
       ],
-      "description": "Rd = max|u| / u_st,ref, en los puntos de salida",
+      "description": "Rd = max|u| / u_st,ref, con el máximo de toda la respuesta en la duración pedida",
       "title": "Factor Respuesta Dinamica"
      },
      "historia": {
