@@ -118,6 +118,13 @@ const TRAMO_BOMBEO: FieldOption[] = [
   { value: "colector_comun", label: "Colector común (Q total)" },
 ];
 
+const TIPO_ALCANTARILLADO: FieldOption[] = [
+  { value: "", label: "Sin definir (sin veredicto de diámetro mínimo ni autolimpieza)" },
+  { value: "sanitario", label: "Sanitario" },
+  { value: "pluvial", label: "Pluvial" },
+  { value: "combinado", label: "Combinado" },
+];
+
 const TIPO_FLUIDO: FieldOption[] = [
   { value: "agua_potable", label: "Agua potable" },
   { value: "agua_cruda", label: "Agua cruda" },
@@ -265,9 +272,11 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "5. Manning (alcantarillado)",
     grupo: "Hidráulica",
     descripcion: "Verificación hidráulica a flujo parcial en tuberías de alcantarillado a gravedad.",
-    normaRef: "Vigente: Res. 0330/2017 Arts. 142 y 150 · Método: RAS 2000 Título D.3 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
+    normaRef: "Vigente: Res. 0330/2017 Arts. 140, 141, 142, 148, 149 y 150 · Método: RAS 2000 Título D.3 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularManning,
     fields: [
+      { key: "tipo_sistema", label: "Tipo de red", type: "select", options: TIPO_ALCANTARILLADO, required: false, default: "",
+        help: "Fija el diámetro interior mínimo (170 mm en sanitario, 260 mm en pluvial o combinado) y el esfuerzo de autolimpieza." },
       { key: "caudal_diseno_ls", label: "Caudal de diseño (L/s)", type: "number", default: 18 },
       { key: "pendiente_m_m", label: "Pendiente longitudinal (m/m)", type: "number", step: 0.001, default: 0.008 },
       { key: "material", label: "Material", type: "select", options: MATERIAL_TUBERIA, default: "PVC" },
