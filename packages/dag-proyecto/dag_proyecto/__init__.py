@@ -73,6 +73,16 @@ def _verificar(a: Artefacto, id_: str) -> Artefacto:
     return a
 
 
+def verificar_procedencia(a: Artefacto, **esperado: Any) -> Artefacto:
+    """Lo que el artefacto guardado dice de sí mismo debe ser lo que se iba a calcular: el hash de contenido solo protege el resultado, y
+    con la norma o la versión cambiadas se entregaba un número correcto con un origen falso (#891)."""
+    for campo, valor in esperado.items():
+        if getattr(a, campo) != valor:
+            raise ValueError(f"El artefacto {a.id[:12]} tiene {campo} = {getattr(a, campo)!r} y se esperaba {valor!r}: "
+                             "los metadatos almacenados fueron alterados.")
+    return a
+
+
 class Almacen:
     """Almacén en memoria."""
 
@@ -192,6 +202,9 @@ class Orquestador:
                 art = Artefacto(id_, nombre, nodo.version, self.norma_version, h_in,
                                 hash_canonico(dump), ids_in, dump)
                 self.almacen.guardar(art)
+            else:
+                verificar_procedencia(art, nodo=nombre, version_motor=nodo.version, norma_version=self.norma_version,
+                                      hash_entrada=h_in, entradas=ids_in)
             arts[nombre] = art
         # La vigencia cambia solo con la corrida completa: si un nodo falla, sigue vigente la anterior entera, no una mezcla (#221)
         for nombre, art in arts.items():

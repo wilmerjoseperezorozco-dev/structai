@@ -45,7 +45,7 @@ DECLARACIONES = {"completa", "pendiente"}
 LONGITUDES = (2, 3, 4)
 # Motores con endpoints cuyas magnitudes de entrada y salida nadie ha declarado todavía. Estaban ocultos porque el inventario no veía
 # sus routers (#1338). La lista solo puede bajar: un motor nuevo se declara completo, y uno que se complete sale de aquí.
-SIN_DECLARAR = {"motor-cargas", "motor-escombros", "motor-existentes", "motor-gerencia", "motor-priorizacion", "motor-vias", "motor-vulnerabilidad-vivienda"}
+SIN_DECLARAR: Set[str] = set()                     # vacía desde #1520: ya no se admite un motor con endpoints sin declarar
 
 
 # --------------------------------------------------------------------------- validación
@@ -124,7 +124,16 @@ def _validar_lista(nodo: dict, clave: str, magnitudes: Dict[str, dict], raiz: Pa
             motivo = validar_evidencia(item["evidencia"], raiz)
             if motivo:
                 problemas.append(f"{nodo['id']}.{clave}.{mid}: evidencia inválida, {motivo}")
+        if "solo_de" in item and (clave != "entradas" or not item["solo_de"] or not item.get("motivo")):
+            problemas.append(f"{nodo['id']}.{clave}.{mid}: «solo_de» va en una entrada, con al menos un motor y su «motivo»")
     return problemas
+
+
+def validar_productores(nodos: List[dict]) -> List[str]:
+    """Cada motor de «solo_de» debe existir y producir esa magnitud: si no, el filtro cortaría una conexión sin avisar (#1520)."""
+    producen = {(n["id"], s["magnitud"]) for n in nodos if n.get("id") for s in n.get("salidas", [])}
+    return [f"{n.get('id')}.entradas.{e['magnitud']}: «solo_de» cita {p}, que no produce esa magnitud"
+            for n in nodos for e in n.get("entradas", []) for p in e.get("solo_de", []) if (p, e["magnitud"]) not in producen]
 
 
 def validar_nodo(nodo: dict, magnitudes: Dict[str, dict], raiz: Path = RAIZ) -> List[str]:
@@ -178,7 +187,7 @@ def validar_global(datos: dict, raiz: Path = RAIZ) -> List[str]:
             problemas.append(f"{m['paquete']} tiene contrato y endpoints: su declaración no puede quedar pendiente")
         if set(nodo.get("endpoints", [])) != reales:
             problemas.append(f"{m['paquete']}: endpoints declarados {sorted(nodo.get('endpoints', []))} difieren de los del router {sorted(reales)}")
-    return problemas + validar_cadenas(datos, por_id, raiz)
+    return problemas + validar_productores(nodos) + validar_cadenas(datos, por_id, raiz)
 
 
 def validar_cadenas(datos: dict, por_id: Dict[str, dict], raiz: Path = RAIZ) -> List[str]:
@@ -230,7 +239,8 @@ def _declarado(n: dict) -> bool:
 def aristas(nodos: List[dict]) -> List[dict]:
     """Una arista A->B por cada par con al menos una magnitud que A produce y B consume.
 
-    Una salida con «condicion» no siempre existe (p. ej. el nivel freático solo si se midió): no forma arista (#1099)."""
+    Una salida con «condicion» no siempre existe (p. ej. el nivel freático solo si se midió): no forma arista (#1099).
+    Una entrada con «solo_de» solo se une a esos motores: igual nombre y unidad no bastan si el significado es otro (#1520)."""
     resultado = []
     for a in nodos:
         for b in nodos:
@@ -238,7 +248,7 @@ def aristas(nodos: List[dict]) -> List[dict]:
                 continue
             prod = {s["magnitud"]: s["acceso"] for s in a.get("salidas", []) if not s.get("condicion")}
             comunes = [(e["magnitud"], max(ACCESOS[prod[e["magnitud"]]], ACCESOS[e["acceso"]]))
-                       for e in b.get("entradas", []) if e["magnitud"] in prod]
+                       for e in b.get("entradas", []) if e["magnitud"] in prod and a["id"] in e.get("solo_de", [a["id"]])]
             if not comunes:
                 continue
             via = min(rango for _, rango in comunes)
@@ -370,6 +380,8 @@ def renderizar(datos: dict) -> str:
         "",
         "- La coincidencia de magnitudes es condición necesaria, no suficiente: una conexión puede exigir un adaptador (columna «vía») "
         "o supuestos que el contrato de cada motor declara.",
+        "- Donde el nombre y la unidad coinciden pero el significado no, la entrada declara de qué motores acepta el valor (`solo_de`) y por qué; "
+        "las demás conexiones no aparecen.",
         "- La matriz no mide si una cadena es correcta; eso lo hacen las condiciones 1 y 2 del [registro de motores](REGISTRO_MOTORES.md).",
         "",
     ]
