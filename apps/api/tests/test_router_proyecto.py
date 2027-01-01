@@ -129,3 +129,27 @@ def test_un_artefacto_alterado_se_rechaza_y_no_se_recalcula():
             raise ValueError("hash distinto")
     with pytest.raises(ValueError, match="hash"):
         rp._AlmacenVigilado(Alterado()).obtener("x")
+
+
+PISO = dict(avaluo=dict(losa=dict(tipo="maciza", espesor_mm=120), uso="residencial.cuartos_privados_y_corredores"),
+            reparto="una_direccion", separaciones_m=[4.0])
+SIN_CARGA = {k: v for k, v in SOL.items() if k not in ("carga_muerta_kn_m", "carga_viva_kn_m")}
+
+
+def test_cargas_de_piso_entran_por_la_ruta_y_sus_avisos_llegan(cliente):
+    """#1519: el avalúo es el primer artefacto; si faltan los muros, la respuesta lo dice."""
+    r = cliente.post("/proyecto/estructural", json={**SIN_CARGA, "cargas_piso": PISO})
+    assert r.status_code == 200, r.text
+    c = r.json()["artefactos"]["cargas"]["resultado"]
+    assert c["valor"]["carga_viva_kn_m"] == pytest.approx(1.8 * 2) and any("B.3.4.2" in a for a in c["advertencias"])
+
+
+def test_carga_ausente_o_repetida_es_422(cliente):
+    assert cliente.post("/proyecto/estructural", json=SIN_CARGA).status_code == 422
+    assert cliente.post("/proyecto/estructural", json={**SOL, "cargas_piso": PISO}).status_code == 422
+
+
+def test_luces_con_cargas_distintas_es_422_con_las_cargas(cliente):
+    r = cliente.post("/proyecto/estructural", json={**SIN_CARGA, "luces_m": [4.0, 7.0],
+                                                    "cargas_piso": {**PISO, "reparto": "dos_direcciones", "separaciones_m": [6.0]}})
+    assert r.status_code == 422 and "luz 7 m" in r.text
