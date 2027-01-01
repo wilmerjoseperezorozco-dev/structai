@@ -29,7 +29,7 @@ def test_trae_el_minimo_general_y_el_sismico(q):
     "recubrimiento mínimo del concreto", "resistencia mínima al fuego de un muro de concreto", "¿qué porcentaje de la resistencia mínima del concreto permite retirar el apuntalamiento?",
     "deriva máxima permitida en pórticos de concreto", "f'cr mínima"])
 def test_no_entra_donde_rige_otro_articulo(q):
-    assert af.numerales_para(q) == {}
+    assert "C.1.1.1" not in af.numerales_para(q)
 
 
 def test_al_modelo_le_llega_cada_minimo_con_su_caso(tmp_path, monkeypatch):
@@ -59,4 +59,5 @@ def test_los_resumenes_propios_equivocados_llevan_su_correccion():
     n = k.notas("NSR-10 (Título C) / ACI 318 — Conformidad de resistencia del concreto", s, "zona BAJA 17.5 MPa; promedio de 2 cilindros", 1500)
     assert "17 MPa para todo concreto estructural" in n and "TRES ensayos" in n
     z = k.notas("NSR-10 (Título A)", "NSR-10 — Zonificación sísmica por departamento", "BAJA (Aa<0.15g)", 0)      # aun sin cupo para fórmulas
+    assert k.notas("NSR-10 (Título C)", s, "17 MPa para todo concreto estructural; cada promedio de 3 ensayos", 1500) == ""        # base corregida
     assert "hasta 0.10" in z and "no son texto de la norma" in z

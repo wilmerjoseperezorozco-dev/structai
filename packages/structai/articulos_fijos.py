@@ -20,9 +20,61 @@ ARTICULOS: dict[str, dict[str, str]] = {
     "fc_minimo": {"C.1.1.1": "todo concreto estructural, caso general",
                   "C.21.1.4.2": "solo pórticos especiales, muros especiales y vigas de acople, en estructuras DMO y DES"},
 }
-SIN_CONTINUACION = {"C.1.1.1"}          # lo que sigue en la base es comentario sobre los apéndices y no trae límites
+# Otras preguntas comunes en las que el buscador traía el caso particular y no el artículo general (#1653). Cada tema: palabras
+# que deben estar todas, palabras que lo descartan y {numeral: a qué aplica}. Medido con 84 preguntas típicas: fallaban 18
+# (scripts/evaluacion/preguntas_tipicas_nsr10.py). Es un remiendo: la causa es el modelo de búsqueda (#352), y lo que no está en la lista sigue igual.
+_NO_CONCRETO = r"\bacero estructural\b|\bperfil(?:es)?\b|\bpernos?\b|\bsoldad\w+|\baluminio\b|\bmadera\b|\bguadua\b|\bmamposteria\b|\btanques?\b|\bpiscinas?\b|" \
+               r"\bpreesforzad\w*|\bpuentes?\b|\bcostos?\b|\bprecios?\b|\bcuestan?\b|\bformados? en frio\b"
+TEMAS: tuple[tuple[tuple[str, ...], str, dict[str, str]], ...] = (
+    ((r"\brecubrimientos?\b", r"\bminim|\bcuant|\bque recubrimiento|\bnorma|\bnsr|\blosas?\b|\bvigas?\b|\bcolumnas?\b|\bmuros?\b|\bzapatas?\b"),
+     _NO_CONCRETO + r"|\bprefabricad\w+|\bfuego\b|\btuberias?\b|\bdelta\b|\basfaltic\w+", {"C.7.7.1": "concreto construido en sitio, no preesforzado"}),
+    ((r"\bestribos?\b", r"\bvigas?\b", r"\bseparacion|\bespaciamiento|\bespaciad\w+|\bcada cuant"), _NO_CONCRETO,
+     {"C.11.4.5.1": "vigas, caso general por cortante", "C.21.3.4.6": "solo vigas de pórticos DMO, en la zona de confinamiento",
+      "C.21.5.3.2": "solo vigas de pórticos DES, en la zona de confinamiento"}),
+    ((r"\bestribos?\b", r"\bcolumnas?\b", r"\bseparacion|\bespaciamiento|\bespaciad\w+|\bcada cuant"), _NO_CONCRETO + r"|\bconfinad\w+|\bcasas?\b",
+     {"C.7.10.5.2": "columnas, caso general", "C.21.3.5.6": "solo columnas de pórticos DMO, en la zona de confinamiento",
+      "C.21.6.4.3": "solo columnas de pórticos DES, en la zona de confinamiento"}),
+    ((r"\bpunzonamiento\b|\bcortante en dos direcciones\b",), _NO_CONCRETO + r"|\bpilotes?\b", {"C.11.11.2.1": "losas y zapatas no preesforzadas, sin refuerzo de cortante"}),
+    ((r"\b(?:resistencia|capacidad)\b.*\bcortante\b|\bvc\b", r"\bconcreto\b", r"\bvigas?\b"), _NO_CONCRETO + r"|\bacople\b|\btorsion\b|\banclajes?\b",
+     {"C.11.2.1.1": "elementos no preesforzados sometidos solo a cortante y flexión"}),
+    ((r"\b(?:cilindros?|muestras?|probetas?|ensayos?)\b", r"\bcuant[ao]s\b|\bcada cuant|\bfrecuencia\b|\bnumero (?:minimo )?de\b", r"\bconcreto\b|\bvaciado\b|\bfundid\w+|\bfundicion\b|\bcilindros?\b"),
+     _NO_CONCRETO + r"|\bsuelos?\b|\bsondeos?\b|\bpilotes?\b|\bnucleos?\b", {"C.5.6.2.1": "frecuencia de los ensayos de resistencia", "C.5.6.2.4": "qué es un ensayo"}),
+    ((r"\bacept\w+|\bconform\w+|\brechaz\w+", r"\bresistencia\b|\bcilindros?\b", r"\bconcreto\b"), _NO_CONCRETO + r"|\bnucleos?\b",
+     {"C.5.6.3.3": "aceptación por ensayos de cilindros"}),
+    ((r"\btub(?:o|os|erias?)\b|\bductos?\b", r"\bembebid\w+|\bdentro\b|\bpor (?:la|una) (?:columna|losa|viga)", r"\bcolumnas?\b|\blosas?\b|\bvigas?\b|\bmuros?\b"),
+     _NO_CONCRETO, {"C.6.3.4": "tuberías dentro de columnas", "C.6.3.5.1": "tuberías dentro de losas, muros o vigas"}),
+    ((r"\bcuantias?\b|\b(?:acero|refuerzo) minimo\b|\bminimo (?:de )?(?:acero|refuerzo)\b", r"\blosas?\b"), _NO_CONCRETO + r"|\bmetal ?deck\b",
+     {"C.7.12.2.1": "losas, refuerzo de retracción y temperatura", "C.10.5.4": "losas y zapatas de espesor uniforme, refuerzo mínimo a flexión"}),
+    ((r"\bphi\b|\bfi\b|\bfactor(?:es)? de reduccion de (?:la )?resistencia", r"\bflexion|\bcortante|\bcompresion|\btraccion|\btorsion|\bconcreto|\bcolumnas?\b|\bvigas?\b"),
+     _NO_CONCRETO + r"|\bacero\b|\banclajes?\b|\bsuelos?\b|\bpilotes?\b", {"C.9.3.2.1": "concreto reforzado, todos los factores φ"}),
+    ((r"\bfy\b|\bfluencia\b", r"\bmaxim|\blimite|\bmayor|\bhasta\b"), _NO_CONCRETO,
+     {"C.9.4": "refuerzo de concreto, caso general", "C.11.4.2": "solo refuerzo para cortante"}),
+    ((r"\bespesor(?:es)?\b", r"\bmuros?\b", r"\bconcreto\b|\bestructurales\b|\bsotanos?\b", r"\bminim"),
+     _NO_CONCRETO + r"|\bconfinad\w+|\bfuego\b|\bcontencion\b|\bdos pisos\b",
+     {"C.14.5.3.1": "muros de carga, método empírico", "C.14.5.3.2": "solo muros exteriores de sótano y cimentación", "C.14.6.1": "solo muros que no son de carga"}),
+    ((r"\bcolumnas? fuertes?\b|\bviga debil\b|\bresistencia minima a (?:la )?flexion de (?:las )?columnas\b",), _NO_CONCRETO,
+     {"C.21.3.6.2": "solo columnas de pórticos DMO", "C.21.6.2.2": "solo columnas de pórticos DES"}),
+    ((r"\bzapatas?\b|\blosas? de cimentacion\b", r"\bcuantias?\b|\b(?:acero|refuerzo) minimo\b|\bminimo (?:de )?(?:acero|refuerzo)\b"), _NO_CONCRETO,
+     {"C.10.5.4": "zapatas y losas de espesor uniforme", "C.7.12.2.1": "cuantía a la que remite C.10.5.4"}),
+)
+SIN_CONTINUACION = {"C.1.1.1", "C.7.7.1", "C.21.3.4.6", "C.7.12.2.1"}          # lo que sigue en la base es comentario sobre los apéndices y no trae límites
 # El texto extraído del PDF trae estas fórmulas desordenadas. Copiadas a mano de la página oficial.
 FORMULAS = {
+    "C.7.7.1": "Valores de la tabla: contra el suelo, 75 mm; a la intemperie o en contacto con suelo, 50 mm (barras No. 6 a No. 18) y 40 mm (No. 5 y "
+               "menores); interior: losas, muros y viguetas 20 mm (hasta No. 11) y 40 mm (No. 14 y 18), vigas y columnas 40 mm. En ambiente "
+               "corrosivo se exige más (C.7.7.6).",
+    "C.21.3.4.6": "Espaciamiento máximo en esa zona, el menor de: d/4; 8 diámetros de la barra longitudinal menor; 24 diámetros del estribo; 300 mm.",
+    "C.11.4.5.1": "Fórmula legible: s ≤ d/2 y s ≤ 600 mm; la mitad de esos valores si Vs > 0.33·√f'c·bw·d (C.11.4.5.3).",
+    "C.9.3.2.1": "Todos los valores de C.9.3.2: controladas por tracción (flexión) 0.90; controladas por compresión 0.75 con espiral y 0.65 en los demás; "
+                 "cortante y torsión 0.75; aplastamiento 0.65; modelos puntal-tensor 0.75.",
+    "C.21.6.4.3": "Fórmula legible: s ≤ el menor de: un cuarto de la dimensión mínima; 6 diámetros de la barra longitudinal menor; "
+                  "so = 100 + (350 − hx)/3, entre 100 y 150 mm.",
+    "C.11.2.1.1": "Fórmula legible (C.11-3): Vc = 0.17·λ·√f'c·bw·d (MPa, mm, N).",
+    "C.11.11.2.1": "Fórmula legible: Vc es el menor de (a) 0.17·(1 + 2/β)·λ·√f'c·bo·d; (b) 0.083·(αs·d/bo + 2)·λ·√f'c·bo·d; (c) 0.33·λ·√f'c·bo·d.",
+    "C.7.12.2.1": "Valores: 0.0020 con barras Grado 280 o 350; 0.0018 con Grado 420 o malla electrosoldada; con más de 420 MPa, 0.0018·420/fy; nunca "
+                  "menos de 0.0014. Sobre el área bruta.",
+    "C.21.3.6.2": "Fórmula legible: ΣMnc ≥ 1.2·ΣMnb.",
+    "C.21.6.2.2": "Fórmula legible: ΣMnc ≥ 1.2·ΣMnb.",
     "C.10.5.1": "Fórmula legible (C.10-3): As,mín = 0.25·√f'c / fy · bw·d, pero no menor que 1.4·bw·d / fy (f'c y fy en MPa). "
                 "Como cuantía: ρmín = máx(0.25·√f'c / fy ; 1.4 / fy).",
     "C.1.1.1": "Fórmula legible: f'c ≥ 17 MPa. Es el piso: no depende del número de pisos ni de la ciudad. Un sistema DMO o DES (C.21.1.4.2) y la "
@@ -74,13 +126,14 @@ def completar(pregunta: str, respuesta: str) -> str:
     return respuesta + "\n\n**También aplica:**\n" + "\n".join(f"- {x}" for x in faltan) if faltan else respuesta
 
 
+_LISTAS = [*ARTICULOS.values(), *(numerales for _, _, numerales in TEMAS)]
 _NUMERAL_CD = re.compile(r"^NSR-10 Título [CD] ([CD](?:\.\d+)+) ")
 
 
 def caso_de(contenido: str) -> str | None:
     """A qué aplica un fragmento, si es uno de los artículos de la lista."""
     m = _NUMERAL_CD.match(contenido or "")
-    return next((d[m.group(1)] for d in ARTICULOS.values() if m.group(1) in d), None) if m else None
+    return next((d[m.group(1)] for d in _LISTAS if m.group(1) in d), None) if m else None
 
 
 def numerales_para(pregunta: str) -> dict[str, str]:
@@ -88,6 +141,9 @@ def numerales_para(pregunta: str) -> dict[str, str]:
     t = unicodedata.normalize("NFD", pregunta.lower()).encode("ascii", "ignore").decode()
     if re.search(r"\bconcreto\b|\bhormigon\b|\bf\s?'?\s?c\b", t) and not _FC_OTRO.search(t) and (_FC_MINIMO.search(t) or _FC_SIRVE.search(t)):
         return dict(ARTICULOS["fc_minimo"])
+    for claves, excluye, numerales in TEMAS:
+        if all(re.search(c, t) for c in claves) and not re.search(excluye, t):
+            return dict(numerales)
     if not _TEMA.search(t) or _OTRO_TEMA.search(t):
         return {}
     elementos = [e for e, patron in _ELEMENTO.items() if re.search(patron, t)]
