@@ -139,7 +139,8 @@
     {"paquete": "dag-proyecto", "nombre": "Grafo del proyecto",
      "que_calcula": "Cada motor es un nodo que produce un artefacto versionado con hash; un cambio aguas arriba invalida lo que depende de él.",
      "normas": ["No aplica (infraestructura de trazabilidad)"], "rutas": ["/proyecto"],
-     "limites": ["El DAG todavía no está conectado a todos los motores (docs/REGISTRO_MOTORES.md)."]}
+     "limites": ["El DAG todavía no está conectado a todos los motores (docs/REGISTRO_MOTORES.md).",
+                 "Con cargas_piso: la misma carga en todos los niveles, sin voladizos ni reducción de carga viva; luces con cargas distintas se rechazan. Zapata sin sismo."]}
   ],
   "rutas_sin_motor": {
     "/admin/feedback": "administración del producto",

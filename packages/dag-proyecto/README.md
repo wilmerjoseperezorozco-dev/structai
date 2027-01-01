@@ -12,7 +12,7 @@ Cada motor es un nodo que produce un artefacto versionado con hash; un cambio ag
 | Normas y métodos | No aplica (infraestructura de trazabilidad) |
 | Endpoints | 2 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 72 funciones en 12 archivos |
+| Pruebas del paquete | 79 funciones en 13 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -28,6 +28,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 ### Límites conocidos
 
 - El DAG todavía no está conectado a todos los motores (docs/REGISTRO_MOTORES.md).
+- Con cargas_piso: la misma carga en todos los niveles, sin voladizos ni reducción de carga viva; luces con cargas distintas se rechazan. Zapata sin sismo.
 
 ### Cómo correr las pruebas
 

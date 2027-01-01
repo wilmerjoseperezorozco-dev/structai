@@ -646,10 +646,11 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 72,
+   "pruebas": 79,
    "despliegue_verificado": false,
    "limites": [
-    "El DAG todavía no está conectado a todos los motores (docs/REGISTRO_MOTORES.md)."
+    "El DAG todavía no está conectado a todos los motores (docs/REGISTRO_MOTORES.md).",
+    "Con cargas_piso: la misma carga en todos los niveles, sin voladizos ni reducción de carga viva; luces con cargas distintas se rechazan. Zapata sin sismo."
    ]
   }
  ]

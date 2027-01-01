@@ -89,7 +89,7 @@ Los 34 motores declaran qué reciben y qué entregan (#1520). Quince siguen sin 
 | Procedencia del resultado guardado (#891) | **Hecho** al reutilizar un cálculo. En un efecto ya registrado, una versión cambiada se informa como «de otra versión» |
 | Saber a qué proyecto pertenece un resultado (#892) | **Falta.** Necesita una columna nueva en la base de producción |
 | Cadenas de más de 120 s | **Falta.** La ruta del edificio corre en una sola petición |
-| `motor-cargas` como nodo del DAG | **Falta.** La cadena se probó, pero la ruta `/proyecto/estructural` aún pide la carga en kN/m ya calculada |
+| `motor-cargas` como nodo del DAG | **Hecho.** `/proyecto/estructural` acepta `cargas_piso`. Límites: la misma carga en todos los niveles, sin voladizos y sin reducción de carga viva |
 | Sismo en la zapata | **Falta.** La zapata de la cadena usa solo carga vertical y lo avisa |
 | Código de municipio en vulnerabilidad de vivienda | **Falta.** Recibe el nombre, que no distingue homónimos |
 | `/deform` en el inventario | **Falta.** Está en `main.py` y el inventario solo mira los routers |
