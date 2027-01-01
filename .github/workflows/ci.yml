@@ -53,7 +53,7 @@ jobs:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -91,7 +91,7 @@ jobs:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -136,7 +136,7 @@ jobs:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - run: npm install -g npm@11
@@ -152,7 +152,7 @@ jobs:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -195,7 +195,7 @@ jobs:
         # gitignored, no viaja con el checkout.
         paquete: [motor-apu, motor-fluidos, motor-dinamica, motor-suelos, motor-deformacion, motor-aquai, motor-geopot, motor-vulnerabilidad-vivienda, motor-priorizacion, motor-escombros, motor-existentes, motor-numerico, motor-geometria, motor-estatica, motor-resistencia, motor-cargas, motor-vias, motor-gerencia, motor-estructural, motor-acero-frio, motor-topovia, motor-analisis, motor-geotecnia, motor-licuacion, motor-exploracion, motor-pilotes, motor-incendios, motor-viento, motor-redes, motor-concreto, motor-columnas, motor-topologia, orquestador, contrato-motor, dag-proyecto, eval-stats, rag-audit-kit, cartografia, lectura-archivos, yolo]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: '${{ env.PYTHON_VERSION }}' }
       - name: Instalar dependencias
@@ -229,7 +229,7 @@ jobs:
     name: 📋 Registro de motores al día
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: '${{ env.PYTHON_VERSION }}' }
       - name: Verificar que el registro coincide con el código
@@ -315,7 +315,7 @@ jobs:
     # Lee el Supabase real: sin secretos (PR de Dependabot) no hay nada que medir. Un bump no cambia la ingesta.
     if: github.actor != 'dependabot[bot]'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: '${{ env.PYTHON_VERSION }}' }
       - name: Instalar dependencias
@@ -331,7 +331,7 @@ jobs:
     name: 🧪 Tests de integración (apps/api)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: '${{ env.PYTHON_VERSION }}' }
       - name: Instalar dependencias
