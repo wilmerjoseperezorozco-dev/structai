@@ -212,12 +212,8 @@ def test_cli_validar_declaracion(tmp_path):
 
 
 def test_los_motores_sin_declarar_solo_pueden_bajar_1338(datos, monkeypatch):
-    todos = set(mc.SIN_DECLARAR)
-    assert len(todos) <= 7
-    uno = sorted(todos)[0]
-    monkeypatch.setattr(mc, "SIN_DECLARAR", todos - {uno})
-    assert any(uno in p and "pendiente" in p for p in mc.validar_global(datos))
-    monkeypatch.setattr(mc, "SIN_DECLARAR", todos | {"motor-concreto"})
+    assert mc.SIN_DECLARAR == set()                                    # los 10 motores quedaron declarados en #1520
+    monkeypatch.setattr(mc, "SIN_DECLARAR", {"motor-concreto"})
     assert mc.validar_global(datos) == ["motor-concreto ya tiene la declaración completa: quítelo de SIN_DECLARAR"]
 
 
@@ -228,3 +224,34 @@ def test_una_salida_condicional_no_forma_arista_1099():
     assert len(mc.aristas([a, b])) == 1
     a["salidas"][0]["condicion"] = "solo si se midió"
     assert mc.aristas([a, b]) == []
+
+def _par(**entrada):
+    a = {"id": "a", "estado": "implementado", "declaracion": "completa", "entradas": [], "salidas": [{"magnitud": "x", "acceso": "endpoint"}]}
+    b = {**a, "id": "b"}
+    c = {"id": "c", "estado": "implementado", "declaracion": "completa", "entradas": [{"magnitud": "x", "acceso": "endpoint", **entrada}], "salidas": []}
+    return [a, b, c]
+
+
+def test_solo_de_corta_las_conexiones_con_otro_significado_1520():
+    assert {e["origen"] for e in mc.aristas(_par())} == {"a", "b"}
+    assert {e["origen"] for e in mc.aristas(_par(solo_de=["a"], motivo="m"))} == {"a"}
+
+
+def test_solo_de_exige_motivo_y_un_productor_real_1520(tmp_path):
+    (tmp_path / "f.py").write_text("x", encoding="utf-8")
+    item = dict(magnitud="q_adm_kpa", acceso="endpoint", evidencia="f.py::x", solo_de=["a"])
+    mags = {"q_adm_kpa": {"unidad": "kPa", "dominio": "positivo"}}
+    assert any("motivo" in p for p in mc._validar_lista({"id": "n", "entradas": [item]}, "entradas", mags, tmp_path))
+    assert mc._validar_lista({"id": "n", "entradas": [{**item, "motivo": "m"}]}, "entradas", mags, tmp_path) == []
+    assert mc.validar_productores(_par(solo_de=["a"], motivo="m")) == []
+    assert any("zz" in p for p in mc.validar_productores(_par(solo_de=["zz"], motivo="m")))
+
+
+def test_conexiones_reales_con_el_mismo_nombre_y_otro_significado_no_aparecen_1520(datos):
+    pares = {(a["origen"], a["destino"]) for a in mc.aristas(datos["nodos"])}
+    for falsa in [("motor-pilotes", "optimizador-portico"), ("motor-geotecnia", "optimizador-portico"), ("motor-acero-frio", "optimizador-portico"),
+                  ("motor-pilotes", "motor-concreto"), ("optimizador-portico", "motor-gerencia"), ("motor-deformacion", "motor-acero-frio"),
+                  ("motor-vulnerabilidad-vivienda", "motor-priorizacion")]:
+        assert falsa not in pares, falsa
+    assert {("motor-cargas", "motor-analisis"), ("motor-cargas", "orquestador"), ("motor-analisis", "orquestador"),
+            ("motor-geopot", "motor-vias"), ("motor-escombros", "motor-priorizacion"), ("motor-concreto", "optimizador-portico")} <= pares

@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Mapping, Optional
 
-from . import Almacen, Artefacto, _verificar, hash_canonico
+from . import Almacen, Artefacto, _verificar, hash_canonico, verificar_procedencia
 
 __all__ = ["Paso", "Flujo", "ResultadoFlujo", "AlmacenAcotado", "RegistroEfectos", "ConflictoIdempotencia", "huella_de_archivos"]
 
@@ -219,7 +219,8 @@ class Flujo:
         id_, h_in, ids_in = self._llaves(paso, self._params(paso, solicitud), arts)
         a = self.almacen.obtener(id_)
         if a is not None:
-            return a, True
+            return verificar_procedencia(a, nodo=nombre, version_motor=paso.version, norma_version=self.norma_version, hash_entrada=h_in,
+                                         entradas=ids_in), True
         a = self._artefacto(paso, id_, h_in, ids_in, paso.fn(self._params(paso, solicitud), {d: arts[d] for d in paso.entradas}))
         self.almacen.guardar(a)                    # válido por construcción: sirve para reintentar aunque el flujo falle después
         return a, False
@@ -252,6 +253,7 @@ class Flujo:
                     hecho = self.registro_efectos.registrar(llave, a, flujo=self.nombre)
             if hecho.hash_entrada != h_in:             # también si ganó otra instancia mientras este efecto corría
                 raise ConflictoIdempotencia(f"La idempotency_key ya se usó en {self.nombre!r}/{nombre!r} con otras entradas.")
+            verificar_procedencia(hecho, nodo=nombre, entradas=ids_in)     # la versión puede ser otra: se informa abajo, no se repite el efecto
             if (hecho.version_motor, hecho.norma_version) != (paso.version, self.norma_version):
                 out.de_otra_version.append(nombre)
             arts[nombre] = hecho

@@ -33,7 +33,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `orquestador_api` | `orquestador` | ? | ? | sí | ? | 370 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto, POST /orquestador/edificio-3d/diseno, POST /orquestador/edificio-3d/cimentacion, POST /orquestador/portico-por-pisos, POST /orquestador/portico-punta-a-punta |
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 93 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
 | `priorizacion` | `motor-priorizacion` | ? | ? | sí | ? | 54 / 0 | sí | POST /priorizacion/vivienda |
-| `proyecto` | `dag-proyecto` | ? | ? | sí | ? | 65 / 10 | sí | POST /proyecto/estructural |
+| `proyecto` | `dag-proyecto` | ? | ? | sí | ? | 72 / 10 | sí | POST /proyecto/estructural |
 | `redes` | `motor-redes` | sí | sí | sí | pendiente | 133 / 11 | sí | POST /redes/permanente, POST /redes/periodo, POST /redes/ariete |
 | `resistencia` | `motor-resistencia` | ? | ? | sí | ? | 65 / 12 | sí | POST /resistencia/axial, POST /resistencia/torsion, POST /resistencia/flexion, POST /resistencia/esfuerzos, POST /resistencia/recipiente, POST /resistencia/material, POST /resistencia/combinada, POST /resistencia/pandeo, POST /resistencia/eje |
 | `suelos` | `motor-suelos` | ? | ? | sí | ? | 56 / 6 | sí | POST /suelos/fases, POST /suelos/perfil, POST /suelos/permeametro, POST /suelos/filtracion, POST /suelos/red-flujo, POST /suelos/empuje-rankine, POST /suelos/empuje-coulomb, POST /suelos/consolidacion, POST /suelos/trayectoria, POST /suelos/envolvente |

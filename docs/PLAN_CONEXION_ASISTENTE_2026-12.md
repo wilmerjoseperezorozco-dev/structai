@@ -71,14 +71,28 @@ Cada etapa se puede usar sola y no empieza si la anterior no pasó su criterio.
 
 ## 4. Orden de las cadenas
 
-El grafo de `docs/coherencia_motores.json` declara 42 enlaces en los que la salida de un motor es la entrada de otro. **Solo una cadena está probada de punta a punta.** Orden recomendado:
+El grafo de `docs/coherencia_motores.json` declara las salidas de un motor que son entrada de otro (30 entre motores que ya existen, 2027-01-01). **Dos cadenas están probadas de punta a punta**, las dos del edificio. Orden recomendado:
 
 1. **Edificio:** sitio → sismo → pórtico → análisis → cimentación → cartilla → despiece → costo. Casi todo existe en una sola ruta.
 2. **Suelo:** exploración → capacidad portante o pilotes → asentamiento → zapata. Los enlaces ya usan los mismos nombres y unidades.
 3. **Agua:** población → caudales → conducción o bombeo → golpe de ariete → tarifa. Falta declarar enlaces entre rutas del mismo motor.
-4. **Vía:** topografía → curvas → volúmenes → pavimento → costo. Es la menos lista: `motor-vias` todavía no declara sus magnitudes.
+4. **Vía:** topografía → curvas → volúmenes → pavimento → costo. Es la menos lista: falta la regla que pasa de varios ensayos de CBR al CBR de diseño del tramo, y ningún motor recibe el espesor del pavimento para costearlo.
 
-Diez motores no declaran qué reciben ni qué entregan. **Sin esa declaración no entran a ninguna cadena.**
+Los 34 motores declaran qué reciben y qué entregan (#1520). Quince siguen sin conexión con otro: declarar no inventa enlaces.
+
+### Qué falta para encadenar (#1519), revisado en el código el 2027-01-01
+
+| Requisito | Estado |
+|---|---|
+| Entradas y salidas declaradas | **Hecho** (#1520), con filtro para magnitudes de igual nombre y distinto significado |
+| Versión del resultado atada al código y los datos (#914, #959) | **Hecho** para la cadena del edificio. Cada motor que entre a una cadena debe agregar su código a `_FUENTES` |
+| Procedencia del resultado guardado (#891) | **Hecho** al reutilizar un cálculo. En un efecto ya registrado, una versión cambiada se informa como «de otra versión» |
+| Saber a qué proyecto pertenece un resultado (#892) | **Falta.** Necesita una columna nueva en la base de producción |
+| Cadenas de más de 120 s | **Falta.** La ruta del edificio corre en una sola petición |
+| `motor-cargas` como nodo del DAG | **Falta.** La cadena se probó, pero la ruta `/proyecto/estructural` aún pide la carga en kN/m ya calculada |
+| Sismo en la zapata | **Falta.** La zapata de la cadena usa solo carga vertical y lo avisa |
+| Código de municipio en vulnerabilidad de vivienda | **Falta.** Recibe el nombre, que no distingue homónimos |
+| `/deform` en el inventario | **Falta.** Está en `main.py` y el inventario solo mira los routers |
 
 ## 5. Orden de los archivos
 
