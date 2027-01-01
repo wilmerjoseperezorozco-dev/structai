@@ -8,11 +8,12 @@ from __future__ import annotations
 import importlib
 import importlib.util
 import math
+import re
 import sys
 from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
-from typing import Annotated, Any, Mapping, Optional
+from typing import Annotated, Any, Literal, Mapping, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -24,10 +25,12 @@ if str(_PAQUETES / "contrato-motor") not in sys.path:
     sys.path.insert(0, str(_PAQUETES / "contrato-motor"))
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.entradas import MagnitudFinita  # noqa: E402
 
 # Código y datos de los que sale cada resultado. Su huella es la versión del nodo: al corregir un motor, los artefactos guardados
 # con el código anterior dejan de servirse.
 _FUENTES = {
+    "cargas": ("motor-cargas/src", "motor-analisis/src"),
     "orquestador": ("orquestador/src", "motor-concreto/src", "motor-apu/src", "motor-geopot/src", "motor-analisis/src"),
     "analisis": ("motor-analisis/src", "orquestador/src"),
     "zapata": ("motor-concreto/src", "orquestador/src"),
@@ -47,7 +50,50 @@ _TOL_E = 0.05                           # diferencia de E_mpa con 4700·√f'c q
 _FACTOR_SOLO_CM = 1.4                  # NSR-10 B.2.4.2, combinación 1,4D: gobierna con poca carga viva (#150)
 
 
+def _cargar(carpeta: str, alias: str) -> ModuleType:
+    if alias in sys.modules:
+        return sys.modules[alias]
+    init = _PAQUETES / carpeta / "src" / "__init__.py"
+    spec = importlib.util.spec_from_file_location(alias, init, submodule_search_locations=[str(init.parent)])
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[alias] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_cargar("motor-cargas", "motor_cargas")
+from motor_cargas.solicitudes import SolicitudAvaluo  # noqa: E402
+
 _Positivo = Annotated[float, Field(gt=0)]
+_RX_PESO_VIGA = re.compile(r"peso\s+propio\s+(de\s+)?(las?\s+)?vigas?\b", re.IGNORECASE)
+_SIN_PESO_VIGA = "El diseño suma el peso propio de vigas y columnas: no lo incluya aquí o entra dos veces."
+
+
+class CargasDePiso(BaseModel):
+    """Carga del entrepiso por m² y cómo llega a las vigas del pórtico (#1519). Un solo valor para todas las vigas y todos los niveles."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    avaluo: SolicitudAvaluo = Field(..., description="Losa, acabados, muros y uso (NSR-10 B.3 y B.4). " + _SIN_PESO_VIGA)
+    reparto: Literal["una_direccion", "dos_direcciones"] = Field(
+        ..., description="una_direccion: la losa trabaja perpendicular al pórtico y se apoya en estas vigas")
+    separaciones_m: list[Annotated[MagnitudFinita, Field(gt=0, le=30)]] = Field(
+        ..., min_length=1, max_length=2, description="Distancia entre ejes a los pórticos vecinos: 1 en un pórtico de borde, 2 en uno interior. Sin voladizos")
+    muros_sobre_viga_kn_m: Optional[MagnitudFinita] = Field(
+        None, gt=0, le=300, description="Muros apoyados en la viga que no estén ya en el avalúo. " + _SIN_PESO_VIGA)
+    descripcion_muros: Optional[str] = Field(None, min_length=3, max_length=200, description="Obligatoria si hay muros sobre la viga")
+
+    @model_validator(mode="after")
+    def _coherente(self):
+        if (self.muros_sobre_viga_kn_m is None) != (self.descripcion_muros is None):
+            raise ValueError("muros_sobre_viga_kn_m y descripcion_muros van juntos")
+        a = self.avaluo
+        for campo in ("reduccion", "cubierta", "pisos_edificio"):
+            if getattr(a, campo) is not None:
+                raise ValueError(f"avaluo.{campo}: esta cadena usa la misma carga viva sin reducir en todos los niveles; quite el campo. Para "
+                                 "reducirla o tratar la cubierta aparte, use /cargas/avaluo y dé la carga en kN/m")
+        textos = [self.descripcion_muros or "", *(e.descripcion for e in [*a.elementos, *a.equipos_fijos] if hasattr(e, "descripcion"))]
+        if any(_RX_PESO_VIGA.search(t) for t in textos):
+            raise ValueError("Una carga declarada parece ser el peso propio de la viga. " + _SIN_PESO_VIGA)
+        return self
 
 
 class SolicitudProyectoEstructural(BaseModel):
@@ -66,8 +112,10 @@ class SolicitudProyectoEstructural(BaseModel):
 
     luces_m: list[_Positivo] = Field(..., min_length=1, max_length=6)
     alturas_piso_m: list[_Positivo] = Field(..., min_length=1, max_length=8)
-    carga_muerta_kn_m: float = Field(..., ge=0)
-    carga_viva_kn_m: float = Field(..., ge=0)
+    carga_muerta_kn_m: Optional[float] = Field(None, ge=0, description="Carga muerta ya repartida a la viga; null si se da cargas_piso. "
+                                               + _SIN_PESO_VIGA)
+    carga_viva_kn_m: Optional[float] = Field(None, ge=0, description="Carga viva ya repartida a la viga; null si se da cargas_piso")
+    cargas_piso: Optional[CargasDePiso] = Field(None, description="En vez de las dos anteriores: se calculan desde la losa, los acabados y el uso")
     calidad_concreto: str
     fy_mpa: float = Field(..., gt=0)
     recubrimiento_mm: float = Field(..., gt=0)
@@ -89,6 +137,32 @@ class SolicitudProyectoEstructural(BaseModel):
     ks_kn_m3: Optional[float] = Field(..., gt=0)
     fc_mpa: float = Field(..., gt=0, description="f'c de la ZAPATA; puede ser distinto del pórtico (calidad_concreto), y entonces se avisa")
 
+    @model_validator(mode="after")
+    def _una_sola_fuente_de_carga(self):
+        directas = [self.carga_muerta_kn_m, self.carga_viva_kn_m]
+        if self.cargas_piso is not None and directas != [None, None]:
+            raise ValueError("Dé cargas_piso o las cargas en kN/m (carga_muerta_kn_m y carga_viva_kn_m), no las dos cosas")
+        if self.cargas_piso is None and None in directas:
+            falta = "carga_muerta_kn_m" if directas[0] is None else "carga_viva_kn_m"
+            raise ValueError(f"Falta {falta}: dé las dos cargas en kN/m, o cargas_piso para calcularlas; no se asume ningún valor")
+        return self
+
+
+class ValorCargasViga(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    carga_muerta_piso_kn_m2: float
+    carga_viva_piso_kn_m2: float = Field(description="L₀ sin reducir")
+    area_equivalente_por_metro_m: float = Field(description="Ancho de piso que carga cada metro de viga")
+    muros_sobre_viga_kn_m: float
+    carga_muerta_kn_m: float = Field(description="Sin el peso propio de la viga, que suma el diseño")
+    carga_viva_kn_m: float
+    partidas_muerta: list[dict[str, Any]]
+    traza: list[str]
+
+
+class ResultadoCargasViga(ResultadoMotor):
+    valor: ValorCargasViga
+
 
 @lru_cache(maxsize=None)
 def version_nodo(nombre: str) -> str:
@@ -101,18 +175,64 @@ def version_nodo(nombre: str) -> str:
     return h[:24] + (huella_de_archivos(*datos, patron="*.json") if datos else "")
 
 
-def _cargar(carpeta: str, alias: str) -> ModuleType:
-    if alias in sys.modules:
-        return sys.modules[alias]
-    init = _PAQUETES / carpeta / "src" / "__init__.py"
-    spec = importlib.util.spec_from_file_location(alias, init, submodule_search_locations=[str(init.parent)])
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[alias] = mod
-    spec.loader.exec_module(mod)
-    return mod
+_TOL_VIGAS = 0.01                      # diferencia de carga entre luces que aún se trata como una sola carga
 
 
-def _orquestador_fn(p: Mapping[str, Any], _ent: Mapping[str, Artefacto]) -> ResultadoMotor:
+def _cargas_fn(p: Mapping[str, Any], _ent: Mapping[str, Artefacto]) -> ResultadoMotor:
+    """Piso (kN/m²) → viga (kN/m). El diseño recibe una sola carga para todas las vigas: si las luces dan cargas distintas, no se promedia."""
+    c = CargasDePiso.model_validate(p["cargas_piso"])
+    luces = list(p["luces_m"])
+    av = importlib.import_module("motor_cargas.avaluo").avaluo(c.avaluo)
+    _cargar("motor-analisis", "motor_analisis")
+    t = importlib.import_module("motor_analisis.contrato_tributarias")
+    xs = [sum(luces[:i]) for i in range(len(luces) + 1)]
+    muros = dict(lineal_muerta_kn_m=c.muros_sobre_viga_kn_m, descripcion_lineal=c.descripcion_muros) if c.muros_sobre_viga_kn_m else {}
+    if c.reparto == "una_direccion":
+        reparto = [dict(reparto="una_direccion", ancho_aferente_m=sum(c.separaciones_m) / 2)] * len(luces)
+    else:
+        reparto = [dict(reparto="dos_direcciones", paneles=[
+            dict(lado_corto_m=min(lz, s), lado_largo_m=max(lz, s), viga_en="lado_corto" if lz <= s else "lado_largo") for s in c.separaciones_m])
+            for lz in luces]
+    r = t.tributarias_contrato(t.SolicitudTributarias(
+        nodos=[(x, 0.0) for x in xs], elementos=[dict(i=i, j=i + 1, E=1.0, A=1.0, I=1.0) for i in range(len(luces))],
+        apoyos={i: (True, True, False) for i in range(len(xs))},
+        cargas=dict(muerta_kn_m2=av.valor.carga_muerta_kn_m2, viva_kn_m2=av.valor.carga_viva_kn_m2, origen="avalúo NSR-10 B.3 y B.4"),
+        tributarias=[dict(elemento=i, **rep, **muros) for i, rep in enumerate(reparto)],
+        equivalente_dos_direcciones="momento" if c.reparto == "dos_direcciones" else None))
+    ap = r.valor.aportes
+    anchos = [a.area_equivalente_m2 / a.longitud_m for a in ap]
+    if max(anchos) > min(anchos) * (1 + _TOL_VIGAS):
+        raise ValueError("Con estas luces cada viga recibe una carga distinta (" + "; ".join(
+            f"luz {a.longitud_m:g} m: D = {a.muerta_kn_m:.4g} y L = {a.viva_kn_m:.4g} kN/m" for a in ap) + ") y este diseño admite una sola para "
+            "todas. No se promedia: elija usted la carga y délas en carga_muerta_kn_m y carga_viva_kn_m.")
+    k = max(range(len(ap)), key=lambda i: anchos[i])
+    dos = ["Dos direcciones: uniforme de igual momento al centro que el triángulo o trapecio real. Es conservador: sobrestima el cortante, la "
+           "carga que baja a la zapata y la masa sísmica."] if c.reparto == "dos_direcciones" else []
+    return ResultadoCargasViga(
+        valor=ValorCargasViga(
+            carga_muerta_piso_kn_m2=av.valor.carga_muerta_kn_m2, carga_viva_piso_kn_m2=av.valor.carga_viva_kn_m2,
+            area_equivalente_por_metro_m=anchos[k], muros_sobre_viga_kn_m=c.muros_sobre_viga_kn_m or 0.0,
+            carga_muerta_kn_m=ap[k].muerta_kn_m, carga_viva_kn_m=ap[k].viva_kn_m,
+            partidas_muerta=[x.model_dump() for x in av.valor.partidas_muerta], traza=ap[k].traza),
+        unidad_si="kN/m², kN/m", ecuacion="w = q·A_eq/L + muros sobre la viga",
+        referencia_normativa="NSR-10 B.3 (carga muerta) y B.4 (carga viva); reparto por áreas aferentes",
+        supuestos=[*av.supuestos, *r.supuestos, "La misma carga en todos los niveles, incluida la cubierta, y sin voladizos.",
+                   "El peso propio de vigas y columnas no está aquí: lo suma el diseño.",
+                   "La losa se cuenta también sobre el ancho de la viga: del lado conservador."],
+        en_borde_dominio=av.en_borde_dominio or r.en_borde_dominio,
+        advertencias=[*av.advertencias, *dos, *(a for a in r.advertencias if not a.startswith(("Las combinaciones son", "Dos direcciones con")))])
+
+
+def _con_cargas(p: Mapping[str, Any], ent: Mapping[str, Artefacto]) -> dict[str, Any]:
+    """Los parámetros del nodo, con la carga de la viga calculada aguas arriba si el proyecto la pidió."""
+    if "cargas" not in ent:
+        return dict(p)
+    v = ent["cargas"].resultado["valor"]
+    return {**p, "carga_muerta_kn_m": v["carga_muerta_kn_m"], "carga_viva_kn_m": v["carga_viva_kn_m"]}
+
+
+def _orquestador_fn(p: Mapping[str, Any], ent: Mapping[str, Artefacto]) -> ResultadoMotor:
+    p = _con_cargas(p, ent)
     _cargar("motor-concreto", "motor_concreto")
     _cargar("orquestador", "orquestador")
     api = importlib.import_module("orquestador.contrato_api")
@@ -145,6 +265,7 @@ def _malla(luces: list[float], alturas: list[float], c_m: float, b_m: float, h_m
 
 
 def _analisis_fn(p: Mapping[str, Any], ent: Mapping[str, Artefacto]) -> ResultadoMotor:
+    p = _con_cargas(p, ent)
     # La carga muerta declarada no trae el peso propio (el diseño integral lo suma aparte): aquí se suma también, o la zapata
     # recibe menos carga de la que el diseño usó.
     _cargar("motor-concreto", "motor_concreto")
@@ -210,9 +331,14 @@ def _zapata_fn(p: Mapping[str, Any], ent: Mapping[str, Artefacto]) -> ResultadoM
         "advertencias": list(r.advertencias) + avisos})
 
 
-def nodos_estructurales() -> list[Nodo]:
-    return [
-        Nodo("orquestador", version_nodo("orquestador"), (), _CAMPOS_ORQUESTADOR, _orquestador_fn),
-        Nodo("analisis", version_nodo("analisis"), ("orquestador",), (*_CAMPOS_ANALISIS, "calidad_concreto"), _analisis_fn),
+def nodos_estructurales(con_cargas_piso: bool = False) -> list[Nodo]:
+    """Con `con_cargas_piso`, el avalúo es el primer nodo y las cargas en kN/m dejan de ser un parámetro: salen de él."""
+    antes = ("cargas",) if con_cargas_piso else ()
+    sin = {"carga_muerta_kn_m", "carga_viva_kn_m"} if con_cargas_piso else set()
+    campos = lambda cs: tuple(c for c in cs if c not in sin)  # noqa: E731
+    primero = [Nodo("cargas", version_nodo("cargas"), (), ("cargas_piso", "luces_m"), _cargas_fn)] if con_cargas_piso else []
+    return primero + [
+        Nodo("orquestador", version_nodo("orquestador"), antes, campos(_CAMPOS_ORQUESTADOR), _orquestador_fn),
+        Nodo("analisis", version_nodo("analisis"), (*antes, "orquestador"), (*campos(_CAMPOS_ANALISIS), "calidad_concreto"), _analisis_fn),
         Nodo("zapata", version_nodo("zapata"), ("orquestador", "analisis"), (*_CAMPOS_ZAPATA, "calidad_concreto"), _zapata_fn),
     ]

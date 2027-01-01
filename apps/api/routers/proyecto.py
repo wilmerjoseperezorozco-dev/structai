@@ -1,5 +1,5 @@
 """
-PROYECTO ROUTER — DAG estructural (diseño integral → análisis → zapata) con artefactos versionados y hash (#150).
+PROYECTO ROUTER — DAG estructural ([cargas de piso →] diseño integral → análisis → zapata) con artefactos versionados y hash (#150).
 Datos faltantes, sin solución o fuera de dominio responden 422 (regla 1 de docs/REGLAS_MOTORES_DE_CALCULO.md).
 """
 # Sin "from __future__ import annotations" a propósito: ver la nota de routers/vias.py (slowapi + FastAPI).
@@ -73,14 +73,15 @@ class _AlmacenVigilado(Almacen):
 
 def _ejecutar(solicitud: dict, user_id: str):
     """Corre el DAG persistiendo por usuario; si la persistencia falla se recalcula en memoria y se declara."""
+    nodos = nodos_estructurales(con_cargas_piso=solicitud.get("cargas_piso") is not None)
     sb = _cliente_supabase()
     if sb is not None:
         try:
-            arts = Orquestador(nodos_estructurales(), NORMA_VERSION, _AlmacenVigilado(AlmacenSupabase(sb, user_id))).ejecutar(solicitud)
+            arts = Orquestador(nodos, NORMA_VERSION, _AlmacenVigilado(AlmacenSupabase(sb, user_id))).ejecutar(solicitud)
             return arts, True
         except _FalloAlmacen as e:
             log.warning(f"proyecto: fallo de persistencia, se calcula sin guardar: {e}")
-    return Orquestador(nodos_estructurales(), NORMA_VERSION, Almacen()).ejecutar(solicitud), False
+    return Orquestador(nodos, NORMA_VERSION, Almacen()).ejecutar(solicitud), False
 
 router = APIRouter(prefix="/proyecto", tags=["Proyecto (DAG)"])
 
@@ -90,7 +91,7 @@ def salud():
     return {"estado": "ok", "motor": "DAG de proyecto", "nodos": [n.nombre for n in nodos_estructurales()]}
 
 
-@router.post("/estructural", summary="Diseño integral → análisis → zapata con artefactos versionados")
+@router.post("/estructural", summary="[Cargas de piso →] diseño integral → análisis → zapata con artefactos versionados")
 @limiter.limit("5/minute")
 def endpoint_estructural(request: Request, req: SolicitudProyectoEstructural, user: AuthenticatedUser = Depends(get_current_user)):
     try:
