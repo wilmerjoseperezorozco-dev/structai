@@ -288,9 +288,11 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | Archivo | Motivo |
 |---|---|
 | scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md | Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT. |
+| scripts/evaluacion/golden/e1_enrutador/RESULTADO_K6_HELDOUT.md | Evaluación del enrutador sin LLM (#171) con preguntas escritas por Wilmer; lo que se usó en producción se decidió después, en #1540. |
 
 ## Informes sin hipótesis
 
 | Informe | Motivo |
 |---|---|
+| scripts/evaluacion/golden/e1_enrutador/RESULTADO_K6_HELDOUT.md | Evaluación del enrutador sin LLM (#171) con preguntas escritas por Wilmer; lo que se usó en producción se decidió después, en #1540. |
 | scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md | Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT. |

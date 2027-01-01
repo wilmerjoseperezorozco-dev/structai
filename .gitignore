@@ -84,6 +84,9 @@ data/laboratorio_concreto/_cache/
 
 data/transporte/_cache/
 
+# Consultas reales para aprendizaje activo (pueden contener datos de usuarios, issue #169)
+scripts/evaluacion/golden/**/_privado/
+
 # Datos de terceros (APU de colegas, permiso de uso para StructAI, no para publicar)
 scripts/presupuesto/_privado/
 

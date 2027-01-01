@@ -3180,6 +3180,30 @@ MOTOR_LABEL = {
     "ecuador_nec_se_ds": "NEC-SE-DS — Peligro Sísmico, Diseño Sismo Resistente (Ecuador)",
 }
 
+# Dónde vive el contenido de cada dominio (#169). Es un contrato que comprueba apps/api/tests/test_integridad_dominios.py: todo dominio
+# enrutable declara al menos una fuente y cada fuente tiene filas. La búsqueda no lo lee: desde #1540 combina el motor con las normas.
+FUENTES_DOMINIO: dict[str, list[tuple[str, object]]] = {
+    # NTC 1500 (código colombiano de fontanería) vive completo en ntc_chunks;
+    # en motor_chunks[aquai] solo hay su ficha (inventario del issue #170).
+    "aquai": [("motor_chunks", "aquai"), ("ntc_normas", ("NTC 1500",))],
+    "geopot": [
+        ("motor_chunks", "geopot"),
+        ("motor_chunks_normas", ("vias", ("Normas de Ensayo — Sección 200", "Normas de Ensayo — Sección 300"))),
+        ("ntc_normas", ("NTC 121", "NTC 174", "NTC 396", "NTC 454", "NTC 673")),
+        ("nsr10_prefijos", ("NSR10-H-", "NSR10-A-A_2")),
+    ],
+    "vulnerabilidad_vivienda": [
+        ("nsr10_prefijos", ("AIS2004-", "AIS410-23-", "BUILDCHANGE-", "NSR10-E-", "NSR10-A-A_10")),
+    ],
+    "vias": [("motor_chunks", "vias")],
+    # las fichas de estos motores no tienen dominio propio: las encuentra la búsqueda general
+    "normativa_general": [("nsr10_prefijos", ("NSR10-",)), *(("motor_chunks", m) for m in ("geotecnia", "acero_frio", "incendios", "pilotes", "viento"))],
+    "gerencia": [("motor_chunks", "gerencia")],
+    "apu_precios": [("rama_propia", "ask_precios")],
+    "peru_e030": [("rama_propia", "search_peru_e030")],
+    "ecuador_nec_se_ds": [("rama_propia", "search_ecuador_nec_se_ds")],
+}
+
 
 # ─── PROMPTS ESPECIALIZADOS POR MOTOR ────────────────────────────────────────
 # Hasta 2026-08-21, aquai/geopot/vias/gerencia compartían el mismo
